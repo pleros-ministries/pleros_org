@@ -11,7 +11,7 @@ import * as s from "@/lib/db/schema";
 import { lagosToday, shiftDate } from "@/lib/sogp/daily-date";
 
 import { getChurchAssignment } from "./church-organisation";
-import { loadReportStatusesForUsers, type ReportStatuses } from "./church-reports";
+import { loadReportedUsersByDay, loadReportStatusesForUsers, type ReportStatuses } from "./church-reports";
 import { canOversee, listDescendants, listGroupPeople, type TreeEdge } from "./oversight-tree";
 
 /**
@@ -72,7 +72,7 @@ export type GroupOversightData = {
 
 const reported = (statuses: ReportStatuses | undefined) => Boolean(statuses && Object.values(statuses).some(status => status !== "missing"));
 
-async function loadNames(ids: string[]) {
+export async function loadNames(ids: string[]) {
   if (!ids.length) return new Map<string, { name: string }>();
   const [users, enrolments] = await Promise.all([
     db.select({ id: s.users.id, name: s.users.name }).from(s.users).where(inArray(s.users.id, ids)),
@@ -131,8 +131,12 @@ export async function getGroupOversight(viewerId: string, options: { under?: str
     extraIds = everyone.roots.filter(id => id !== viewerId && !own.has(id));
   }
   let ids = [...new Set([...edges.map(edge => edge.userId), ...extraIds])].filter(id => id !== viewerId);
-  const branchOf = await loadBranches([...new Set([...ids, ...edges.map(edge => edge.overseerId)])]);
-  if (role === "branch_pastor" && !under) {
+  // Only a branch pastor's view needs branches before choosing who's in it; everyone else
+  // reads them alongside the rest (speed, 2 December 2026).
+  const branchRead = loadBranches([...new Set([...ids, ...edges.map(edge => edge.overseerId)])]);
+  branchRead.catch(() => undefined); // awaited below; this only stops an early failure being reported as unhandled
+  const branchOf = role === "branch_pastor" && !under ? await branchRead : null;
+  if (branchOf && role === "branch_pastor" && !under) {
     // A branch pastor's wider view is their branches; their own tree stays whole.
     const own = new Set(descendants.map(edge => edge.userId));
     ids = ids.filter(id => own.has(id) || viewerBranches.includes(branchOf.get(id) ?? -1));
@@ -166,7 +170,8 @@ export async function getGroupOversight(viewerId: string, options: { under?: str
     ids.length ? db.select({ userId: s.discipleshipMemberships.memberUserId })
       .from(s.discipleshipMemberships)
       .where(and(inArray(s.discipleshipMemberships.memberUserId, ids), eq(s.discipleshipMemberships.status, "active"), inArray(s.discipleshipMemberships.lastKnownStatus, ["at_risk", "unresponsive"]))) : [],
-    Promise.all([0, -1, -2].map(offset => loadReportStatusesForUsers(ids, shiftDate(today, offset)))),
+    // Today in full; the two days before only as who reported, which is far cheaper (speed, 2 December 2026).
+    Promise.all([loadReportStatusesForUsers(ids, today), loadReportedUsersByDay(ids, [shiftDate(today, -1), shiftDate(today, -2)])]),
     db.select({ id: s.discipleshipGroups.id, name: s.discipleshipGroups.name, isDefault: s.discipleshipGroups.isDefault })
       .from(s.discipleshipGroups).where(and(eq(s.discipleshipGroups.leaderUserId, focus), inArray(s.discipleshipGroups.status, ["active", "archived"])))
       .orderBy(desc(s.discipleshipGroups.isDefault), s.discipleshipGroups.createdAt),
@@ -214,12 +219,14 @@ export async function getGroupOversight(viewerId: string, options: { under?: str
   const groupName = new Map(groupRows.map(row => [row.id, row.name]));
   const leads = new Map(leadRows.flatMap(row => row.leaderId ? [[row.leaderId, row.n] as const] : []));
   const risky = new Set(riskRows.map(row => row.userId));
-  const [todayStatuses, ...earlier] = days;
+  const [todayStatuses, earlierDays] = days;
+  const earlier = [shiftDate(today, -1), shiftDate(today, -2)].map(key => earlierDays.get(key) ?? new Set<string>());
 
+  const branchMap = branchOf ?? await branchRead;
   const people: GroupOversightPerson[] = ids.map(userId => {
     const edge = edgeOf.get(userId);
-    const history = [todayStatuses!.get(userId), ...earlier.map(day => day.get(userId))];
-    const silent = history.findIndex(reported);
+    const history = [reported(todayStatuses.get(userId)), ...earlier.map(day => day.has(userId))];
+    const silent = history.findIndex(Boolean);
     return {
       userId,
       name: names.get(userId)?.name ?? "Member",
@@ -231,11 +238,11 @@ export async function getGroupOversight(viewerId: string, options: { under?: str
         groupId: item.groupId, groupName: groupName.get(item.groupId) ?? null, overseerId: item.overseerId, overseerName: names.get(item.overseerId)?.name ?? null, depth: item.depth > 0 ? item.depth : null,
       })),
       depth: edge && edge.depth > 0 ? edge.depth : null,
-      branchId: branchOf.get(userId) ?? null,
+      branchId: branchMap.get(userId) ?? null,
       leadsMembers: leads.get(userId) ?? 0,
       atRisk: risky.has(userId),
-      statuses: (dayStatuses ?? todayStatuses!).get(userId)!,
-      reportedToday: reported(todayStatuses!.get(userId)),
+      statuses: (dayStatuses ?? todayStatuses).get(userId)!,
+      reportedToday: reported(todayStatuses.get(userId)),
       silentDays: silent === -1 ? history.length : silent,
       messageUserId: canMessage(userId),
     };

@@ -5,7 +5,6 @@ import { useFormStatus } from "react-dom";
 import Link from "next/link";
 import {
   ArrowLeftIcon,
-  ArrowUpRightIcon,
   CheckIcon,
   ChevronDownIcon,
   PlayIcon,
@@ -553,7 +552,6 @@ export function PodcastProgressPage({
           <h2>All episodes</h2>
           <Link href="/podcast" className={styles.link}>
             Open podcast
-            <ArrowUpRightIcon className="size-3.5" strokeWidth={2} />
           </Link>
         </div>
 

@@ -77,3 +77,10 @@ export async function upsertBibleReadingLog({
 
   return row ?? null;
 }
+
+/** Takes a day's Bible reading off (user, 2 December 2026): the plan then reads on from the day before. */
+export async function deleteBibleReadingLog(userId: string, dateKey: string) {
+  await db
+    .delete(schema.bibleReadingLogs)
+    .where(and(eq(schema.bibleReadingLogs.userId, userId), eq(schema.bibleReadingLogs.readingDate, dateKey)));
+}

@@ -4,7 +4,7 @@ import { revalidatePath } from "next/cache";
 
 import { getBibleBook } from "@/lib/bible-reading";
 import { getDashboardActionSession } from "@/lib/dashboard-action-session";
-import { upsertBibleReadingLog } from "@/lib/db/queries/bible-reading";
+import { deleteBibleReadingLog, upsertBibleReadingLog } from "@/lib/db/queries/bible-reading";
 import {
   addPrayerOtherTime,
   logPrayerWatchAttendance,
@@ -107,6 +107,19 @@ export async function saveBibleReadingLogAction(
     currentChapter,
   });
 
+  revalidatePath("/dashboard/prayer-watch");
+  revalidatePath("/dashboard/community/report");
+  revalidatePath("/dashboard");
+  revalidatePath("/dashboard/church");
+  return { error: null };
+}
+
+/** Removes a day's Bible reading, for a reading logged by mistake (user, 2 December 2026). */
+export async function removeBibleReadingLogAction(input: { date: string }): Promise<BibleReadingActionState> {
+  const session = await getDashboardActionSession();
+  if (!session) return { error: "You need to be signed in to change Bible reading." };
+  if (!isValidPrayerWatchDateKey(input.date, toDateKey(new Date()))) return { error: "That date can't be changed." };
+  await deleteBibleReadingLog(session.user.id, input.date);
   revalidatePath("/dashboard/prayer-watch");
   revalidatePath("/dashboard/community/report");
   revalidatePath("/dashboard");

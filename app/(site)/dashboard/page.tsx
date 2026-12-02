@@ -4,7 +4,6 @@ import { DashboardHomeView } from "@/components/dashboard/v3/home-view";
 import { DashboardFooter } from "@/components/dashboard/dashboard-footer";
 import { getDashboardHomeData } from "@/lib/dashboard/home-data";
 import { getDashboardViewer } from "@/lib/dashboard/viewer";
-import { lagosGreeting } from "@/lib/dashboard/greeting";
 import { getWelcomePackLeadByEmail } from "@/lib/db/queries/welcome-pack-leads";
 import { resolveWelcomeDisplayName } from "@/lib/welcome-display-name";
 
@@ -33,7 +32,7 @@ export default async function WelcomeDashboardPage() {
 
   return (
     <>
-      <DashboardHomeView name={displayName ?? undefined} greeting={lagosGreeting(new Date())} data={data} />
+      <DashboardHomeView name={displayName ?? undefined} data={data} />
       <DashboardFooter />
     </>
   );

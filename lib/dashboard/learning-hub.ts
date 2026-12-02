@@ -95,6 +95,9 @@ async function preSogpCounts(userId: string, cohortId: number) {
  */
 export async function getLearningHubData(userId: string, state: SogpLearningState | null): Promise<LearningHubData | null> {
   const day = lagosToday();
+  // Reads that need nothing else start at once (speed, 2 December 2026).
+  const welcomePackRead = getReminderPreferences(userId).then(prefs => prefs.remindersSavedAt !== null).catch(() => false);
+  const catalogueRead = isPlanPath(state?.path) && state?.plan ? getLearningCatalogue().catch(() => []) : Promise.resolve([]);
   // Certification facts are left to the readiness page: they repeat every read below.
   const [course, journey, group, advancedInterest, nextChoice] = await Promise.all([
     getSogpDashboardData(userId),
@@ -104,8 +107,11 @@ export async function getLearningHubData(userId: string, state: SogpLearningStat
     getNextLearning(userId).catch(() => null),
   ]);
   if (!course) return null;
+  // The month needs only the course and path, so it starts now, alongside the rest.
+  const earlyPath = state?.revision ? state.path : course.tracks.some(track => track.completed) ? "traditional" : null;
+  const monthRead = earlyPath && !(isPlanPath(earlyPath) && !state?.plan) ? getMonthCalendarData(userId, { state, course }).catch(() => null) : Promise.resolve(null);
   const [welcomePackDone, preSogp, nextCard] = await Promise.all([
-    getReminderPreferences(userId).then(prefs => prefs.remindersSavedAt !== null).catch(() => false),
+    welcomePackRead,
     preSogpCounts(userId, course.cohort.id).catch(() => ({ done: 0, total: 0 })),
     nextChoice ? getNextLearningCard(userId).catch(() => null) : null,
   ]);
@@ -134,7 +140,7 @@ export async function getLearningHubData(userId: string, state: SogpLearningStat
   let card: LearningHubData["card"];
   const doctrinal = path === "doctrinal";
   const unit = doctrinal ? "teaching" : "episode";
-  const catalogue = podcast ? new Map((await getLearningCatalogue().catch(() => [])).map(row => [row.guid, row])) : new Map<string, { title: string; series?: string }>();
+  const catalogue = podcast ? new Map((await catalogueRead).map(row => [row.guid, row])) : new Map<string, { title: string; series?: string }>();
   if (planless) {
     card = doctrinal
       ? { eyebrow: "Personalised path", title: "Choose your teachings", progress: "Your path is saved. Pick teachings from the Library next", done: 0, total: 0, href: "/dashboard/sogp/plan?path=doctrinal", action: "Choose teachings", level: 1 }
@@ -175,7 +181,7 @@ export async function getLearningHubData(userId: string, state: SogpLearningStat
   // The shared month (Pastor, 25 November 2026): your next days, dated, then one line on what follows.
   let month: LearningMonth | null = null;
   if (path && !planless) {
-    const data = await getMonthCalendarData(userId, { state, course }).catch(() => null);
+    const data = await monthRead;
     const window = data?.month ?? monthWindow(day);
     month = {
       name: window.name,

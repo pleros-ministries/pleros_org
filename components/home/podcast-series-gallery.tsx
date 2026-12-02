@@ -1,7 +1,6 @@
 "use client";
 
 import {
-  ArrowUpRightIcon,
   ClockIcon,
   DownloadIcon,
   PauseIcon,
@@ -108,7 +107,6 @@ export function PodcastSeriesGallery({
 
               <span className="inline-flex w-fit items-center gap-0.5 font-[var(--font-be-vietnam-pro)] text-[0.66rem] font-semibold uppercase tracking-[0.065em] text-[var(--color-brand-blue)]">
                 See episodes
-                <ArrowUpRightIcon className="size-3.5 stroke-[2.4] transition-transform duration-150 group-hover:-translate-y-0.5 group-hover:translate-x-0.5" />
               </span>
             </div>
           </button>
@@ -160,7 +158,6 @@ export function PodcastSeriesGallery({
               className="group inline-flex items-center gap-0.5 self-end pb-1 font-[var(--font-be-vietnam-pro)] text-[0.68rem] font-semibold uppercase tracking-[0.08em] text-[var(--color-brand-blue)] no-underline transition-colors duration-150 hover:text-[var(--color-brand-blue-hover)]"
             >
               MORE PLATFORMS
-              <ArrowUpRightIcon className="size-3.5 stroke-[2.4] transition-transform duration-150 group-hover:-translate-y-0.5 group-hover:translate-x-0.5 group-focus-visible:-translate-y-0.5 group-focus-visible:translate-x-0.5" />
             </a>
           </div>
 
@@ -229,7 +226,6 @@ export function PodcastSeriesGallery({
                               aria-label={`Open ${ep.title} on Spotify`}
                               className="inline-flex h-8 w-8 items-center justify-center rounded-full border border-[rgba(6,16,86,0.14)] bg-[var(--color-surface-muted)] text-[var(--color-brand-blue)] transition-transform duration-150 hover:-translate-y-px"
                             >
-                              <ArrowUpRightIcon className="size-3.5 stroke-[2.2]" />
                             </a>
                           </div>
                         </div>

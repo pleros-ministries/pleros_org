@@ -2,7 +2,7 @@ import { dailyCategoryStatus, type DailyReportCategory, type DailyReportDeclarat
 import type { StatusTone } from "@/components/dashboard/v3/primitives";
 import type { previewMonthlyLeaderboard } from "@/lib/leaderboard/monthly";
 import type { CalendarDay } from "@/lib/learning/month-calendar";
-
+import type { DayDevotion } from "./day-devotion";
 export type HomeReport = { category: DailyReportCategory; title: string; description: string; status: string; tone: StatusTone };
 export function homeReportRows(input: { devotionalCount: number; ministryCount: number; meetingCount: number; declarations: { category: string; declaration: string }[] }): HomeReport[] {
   return (["devotional", "ministry", "meetings"] as const).map(category => {
@@ -45,23 +45,15 @@ export type HomeToday = {
   total: number;
 };
 /** The shared month on Home's Today: what you did each day, and your plan to the month's end. */
-export type HomeMonth = { key: string; name: string; todayKey: string; daysLeft: number; daysSoFar: number; podcast: boolean; days: Record<string, CalendarDay> };
+export type HomeMonth = { key: string; name: string; todayKey: string; daysLeft: number; daysSoFar: number; podcast: boolean; days: Record<string, CalendarDay>; reportDays?: string[] | null; devotion?: Record<string, DayDevotion> };
 export type HomeSogp = {
   cohortTitle: string;
   weekLabel: string | null;
   today: HomeToday | null;
   month: HomeMonth | null;
-  /** The same three as Today (Pastor, 21 October), from what's ticked each day. */
-  progress: null | {
-    teaching: { done: number; total: number; unit: "days" | "episodes" };
-    prayer: { percent: number; required: number };
-    /** Null on the podcast path, which has no assessments. */
-    assessment: { done: number; total: number } | null;
-  };
   /** The learner's invite link and code for Home's Invite someone panel (Pastor, 20 October). */
   invite?: { code: string; url: string; joined: number } | null;
   group: { kind: "member"; groupName: string; leaderFirstName: string } | { kind: "leader"; groups: number; disciples: number } | { kind: "none" };
-  shareDayNumber: number | null;
 };
 
 /**
@@ -75,10 +67,7 @@ export type DashboardHomeData = {
   day: string;
   card?: HomeLearningCard;
   learning: { title: string; href: string; action: string; completed: number; total: number; enrolled: boolean; unit?: "tracks" | "episodes"; pathLabel?: string };
-  reports: HomeReport[] | null;
   sogp?: HomeSogp | null;
-  /** Welcome Pack stays on Home until its last step (reminders) is saved. */
-  welcomePack?: { done: boolean } | null;
   leaderboard?: HomeLeaderboard | null;
 };
 
@@ -119,7 +108,7 @@ export function homeSogpToday(days: JourneyDay[], todayKey: string, podcast?: Ho
   const behind = after && podcast === undefined ? days.find(day => day.track?.accessible && !(day.track.audioListened && day.track.assessmentComplete))?.track ?? null : null;
   const track = podcast === undefined ? (after ? behind : today?.track?.accessible ? today.track : null) : null;
   const teaching = podcast ? { title: podcast.title, href: podcast.href, done: podcast.done, dayNumber: null, podcast: true, questionGuid: null }
-    : track ? { title: after ? `Track ${track.dayNumber} · ${track.title}` : track.title, href: `/dashboard/sogp/course/day/${track.dayNumber}`, done: track.audioListened, dayNumber: track.dayNumber, podcast: false, questionGuid: `sogp-lesson-${track.lessonId}` }
+    : track ? { title: track.title, href: `/dashboard/sogp/course/day/${track.dayNumber}`, done: track.audioListened, dayNumber: track.dayNumber, podcast: false, questionGuid: `sogp-lesson-${track.lessonId}` }
     : null;
   const assessment = track ? { complete: track.assessmentComplete, href: `/dashboard/sogp/course/day/${track.dayNumber}` } : null;
   const prayerWatch = { complete: today ? today.prayerWatchComplete || morningPrayed : morningPrayed };

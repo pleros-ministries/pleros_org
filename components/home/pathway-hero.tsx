@@ -125,9 +125,6 @@ export function PathwayHero() {
                       <h2 className="pathway-card__title text-[1rem] font-semibold leading-[1.16] tracking-[-0.015em] md:text-[1.25rem]">
                         {pathway.title}
                       </h2>
-                      <span className="pathway-card__cue shrink-0 text-sm leading-none">
-                        ↗
-                      </span>
                     </div>
                     <p className="pathway-card__copy text-sm leading-[1.35] md:hidden">
                       {pathway.mobileDescription}

@@ -44,7 +44,7 @@ export function NoRow({ title, reason, onOpen }: { title: string; reason: string
 const NO_TITLES: Record<NoPart, string> = { evangelism: "Why no evangelism today?", discipleship: "Why no discipleship today?", meetings: "Why no meeting today?" };
 const NO_EXAMPLES: Record<NoPart, string[]> = {
   // Plain reasons, not confessions (Pastor, 22 October; user, 23 October).
-  evangelism: ["Health reasons", "Travel reasons"],
+  evangelism: ["Health reasons", "Travel reasons", "Not my outreach day"],
   discipleship: ["Health reasons", "Travel reasons"],
   meetings: ["There was no meeting today", "I couldn’t attend"],
 };
@@ -100,24 +100,27 @@ const KIND_CHOICES = [
 
 /** A teaching or prayer meeting you led or attended, or an outreach meeting drawn from your ministry. */
 export type MeetingDraft = { meeting: Record<string, unknown>; kind: MeetingKind; led: boolean; summary: string };
+/** A saved meeting reopened to change it (user, 2 December 2026); its kind stays. */
+export type MeetingInitial = { kind: Exclude<MeetingKind, "outreach">; role: "led" | "attended"; brought: number; emphasis: string; from: string; to: string; venue: string; workers: number | null; members: number | null; note: string };
 
-export function MeetingSheet({ venues, ministry, onSave, onClose }: {
+export function MeetingSheet({ venues, ministry, onSave, onClose, initial }: {
   venues: string[];
   /** The day's evangelism and discipleship in a line; null when there's none. */
   ministry: string | null;
   onSave: (draft: MeetingDraft) => void;
   onClose: () => void;
+  initial?: MeetingInitial;
 }) {
-  const [kind, setKind] = useState<MeetingKind | null>(null);
-  const [role, setRole] = useState<"led" | "attended">("attended");
-  const [brought, setBrought] = useState(0);
-  const [emphasis, setEmphasis] = useState("");
-  const [from, setFrom] = useState("");
-  const [to, setTo] = useState("");
-  const [venue, setVenue] = useState("");
-  const [workers, setWorkers] = useState("");
-  const [members, setMembers] = useState("");
-  const [note, setNote] = useState("");
+  const [kind, setKind] = useState<MeetingKind | null>(initial?.kind ?? null);
+  const [role, setRole] = useState<"led" | "attended">(initial?.role ?? "attended");
+  const [brought, setBrought] = useState(initial?.brought ?? 0);
+  const [emphasis, setEmphasis] = useState(initial?.emphasis ?? "");
+  const [from, setFrom] = useState(initial?.from ?? "");
+  const [to, setTo] = useState(initial?.to ?? "");
+  const [venue, setVenue] = useState(initial?.venue ?? "");
+  const [workers, setWorkers] = useState(initial?.workers != null ? String(initial.workers) : "");
+  const [members, setMembers] = useState(initial?.members != null ? String(initial.members) : "");
+  const [note, setNote] = useState(initial?.note ?? "");
   // An SOGP track as the example emphasis, so it reads familiar; picked once when the pop-up opens.
   const [example] = useState(() => SHORT_TRACKS[Math.floor(Math.random() * SHORT_TRACKS.length)] ?? "The Walk of Faith");
 
@@ -146,7 +149,7 @@ export function MeetingSheet({ venues, ministry, onSave, onClose }: {
     close();
   };
 
-  return <ReportSheet title={MEETING_LABEL[kind]} back="Which meeting?" onBack={() => setKind(null)} onClose={onClose}
+  return <ReportSheet title={MEETING_LABEL[kind]} back={initial ? undefined : "Which meeting?"} onBack={initial ? undefined : () => setKind(null)} onClose={onClose}
     footer={close => <button type="button" className={sheet.primary} disabled={!complete} onClick={() => save(close)}>Save</button>}>
     {() => kind === "outreach" ? <>
       {ministry ? <>

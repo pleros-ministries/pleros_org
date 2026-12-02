@@ -132,6 +132,13 @@ export async function saveTeachingReport(userId: string, input: { dateKey: unkno
   await db.insert(s.dailyTeachingReports).values({ userId, reportDate: dateKey, ...row }).onConflictDoUpdate({ target: [s.dailyTeachingReports.userId, s.dailyTeachingReports.reportDate], set: row });
 }
 
+/** Clears a day's Teaching report (user, 2 December 2026); the day's picked podcast episodes are cleared by the caller. */
+export async function clearTeachingReport(userId: string, input: { dateKey: unknown }) {
+  await requireReady();
+  const dateKey = writableReportDate(input.dateKey);
+  await db.delete(s.dailyTeachingReports).where(and(eq(s.dailyTeachingReports.userId, userId), eq(s.dailyTeachingReports.reportDate, dateKey)));
+}
+
 // ─── Recent teachings ──────────────────────────────────────────────────────
 
 /** Titles of the member's cohort teachings released in the week up to the end of the day, newest first. */

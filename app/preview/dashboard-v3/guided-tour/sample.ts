@@ -89,19 +89,18 @@ function sogpToday(path: TourPath): HomeSogp {
       review: null,
     },
     month: sampleMonth(today, podcast),
-    progress: null, invite: null,
+    invite: null,
     group: { kind: "member", groupName: "Ada’s group", leaderFirstName: "Ada" },
-    shareDayNumber: null,
   };
 }
 
 export function home(path: TourPath | null): DashboardHomeData {
   const learning = { title: "", href: "#", action: "", completed: 0, total: 0, enrolled: true };
   // A new learner's Home, as the real one: cohort and week, their group, invite and the month's board.
-  if (!path) return { day: new Date(start).toISOString().slice(0, 10), reports: null, card: { kind: "start", href: "?screen=choose" }, sogp: { ...sogpToday("sogp"), today: null, month: null, invite: sampleInvite }, leaderboard: sampleBoard(), learning, welcomePack: { done: false } };
+  if (!path) return { day: new Date(start).toISOString().slice(0, 10), card: { kind: "start", href: "?screen=choose" }, sogp: { ...sogpToday("sogp"), today: null, month: null, invite: sampleInvite }, leaderboard: sampleBoard(), learning };
   const card: DashboardHomeData["card"] = path === "sogp"
     ? { kind: "traditional", title: "Gospel: The Word of Truth", href: "#", completed: 0, total: 18, level: 1 }
     : { kind: "podcast", doctrinal: path === "doctrinal", pace: path === "podcast" ? 2 : 1, href: "#", series: path === "podcast" ? "The Reality of God’s Purpose" : "Understanding the Gospel", dayNumber: 1,
       episodes: (path === "podcast" ? [1, 2] : [1]).map(part => ({ part: `Part ${part}`, duration: "15:33", durationSeconds: 933, positionSeconds: 0, listened: false })) };
-  return { day: new Date(start).toISOString().slice(0, 10), reports: null, card, sogp: { ...sogpToday(path), invite: sampleInvite }, leaderboard: sampleBoard(), learning, welcomePack: { done: false } };
+  return { day: new Date(start).toISOString().slice(0, 10), card, sogp: { ...sogpToday(path), invite: sampleInvite }, leaderboard: sampleBoard(), learning };
 }

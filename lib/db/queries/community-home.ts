@@ -5,7 +5,7 @@ import { alias } from "drizzle-orm/pg-core";
 import { db } from "@/lib/db";
 import * as schema from "@/lib/db/schema";
 import { canAccessCommunity, getCommunityContext } from "@/lib/community/context";
-import { firstNameOf } from "@/lib/community/visibility";
+import { firstNameOf, fullNameOf } from "@/lib/community/visibility";
 import { getDashboardViewer } from "@/lib/dashboard/viewer";
 import { getCommunityHomeDiscipleship } from "./community-discipleship";
 import { countUnreadConversations } from "./community-messages";
@@ -94,7 +94,7 @@ export async function getCommunityHome() {
   const needsYou: NeedsYouItem[] = [
     ...wavering.sort((a, b) => (a.status === "unresponsive" ? 0 : 1) - (b.status === "unresponsive" ? 0 : 1)).map(row => ({
       key: `status-${row.membershipId}`,
-      name: row.firstName || row.name,
+      name: fullNameOf(row.name || row.firstName),
       firstName: firstNameOf(row.firstName || row.name),
       tone: row.status === "unresponsive" ? "off" as const : "risk" as const,
       detail: row.status === "unresponsive" ? "Not active lately" : "At risk this week",
@@ -104,7 +104,7 @@ export async function getCommunityHome() {
     })),
     ...responses.map(item => ({
       key: `checkin-${item.id}`,
-      name: item.firstName || item.name,
+      name: fullNameOf(item.name || item.firstName),
       firstName: firstNameOf(item.firstName || item.name),
       tone: null,
       detail: "Answered your check-in",
@@ -114,7 +114,7 @@ export async function getCommunityHome() {
     })),
     ...prayers.map(item => ({
       key: `prayer-${item.id}`,
-      name: item.firstName || item.name,
+      name: fullNameOf(item.name || item.firstName),
       firstName: firstNameOf(item.firstName || item.name),
       tone: null,
       detail: "Shared a prayer request",

@@ -1,4 +1,3 @@
-import { ArrowUpRightIcon } from "lucide-react";
 import Image from "next/image";
 import Link from "next/link";
 
@@ -160,7 +159,6 @@ export async function PodcastPageView() {
                 className="group flex items-center gap-0.5 self-center font-[var(--font-be-vietnam-pro)] text-[0.78rem] font-semibold uppercase tracking-[0.08em] text-[var(--color-brand-blue)] no-underline"
               >
                 MORE PLATFORMS
-                <ArrowUpRightIcon className="size-3.5 stroke-[2.4] transition-transform duration-150 group-hover:-translate-y-0.5 group-hover:translate-x-0.5 group-focus-visible:-translate-y-0.5 group-focus-visible:translate-x-0.5" />
               </Link>
             </div>
 
@@ -291,7 +289,6 @@ export async function PodcastPageView() {
                       className="group inline-flex w-fit items-center gap-0.5 rounded-sm font-[var(--font-be-vietnam-pro)] text-[0.72rem] font-semibold uppercase tracking-[0.08em] text-[var(--color-brand-blue)] outline-none transition-colors duration-150 hover:text-[var(--color-brand-blue-hover)] focus-visible:ring-4 focus-visible:ring-[var(--color-focus)]"
                     >
                       {step.ctaLabel}
-                      <ArrowUpRightIcon className="size-3.5 stroke-[2.4] transition-transform duration-150 group-hover:-translate-y-0.5 group-hover:translate-x-0.5 group-focus-visible:-translate-y-0.5 group-focus-visible:translate-x-0.5" />
                     </Link>
                   </div>
                 </CardContent>

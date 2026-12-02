@@ -51,7 +51,7 @@ describe("Community home performance contract", () => {
       path.join(process.cwd(), "components/community/community-home-v3.tsx"),
       "utf8",
     );
-    expect(source).toContain("<h1>Your Pleros Community</h1>");
+    expect(source).toContain("how` : \"How\"} is your day in God’s purpose going?</h1>");
     expect(source).not.toContain("Your people.");
   });
 });

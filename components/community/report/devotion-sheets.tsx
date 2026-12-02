@@ -4,7 +4,8 @@ import { useRouter } from "next/navigation";
 import { useEffect, useState, useTransition } from "react";
 import { CheckIcon } from "lucide-react";
 
-import { listReportPodcastEpisodesAction, logPlanReadingAction, saveBiblePlanAction, saveTeachingReportAction } from "@/app/(site)/dashboard/community/_actions/report-popup-actions";
+import { clearTeachingReportAction, listReportPodcastEpisodesAction, logPlanReadingAction, saveBiblePlanAction, saveTeachingReportAction } from "@/app/(site)/dashboard/community/_actions/report-popup-actions";
+import { removeBibleReadingLogAction } from "@/app/_actions/prayer-watch-actions";
 import type { ReportPodcastEpisode } from "@/lib/db/queries/podcast-progress";
 import { normaliseEpisodeText, searchEpisodes } from "@/lib/podcast-episode-search";
 import { BIBLE_BOOKS, getBibleBook } from "@/lib/bible-reading";
@@ -115,6 +116,8 @@ export function BibleTodaySheet({ dateKey, day, onClose, onChangePlan, onOptimis
         <Stepper label="Chapters read" value={count} min={1} max={BIBLE_DAY_MAX} onChange={setCount} unit={["chapter", "chapters"]} detail={label} />
         <p className={styles.hint}>Your next reading starts after {end.book} {end.chapter}.</p>
       </div>
+      {/* A reading logged by mistake comes off (user, 2 December 2026). */}
+      {logged ? <button type="button" className={`${styles.quiet} justify-self-start`} disabled={pending} onClick={() => save(() => removeBibleReadingLogAction({ date: dateKey }).then(result => result.error ? { ok: false as const, error: result.error } : { ok: true as const }), close)}>Remove this reading</button> : null}
       {error ? <p role="alert" className={styles.error}>{error}</p> : null}
     </>}
   </ReportSheet>;
@@ -228,7 +231,7 @@ export function TeachingSheet({ dateKey, sogp, podcast, report, available, onClo
       onOptimistic({ teaching: `${teachingLabel(teachingSource(parts), other || null)}${note.trim() ? " · note added" : ""}` }, () => saveTeachingReportAction(input()));
       close();
     }}>{pending ? "Saving…" : "Save teaching"}</button> : undefined}>
-    {() => <>
+    {close => <>
       <div className={styles.field}>
         <span className={styles.label}>Teaching from <em>Pick any</em></span>
         <div className={styles.chips}>
@@ -251,7 +254,9 @@ export function TeachingSheet({ dateKey, sogp, podcast, report, available, onClo
       {available ? <label className={styles.field}>
         <span className={styles.label}>Anything to add? <em>Optional</em></span>
         <textarea className={styles.textarea} maxLength={TEACHING_NOTE_MAX} value={note} placeholder="A takeaway or a question" onChange={event => setNote(event.target.value)} />
-      </label> : <p className={styles.hint}>SOGP and the podcast fill in as you learn and listen. You confirm them when you submit.</p>}
+      </label> : <p className={styles.hint}>SOGP and the podcast fill in as you learn and listen.</p>}
+      {/* A Teaching saved by mistake can be cleared (user, 2 December 2026); what SOGP and the podcast recorded stays. */}
+      {available && (report || initialPicks?.size) ? <button type="button" className={`${styles.quiet} justify-self-start`} disabled={pending} onClick={() => save(() => clearTeachingReportAction({ dateKey, podcastRemove: initialPicks ? [...initialPicks] : [] }), close)}>Clear this teaching</button> : null}
       {error ? <p role="alert" className={styles.error}>{error}</p> : null}
     </>}
   </ReportSheet>;

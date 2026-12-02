@@ -206,3 +206,10 @@ Consolidated 2026-10-13. Keep this file short, current, pattern-focused, and fre
 - Production runs on Railway: a Docker standalone build, Postgres over the private network, and cron services that call the app at `web.railway.internal:3000`. The runbook is `docs/handover/2026-11-25-railway-migration.md`.
 - A Railway cron keeps firing after its deployment is removed. Pause it by removing its schedule or deleting the service, never by removing the deployment.
 - Never run production crons against a database copy: they send real pushes to real people.
+
+## Speed: reports and dashboard reads (2 December 2026)
+
+- Whether someone reported on a day never depends on their devotional activity: devotion counts only once confirmed. For "did they report" checks use `loadReportedUsersByDay` (two small queries for any run of days), never `getDayActivitiesForUsers`, which is the heaviest read in the app. `loadReportStatusesForUsers` now reads devotional activity only for people who confirmed devotion that day.
+- Start every read that needs nothing else at the top of a data function and await it where it's used (Home: today's devotion and the catalogue; Learning: Welcome Pack, catalogue, then the month right after the course). Don't parallelise `getNextLearningCard`: it sets up the podcast journey, so it must run only after a next learning was chosen.
+- Community Home's "Your groups today" uses its own light read (`getGroupsToday`), loaded with the page. Never stream a section in late on the dashboard: the user won't accept layout shifts.
+- Local timings are dominated by the trip to Railway (about 300–700ms a query). Measure on pleros.org with `fetch(path, { headers: { RSC: "1" } })` before judging speed. A stale dev server can keep serving an old Suspense boundary; restart it when the page and the code disagree.

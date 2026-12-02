@@ -2,7 +2,6 @@
 
 import Link from "next/link";
 import {
-  ArrowUpRightIcon,
   BellIcon,
   CheckIcon,
   ChevronRightIcon,
@@ -267,7 +266,6 @@ export function OverviewView() {
                         className={cn("flex items-center justify-between px-4 py-2.5 text-[13px] font-medium text-(--color-brand-blue)", focusRing)}
                       >
                         See all {waiting.length}
-                        <ArrowUpRightIcon className="size-4" aria-hidden />
                       </Link>
                     </li>
                   ) : null}

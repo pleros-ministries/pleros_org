@@ -2,9 +2,8 @@
 
 import Link from "next/link";
 import { useOptimistic, useState, useTransition } from "react";
-import { BellIcon, BellOffIcon, CheckIcon, ChevronDownIcon, ChevronRightIcon, ClipboardCheckIcon, LayersIcon, LockIcon, MessageCircleQuestionIcon, UserPlusIcon } from "lucide-react";
+import { BellOffIcon, CheckIcon, ChevronDownIcon, ChevronRightIcon, ClipboardCheckIcon, LayersIcon, LockIcon, MessageCircleQuestionIcon, UserPlusIcon } from "lucide-react";
 
-import { remindChurchMember } from "@/app/(site)/dashboard/church/actions";
 import { setOversightUpdateDone } from "@/app/(site)/dashboard/community/_actions/oversight-actions";
 import styles from "@/components/community/discipleship/discipleship-group.module.css";
 import { Initials } from "@/components/community/discipleship/shared";
@@ -15,6 +14,7 @@ import type { GroupOversightData, GroupOversightPerson } from "@/lib/db/queries/
 import type { OversightUpdate } from "@/lib/db/queries/oversight-updates";
 
 import { OversightHeader } from "./oversight-nav";
+import { Remind } from "./remind-button";
 
 /**
  * Oversight as Structure, Reports and Updates (Pastor, 20 October; built from
@@ -96,16 +96,6 @@ function ReportLine({ person }: { person: GroupOversightPerson }) {
   return <Dot ok={!missing.length} label={label} />;
 }
 
-function Remind({ userId, day }: { userId: string; day: string }) {
-  const [pending, start] = useTransition();
-  const [message, setMessage] = useState<string | null>(null);
-  if (message) return <span className={`${styles.rowMeta} shrink-0 self-center`}>{message}</span>;
-  return <button type="button" className={`${styles.quiet} inline-flex shrink-0 items-center gap-1 self-center`} disabled={pending}
-    onClick={() => start(async () => {
-      try { const result = await remindChurchMember(userId, day); setMessage(result.ok ? result.sent ? "Reminded" : "Already reminded" : result.error); }
-      catch { setMessage("Couldn’t remind"); }
-    })}><BellIcon className="size-3.5" strokeWidth={2.2} aria-hidden="true" />Remind</button>;
-}
 
 function PersonRow({ person, mode, day, remind, tab }: { person: GroupOversightPerson; mode: "structure" | "reports"; day: string; remind: boolean; tab: string }) {
   return <li><div className={`${styles.row} items-start`} style={{ paddingLeft: 30 }}>

@@ -89,36 +89,20 @@
   box-shadow: 0 12px 28px rgb(32 86 214 / 18%);
   container-type: inline-size;
 }
-.homeLearningTopline { display: flex; align-items: center; justify-content: space-between; gap: 8px; min-width: 0; }
-.homeLearningLabel {
-  min-height: var(--dashboard-hit-size);
-  display: inline-flex;
-  align-items: center;
-  margin-block: -9px;
-  color: var(--learning-accent, #d8ff65);
-  font-size: clamp(11px, 3.9cqi, 13px);
-  line-height: 20px;
-  font-weight: 500;
-  letter-spacing: .06em;
-  text-decoration: none;
-  text-transform: uppercase;
-  white-space: nowrap;
-  flex: none;
-}
+.homeLearningTopline { display: flex; align-items: center; justify-content: flex-start; gap: 8px; min-width: 0; }
+/* Level and pace, top left (Pastor, 2 December 2026): a compact pill. */
 .homeLearningPace {
   display: inline-block;
   overflow: hidden;
   text-overflow: ellipsis;
-  line-height: 32px !important;
-  min-height: 34px;
   min-width: 0;
-  padding: 0 clamp(8px, 3.4cqi, 12px);
-  border: 1px solid rgb(255 255 255 / 12%);
+  padding: 2px 9px;
   border-radius: 999px;
-  background: rgb(255 255 255 / 12%);
+  background: rgb(255 255 255 / 16%);
   color: #eef4ff;
-  font-size: clamp(10px, 3.5cqi, 12px);
+  font-size: 11.5px;
   line-height: 18px;
+  font-weight: 500;
   white-space: nowrap;
 }
 .homeLearningTitle {
@@ -165,11 +149,6 @@
   font-weight: 500;
   text-decoration: none;
 }
-.homeReportIcon { display: grid; place-items: center; width: 36px; height: 36px; border-radius: 50%; flex: 0 0 auto; color: var(--status-neutral-text); background: var(--status-neutral-bg); }
-.homeReportIcon[data-tone="amber"] { color: var(--status-amber-text); background: var(--status-amber-bg); }
-.homeReportIcon[data-tone="green"] { color: var(--status-green-text); background: var(--status-green-bg); }
-.homeReportIcon[data-tone="lilac"] { color: var(--status-lilac-text); background: var(--status-lilac-bg); }
-.homeReportIcon[data-tone="blue"] { color: var(--status-blue-text); background: var(--status-blue-bg); }
 .learning, .reports, .support { padding: 16px; border-radius: var(--dashboard-panel-radius, 10px); background: white; box-shadow: var(--shadow-sm); }
 .learning { margin-top: 24px; }
 .sectionHeader { display: flex; align-items: center; justify-content: space-between; min-height: 22px; gap: 12px; }
@@ -290,21 +269,7 @@
 .homePanel { padding: 4px 16px; border: 1px solid var(--dashboard-panel-edge); border-radius: var(--dashboard-panel-radius, 10px); background: white; box-shadow: var(--shadow-sm); }
 .homeTodayHead { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; padding-top: 12px; }
 /* Between the month calendar and today's rows. */
-.homeDivider { height: 1px; margin: 4px 0 0; background: var(--color-line); }
-.homeTaskRow { position: relative; display: flex; align-items: center; gap: 12px; min-height: 72px; padding: 10px 0; }
-.homeTaskRow:not(:last-child)::after { content: ""; position: absolute; left: 48px; right: 0; bottom: 0; height: 1px; background: var(--color-line); }
-.homeInlineLink { color: var(--color-brand-blue); font-weight: 500; text-decoration: none; }
-.homeError { color: var(--color-community-red-ink, #a33131); font-size: 13px; line-height: 20px; }
-.homeTick { display: grid; place-items: center; width: var(--dashboard-hit-size); height: var(--dashboard-hit-size); margin-right: -8px; border: 0; background: transparent; cursor: pointer; flex: none; }
-.homeTick > span { display: grid; place-items: center; width: 28px; height: 28px; border-radius: 50%; border: 1.5px solid var(--color-community-edge, var(--color-line)); color: var(--status-green-text); }
-.homeTick[data-complete="true"] > span { border-color: var(--status-green-bg); background: var(--status-green-bg); }
-.homeTick:disabled { cursor: progress; opacity: .7; }
 /* Your progress as counts (Pastor, 21 October): the same three as Today, coloured only when something needs attention. */
-.homeProgressStrip { display: grid; padding: 12px 0; border: 1px solid var(--dashboard-panel-edge); border-radius: var(--dashboard-panel-radius, 10px); background: white; box-shadow: var(--shadow-sm); }
-.homeProgressStrip > div { display: grid; gap: 1px; min-width: 0; padding: 0 12px; border-left: 1px solid var(--color-line); }
-.homeProgressStrip > div:first-child { border-left: 0; }
-.homeProgressStrip span { overflow: hidden; font-size: 11.5px; line-height: 15px; color: var(--color-text-muted); text-overflow: ellipsis; white-space: nowrap; }
-.homeProgressStrip strong { font-family: var(--font-dashboard-heading); font-size: 22px; line-height: 28px; font-weight: 500; font-variant-numeric: tabular-nums; color: var(--color-text); }
 
 /* Illustrated tiles with paper grain; copy and actions sit above the art. */
 .homeTiles { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
@@ -378,11 +343,3 @@
 .homeInviteShare { display: inline-flex; align-items: center; justify-content: center; gap: 7px; height: 40px; border: 0; border-radius: 10px; background: var(--color-community-blue, #2056d6); color: white; font: inherit; font-size: 13.5px; font-weight: 500; cursor: pointer; }
 .homeInviteShare:hover, .homeInviteCopy:hover { filter: brightness(1.04); }
 
-/* Share what you learnt today (Pastor, 22 October): its own card under the learning card, about half
-   its height, in the warm sand of the share chip. Never a second blue hero. */
-.homeShareCard { position: relative; display: grid; align-content: space-between; gap: 12px; min-height: 104px; margin-top: 14px; padding: 16px; overflow: hidden; border-radius: var(--dashboard-card-radius, 16px); background: #f6ecd9; color: #5a3d0c; }
-.homeShareCard h2 { margin: 0; font-family: var(--font-dashboard-heading); font-size: 17px; line-height: 24px; font-weight: 500; letter-spacing: var(--dashboard-tracking-heading, -0.02em); }
-.homeShareLine { font-size: 12.5px; line-height: 18px; opacity: .85; }
-.homeShareButton { display: inline-flex; justify-self: start; align-items: center; gap: 8px; height: 36px; padding: 0 14px; border: 0; border-radius: 10px; background: white; color: #5a3d0c; font: inherit; font-size: 13px; font-weight: 500; cursor: pointer; box-shadow: 0 1px 2px rgb(0 0 0 / 8%); }
-.homeShareButton:focus-visible { outline: 2px solid var(--color-brand-blue); outline-offset: 2px; }
-.homeShareMark { position: absolute; right: -12px; bottom: -12px; display: grid; place-items: center; width: 96px; height: 96px; border-radius: 50%; background: rgb(255 255 255 / 45%); opacity: .8; }

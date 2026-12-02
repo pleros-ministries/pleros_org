@@ -13,8 +13,8 @@ export type PeopleToBringIn = {
 export function PeopleToBringInPanel({ people, id }: { people: PeopleToBringIn; id: string }) {
   if (people.contacts === null && people.enrollees === null) return null;
   return <section className={homeStyles.block} aria-labelledby={id}>
-        <div className={homeStyles.blockHeading}><h2 id={id}>People to bring in</h2></div>
-        <div className={peopleStyles.panel}>
+        <div className={homeStyles.blockHeading}><h2 id={id}>Who could you bring in?</h2></div>
+        <div className={`${peopleStyles.panel} ${homeStyles.raised}`}>
           <ul className={peopleStyles.list}>
             {people.contacts !== null ? <li><Link href="/dashboard/community/contacts" className={peopleStyles.row}>
               <span className="grid size-9 shrink-0 place-items-center rounded-[10px] bg-[#e4ebfd] text-[#2331ae]"><ContactRoundIcon className="size-4" strokeWidth={2} /></span>

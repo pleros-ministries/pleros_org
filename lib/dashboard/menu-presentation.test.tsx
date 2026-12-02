@@ -59,7 +59,7 @@ test("the You and Community homes use the raised-card canvas treatment",()=>{
 });
 test("the dashboard canvas and card edges remain visible on low-contrast phone displays",()=>{
   const global = fs.readFileSync(path.join(process.cwd(), "app/globals.css"), "utf8");
-  expect(global).toContain("--color-community-canvas: #f8f6f2");
+  expect(global).toContain("--color-community-canvas: #fbfaf7");
   expect(global).toContain("--color-community-edge: #d9dde3");
 });
 test("authenticated dashboard headings use Sen while body and controls retain Inter",()=>{

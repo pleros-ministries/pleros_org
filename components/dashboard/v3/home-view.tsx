@@ -1,21 +1,16 @@
 "use client";
 
-import dynamic from "next/dynamic";
 import Link from "next/link";
-import { useRouter } from "next/navigation";
 import { useState, type ReactNode } from "react";
-import { BookOpenCheckIcon, CheckIcon, ClipboardCheckIcon, CopyIcon, GiftIcon, HeadphonesIcon, Share2Icon, TrophyIcon, UserPlusIcon, UsersRoundIcon } from "lucide-react";
-import type { DashboardHomeData, HomeLeaderboard, HomeLearningCard, HomeMonth, HomeReport, HomeSogp, HomeToday } from "@/lib/dashboard/home";
-import { PRAYER_WATCH_YOUTUBE_URL } from "@/lib/prayer-watch";
+import { CheckIcon, CopyIcon, Share2Icon, TrophyIcon, UserPlusIcon, UsersRoundIcon } from "lucide-react";
+import type { DashboardHomeData, HomeLeaderboard, HomeLearningCard, HomeMonth, HomeSogp, HomeToday } from "@/lib/dashboard/home";
 import { buildReferralShareMessage } from "@/lib/sogp/referral";
-import { useAskAfterTeaching } from "@/components/sogp/ask-after-teaching";
 import { LeaderboardPreview } from "@/components/sogp/learning/leaderboard-preview";
-import { DashboardIcon, StatusPill } from "./primitives";
+import { DashboardIcon } from "./primitives";
 import styles from "./dashboard.module.css";
 import { MonthCalendar } from "@/components/dashboard/month/month-calendar";
 
 // Only loaded when a learner opens it.
-const ShareLearningProgressDialog = dynamic(() => import("@/components/sogp/share-learning-progress-dialog").then(module => module.ShareLearningProgressDialog), { ssr: false });
 
 type LearningDoor = {
   href: string;
@@ -122,26 +117,15 @@ function learningDoor(card: HomeLearningCard | undefined, fallback: DashboardHom
 }
 
 /**
- * The line under the greeting (user, 28 November): the cohort and its week
- * while it runs; after that the month, as Learning frames it, never a
- * finished cohort's name.
+ * Home's one title (Pastor, 2 December 2026): the welcome on its own line,
+ * then where to start. No greeting or cohort line under it.
  */
-export function homeSubLine(sogp: Pick<HomeSogp, "cohortTitle" | "weekLabel" | "month">) {
-  if (sogp.weekLabel || !sogp.month) return [sogp.cohortTitle, sogp.weekLabel].filter(Boolean).join(" · ");
-  return `${sogp.month.name} ${sogp.month.key.slice(0, 4)}`;
-}
-
-function reportsCompleted(rows: HomeReport[]) {
-  return rows.filter(row => row.status === "Confirmed" || row.status === "Reported" || row.status === "Not confirmed").length;
-}
-
-function reportDate(day: string) {
-  return new Intl.DateTimeFormat("en-GB", {
-    weekday: "long",
-    day: "numeric",
-    month: "long",
-    timeZone: "Africa/Lagos",
-  }).format(new Date(`${day}T12:00:00Z`));
+export function homeHeading(card: DashboardHomeData["card"], name?: string): { welcome: string; line: string | null } {
+  const welcome = name ? `Welcome, ${name}` : "Welcome";
+  if (card?.kind === "start") return { welcome, line: "Let’s get you started" };
+  if (card?.kind === "finished") return { welcome, line: "Here’s what’s next" };
+  if (card?.kind === "withdrawn") return { welcome, line: null };
+  return { welcome, line: "Start with today’s teaching" };
 }
 
 /** One illustrated card per SOGP level; level 1, podcast paths and unknown levels use the staircase. */
@@ -152,10 +136,9 @@ const learningArt: Record<number, { image: string; field: string; accent: string
   4: { image: "my-learning-level-4.webp", field: "#56298a", accent: "#ffd479", ink: "#4a2275" },
 };
 
-function LearningDestination({ card, fallback, hubHref }: {
+function LearningDestination({ card, fallback }: {
   card: HomeLearningCard | undefined;
   fallback: DashboardHomeData["learning"];
-  hubHref: string;
 }) {
   const door = learningDoor(card, fallback);
   const percent = door.total > 0 ? Math.min(100, door.value / door.total * 100) : 0;
@@ -175,10 +158,8 @@ function LearningDestination({ card, fallback, hubHref }: {
       ["--learning-ink" as string]: art.ink,
     }}
   >
+    {/* The title above already says what this is (Pastor, 2 December 2026): the card opens on its level and pace. */}
     <div className={styles.homeLearningTopline}>
-      <Link href={hubHref} className={styles.homeLearningLabel} aria-label="Open My learning">
-        My learning
-      </Link>
       <span className={styles.homeLearningPace}>{door.meta}</span>
     </div>
     <h2 className={styles.homeLearningTitle} title={door.title} data-dashboard-learning-title>{door.title}</h2>
@@ -203,149 +184,22 @@ function LearningDestination({ card, fallback, hubHref }: {
   </section>;
 }
 
-function ReportsDestination({ day, rows }: { day: string; rows: HomeReport[] }) {
-  const href = `/dashboard/community/report?day=${encodeURIComponent(day)}`;
-  const completed = reportsCompleted(rows);
-
-  return <section className={styles.homeSection} aria-labelledby="home-reports-heading">
-    <div className={styles.homeSectionHeader}><h2 id="home-reports-heading">My reports</h2></div>
-    <Link href={href} className={styles.homeReportsCompact} aria-label={`Open My reports for ${reportDate(day)}`}>
-      <span className={styles.rowCopy}>
-        <span><span className={styles.rowTitle}>Today</span> <span className={styles.metadata}>· {completed} of {rows.length} reported</span></span>
-        <span className={styles.homePillRow}>
-          {rows.map(row => <StatusPill key={row.category} tone={row.tone}><span title={row.status}>{row.title}</span></StatusPill>)}
-        </span>
-      </span>
-      <DashboardIcon name="right" />
-    </Link>
-  </section>;
-}
-
-function Tick({ done, label, pending, onToggle }: { done: boolean; label: string; pending?: boolean; onToggle?: () => void }) {
-  return <button type="button" className={styles.homeTick} data-complete={done} aria-pressed={done} disabled={pending || !onToggle} onClick={onToggle} aria-label={label}>
-    <span>{done ? <DashboardIcon name="check" size={16} /> : null}</span>
-  </button>;
-}
-
-/** Teaching: ticked when you've listened. The traditional tick saves at once and rolls back if it fails; the podcast player ticks its own. */
-function TeachingRow({ teaching }: { teaching: NonNullable<HomeToday["teaching"]> }) {
-  const router = useRouter();
-  const [done, setDone] = useState(teaching.done);
-  const [pending, setPending] = useState(false);
-  const [error, setError] = useState<string | null>(null);
-  // "Do you have a question?" once today's teaching is ticked (Pastor, 21 October).
-  const ask = useAskAfterTeaching();
-  async function toggle() {
-    if (teaching.dayNumber == null) return;
-    const next = !done;
-    setDone(next); setPending(true); setError(null);
-    try {
-      const response = await fetch(`/api/sogp/course/day/${teaching.dayNumber}/progress`, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ signal: "audio", done: next }) });
-      if (!response.ok) throw new Error(((await response.json().catch(() => null)) as { error?: string } | null)?.error ?? "That couldn’t be saved");
-      if (next && teaching.questionGuid) ask.prompt({ guid: teaching.questionGuid, title: teaching.title });
-      router.refresh();
-    } catch (cause) {
-      setDone(!next);
-      setError(cause instanceof Error && cause.message !== "Day is locked" ? cause.message : "That couldn’t be saved. Try again.");
-    } finally {
-      setPending(false);
-    }
-  }
-  return <div className={styles.homeTaskRow}>
-    <span className={styles.homeReportIcon} data-tone="blue">{teaching.podcast ? <HeadphonesIcon className="size-4" strokeWidth={2} /> : <BookOpenCheckIcon className="size-4" strokeWidth={2} />}</span>
-    <span className={styles.rowCopy}>
-      <span className={styles.rowTitle}>Teaching</span>
-      <span className={styles.metadata}>{teaching.title} · <Link href={teaching.href} className={styles.homeInlineLink}>Listen</Link></span>
-      {error ? <span className={styles.homeError} role="alert">{error}</span> : null}
-    </span>
-    {teaching.podcast
-      ? <Tick done={done} label={done ? "Today’s episodes listened" : "Ticked when you finish today’s episodes"} />
-      : <Tick done={done} pending={pending} onToggle={toggle} label={done ? "Teaching listened. Mark as not listened" : "Mark that you listened to the teaching"} />}
-    {ask.ui}
-  </div>;
-}
-
-function PrayerWatchRow({ today }: { today: HomeToday }) {
-  const router = useRouter();
-  const [complete, setComplete] = useState(today.prayerWatch?.complete ?? false);
-  const [pending, setPending] = useState(false);
-  const [error, setError] = useState<string | null>(null);
-
-  async function toggle() {
-    const next = !complete;
-    setComplete(next); setPending(true); setError(null);
-    try {
-      const response = await fetch("/api/sogp/prayer-watch", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ dateKey: today.dateKey, complete: next }) });
-      if (!response.ok) throw new Error(((await response.json().catch(() => null)) as { error?: string } | null)?.error ?? "Prayer Watch could not be saved");
-      router.refresh();
-    } catch (cause) {
-      setComplete(!next);
-      setError(cause instanceof Error ? cause.message : "Prayer Watch could not be saved");
-    } finally {
-      setPending(false);
-    }
-  }
-
-  return <div className={styles.homeTaskRow}>
-    <span className={styles.homeReportIcon} data-tone="amber"><DashboardIcon name="clock" /></span>
-    <span className={styles.rowCopy}>
-      <span className={styles.rowTitle}>5:30 am Prayer Watch</span>
-      <span className={styles.metadata}>Live or replay · <a href={PRAYER_WATCH_YOUTUBE_URL} target="_blank" rel="noreferrer" className={styles.homeInlineLink}>Pleros Live ↗</a></span>
-      {error ? <span className={styles.homeError} role="alert">{error}</span> : null}
-    </span>
-    <Tick done={complete} pending={pending} onToggle={toggle} label={complete ? "Prayer Watch done. Mark as not done" : "Mark Prayer Watch done"} />
-  </div>;
-}
-
 /**
  * Today: the shared month (Pastor, 25 November 2026), folded to this week with
- * the rest a tap away, then Teaching, Prayer Watch and Assessment (traditional
- * path only, done once the quiz and written response are).
+ * the rest a tap away. Tapping a day shows its tasks; the blue card above is
+ * today's teaching, and Prayer Watch has its own section (Pastor, 2 December 2026).
  */
 function TodaySection({ today, month }: { today: HomeToday; month: HomeMonth | null }) {
   return <section className={styles.homeSection} aria-labelledby="home-today-heading" data-tour="home-today">
     <div className={styles.homeSectionHeader}>
-      <h2 id="home-today-heading">Today</h2>
-      {today.total > 0 ? <span className={styles.metadata}>{today.done} of {today.total} done</span> : null}
+      <h2 id="home-today-heading">How’s your day in purpose going?</h2>
     </div>
     <div className={styles.homePanel}>
       <div className={styles.homeTodayHead}>
         <span className={styles.rowTitle}>{today.dateLabel}</span>
         {month ? <span className={styles.metadata}>{month.daysSoFar === 1 ? "A new month" : month.daysLeft === 1 ? "Last day" : `${month.daysLeft} days left`}</span> : null}
       </div>
-      {month ? <>
-        <MonthCalendar monthKey={month.key} todayKey={month.todayKey} days={month.days} podcast={month.podcast} collapsible />
-        <div className={styles.homeDivider} />
-      </> : null}
-      {today.teaching ? <TeachingRow teaching={today.teaching} /> : null}
-      <PrayerWatchRow today={today} />
-      {today.assessment ? <div className={styles.homeTaskRow}>
-        <span className={styles.homeReportIcon} data-tone="lilac"><ClipboardCheckIcon className="size-4" strokeWidth={2} /></span>
-        <span className={styles.rowCopy}>
-          <span className={styles.rowTitle}>Assessment</span>
-          <span className={styles.metadata}>Quiz and written response{today.assessment.complete ? "" : <> · <Link href={today.assessment.href} className={styles.homeInlineLink}>Do it</Link></>}</span>
-        </span>
-        <Tick done={today.assessment.complete} label={today.assessment.complete ? "Assessment done" : "Marked done when you finish the quiz and written response"} />
-      </div> : null}
-    </div>
-  </section>;
-}
-
-/** The same three as Today, as counts (Pastor, 21 October); colour only where something needs attention. */
-function ProgressSection({ progress }: { progress: NonNullable<HomeSogp["progress"]> }) {
-  const cells: Array<{ label: string; value: string; detail: string; warn: boolean }> = [
-    { label: "Teaching", value: String(progress.teaching.done), detail: `of ${progress.teaching.total} ${progress.teaching.unit === "days" ? "listened" : progress.teaching.unit}`, warn: false },
-    { label: "Prayer Watch", value: `${progress.prayer.percent}%`, detail: progress.prayer.percent >= progress.prayer.required ? "on track" : `needs ${progress.prayer.required}%`, warn: progress.prayer.percent < progress.prayer.required },
-    ...(progress.assessment ? [{ label: "Assessment", value: String(progress.assessment.done), detail: `of ${progress.assessment.total} done`, warn: false }] : []),
-  ];
-  return <section className={styles.homeSection} aria-labelledby="home-progress-heading">
-    <div className={styles.homeSectionHeader}><h2 id="home-progress-heading">Your progress</h2><Link href="/dashboard/sogp/school" className={styles.textAction}>SOGP</Link></div>
-    <div className={styles.homeProgressStrip} style={{ gridTemplateColumns: `repeat(${cells.length}, minmax(0, 1fr))` }}>
-      {cells.map(cell => <div key={cell.label}>
-        <span>{cell.label}</span>
-        <strong style={cell.warn ? { color: "#a15c12" } : undefined}>{cell.value}</strong>
-        <span>{cell.detail}</span>
-      </div>)}
+      {month ? <MonthCalendar monthKey={month.key} todayKey={month.todayKey} days={month.days} podcast={month.podcast} reportDays={month.reportDays} collapsible selectToday pendingToday reportInSheet devotion={month.devotion} /> : null}
     </div>
   </section>;
 }
@@ -364,9 +218,9 @@ function ActionRow({ href, icon, tone, title, children, action, prefetch, onClic
 function GrowTogether({ sogp, leaderboard }: { sogp: HomeSogp; leaderboard: HomeLeaderboard | null | undefined }) {
   const group = sogp.group;
   return <section className={styles.homeSection} aria-labelledby="home-grow-heading">
-    <div className={styles.homeSectionHeader}><h2 id="home-grow-heading">Grow together</h2></div>
+    <div className={styles.homeSectionHeader}><h2 id="home-grow-heading">Check in with your community</h2></div>
     <ul className={styles.homeActions}>
-      {/* With a board to show, the leaderboard has its own preview under Your progress. */}
+      {/* With a board to show, the leaderboard has its own preview at the end of Home. */}
       {leaderboard?.top.length ? null : <ActionRow href="/dashboard/leaderboard" icon={<TrophyIcon className="size-4" strokeWidth={2} />} tone={["#fff1c2", "#8a5a00"]} title={leaderboard?.me ? <>Leaderboard · <span className={styles.homeRank}>#{leaderboard.me.rank}</span></> : "Leaderboard"} action="View">
         <span>{leaderboard?.points ? `${leaderboard.points} points in ${leaderboard.month}` : "See who’s growing this month"}</span>
       </ActionRow>}
@@ -399,8 +253,8 @@ function InvitePanel({ invite }: { invite: NonNullable<HomeSogp["invite"]> }) {
   </button>;
   return <section className={styles.homeSection} aria-labelledby="home-invite-heading">
     <div className={styles.homeSectionHeader}>
-      <h2 id="home-invite-heading">Invite someone</h2>
-      <Link href="/dashboard/sogp/referrals" className={styles.textAction}>{invite.joined ? `${invite.joined} joined with you` : "Who joined"}</Link>
+      <h2 id="home-invite-heading">Invite someone to Pleros</h2>
+      <Link href="/dashboard/sogp/referrals" className={styles.textAction}>{invite.joined ? `${invite.joined} joined` : "Who joined"}</Link>
     </div>
     <div className={`${styles.homePanel} ${styles.homeInvite}`}>
       <p className={styles.homeInviteLead}>Share your link and walk with them through SOGP.</p>
@@ -417,59 +271,24 @@ function InvitePanel({ invite }: { invite: NonNullable<HomeSogp["invite"]> }) {
   </section>;
 }
 
-/** Welcome Pack stays on Home until its last step (reminders) is saved, as a quiet row lower down (Pastor, 21 October: not under the learning card). */
-function WelcomePackRow() {
-  return <section className={styles.homeSection} aria-labelledby="home-setup-heading">
-    <div className={styles.homeSectionHeader}><h2 id="home-setup-heading">Finish setting up</h2></div>
-    <ul className={styles.homeActions}>
-      <ActionRow href="/dashboard/welcomepack" icon={<GiftIcon className="size-4" strokeWidth={2} />} tone={["#d1e7fc", "#123f6e"]} title="Your Welcome Pack" action="Continue">
-        <span>Gifts, orientation and reminders</span>
-      </ActionRow>
-    </ul>
-  </section>;
-}
-
-/**
- * Share what you learnt today, standing apart from Today (Pastor, 22 October):
- * about half the learning card, in its own warm field, so it calls people to
- * act. It opens the same share card as before.
- */
-function ShareCard({ dayNumber }: { dayNumber: number | null }) {
-  const [sharing, setSharing] = useState(false);
-  return <section className={styles.homeShareCard} aria-labelledby="home-share-heading">
-    <span className="grid gap-1 pr-16">
-      <h2 id="home-share-heading">Share what you learnt today</h2>
-      <span className={styles.homeShareLine}>Turn today’s teaching into a card for your status or your group</span>
-    </span>
-    <button type="button" className={styles.homeShareButton} onClick={() => setSharing(true)}><Share2Icon className="size-4" strokeWidth={2} aria-hidden="true" />Share</button>
-    <span className={styles.homeShareMark} aria-hidden="true"><Share2Icon className="size-9" strokeWidth={1.6} /></span>
-    {sharing ? <ShareLearningProgressDialog open={sharing} onOpenChange={setSharing} track="sogp" dayNumber={dayNumber ?? undefined} /> : null}
-  </section>;
-}
-
-export function DashboardHomeView({ name, greeting, data }: { name?: string; greeting: string; data: DashboardHomeData }) {
-  const learningHubHref = data.learning.enrolled ? "/dashboard/sogp" : "/sogp";
-
+export function DashboardHomeView({ name, data }: { name?: string; data: DashboardHomeData }) {
   const sogp = data.sogp;
+  const heading = homeHeading(data.card, name);
 
   return <div className={`${styles.content} ${styles.homeContent}`}>
     <div className={styles.homeGreeting}>
-      <h1 className={styles.greeting} data-dashboard-greeting>{name ? `${greeting}, ${name}` : greeting}</h1>
-      {sogp ? <p className={styles.metadata}>{homeSubLine(sogp)}</p> : null}
+      {/* One welcoming line that says where to start (Pastor, 2 December 2026); no greeting or cohort line under it. */}
+      <h1 className={styles.greeting} data-dashboard-greeting>{heading.welcome}{heading.line ? <span className="block [text-wrap:balance]">{heading.line}</span> : null}</h1>
     </div>
     <div className={styles.homeMain}>
-      <LearningDestination card={data.card} fallback={data.learning} hubHref={learningHubHref} />
-      {sogp?.today ? <ShareCard dayNumber={sogp.shareDayNumber} /> : null}
+      <LearningDestination card={data.card} fallback={data.learning} />
       {sogp?.today ? <TodaySection today={sogp.today} month={sogp.month} /> : null}
-      {sogp?.progress ? <ProgressSection progress={sogp.progress} /> : null}
-      {/* The month's board (Pastor, 25 November 2026), for everyone signed in, not one row among the others. */}
-      {data.leaderboard?.top.length ? <div className={styles.homeSection}><LeaderboardPreview board={data.leaderboard} id="home-leaderboard" dense month={data.leaderboard.month} /></div> : null}
     </div>
     <div className={styles.homeSide}>
       {sogp?.invite ? <InvitePanel invite={sogp.invite} /> : null}
-      {data.welcomePack && !data.welcomePack.done ? <WelcomePackRow /> : null}
       {sogp ? <GrowTogether sogp={sogp} leaderboard={data.leaderboard} /> : null}
-      {data.reports ? <ReportsDestination day={data.day} rows={data.reports} /> : null}
+      {/* The month's board, for everyone signed in, last on the page (Pastor, 2 December 2026). */}
+      {data.leaderboard?.top.length ? <div className={styles.homeSection}><LeaderboardPreview board={data.leaderboard} id="home-leaderboard" dense month={data.leaderboard.month} /></div> : null}
     </div>
   </div>;
 }

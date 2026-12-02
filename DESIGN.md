@@ -26,6 +26,7 @@ Related: `CLAUDE.md` (how to work here), `docs/handover/2026-10-20-full-handover
   - "oversight structure", never "church structure", in learner copy;
   - no FCC branding inside the app: Pleros is not FCC's app.
 - **No backend words in copy:** never "at the source", "payload", "flag" or "sync".
+- **No ↗ arrows** (user, 2 December 2026): external and "open" links are plain words ("Pleros Live", "Listen on Spotify"), never a ↗ glyph or an up-right arrow icon.
 - **Errors:** say what to do ("Couldn't save that. Check your connection and try again.").
 - **Display headings and short intros have no full stop.**
 - **Copy that must never appear:**
@@ -94,7 +95,7 @@ Related: `CLAUDE.md` (how to work here), `docs/handover/2026-10-20-full-handover
 
 ### Surfaces, radii and spacing (`components/dashboard/v3/dashboard.module.css`)
 
-- **Canvas:** the warm `--color-community-canvas` #f8f6f2. Raised surfaces are white with a visible edge (`--dashboard-panel-edge` #e2e5ea).
+- **Canvas:** the warm `--color-community-canvas` #fbfaf7 (made whiter from #f8f6f2, Pastor, 2 December 2026). Raised surfaces are white with a visible edge (`--dashboard-panel-edge` #e2e5ea).
 - **Two radius tiers:**
   - 16px `--dashboard-card-radius` for illustrated and hero surfaces (learning card, group cards);
   - 10px `--dashboard-panel-radius` for data and list panels.
@@ -200,7 +201,9 @@ Most of these classes come from `components/community/discipleship/discipleship-
   - The app's paper grain (`grain-384.webp`, cut from the approved art) lies over the whole card, so field and object read as one surface.
   - Tag and title sit top-left, one short line bottom-left, as on the group cards. Prompts: `docs/handover/codex-prompts/5`, `6` and `7`.
 - **The SOGP page** (`/dashboard/sogp/school`, user, 22 October; simplified 27 November): plain panels of rows, no hero, strips or tiles. "School of God’s Purpose" with the path and month under it; Your certificate as a row per requirement with its state in a word (dot in the deep green when all in, amber only when something must be made up); Levels as rows (level name, then "Level 2 · 6 tracks", Done or "3 of 6"), or your plan as one row; After SOGP as one row; Your learning, the quiet list of links, at the foot. Preview: `/preview/dashboard-v3/sogp-page`.
-- **Share what you learnt today** (You Home, Pastor, 22 October) is its own card under the learning card, about half its height, in the share chip's warm sand (#f6ecd9 on #5a3d0c): never a second blue hero.
+- **Conversational headings on both Homes** (Pastor, 2 December 2026): headings talk to the person instead of labelling a dashboard. You Home opens on one two-line title: "Welcome, Daniel", then "Start with today’s teaching" on its own line ("Let’s get you started" before a path, "Here’s what’s next" once SOGP is finished), with no greeting or cohort line under it. The blue card has no "My learning" label: it opens on a compact level-and-pace pill at top left (11.5px, 2px by 9px padding); then "How’s your day in purpose going?" (the month, with today open as "Catch up on your pending tasks for the day": only what isn't done yet, on the panel's white under a divider (never a grey block), one row per task with hairlines between, a 36px tinted chip (Prayer Watch sand #f0dcb4, Bible blue) and a compact Report button that opens the same Prayer Watch or Bible sheet My reports uses, in place; or "All done for today"; the blue card is today's teaching, and the assessment lives with it) (Prayer Watch has no section of its own: it shows in today's pending list, Pastor, 2 December 2026), "Invite someone to Pleros", "Check in with your community", and the month's leaderboard last. The Welcome Pack row left Home (Pastor, 2 December 2026). Community Home has no counts strip or plain title: it opens on "Daniel, how is your day in God’s purpose going?" as the page title (21px, the person's first name first). Then today's reports (moved from You Home, Pastor, 2 December 2026: reports belong with church life), under the standard 32px section gap, headed by one short line that follows how far they've got: "Fill in today’s reports", "Finish the rest of today’s reports", "Your reports are in for today". Never a second sentence that repeats the title. Then "Your groups today" for anyone who leads (user, 2 December 2026): one row naming who has sent their report with up to three avatars ("Ada Bello, Tolu Ade and 2 others sent their reports" over "4 of 8 reported today"), "Check on the others" with at most three still to report (longest silent first, in amber, each with Remind), and "See all group reports" as the card's footer row, to Oversight's Reports: never the whole list. It is one raised card (the summary, then "Check on the others" as a small label inside it). Community Home's panels carry Home's `--shadow-sm`. The Messages, Check-ins and Needs you strip, "Who needs you today?" and the Oversight row all left Community Home the same day. Then "Who looks after you", "The groups you look after", "Other groups you’re part of" and "Who could you bring in?". Keep them short enough for one line at 375px, and keep the relationship in the words.
+- **Your progress** (the Teaching, Prayer Watch and Assessment counts) left Home too (Pastor, 2 December 2026): the card carries tracks done, Today carries the ticks, and the SOGP page keeps the certificate counts.
+- **Share what you learnt today** left Home (Pastor, 2 December 2026). Sharing a teaching stays in the player and the lesson sidebar.
 - **Text over art is always live text**, never baked in.
 - **Choosing a learning path** (user, 24 November; `path-chooser.tsx`, mockup `/preview/dashboard-v3/learning-path-onboarding`):
   - Three cards in the learning-card family: Doctrinal path (coral, gem), Podcast (sky, headphones), Personalised path (sand, cassettes). Each has a title, one line and one fact chip, and nothing more.
@@ -210,10 +213,10 @@ Most of these classes come from `components/community/discipleship/discipleship-
 - **The month calendar** (Pastor, 25 November 2026): calendars show the calendar month, the same for everyone, never a window counted from when someone started.
   - It grows out of Home's day strip: Monday-first weeks of 32px round days. A day you learnt fills in soft blue (#e4ebfd on #2331ae); today has the blue ring on a `--status-blue-bg` cell; later days are muted.
   - Two 5px dots sit under each past day: Prayer Watch, then Bible reading, blue when done and grey when not. One blue and grey only: nothing on a calendar needs attention, so never amber.
-  - Tapping a day opens what it held, or what's planned, in a quiet #f6f7f9 panel under the calendar that folds open and shut (`grid-template-rows`); never a sheet. Each line says its state in words.
+  - Tapping a day opens what it held, or what's planned, in a quiet #f6f7f9 panel under the calendar that folds open and shut (`grid-template-rows`); never a sheet. Each line says its state in words. A Prayer Watch or Bible reading that isn't recorded ends "· Report it", linking to My reports for that day while it can still be reported (the last eight days), and otherwise to the Prayer Watch page for that date (user, 2 December 2026).
   - Home folds it to this week with "See all of November"; the other weeks unfold in place.
   - Dates are the date: never "Day 10 of 28" or "Day 4 of 30". Plans count episodes ("Episode 19 of 30") and say how they fall across months ("6 in what's left of November and 24 in December").
-- **Home and Learning use the same words** (user, 28 November): the card label is level and pace ("Level 1 · 1 hr a day"), never "Traditional SOGP"; progress counts say what they count ("20 of 24 listened", "5 of 24 tracks done"). Under the greeting, Home shows the cohort and its week while it runs, then the month ("November 2026"), never a finished cohort's name. After the cohort ends, Learning says the plan carries on at your own pace when it still has days.
+- **Home and Learning use the same words** (user, 28 November): the card label is level and pace ("Level 1 · 1 hr a day"), never "Traditional SOGP"; progress counts say what they count ("20 of 24 listened", "5 of 24 tracks done"). After the cohort ends, Learning says the plan carries on at your own pace when it still has days.
 - **Learning card line and button:** the card's line stays within about 62% of the card so it clears the lit doorway; the button sizes to its label on one line. The button sits on the card's bottom edge, level with the art's base, so the card never shows an empty band; its arrow is 16px beside the 14px label (user, 27 November). Before a path is chosen, the card reads "Start your SOGP journey", "Pick a path you can keep up with" and "Choose your SOGP path".
 - **No second blue hero:** only the My learning card is blue. Other illustrated tiles take their own complementary palette.
 
@@ -239,7 +242,7 @@ Most of these classes come from `components/community/discipleship/discipleship-
 - Devotion: blue (#e4ebfd on #2331ae).
 - Ministry: sage (#dcefe3 on #1f6b45).
 - Meetings: rose (#f6d9de on #7a2e45).
-- Other reports: blue target icon.
+- Other reports: blue checklist icon (`ListChecksIcon`; the target read oddly, user, 2 December 2026).
 
 Never violet for Meetings, and never the status-pill amber for a section.
 
