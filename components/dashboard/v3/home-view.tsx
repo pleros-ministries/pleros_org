@@ -35,24 +35,12 @@ function learningDoor(card: HomeLearningCard | undefined, fallback: DashboardHom
     };
   }
 
-  if (card?.kind === "next") {
-    return {
-      href: card.finished ? "/dashboard/sogp/next" : "/dashboard/podcast",
-      meta: card.finished ? "Journey complete" : `Episode ${card.episodeNumber} of ${card.totalDays} · Podcast`,
-      title: card.finished ? "You’ve finished this journey" : card.episodeTitle ?? card.title,
-      summary: `${card.listened} of ${card.totalDays} listened`,
-      action: card.finished ? "Choose what’s next" : card.todayListened ? "Open today’s episode" : "Listen now",
-      value: card.listened,
-      total: card.totalDays,
-    };
-  }
-
   if (card?.kind === "finished") {
     return {
-      href: "/dashboard/sogp/next",
-      meta: "SOGP · Completed",
-      title: "You’ve finished SOGP",
-      summary: `${card.tracks} tracks${card.certificate ? " · certificate ready" : " complete"}`,
+      href: "/dashboard/sogp/path",
+      meta: card.plan ? "Plan complete" : "SOGP · Completed",
+      title: card.plan ? "You’ve finished your plan" : "You’ve finished every level",
+      summary: card.plan ? `${card.plan.listened} ${card.plan.unit}${card.plan.listened === 1 ? "" : "s"} listened` : `${card.tracks} tracks${card.certificate ? " · certificate ready" : " complete"}`,
       action: "Choose what’s next",
       value: 0,
       total: 0,
@@ -127,8 +115,8 @@ export function homeHeading(card: DashboardHomeData["card"], name?: string): { w
   if (card?.kind === "withdrawn") return { welcome, line: null };
   if (card?.kind === "traditional" && card.levelDone) return { welcome, line: "Choose your next level" };
   // As on Learning: once you've begun, continue (user, 2 December 2026).
-  const started = card?.kind === "traditional" ? card.completed > 0 : card?.kind === "podcast" ? card.episodes.some(episode => episode.listened || episode.positionSeconds > 0) : card?.kind === "next" ? card.listened > 0 : false;
-  const what = card?.kind === "podcast" || card?.kind === "next" ? "listening" : "teaching";
+  const started = card?.kind === "traditional" ? card.completed > 0 : card?.kind === "podcast" ? card.episodes.some(episode => episode.listened || episode.positionSeconds > 0) : false;
+  const what = card?.kind === "podcast" ? "listening" : "teaching";
   return { welcome, line: started ? `Continue with today’s ${what}` : `Start today’s ${what}` };
 }
 

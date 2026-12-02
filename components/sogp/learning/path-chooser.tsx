@@ -149,7 +149,7 @@ export function PathChooser({ data }: { data: LearningViewData }) {
   </>;
 
   const doctrinalBody = <>
-    <p className={styles.lede} data-tour="doctrinal-note">Choose from SOGP’s levels, the podcast and the Library next. One a day for a month, up to 30, and it counts toward your certificate.</p>
+    <p className={styles.lede} data-tour="doctrinal-note">Choose from the Doctrinal path’s levels, the podcast and the Library next. One a day for a month, up to 30, and it counts toward your certificate.</p>
     {plan && !planHoldsTeachings ? <p className={styles.lede}>Your podcast plan’s order is set aside. Your listens stay.</p> : null}
   </>;
 

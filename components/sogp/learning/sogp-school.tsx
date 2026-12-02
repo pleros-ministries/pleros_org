@@ -100,12 +100,6 @@ export function SogpSchool({ hub, facts, followUp }: { hub: LearningHubData; fac
       </ul></div>
     </> : null}
 
-    <div className={styles.sectionTitle}><h2>After SOGP</h2></div>
-    <div className={styles.panel}><Link href={hub.next.canChoose ? "/dashboard/sogp/next" : "/dashboard/library"} className={styles.row}>
-      <span className={styles.rowCopy}><span className={styles.rowTitle}>{hub.next.card ? hub.next.card.title : "Choose your next teachings"}</span><span className={styles.rowMeta}>{hub.next.card ? "Your next learning · change it any time" : hub.next.canChoose ? "Open now" : "Opens when you finish"}</span></span>
-      <ChevronRightIcon className={`${styles.chev} size-4`} strokeWidth={2} />
-    </Link></div>
-
     {/* Your learning: quiet, at the foot, where people look for settings. */}
     <div className={styles.sectionTitle}><h2>Your learning</h2></div>
     <div className={styles.panel}><ul className={styles.list}>

@@ -13,7 +13,6 @@ import { getActiveSogpJourney } from "@/lib/db/queries/sogp-journey";
 import { getHomeInvite } from "@/lib/db/queries/sogp-referrals";
 import { getMonthlyLeaderboard } from "@/lib/db/queries/monthly-leaderboard";
 import { previewMonthlyLeaderboard } from "@/lib/leaderboard/monthly";
-import { getNextLearning, getNextLearningCard } from "@/lib/db/queries/next-learning";
 import { cohortWeekLabel, homeSogpToday, type DashboardHomeData, type HomeSogp } from "./home";
 import { getMonthCalendarData } from "./month-data";
 
@@ -78,9 +77,9 @@ export async function getDashboardHomeData(viewer: NonNullable<Awaited<ReturnTyp
   }
   // The month starts now, alongside what follows, rather than after it (speed, 2 December 2026).
   const monthRead = journey && card?.kind !== "start" ? getMonthCalendarData(userId, { state, course }).catch(() => null) : Promise.resolve(null);
-  // Learning's own rules (user, 27 November): withdrawn says so; once SOGP is
-  // finished or the cohort has ended, the chosen next learning heads the card,
-  // and a finished doctrinal path celebrates instead of resuming its last track.
+  // Learning's own rules (user, 27 November): withdrawn says so; finishing every level or a
+  // plan says so and offers another path (user, 2 December 2026: SOGP is all three paths, so
+  // what's next is chosen on the path page, not a podcast-only page).
   if (course) {
     const chosen = Boolean(state?.revision || course.tracks.some(track => track.completed));
     const published = course.tracks.filter(track => track.lesson.status === "published" && track.dayNumber != null);
@@ -89,13 +88,13 @@ export async function getDashboardHomeData(viewer: NonNullable<Awaited<ReturnTyp
     const ended = course.learnerState === "completed" || (endsAt ? Date.now() > new Date(endsAt).getTime() : false);
     if (course.learnerState === "withdrawn") {
       if (chosen) card = { kind: "withdrawn", title: card?.kind === "traditional" ? card.title : card?.kind === "podcast" ? card.series : "Your SOGP journey" };
-    } else if (chosen && (doneAll || (podcast && !waiting) || ended)) {
-      // One after the other on purpose: the card read sets up the podcast journey, so it runs only once one was chosen.
-      const nextCard = await getNextLearning(userId).then(choice => choice ? getNextLearningCard(userId) : null).catch(() => null);
-      if (nextCard) card = { kind: "next", title: nextCard.title, episodeTitle: nextCard.episodeTitle, episodeNumber: nextCard.episodeNumber, totalDays: nextCard.totalDays, listened: nextCard.listened, finished: nextCard.finished, todayListened: nextCard.todayListened };
-      else if (doneAll) card = { kind: "finished", tracks: published.length, certificate: Boolean(course.certificate && !course.certificate.revokedAt) };
+    } else if (chosen && podcast && !waiting) {
+      card = { kind: "finished", tracks: published.length, certificate: Boolean(course.certificate && !course.certificate.revokedAt), plan: { listened: state.progress.listenedEpisodeGuids.filter(guid => planned!.has(guid)).length, unit: doctrinal ? "teaching" : "episode" } };
+    } else if (chosen && doneAll) {
+      card = { kind: "finished", tracks: published.length, certificate: Boolean(course.certificate && !course.certificate.revokedAt) };
+    } else if (chosen && ended && (card?.kind === "traditional" || card?.kind === "podcast")) {
       // Cohort over, SOGP not finished: as on Learning, the lessons stay open and the card says why.
-      else if (ended && (card?.kind === "traditional" || card?.kind === "podcast")) card = { ...card, ended: true };
+      card = { ...card, ended: true };
     }
   }
   // The shared month (Pastor, 25 November 2026); unreadable, Home shows Today without it.

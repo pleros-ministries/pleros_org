@@ -139,11 +139,10 @@ Pastor, 19 October; plan in `docs/plans/groups-as-oversight.md`. Groups replace 
 
   A new save on these screens must go through `LearningWritesProvider` or a plain `fetch`, never straight to a server action.
 
-### After SOGP: what's next
+### What's next (2 December 2026)
 
-- Someone who has finished SOGP (every published track, or their podcast plan), or whose cohort has ended, chooses their next learning at `/dashboard/sogp/next` (Pastor, 21 October). Withdrawn learners can't. The choice becomes the current learning at the top of Learning ; SOGP stays reachable from its page (`/dashboard/sogp/school`), and history and the certificate are untouched. Other learning, where SOGP used to move, was retired on 24 November.
-- Offer podcast journeys only: the Foundations podcast, a Library series, and your own podcast journey (episodes you pick, one a day in your order, up to 120; user, 21 October). Separate teachings, such as the PPC teaching SOGP leaves out, are not offered (user, 22 October). Advanced SOGP shows as coming soon with Notify me.
-- Choices reuse `podcast_journeys` (track `foundations`, `series:<id>` or `own`); the plan is laid on the shared month from today, and `started_on` is kept but no longer dates anything; `next_learning` (migration 0076) records that a podcast journey is the next learning (its `lesson` kind is unused), and `podcast_journey_episodes` holds your own journey.
+- SOGP is all three paths (Doctrinal, Podcast, Personalised), so there is no separate "After SOGP" stage. Finishing a level, every level, or a podcast or personalised plan says so on Home and Learning ("You’ve finished Level 2", "You’ve finished every level", "You’ve finished your plan") and "Choose what’s next" opens the path page (`/dashboard/sogp/path`), where the person starts another level, a podcast pace or a new personalised month. A cohort that ends mid-way says so and links there too.
+- The podcast-only page at `/dashboard/sogp/next` (Foundations, a Library series or your own episodes, from 21 October) was retired the same day (user), with its pickers and the `next_learning` reads. The table stays untouched; the three people who had chosen there keep their podcast journey on the Podcast page (`podcast_journeys`, unchanged).
 
 ### SOGP discipleship groups
 
@@ -232,7 +231,7 @@ This block is written and re-added by `next dev` — verify at `node_modules/nex
 
 ## The Personalised path draws on everything (2 December 2026)
 
-- The Personalised path picks from three places, as tabs in its builder: **SOGP** (every level's lessons, grouped by level), **Podcast** (episodes, grouped by series) and **Library** (teachings, grouped by series). One plan, one a day, up to 30, in the order the person puts them.
+- The Personalised path picks from three places, as tabs in its builder: **Doctrinal path** (every level's lessons, grouped by level), **Podcast** (episodes, grouped by series) and **Library** (teachings, grouped by series). One plan, one a day, up to 30, in the order the person puts them.
 - SOGP lessons sit in the plan under `lesson:<id>` keys (beside `teaching:<id>` and podcast guids), using the lesson's own audio. No migration: the plan tables already take any key. `getSogpLessonItems` in `lib/db/queries/learning-catalogue.ts` lists them, published and with audio only.
 - A Podcast plan holds only podcast episodes (`isPodcastGuid`); a Personalised plan may hold all three. A plan counts as Personalised when the path is `doctrinal` or it holds anything but episodes.
 - Choosing the Personalised path, or a Podcast pace with no plan yet, opens the builder at once; the path saves together with the plan. Nothing saves until the person starts the plan, so leaving the builder keeps the old path.

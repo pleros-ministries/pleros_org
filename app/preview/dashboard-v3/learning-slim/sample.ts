@@ -21,7 +21,7 @@ export const SAMPLE_HUB: LearningHubData = {
     { level: 4, title: "Practical walk and assignment", done: 0, total: 6, state: "later", opens: "Mon 2 Nov" },
   ],
   advancedInterest: false,
-  next: { canChoose: false, finished: false, card: null },
+  next: { canChoose: false, finished: false },
   month: {
     name: "November", daysLeft: 4,
     rows: [

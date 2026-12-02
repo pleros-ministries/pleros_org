@@ -39,11 +39,11 @@ function RowIcon({ tone, children }: { tone: "blue" | "sand"; children: ReactNod
 }
 
 /** Learning's title (user, 2 December 2026): where you are on your path, then start or continue today's. */
-export function learningHeading(hub: Pick<LearningHubData, "state" | "path" | "doneCount" | "card">, next: LearningHubData["next"]["card"], finished: boolean): { welcome: string; line: string | null } {
-  if (next) return { welcome: "You’re on your next learning", line: next.finished ? "Choose what’s next" : next.todayListened ? "Continue with today’s episode" : "Start today’s episode" };
+export function learningHeading(hub: Pick<LearningHubData, "state" | "path" | "doneCount" | "card">, finished: boolean): { welcome: string; line: string | null } {
   if (hub.state === "start" || !hub.path) return { welcome: "Welcome to Learning", line: "Choose a path to begin" };
   if (hub.state === "withdrawn") return { welcome: "Welcome back", line: null };
-  if (finished) return { welcome: "You’ve finished SOGP", line: "Here’s what’s next" };
+  if (finished) return { welcome: "You’ve finished every level", line: "Here’s what’s next" };
+  if (hub.card.eyebrow === "Plan complete") return { welcome: "You’ve finished your plan", line: "Here’s what’s next" };
   const listening = hub.path === "podcast_one" || hub.path === "podcast_two";
   if (hub.path === "traditional" && hub.card.total > 0 && hub.card.done >= hub.card.total) return { welcome: `You’ve finished Level ${hub.card.level || 1}`, line: "Choose your next level" };
   const where = hub.path === "traditional" ? `the Level ${hub.card.level || 1} Doctrinal path` : listening ? "the Podcast path" : "your Personalised path";
@@ -107,25 +107,9 @@ export function LearningHub({ hub, learning }: { hub: LearningHubData; learning:
   // Every published track done: the card celebrates instead of resuming.
   // Finished SOGP means every level (the certificate); finishing one level offers the next.
   const finished = hub.next.finished && !podcast;
-  // After SOGP (Pastor, 21 October): the chosen next learning becomes the current learning.
-  const next = hub.next.card;
-  const heading = learningHeading(hub, next, finished);
-  const nextArt = LEVEL_ART[1]!;
-  const nextStyle = { "--hub-art": `url("/assets/dashboard/learning-card/${nextArt.image}")`, "--hub-art-wide": `url("/assets/dashboard/learning-card/${nextArt.wide}")`, "--hub-field": nextArt.field, "--hub-ink": nextArt.ink, "--hub-accent": nextArt.accent } as CSSProperties;
+  const heading = learningHeading(hub, finished);
 
-  const resume = next
-    ? <section data-tour="learning-card" className={styles.card} aria-label="Resume learning" style={nextStyle}>
-      <div className={styles.cardTop}><span>{next.finished ? "Journey complete" : `Episode ${next.episodeNumber} of ${next.totalDays} · Podcast`}</span></div>
-      <div>
-        <h2 data-dashboard-learning-title>{next.finished ? "You’ve finished this journey" : next.episodeTitle ?? next.title}</h2>
-        <span className={styles.cardMeta}>{next.listened} of {next.totalDays} listened</span>
-        {(() => { const pct = next.totalDays ? Math.min(100, Math.round((next.listened / next.totalDays) * 100)) : 0; return <div className={styles.meterRow}><div className={styles.meter} aria-hidden="true"><i style={{ width: `${pct}%` }} /></div><span>{pct}%</span></div>; })()}
-      </div>
-      {next.finished
-        ? <Link href="/dashboard/sogp/next" className={styles.resume}>Choose what’s next <ArrowRightIcon className="size-4" strokeWidth={2} aria-hidden="true" /></Link>
-        : <Link href="/dashboard/podcast" className={styles.resume}>{next.todayListened ? "Open today’s episode" : "Listen now"} <ArrowRightIcon className="size-4" strokeWidth={2} aria-hidden="true" /></Link>}
-    </section>
-    : hub.state === "start"
+  const resume = hub.state === "start"
     ? <section data-tour="learning-card" className={styles.card} style={{ "--hub-art": `url("/assets/dashboard/learning-card/${art.image}")`, "--hub-art-wide": `url("/assets/dashboard/learning-card/${art.wide}")`, "--hub-field": art.field, "--hub-ink": art.ink, "--hub-accent": art.accent } as CSSProperties}>
       {/* The cohort is already under the page heading; the card says only what's next. */}
       <div className={styles.cardTop}><span>Not chosen yet</span></div>
@@ -134,9 +118,9 @@ export function LearningHub({ hub, learning }: { hub: LearningHubData; learning:
     </section>
     : finished ? <section data-tour="learning-card" className={styles.card} aria-label="SOGP finished" style={{ "--hub-art": `url("/assets/dashboard/learning-card/${LEVEL_ART[2]!.image}")`, "--hub-art-wide": `url("/assets/dashboard/learning-card/${LEVEL_ART[2]!.wide}")`, "--hub-field": LEVEL_ART[2]!.field, "--hub-ink": LEVEL_ART[2]!.ink } as CSSProperties}>
       <div className={styles.cardTop}><span>{hub.cohortTitle ?? "SOGP"} · Completed</span></div>
-      <div><h2 data-dashboard-learning-title>You’ve finished SOGP</h2><span className={styles.cardMeta}>{hub.doneCount} tracks{hub.certificate.available ? " · certificate ready" : " complete"}</span></div>
+      <div><h2 data-dashboard-learning-title>You’ve finished every level</h2><span className={styles.cardMeta}>{hub.doneCount} tracks{hub.certificate.available ? " · certificate ready" : " complete"}</span></div>
       {hub.next.canChoose
-        ? <Link href="/dashboard/sogp/next" className={styles.resume}>Choose what’s next <ArrowRightIcon className="size-4" strokeWidth={2} aria-hidden="true" /></Link>
+        ? <Link href="/dashboard/sogp/path" className={styles.resume}>Choose what’s next <ArrowRightIcon className="size-4" strokeWidth={2} aria-hidden="true" /></Link>
         : <Link href={hub.certificate.available ? "/dashboard/sogp/certificate" : "/dashboard/sogp/readiness"} className={styles.resume}>{hub.certificate.available ? "View your certificate" : "Check your certificate"} <ArrowRightIcon className="size-4" strokeWidth={2} aria-hidden="true" /></Link>}
     </section>
     : <section data-tour="learning-card" className={styles.card} aria-label="Resume learning" style={{ "--hub-art": `url("/assets/dashboard/learning-card/${art.image}")`, "--hub-art-wide": `url("/assets/dashboard/learning-card/${art.wide}")`, "--hub-field": art.field, "--hub-ink": art.ink, "--hub-accent": art.accent } as CSSProperties}>
@@ -163,15 +147,15 @@ export function LearningHub({ hub, learning }: { hub: LearningHubData; learning:
 
       {/* The month frames the page (Pastor, 27 November); the cohort line only before a path. */}
       {/* A conversational title (user, 2 December 2026): a welcome to the path, then what to do now. */}
-      <div className={styles.titleBlock}><h1><span className={styles.titleLead}>{heading.welcome}</span>{heading.line ? <span className="block [text-wrap:balance]">{heading.line}</span> : null}</h1>{next ? <p className={groupStyles.sub}>Your next learning, after SOGP</p> : hub.month ? <p className={groupStyles.sub}>{hub.month.name} · {hub.month.daysLeft === 1 ? "last day" : `${hub.month.daysLeft} days left`}</p> : hub.cohortTitle ? <p className={groupStyles.sub}>{[hub.cohortTitle, hub.weekLabel].filter(Boolean).join(" · ")}</p> : null}</div>
+      <div className={styles.titleBlock}><h1><span className={styles.titleLead}>{heading.welcome}</span>{heading.line ? <span className="block [text-wrap:balance]">{heading.line}</span> : null}</h1>{hub.month ? <p className={groupStyles.sub}>{hub.month.name} · {hub.month.daysLeft === 1 ? "last day" : `${hub.month.daysLeft} days left`}</p> : hub.cohortTitle ? <p className={groupStyles.sub}>{[hub.cohortTitle, hub.weekLabel].filter(Boolean).join(" · ")}</p> : null}</div>
 
       {resume}
 
       {hub.state === "preparing" ? <p className={styles.notice}>Your cohort hasn’t started yet. Pre-SOGP is open now, and your first teachings unlock on the start date.</p> : null}
-      {next ? null : hub.next.canChoose ? <p className={styles.notice}>{finished ? "Choose your next teachings so you always have something to learn and share. It becomes your current learning here." : <>{hub.month?.rows.length ? "Your cohort has ended. Your plan carries on below at your own pace." : "Your cohort has ended. Your history and any remaining lessons stay open."} <Link href="/dashboard/sogp/next" className={groupStyles.quiet}>Choose what’s next</Link></>}</p>
+      {hub.next.canChoose ? <p className={styles.notice}>{hub.next.finished ? "Choose another path or level so you always have something to learn and share." : <>{hub.month?.rows.length ? "Your cohort has ended. Your plan carries on below at your own pace." : "Your cohort has ended. Your history and any remaining lessons stay open."} <Link href="/dashboard/sogp/path" className={groupStyles.quiet}>Choose what’s next</Link></>}</p>
         : hub.state === "completed" ? <p className={styles.notice}>Your cohort has ended. Your history and any remaining lessons stay open here.</p> : null}
 
-      {hub.catchUp && hub.state === "active" && !next ? <div className={styles.catch}>
+      {hub.catchUp && hub.state === "active" ? <div className={styles.catch}>
         <span className={styles.catchIcon} aria-hidden="true"><RefreshCcwIcon className="size-4" strokeWidth={2.2} /></span>
         <span className={styles.rowCopy}>
           <span className={styles.rowTitle} style={{ fontWeight: 500 }}>{hub.catchUp.count} {hub.catchUp.count === 1 ? "lesson" : "lessons"} from earlier</span>
@@ -181,7 +165,7 @@ export function LearningHub({ hub, learning }: { hub: LearningHubData; learning:
       </div> : null}
 
 
-      {hub.month && !next ? <MonthAndPath hub={hub} /> : null}
+      {hub.month ? <MonthAndPath hub={hub} /> : null}
     </div>
   </div>;
 }

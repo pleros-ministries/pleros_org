@@ -10,7 +10,6 @@ import { getSogpDashboardData } from "@/lib/db/queries/sogp";
 import { getHomeDiscipleshipSummary } from "@/lib/db/queries/sogp-discipleship";
 import { getActiveSogpJourney } from "@/lib/db/queries/sogp-journey";
 import { getLearningCatalogue } from "@/lib/db/queries/learning-catalogue";
-import { getNextLearning, getNextLearningCard, type NextLearningCard } from "@/lib/db/queries/next-learning";
 import type { SogpLearningState } from "@/lib/db/queries/sogp-learning";
 import { lagosToday } from "@/lib/sogp/daily-date";
 import { SOGP_LEVELS } from "@/lib/sogp/curriculum";
@@ -43,10 +42,10 @@ export type LearningHubData = {
   /** The learner asked to hear when Advanced SOGP opens (migration 0065). */
   advancedInterest: boolean;
   /**
-   * After SOGP (Pastor, 21 October): `canChoose` once SOGP is finished or the
-   * cohort has ended; `card` is the chosen next learning, which then heads Learning.
+   * What's next (user, 2 December 2026): `finished` once every level or a plan is done;
+   * the next learning is another path, chosen on the path page.
    */
-  next: { canChoose: boolean; finished: boolean; card: NextLearningCard | null };
+  next: { canChoose: boolean; finished: boolean };
   /**
    * The rest of this month on Learning (user, 27 November): the next few days
    * in words, no counts strip. Null before a path or while a plan is unbuilt.
@@ -99,21 +98,19 @@ export async function getLearningHubData(userId: string, state: SogpLearningStat
   const welcomePackRead = getReminderPreferences(userId).then(prefs => prefs.remindersSavedAt !== null).catch(() => false);
   const catalogueRead = isPlanPath(state?.path) && state?.plan ? getLearningCatalogue().catch(() => []) : Promise.resolve([]);
   // Certification facts are left to the readiness page: they repeat every read below.
-  const [course, journey, group, advancedInterest, nextChoice] = await Promise.all([
+  const [course, journey, group, advancedInterest] = await Promise.all([
     getSogpDashboardData(userId),
     getActiveSogpJourney(userId).catch(() => null),
     getHomeDiscipleshipSummary(userId).catch(() => ({ kind: "none" as const })),
     hasAdvancedSogpInterest(userId).catch(() => false),
-    getNextLearning(userId).catch(() => null),
   ]);
   if (!course) return null;
   // The month needs only the course and path, so it starts now, alongside the rest.
   const earlyPath = state?.revision ? state.path : course.tracks.some(track => track.completed) ? "traditional" : null;
   const monthRead = earlyPath && !(isPlanPath(earlyPath) && !state?.plan) ? getMonthCalendarData(userId, { state, course }).catch(() => null) : Promise.resolve(null);
-  const [welcomePackDone, preSogp, nextCard] = await Promise.all([
+  const [welcomePackDone, preSogp] = await Promise.all([
     welcomePackRead,
     preSogpCounts(userId, course.cohort.id).catch(() => ({ done: 0, total: 0 })),
-    nextChoice ? getNextLearningCard(userId).catch(() => null) : null,
   ]);
 
   const podcast = Boolean(isPlanPath(state?.path) && state?.plan);
@@ -157,7 +154,7 @@ export async function getLearningHubData(userId: string, state: SogpLearningStat
     const planned = new Set([...state!.plan!.episodeGuids, ...state!.plan!.historyEpisodeGuids]).size;
     card = waiting
       ? { eyebrow: `${doctrinal ? "Teaching" : "Episode"} ${Math.min(planned, listened + 1)} of ${planned}`, title: doctrinal ? first : first.replace(/\s*\(Part\s+\d+\)\s*$/i, ""), progress: doctrinal ? `${catalogue.get(waiting.episodeGuids[0]!)?.series ?? "From the Library"} · ${listened} of ${planned} teachings` : `${waiting.listened} of ${waiting.total} ${waiting.total === 1 ? "episode" : "episodes"} today · ${listened} of ${planned} in your plan`, done: listened, total: planned, href: `/dashboard/sogp/listen?day=${waiting.dayNumber}`, action: "Listen now", level: 1 }
-      : { eyebrow: "Plan complete", title: "Choose what’s next", progress: `${plural(listened, unit)} listened`, done: listened, total: planned, href: "/dashboard/sogp/plan", action: "Edit your plan", level: 1 };
+      : { eyebrow: "Plan complete", title: "Choose what’s next", progress: `${plural(listened, unit)} listened`, done: listened, total: planned, href: "/dashboard/sogp/path", action: "Choose what’s next", level: 1 };
   } else if (levelTracks.length && levelDone >= levelTracks.length) {
     // The level is done: choose the next level, or what's next.
     card = { eyebrow: `Level ${chosenLevel} · done`, title: `You’ve finished Level ${chosenLevel}`, progress: `${levelTracks.length} of ${levelTracks.length} tracks done`, done: levelTracks.length, total: levelTracks.length, href: "/dashboard/sogp/path", action: "Choose your next level", level: chosenLevel };
@@ -217,7 +214,7 @@ export async function getLearningHubData(userId: string, state: SogpLearningStat
     doneCount,
     levels,
     advancedInterest,
-    next: { canChoose: canChooseNext, finished: finishedSogp, card: canChooseNext ? nextCard : null },
+    next: { canChoose: canChooseNext, finished: finishedSogp },
     month,
     journey: {
       welcomePackDone,

@@ -26,8 +26,8 @@ export type HomeLearningCard =
   | { kind: "traditional"; title: string; href: string; completed: number; total: number; level?: number; ended?: boolean; levelDone?: boolean }
   | { kind: "podcast"; pace: 1 | 2; href: string; doctrinal?: boolean; series: string; episodes: { part: string; duration: string; durationSeconds: number; positionSeconds: number; listened: boolean }[]; dayNumber: number; ended?: boolean }
   // The same states as Learning's card (user, 27 November).
-  | { kind: "finished"; tracks: number; certificate: boolean }
-  | { kind: "next"; title: string; episodeTitle: string | null; episodeNumber: number; totalDays: number; listened: number; finished: boolean; todayListened: boolean }
+  // Finished every level, or a podcast or personalised plan: what's next is another path (user, 2 December 2026).
+  | { kind: "finished"; tracks: number; certificate: boolean; plan?: { listened: number; unit: "episode" | "teaching" } }
   | { kind: "withdrawn"; title: string };
 
 export type HomeToday = {

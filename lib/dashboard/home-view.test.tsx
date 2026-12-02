@@ -152,16 +152,16 @@ test("Home's learning card follows Learning once SOGP is finished, after it, and
   const render = (card: DashboardHomeData["card"]) => renderToStaticMarkup(<DashboardHomeView data={{ ...data, card }} />);
 
   const finished = render({ kind: "finished", tracks: 60, certificate: true });
-  expect(finished).toContain("You’ve finished SOGP");
+  expect(finished).toContain("You’ve finished every level");
   expect(finished).toContain("60 tracks · certificate ready");
-  expect(finished).toContain('href="/dashboard/sogp/next"');
+  expect(finished).toContain('href="/dashboard/sogp/path"');
   expect(finished).not.toContain("Resume learning");
 
-  const next = render({ kind: "next", title: "The Reality of God’s Purpose", episodeTitle: "Knowing God", episodeNumber: 3, totalDays: 30, listened: 2, finished: false, todayListened: false });
-  expect(next).toContain("Episode 3 of 30 · Podcast");
-  expect(next).toContain("Knowing God");
-  expect(next).toContain("Listen now");
-  expect(next).toContain('href="/dashboard/podcast"');
+  // A finished plan offers another path too (user, 2 December 2026).
+  const plan = render({ kind: "finished", tracks: 60, certificate: false, plan: { listened: 30, unit: "episode" } });
+  expect(plan).toContain("You’ve finished your plan");
+  expect(plan).toContain("30 episodes listened");
+  expect(plan).toContain('href="/dashboard/sogp/path"');
 
   const ended = render({ kind: "traditional", title: "Knowing God", href: "/dashboard/sogp/course/day/12", completed: 11, total: 60, ended: true });
   expect(ended).toContain("11 of 60 tracks done · cohort ended");

@@ -212,13 +212,13 @@ export function PodcastBuilder({ data, path }: { data: LearningViewData; path: "
  * them in order. Counts toward the certificate like a podcast plan.
  */
 export function JourneyBuilder({ data }: { data: LearningViewData }) {
-  // Three places to choose from (user, 2 December 2026): SOGP's levels, the podcast and the Library.
+  // Three places to choose from (user, 2 December 2026): the Doctrinal path's levels, the podcast and the Library.
   const sources = useMemo(() => {
     const sogp = data.episodes.filter(episode => isLessonKey(episode.guid));
     const podcast = data.episodes.filter(episode => isPodcastGuid(episode.guid));
     const library = data.episodes.filter(episode => isTeachingKey(episode.guid));
     return [
-      { key: "sogp", label: "SOGP", groups: libraryGroups(sogp), search: "Search SOGP" },
+      { key: "sogp", label: "Doctrinal path", groups: libraryGroups(sogp), search: "Search the Doctrinal path" },
       { key: "podcast", label: "Podcast", groups: podcastGroups(podcast), search: "Search series or episodes" },
       { key: "library", label: "Library", groups: libraryGroups(library), search: "Search the Library" },
     ].filter(source => source.groups.length);
@@ -232,7 +232,7 @@ export function JourneyBuilder({ data }: { data: LearningViewData }) {
   const eyebrow = "Personalised path · one a day";
   if (review) return <Review order={review} setOrder={update => setReview(list => update(list ?? []))} items={items} perDay={1} eyebrow={eyebrow} unit="teaching" saving={saving} error={error} onBack={() => setReview(null)} onStart={() => save(review)} />;
   return <section className={learn.page} style={{ paddingBottom: 0 }}>
-    <header className={learn.header}><p className={learn.eyebrow}>{eyebrow}</p><h1>Choose your teachings</h1><p className={styles.lede}>From SOGP, the podcast and the Library. Add a whole series or single teachings</p></header>
+    <header className={learn.header}><p className={learn.eyebrow}>{eyebrow}</p><h1>Choose your teachings</h1><p className={styles.lede}>From the Doctrinal path, the podcast and the Library. Add a whole series or single teachings</p></header>
     {!source ? <p className={learn.muted}>Teachings are unavailable right now. Come back to choose yours.</p> : <>
       <div className={styles.segmented} style={{ gridTemplateColumns: `repeat(${sources.length}, 1fr)` }} role="tablist" aria-label="Choose from">
         {sources.map(entry => {
