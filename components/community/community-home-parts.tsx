@@ -14,53 +14,48 @@ import { GroupCard, leadColourways } from "./community-home-cards";
 import styles from "./community-home-v3.module.css";
 import discipleStyles from "./discipleship/discipleship-group.module.css";
 import { Initials } from "./discipleship/shared";
-
-type IconName = Parameters<typeof DashboardIcon>[0]["name"];
-
-function CountCard({ href, onClick, open, count, label, description, icon, tone, capped }: { href?: string | null; onClick?: () => void; open?: boolean; count: number; label: string; description: string; icon: IconName; tone: "blue" | "amber" | "green"; capped?: boolean }) {
-  // One column of the divided strip: a quiet icon + label, the number beneath.
-  const body = <>
-    <span className={styles.countHead}><DashboardIcon name={icon} size={16} strokeWidth={1.9} /><span>{label}</span></span>
-    <b>{count}{capped ? "+" : ""}</b>
-  </>;
-  const aria = `${count}${capped ? " or more" : ""} ${description}`;
-  if (count > 0 && onClick) return <button type="button" className={`${styles.count} text-left`} data-tone={tone} data-active aria-expanded={open} aria-label={aria} onClick={onClick}>{body}</button>;
-  return href && count > 0
-    ? <Link href={href} prefetch={false} className={styles.count} data-tone={tone} data-active aria-label={aria}>{body}</Link>
-    : <div className={styles.count} data-tone={tone} aria-label={aria}>{body}</div>;
-}
+import { Remind } from "@/components/dashboard/church/remind-button";
+import { sentLine, type GroupsToday } from "@/lib/community/groups-today";
 
 /**
- * The counts at the top of Community Home (Pastor, 22 October): Messages,
- * Check-ins and Needs you. Needs you is a count that drops down to the
- * people who need you, never a list filling the page.
+ * Your groups today (user, 2 December 2026): who in your groups has sent
+ * today's report, then a few of the others to check on, with every group
+ * report a tap away under them, never the whole list.
  */
-export function CommunityCounts({ data, updatesHref }: { data: CommunityHomeData; updatesHref: string | null }) {
-  const [open, setOpen] = useState(false);
-  const firstResponse = data.responses[0];
-  const shown = data.needsYou.slice(0, 5);
-  return <>
-    <div className={styles.counts} aria-label="Waiting for you">
-      <CountCard href="/dashboard/community/messages" count={data.unreadConversations} label="Messages" description={data.unreadConversations === 1 ? "unread message" : "unread messages"} icon="chat" tone="blue" />
-      <CountCard href={firstResponse ? (data.responses.length > 1 ? "/dashboard/community/discipleship" : firstResponse.href) : null} count={data.responses.length} capped={data.responses.length >= 3} label="Check-ins" description={data.responses.length === 1 ? "check-in to answer" : "check-ins to answer"} icon="clipboardcheck" tone="amber" />
-      <CountCard onClick={() => setOpen(value => !value)} open={open} count={data.needsYou.length} label="Needs you" description={data.needsYou.length === 1 ? "person who needs you" : "people who need you"} icon="people" tone="amber" />
+export function GroupsTodaySection({ summary, day, remind }: { summary: GroupsToday; day: string; remind: boolean }) {
+  const ago = (days: number) => days > 1 ? `Not reported for ${days} days` : "Not reported yet";
+  return <section className={styles.block} aria-labelledby="community-groups-today">
+    <div className={styles.blockHeading}><h2 id="community-groups-today">Your groups today</h2></div>
+    {/* One card (user, 2 December 2026): who sent theirs, a few to check on, then every report. */}
+    <div className={`${discipleStyles.panel} ${styles.raised}`}>
+      <div className={discipleStyles.row}>
+        {summary.sent.length ? <span className="flex shrink-0 -space-x-2">{summary.sent.map(name => <Initials key={name} name={name} />)}</span> : null}
+        <span className={discipleStyles.rowCopy}>
+          <span className={discipleStyles.rowTitle} style={{ whiteSpace: "normal" }}>{sentLine(summary)}</span>
+          <span className={discipleStyles.rowMeta}>{summary.sentCount} of {summary.total} reported today</span>
+        </span>
+      </div>
+      {summary.others.length ? <>
+        <p className={styles.cardLabel}>Check on the others</p>
+        <ul className={discipleStyles.list}>
+          {summary.others.map(person => <li key={person.userId}>
+            <div className={discipleStyles.row}>
+              <Initials name={person.name} />
+              <span className={discipleStyles.rowCopy}>
+                <span className={discipleStyles.rowTitle}>{person.name}</span>
+                <span className={discipleStyles.rowMeta}><span style={{ color: "#a15c12" }}>{ago(person.silentDays)}</span>{person.groupName ? ` · ${person.groupName}` : ""}</span>
+              </span>
+              {remind ? <Remind userId={person.userId} day={day} /> : null}
+            </div>
+          </li>)}
+        </ul>
+      </> : null}
+      <Link href="/dashboard/community/oversight/reports" className={styles.cardFooter}>
+        <span>See all group reports{summary.othersCount > summary.others.length ? ` · ${summary.othersCount} still to report` : ""}</span>
+        <DashboardIcon name="right" size={16} />
+      </Link>
     </div>
-    {open && shown.length ? <div className={`${discipleStyles.panel} mt-2.5`}>
-      <ul className={discipleStyles.list}>
-        {shown.map(item => <li key={item.key}>
-          <Link href={item.href} prefetch={false} className={discipleStyles.row}>
-            <Initials name={item.name} status={item.tone === "off" ? "unresponsive" : item.tone === "risk" ? "at_risk" : undefined} />
-            <span className={discipleStyles.rowCopy}>
-              <span className={discipleStyles.rowTitle}>{item.firstName}</span>
-              <span className={discipleStyles.rowMeta}>{item.detail}{data.showGroupNames && item.groupName ? ` · ${item.groupName}` : ""}</span>
-            </span>
-            <span className={discipleStyles.btn} data-primary={item.tone === "off" ? "" : undefined}>{item.action}</span>
-          </Link>
-        </li>)}
-      </ul>
-      {data.needsYou.length > shown.length && updatesHref ? <Link href={updatesHref} className={`${discipleStyles.quiet} block px-4 pt-1 pb-3`}>See all in Updates</Link> : null}
-    </div> : null}
-  </>;
+  </section>;
 }
 
 /**

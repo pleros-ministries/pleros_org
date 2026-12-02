@@ -8,11 +8,6 @@ export const metadata = { title: "You home visual preview", robots: { index: fal
 // Reads searchParams on every request (Cache Components).
 export const instant = false;
 
-const reports: DashboardHomeData["reports"] = [
-  { category: "devotional", title: "Devotional", description: "3 activities logged", status: "Not confirmed", tone: "amber" },
-  { category: "ministry", title: "Ministry", description: "No report submitted", status: "Not reported", tone: "neutral" },
-  { category: "meetings", title: "Meetings", description: "1 meeting recorded", status: "Reported", tone: "green" },
-];
 const cards: Record<string, DashboardHomeData["card"]> = {
   start: { kind: "start", href: "/dashboard/sogp/path" },
   traditional: { kind: "traditional", title: "Track 03", href: "#", completed: 2, total: 28, level: 1 },
@@ -40,10 +35,8 @@ const sogp: DashboardHomeData["sogp"] = {
     const learnt = day >= 12 && day < 21 && day !== 15;
     return [dateKey, { dateKey, learning: day >= 12 ? { title: `Sample teaching ${day - 11}`, meta: `Level ${Math.ceil((day - 11) / 6)} · track ${day - 11}`, href: "#", done: learnt } : null, prayer: day < 21 && day % 3 ? 1 : day === 21 ? 1 : 0, bible: day < 21 && day % 2 === 0 }];
   })) },
-  progress: { teaching: { done: 9, total: 24, unit: "days" }, prayer: { percent: 64, required: 80 }, assessment: { done: 8, total: 9 } },
   invite: { code: "a1b2c3d4", url: "https://pleros.org/sogp?ref=a1b2c3d4", joined: 3 },
   group: { kind: "member", groupName: "SOGP Discipleship Group", leaderFirstName: "Ada" },
-  shareDayNumber: null,
 };
 
 /** This month's board for everyone (sample first names only). */
@@ -55,7 +48,7 @@ const leaderboard: DashboardHomeData["leaderboard"] = { month: "October", total:
 /** Labelled sample data only. */
 export default async function HomePreview({ searchParams }: { searchParams: Promise<{ card?: string }> }) {
   const { card = "start" } = await searchParams;
-  const data: DashboardHomeData = { day: "2026-10-16", reports, card: cards[card] ?? cards.start, sogp: card === "start" ? null : sogp, leaderboard,
+  const data: DashboardHomeData = { day: "2026-10-16", card: cards[card] ?? cards.start, sogp: card === "start" ? null : sogp, leaderboard,
     learning: { title: "", href: "#", action: "", completed: 0, total: 0, enrolled: card !== "start" } };
-  return <div className={`${dashboardFont.className} ${dashboardHeadingFont.variable} ${styles.root}`} data-dashboard-v3><p className="px-4 py-2 text-xs text-(--color-text-muted)">Visual preview · sample data · nothing saved</p><DashboardHomeView name="Tolu" greeting="Good morning" data={data} /></div>;
+  return <div className={`${dashboardFont.className} ${dashboardHeadingFont.variable} ${styles.root}`} data-dashboard-v3><p className="px-4 py-2 text-xs text-(--color-text-muted)">Visual preview · sample data · nothing saved</p><DashboardHomeView name="Tolu" data={data} /></div>;
 }

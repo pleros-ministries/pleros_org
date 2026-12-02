@@ -2,7 +2,6 @@
 
 import { useRef, useState, useTransition } from "react";
 import {
-  ArrowUpRightIcon,
   CheckIcon,
   LockKeyholeIcon,
   PauseIcon,
@@ -253,7 +252,6 @@ export function PodcastDailyTasks({
                       className={styles.link}
                     >
                       Listen on Spotify
-                      <ArrowUpRightIcon className="size-3.5" strokeWidth={2} />
                     </a>
                   ) : null}
                 </div>

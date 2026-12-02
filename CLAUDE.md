@@ -59,7 +59,8 @@ This file is loaded by every Claude session in this repo. Keep it short: the det
   - "members", not "disciples";
   - "Leads your group", not "discipler";
   - no FCC branding inside the app;
-  - "oversight structure", never "church structure".
+  - "oversight structure", never "church structure";
+  - people's full names in lists and rows, never a first name alone (user, 2 December).
 - **Privacy:**
   - never tell members their leader can read their quiz answers or written work;
   - push and notification text carries names and counts only.

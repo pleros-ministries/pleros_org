@@ -57,7 +57,7 @@ export function tourSteps(path: TourPath | null, mode: TourMode | null, names: T
     { id: "card", route: "learning", kind: "spot", target: "learning-card", advance: "next", title: path === "sogp" ? "Today’s teaching is here" : path === "podcast" ? "Your first episode is ready" : "Your first teaching is ready", body: path === "sogp" ? "Each day, open the next track from this card. Missed a day? It waits for you." : "Each day, listen from this card. Missed a day? It waits for you." },
     { id: "your-path", route: "learning", kind: "spot", target: "your-path", advance: "next", title: "The rest of the month", body: "What’s next, day by day, to the month’s end. Your path and certificate are just below." },
     ...(leader ? [{ id: "leader", route: "learning" as const, kind: "spot" as const, target: "leader-banner", advance: "next" as const, optional: true, title: `${leader} looks after you`, body: `Keep ${leader} as your leader, or ask for someone else. Either way, nothing else changes.` }] : []),
-    { id: "home-day", route: "home", kind: "spot", target: "home-today", advance: "next", optional: true, title: "Your day, on Home", body: path === "sogp" ? "Teaching, Prayer Watch and your assessment, ticked off as you go." : "Your listening and Prayer Watch, ticked off as you go." },
+    { id: "home-day", route: "home", kind: "spot", target: "home-today", advance: "next", optional: true, title: "Your day, on Home", body: "Your month, day by day. Today shows what’s still to do; tap any date to see its tasks." },
     { id: "done", route: "home", kind: "sheet", advance: "next", title: "You’re all set", body: path === "sogp" ? "Start today’s teaching whenever you’re ready. You can replay this tour from Profile." : path === "podcast" ? "Your first episode is waiting. You can replay this tour from Profile." : "Your first teaching is waiting. Add more from the Library any time. You can replay this tour from Profile." },
   ];
   const picker = (noun: string, unit: string): TourStep[] => [
@@ -70,10 +70,10 @@ export function tourSteps(path: TourPath | null, mode: TourMode | null, names: T
   ];
   const branch: Record<TourPath, TourStep[]> = {
     sogp: [
-      { id: "level", route: "choose", kind: "spot", target: "start-level", advance: "next", title: "Where you start", body: "New here? Start at level 1. Each level opens once you’ve finished the one before." },
+      { id: "level", route: "choose", kind: "spot", target: "start-level", advance: "next", title: "Where you start", body: "Each level is its own path. New here? Level 1 is the place to begin." },
       { id: "tracks", route: "choose", kind: "spot", target: "level-tracks", advance: "next", title: "Your first week", body: "Six tracks, one a day. Each has a short quiz and a written response, then a group review." },
       { id: "finish", route: "choose", kind: "spot", target: "level-finish", advance: "next", optional: true, title: "Where it leads", body: "See when you’d finish if you keep a track a day." },
-      { id: "go", route: "choose", kind: "spot", target: "path-continue", advance: "tap-nav", title: "Ready when you are", body: "Your path saves now. You can change it later.", tap: "Tap Start level 1" },
+      { id: "go", route: "choose", kind: "spot", target: "path-continue", advance: "tap-nav", title: "Ready when you are", body: "Your path saves now. You can change it later.", tap: "Tap Start Level 1" },
     ],
     podcast: [
       { id: "pace", route: "choose", kind: "spot", target: "pace", advance: "tap", title: "Choose your pace", body: "15 minutes is one episode a day. 30 minutes is two.", tap: "Tap a pace" },

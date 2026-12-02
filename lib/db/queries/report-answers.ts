@@ -147,3 +147,32 @@ export async function saveOwnMeeting(userId: string, dateKey: string, raw: unkno
     return { activityId: activity.id };
   });
 }
+
+/**
+ * Changes a meeting reported through the pop-up (user, 2 December 2026). Its
+ * kind and day stay as they were (remove it and add it again to change those).
+ */
+export async function updateOwnMeeting(userId: string, dateKey: string, activityId: number, raw: unknown) {
+  requireWritable(dateKey);
+  const parsed = parseMeetingInput(raw);
+  if (!parsed.ok) throw new CommunityError(parsed.error);
+  const meeting = parsed.value;
+  const role = meeting.role;
+  if (meeting.kind === "outreach" || !role) throw new CommunityError("An outreach meeting comes from your ministry. Change that instead.");
+  return transactionDb.transaction(async (tx) => {
+    await lockDailyReporting(tx, userId, dateKey);
+    const [activity] = await tx.select({ id: s.ministryActivities.id, kind: s.ministryActivities.kind }).from(s.ministryActivities)
+      .where(and(eq(s.ministryActivities.id, activityId), eq(s.ministryActivities.userId, userId), eq(s.ministryActivities.activityDate, dateKey)));
+    if (!activity) throw new CommunityError("That meeting couldn’t be found. Refresh and try again.");
+    if (activity.kind !== MEETING_ACTIVITY_KIND[meeting.kind]) throw new CommunityError("A meeting’s kind can’t change. Remove it and add it again.");
+    const led = role === "led";
+    await tx.update(s.ministryActivities).set({
+      title: led ? meeting.emphasis : null, location: led ? meeting.venue : null,
+      attendance: led ? (meeting.workers ?? 0) + (meeting.members ?? 0) : 0, note: meeting.note,
+    }).where(eq(s.ministryActivities.id, activity.id));
+    const detail = { role, startsAt: meeting.startsAt, endsAt: meeting.endsAt, workers: meeting.workers, members: meeting.members, peopleBrought: meeting.brought };
+    await tx.insert(s.meetingReportDetails).values({ activityId: activity.id, ...detail })
+      .onConflictDoUpdate({ target: s.meetingReportDetails.activityId, set: detail });
+    return { activityId: activity.id };
+  });
+}

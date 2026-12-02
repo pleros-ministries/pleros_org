@@ -1,6 +1,7 @@
 import { redirect } from "next/navigation";
 
 import { CommunityHomeV3 } from "@/components/community/community-home-v3";
+import { GroupsTodaySection } from "@/components/community/community-home-parts";
 import { getAppSession } from "@/lib/app-session";
 import {
   canAccessCommunity,
@@ -10,6 +11,12 @@ import { getCommunityHome } from "@/lib/db/queries/community-home";
 import { listPrivateMinistryContacts } from "@/lib/db/queries/private-ministry-contacts";
 import { reportingV3SchemaReady } from "@/lib/db/queries/reporting-v3-gate";
 import { listOwnEnrollees } from "@/lib/db/queries/sogp-follow-up-routes";
+import { getTodayReports } from "@/lib/dashboard/today-reports";
+import { firstNameOf } from "@/lib/community/visibility";
+import { summariseGroupsToday } from "@/lib/community/groups-today";
+import { reportRemindersEnabled } from "@/lib/db/queries/daily-report-preferences";
+import { getGroupsToday } from "@/lib/db/queries/groups-today";
+import { lagosToday } from "@/lib/sogp/daily-date";
 
 // Reads the session on every request (Cache Components).
 export const instant = false;
@@ -23,11 +30,17 @@ export default async function CommunityRoute() {
   if (!ctx || !canAccessCommunity(ctx)) redirect("/sogp/enrol");
 
   // Groups left the bottom bar, so Home also carries Saved contacts and My enrollees.
-  const [data, contacts, enrollees] = await Promise.all([
+  const [data, contacts, enrollees, reports, groupPeople] = await Promise.all([
     getCommunityHome(),
     reportingV3SchemaReady() ? listPrivateMinistryContacts(ctx.userId).then(rows => rows.length).catch(() => null) : Promise.resolve(null),
     ctx.enrollmentId != null ? listOwnEnrollees(ctx.userId).catch(() => null) : Promise.resolve(null),
+    getTodayReports(ctx.userId),
+    // Your groups today loads with the page (user, 2 December 2026): a light read, never Oversight's.
+    getGroupsToday(ctx.userId).catch(() => []),
   ]);
+  const groupsSummary = summariseGroupsToday(groupPeople);
   if (!data) redirect("/sogp/enrol");
-  return <CommunityHomeV3 data={data} people={{ contacts, enrollees: enrollees ? { total: enrollees.length, free: enrollees.filter(row => !row.group).length } : null }} />;
+  return <CommunityHomeV3 data={data} reports={reports}
+    groupsToday={groupsSummary ? <GroupsTodaySection summary={groupsSummary} day={lagosToday()} remind={reportRemindersEnabled()} /> : null} firstName={session.user.name?.trim() ? firstNameOf(session.user.name) : null} people={{ contacts, enrollees: enrollees ? { total: enrollees.length, free: enrollees.filter(row => !row.group).length } : null }} />;
 }
+

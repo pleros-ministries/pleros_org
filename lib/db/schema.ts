@@ -2824,9 +2824,12 @@ export const sogpLearningPreferences = pgTable("sogp_learning_preferences", {
   episodesPerDay: integer("episodes_per_day").notNull(),
   hasPodcastPlan: boolean("has_podcast_plan").notNull().default(false),
   revision: integer("revision").notNull().default(1),
+  // The Doctrinal path's level (migration 0083): each level is its own path. Null means Level 1.
+  doctrinalLevel: integer("doctrinal_level"),
   createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
   updatedAt: timestamp("updated_at", { withTimezone: true }).notNull().defaultNow(),
 }, t => [
+  check("sogp_learning_preferences_doctrinal_level_check", sql`${t.doctrinalLevel} is null or ${t.doctrinalLevel} between 1 and 4`),
   check("sogp_learning_preferences_path_check", sql`${t.path} in ('traditional','podcast_one','podcast_two','doctrinal')`),
   check("sogp_learning_preferences_pace_check", sql`${t.episodesPerDay} in (1,2) and (${t.path} = 'traditional' or (${t.path} in ('podcast_one','doctrinal') and ${t.episodesPerDay} = 1) or (${t.path} = 'podcast_two' and ${t.episodesPerDay} = 2))`),
   check("sogp_learning_preferences_revision_check", sql`${t.revision} > 0`),

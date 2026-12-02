@@ -6,7 +6,7 @@ import { getCommunityContext } from "@/lib/community/context";
 import { CommunityError } from "@/lib/community/errors";
 import { canAccessReporting } from "@/lib/community/reporting-access";
 import { listReportPodcastEpisodes, setReportPodcastEpisodes } from "@/lib/db/queries/podcast-progress";
-import { logPlanReading, saveBiblePlan, saveTeachingReport } from "@/lib/db/queries/report-popups";
+import { clearTeachingReport, logPlanReading, saveBiblePlan, saveTeachingReport } from "@/lib/db/queries/report-popups";
 import { writableReportDate } from "@/lib/db/queries/reporting-v3-store";
 
 /** Bible plan and Teaching writes from the report pop-ups; subject is always the signed-in member. */
@@ -36,6 +36,14 @@ export async function saveTeachingReportAction(input: { dateKey: string; source:
   return run(async userId => {
     await saveTeachingReport(userId, input);
     if (input.podcast) await setReportPodcastEpisodes(userId, writableReportDate(input.dateKey), input.podcast);
+  });
+}
+
+/** Clears the day's Teaching report and takes off the podcast episodes picked for it (user, 2 December 2026). */
+export async function clearTeachingReportAction(input: { dateKey: string; podcastRemove?: string[] }) {
+  return run(async userId => {
+    await clearTeachingReport(userId, input);
+    if (input.podcastRemove?.length) await setReportPodcastEpisodes(userId, writableReportDate(input.dateKey), { add: [], remove: input.podcastRemove });
   });
 }
 

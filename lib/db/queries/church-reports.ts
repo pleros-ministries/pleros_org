@@ -47,16 +47,45 @@ export async function loadReportStatusesForUsers(ids: string[], dateKey: string)
   const [{ db }, s, { and, eq, inArray }, { getDayActivitiesForUsers }, { dailyReportingEnabled }] = await Promise.all([
     import("@/lib/db"), import("@/lib/db/schema"), import("drizzle-orm"), import("./ministry-activities"), import("./daily-report-declarations"),
   ]);
-  const [activities, declarations, facts] = await Promise.all([
+  const [activities, declarations] = await Promise.all([
     db.select({ userId: s.ministryActivities.userId, kind: s.ministryActivities.kind }).from(s.ministryActivities).where(and(inArray(s.ministryActivities.userId, ids), eq(s.ministryActivities.activityDate, dateKey))),
     dailyReportingEnabled() ? db.select({ userId: s.dailyReportDeclarations.userId, category: s.dailyReportDeclarations.category, declaration: s.dailyReportDeclarations.declaration }).from(s.dailyReportDeclarations).where(and(inArray(s.dailyReportDeclarations.userId, ids), eq(s.dailyReportDeclarations.reportDate, dateKey))) : Promise.resolve([]),
-    getDayActivitiesForUsers(ids, dateKey),
   ]);
+  // Devotional activity only tells "reported" from "nil" once devotion is confirmed, so the
+  // heavy day read runs for those few people, not everyone in view (speed, 2 December 2026).
+  const confirmed = [...new Set(declarations.filter((entry) => entry.category === "devotional" && entry.declaration === "confirmed").map((entry) => entry.userId))];
+  const facts = confirmed.length ? await getDayActivitiesForUsers(confirmed, dateKey) : new Map<string, never>();
   return new Map(ids.map((userId) => [userId, Object.fromEntries((["devotional", "ministry", "meetings"] as const).map((category) => [category, dailyCategoryStatus({
     category, declaration: (declarations.find((entry) => entry.userId === userId && entry.category === category)?.declaration ?? null) as DailyReportDeclaration | null,
     activityCount: category === "devotional" ? 0 : activities.filter((entry) => entry.userId === userId && (category === "ministry" ? entry.kind === "outreach" || entry.kind === "follow_up" : entry.kind !== "outreach" && entry.kind !== "follow_up")).length,
     hasDevotionalActivity: facts.has(userId) && activityLines(facts.get(userId)!).some((line) => Boolean(line.detail)),
   })])) as ReportStatuses]));
+}
+
+/**
+ * Who reported anything on each of some days, for counting quiet days (speed,
+ * user 2 December 2026). A day counts when any part isn't missing, and that never
+ * depends on devotional activity (devotion counts only once confirmed), so this
+ * skips the heavy day-activity read and needs two queries for every day at once.
+ */
+export async function loadReportedUsersByDay(ids: string[], dateKeys: string[]): Promise<Map<string, Set<string>>> {
+  const byDay = new Map(dateKeys.map((dateKey) => [dateKey, new Set<string>()]));
+  if (!ids.length || !dateKeys.length) return byDay;
+  const [{ db }, s, { and, inArray }, { dailyReportingEnabled }] = await Promise.all([
+    import("@/lib/db"), import("@/lib/db/schema"), import("drizzle-orm"), import("./daily-report-declarations"),
+  ]);
+  const [activities, declarations] = await Promise.all([
+    db.select({ userId: s.ministryActivities.userId, day: s.ministryActivities.activityDate }).from(s.ministryActivities)
+      .where(and(inArray(s.ministryActivities.userId, ids), inArray(s.ministryActivities.activityDate, dateKeys))),
+    dailyReportingEnabled() ? db.select({ userId: s.dailyReportDeclarations.userId, day: s.dailyReportDeclarations.reportDate, category: s.dailyReportDeclarations.category, declaration: s.dailyReportDeclarations.declaration })
+      .from(s.dailyReportDeclarations).where(and(inArray(s.dailyReportDeclarations.userId, ids), inArray(s.dailyReportDeclarations.reportDate, dateKeys))) : Promise.resolve([]),
+  ]);
+  for (const row of activities) byDay.get(String(row.day))?.add(row.userId);
+  for (const row of declarations) {
+    const counts = row.category === "devotional" ? row.declaration === "confirmed" : row.declaration === "nil";
+    if (counts) byDay.get(String(row.day))?.add(row.userId);
+  }
+  return byDay;
 }
 
 export async function getChurchRosterDay(viewerId: string, dateKey: string) {

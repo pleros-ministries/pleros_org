@@ -2,8 +2,13 @@ import "server-only";
 import { unstable_cache } from "next/cache";
 
 import { fetchAnchorEpisodes } from "@/lib/anchor-rss";
+import { and, eq, isNotNull } from "drizzle-orm";
+
+import { db } from "@/lib/db";
+import { lessons } from "@/lib/db/schema";
 import { getAllTeachings } from "@/lib/db/queries/teachings";
-import { teachingKey } from "@/lib/sogp/learning-input";
+import { SOGP_LEVELS } from "@/lib/sogp/curriculum";
+import { lessonKey, teachingKey } from "@/lib/sogp/learning-input";
 import type { LearningEpisode } from "@/lib/sogp/learning-view";
 
 /** "Understanding the Gospel - Mar. 17, 2021" → "Understanding the Gospel". */
@@ -26,14 +31,30 @@ export const getLibraryLearningItems = unstable_cache(
   { revalidate: 60 },
 );
 
+/** SOGP's lessons as learning items, by level, for the Personalised path (user, 2 December 2026). */
+export const getSogpLessonItems = unstable_cache(
+  async (): Promise<LearningEpisode[]> => {
+    const rows = await db.select({ id: lessons.id, levelId: lessons.levelId, lessonNumber: lessons.lessonNumber, audioUrl: lessons.audioUrl })
+      .from(lessons).where(and(eq(lessons.status, "published"), isNotNull(lessons.audioUrl)));
+    const byPlace = new Map(rows.map(row => [`${row.levelId}.${row.lessonNumber}`, row]));
+    return SOGP_LEVELS.flatMap(level => level.tracks.flatMap(track => {
+      const row = byPlace.get(`${track.sourceLevelId}.${track.sourceLessonNumber}`);
+      return row?.audioUrl ? [{ guid: lessonKey(row.id), title: track.title, duration: "", audioUrl: row.audioUrl, series: `Level ${level.level} · ${level.title}` }] : [];
+    }));
+  },
+  ["learning-sogp-lesson-items"],
+  { revalidate: 60 },
+);
+
 /**
  * Everything a learning plan can hold: podcast episodes and Library teachings
  * (doctrinal journey, migration 0079). Either source failing leaves the other.
  */
 export async function getLearningCatalogue(): Promise<LearningEpisode[]> {
-  const [episodes, teachings] = await Promise.all([
+  const [episodes, teachings, sogpLessons] = await Promise.all([
     fetchAnchorEpisodes().then(rows => rows.map(({ guid, title, duration, audioUrl }) => ({ guid, title, duration, audioUrl }))).catch(() => [] as LearningEpisode[]),
     getLibraryLearningItems().catch(() => [] as LearningEpisode[]),
+    getSogpLessonItems().catch(() => [] as LearningEpisode[]),
   ]);
-  return [...episodes, ...teachings];
+  return [...episodes, ...teachings, ...sogpLessons];
 }

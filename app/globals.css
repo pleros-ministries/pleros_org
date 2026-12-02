@@ -76,7 +76,7 @@
   --color-community-ink: #252b33;
   --color-community-muted: #63676d;
   --color-community-faint: #4d5259;
-  --color-community-canvas: #f8f6f2;
+  --color-community-canvas: #fbfaf7;
   --color-community-edge: #d9dde3;
   --color-community-edge-strong: #d7dade;
   --color-community-sky-soft: #e4ebfd;
@@ -1003,7 +1003,6 @@
     --pathway-card-glow: 0 22px 50px rgba(117, 107, 33, 0.18);
     --pathway-card-title: #1d1c10;
     --pathway-card-copy: rgba(42, 39, 18, 0.78);
-    --pathway-card-cue: rgba(42, 39, 18, 0.56);
   }
 
   .theme-purpose {
@@ -1018,7 +1017,6 @@
     --pathway-card-glow: 0 22px 50px rgba(108, 86, 186, 0.24);
     --pathway-card-title: #19142d;
     --pathway-card-copy: rgba(39, 31, 72, 0.78);
-    --pathway-card-cue: rgba(39, 31, 72, 0.56);
   }
 
   .theme-fulfil {
@@ -1033,7 +1031,6 @@
     --pathway-card-glow: 0 22px 50px rgba(87, 123, 76, 0.22);
     --pathway-card-title: #162015;
     --pathway-card-copy: rgba(33, 48, 30, 0.76);
-    --pathway-card-cue: rgba(33, 48, 30, 0.54);
   }
 
   /* Pleros content cards */
@@ -1103,20 +1100,6 @@
 
   .pathway-card__copy {
     color: var(--pathway-card-copy);
-  }
-
-  .pathway-card__cue {
-    color: var(--pathway-card-cue);
-    transition:
-      transform 180ms ease,
-      color 180ms ease,
-      opacity 180ms ease;
-  }
-
-  .pleros-pathway-card:hover .pathway-card__cue,
-  .pleros-pathway-card.is-active .pathway-card__cue {
-    transform: translate3d(1px, -1px, 0);
-    color: var(--pathway-card-title);
   }
 
   .pathway-art {

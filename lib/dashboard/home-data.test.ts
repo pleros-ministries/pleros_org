@@ -16,6 +16,7 @@ vi.mock("@/lib/sogp/daily-date", () => ({ lagosToday: () => "2026-10-13" }));
 vi.mock("@/lib/db/queries/notification-preferences", () => ({ getReminderPreferences: async () => ({ remindersSavedAt: new Date("2026-10-01T00:00:00Z") }) }));
 import { buildMonthlyLeaderboard, monthWindow } from "@/lib/leaderboard/monthly";
 import { getDashboardHomeData } from "./home-data";
+import { getTodayReports } from "./today-reports";
 import type { getDashboardViewer } from "./viewer";
 
 function viewer(enabled = true) {
@@ -51,8 +52,9 @@ test("the You home resumes the selected podcast path without awarding traditiona
 test("home reads are self-scoped, use the existing access rules, and expose a narrow DTO", async () => {
   const data = await getDashboardHomeData(viewer());
   expect(reads.course).toHaveBeenCalledWith("own-user");
-  expect(reads.activities).toHaveBeenCalledWith("own-user", "2026-10-13");
-  expect(reads.declarations).toHaveBeenCalledWith("own-user", "2026-10-13");
+  // Reports moved to Community Home (Pastor, 2 December 2026): Home no longer reads them.
+  expect(reads.activities).not.toHaveBeenCalled();
+  expect(reads.declarations).not.toHaveBeenCalled();
   expect(reads.context).not.toHaveBeenCalled();
   expect(reads.support).not.toHaveBeenCalled();
   expect(data.learning).toMatchObject({ title: "Next lesson", href: "/dashboard/sogp/course/day/3", completed: 1, total: 3 });
@@ -64,12 +66,22 @@ test("missing capabilities skip course/report/support reads rather than granting
   expect(reads.activities).not.toHaveBeenCalled();
   expect(reads.declarations).not.toHaveBeenCalled();
   expect(reads.support).not.toHaveBeenCalled();
-  expect(data.reports).toBeNull();
   expect(data.learning.href).toBe("/sogp/enrol");
 });
 test("read failures propagate to the error boundary instead of manufacturing zero counts", async () => {
-  reads.activities.mockRejectedValue(new Error("read failed"));
+  reads.course.mockRejectedValue(new Error("read failed"));
   await expect(getDashboardHomeData(viewer())).rejects.toThrow("read failed");
+});
+
+test("Community Home's reports read only your own day, and hide on a failed read", async () => {
+  const today = await getTodayReports("own-user");
+  expect(reads.activities).toHaveBeenCalledWith("own-user", "2026-10-13");
+  expect(reads.declarations).toHaveBeenCalledWith("own-user", "2026-10-13");
+  expect(today?.rows.map(row => row.category)).toEqual(["devotional", "ministry", "meetings"]);
+  expect(JSON.stringify(today)).not.toContain("PRIVATE_");
+
+  reads.activities.mockRejectedValue(new Error("read failed"));
+  expect(await getTodayReports("own-user")).toBeNull();
 });
 
 test("everyone signed in gets this month’s board, enrolled or not; hidden, they see it without themselves", async () => {

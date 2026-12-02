@@ -2,7 +2,7 @@
 import { useRouter } from "next/navigation";
 import { useRef, useState, useTransition } from "react";
 
-import { saveBibleReadingLogAction, savePrayerOtherTimeAction, togglePrayerWatchAttendanceAction } from "@/app/_actions/prayer-watch-actions";
+import { removeBibleReadingLogAction, saveBibleReadingLogAction, savePrayerOtherTimeAction, togglePrayerWatchAttendanceAction } from "@/app/_actions/prayer-watch-actions";
 import { BIBLE_BOOKS, getBibleBook } from "@/lib/bible-reading";
 import { PRAYER_WATCH_SESSIONS } from "@/lib/prayer-watch";
 import { PRAYER_WATCH_ANOTHER_TIME } from "@/lib/prayer-watch-session";
@@ -135,6 +135,18 @@ export function BibleReadingInline({ date, initial, disabled, onSaved }: { date:
       <label className={styles.field}><span>Chapter</span><input type="number" inputMode="numeric" min={1} max={max ?? 150} required value={chapter} onChange={event => setChapter(event.target.value)} disabled={disabled || pending} /></label>
     </div>
     {error ? <p role="alert" className={styles.error}>{error}</p> : null}
-    <div className={styles.rowActions}>{saved ? <span className={styles.meta}>Saved</span> : <span />}<button type="submit" className={styles.done} disabled={disabled || pending}>{pending ? "Saving…" : "Save reading"}</button></div>
+    <div className={styles.rowActions}>
+      {saved ? <span className={styles.meta}>Saved</span>
+        : initial ? <button type="button" className={styles.quiet} disabled={disabled || pending} onClick={() => {
+          // A reading logged by mistake comes off (user, 2 December 2026).
+          setError(null);
+          start(async () => {
+            const result = await removeBibleReadingLogAction({ date }).catch(() => ({ error: "That couldn’t be removed. Try again." }));
+            if (result.error) { setError(result.error); return; }
+            router.refresh(); onSaved?.();
+          });
+        }}>Remove this reading</button> : <span />}
+      <button type="submit" className={styles.done} disabled={disabled || pending}>{pending ? "Saving…" : "Save reading"}</button>
+    </div>
   </form>;
 }

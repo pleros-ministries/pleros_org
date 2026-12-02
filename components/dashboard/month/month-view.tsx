@@ -15,7 +15,7 @@ const plural = (count: number, one: string, many = `${one}s`) => `${count} ${cou
  * month, and the rest of your plan, dated to the month's end. Opened from
  * Home's calendar, Your path and the SOGP page.
  */
-export function MonthView({ data }: { data: MonthCalendarData }) {
+export function MonthView({ data, reportDays = null }: { data: MonthCalendarData; reportDays?: string[] | null }) {
   const { month } = data;
   const first = month.daysSoFar === 1;
   const note = monthCarryNote(data);
@@ -32,7 +32,7 @@ export function MonthView({ data }: { data: MonthCalendarData }) {
     </div>
 
     <div className={`${group.panel} ${styles.calendarPanel}`}>
-      <MonthCalendar monthKey={month.key} todayKey={data.todayKey} days={data.days} podcast={data.podcast} legend selectToday />
+      <MonthCalendar monthKey={month.key} todayKey={data.todayKey} days={data.days} podcast={data.podcast} reportDays={reportDays} legend selectToday />
     </div>
 
     <div className={group.sectionTitle}>

@@ -6,7 +6,7 @@ import { getCommunityContext } from "@/lib/community/context";
 import { CommunityError, type CommunityActionResult } from "@/lib/community/errors";
 import type { NoPart } from "@/lib/community/meeting-report";
 import { canAccessReporting } from "@/lib/community/reporting-access";
-import { clearOwnNoReason, saveOwnMeeting, saveOwnNoReason } from "@/lib/db/queries/report-answers";
+import { clearOwnNoReason, saveOwnMeeting, saveOwnNoReason, updateOwnMeeting } from "@/lib/db/queries/report-answers";
 
 /** Self-report only: the subject is always the signed-in person (Pastor, 21 October; migration 0075). */
 async function own<T extends object>(work: (userId: string) => Promise<T>): Promise<CommunityActionResult<T>> {
@@ -34,4 +34,8 @@ export async function clearNoReasonAction(input: { dateKey: string; part: NoPart
 
 export async function saveMeetingAction(input: { dateKey: string; meeting: unknown }) {
   return own(userId => saveOwnMeeting(userId, input.dateKey, input.meeting));
+}
+
+export async function updateMeetingAction(input: { dateKey: string; activityId: number; meeting: unknown }) {
+  return own(userId => updateOwnMeeting(userId, input.dateKey, input.activityId, input.meeting));
 }

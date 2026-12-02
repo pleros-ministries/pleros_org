@@ -80,8 +80,8 @@ describe("connected dashboard navigation", () => {
     // The You tabs are roots like Community's: no focused header.
     for (const tab of ["/dashboard/sogp", "/dashboard/library", "/dashboard/partner", "/dashboard/profile", "/dashboard/community/report"]) expect(dashboardFocusForPath(tab)).toBeNull();
     // SOGP's tools step back to the SOGP page, which steps back to Learning (Pastor, 21 October).
-    expect(dashboardParentForPath("/dashboard/sogp/plan")).toEqual({ href: "/dashboard/sogp/school", label: "Back to SOGP" });
-    expect(dashboardParentForPath("/dashboard/sogp/school")).toEqual({ href: "/dashboard/sogp", label: "Back to Learning" });
+    // The SOGP page folded into Learning (user, 2 December 2026).
+    expect(dashboardParentForPath("/dashboard/sogp/plan")).toEqual({ href: "/dashboard/sogp", label: "Back to Learning" });
     expect(dashboardParentForPath("/dashboard/sogp/listen")).toEqual({ href: "/dashboard/sogp", label: "Back to Learning" });
     // Trails under You start at You; Community trails stop at their bottom-bar tab.
     expect(dashboardTrailForPath("/dashboard/sogp/course/day/4/quiz").map(crumb => crumb.label)).toEqual(["You", "Learning", "Lesson"]);

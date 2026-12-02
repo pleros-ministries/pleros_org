@@ -62,33 +62,20 @@ test("uses the approved curriculum, structure, and enrollment copy", () => {
   });
   expect(
     sogpLandingContent.curriculum.tracks.filter(
-      (track) => track.level === "Level 3",
-    ),
-  ).toEqual([
-    { level: "Level 3", title: "Christology" },
-    { level: "Level 3", title: "Redemption" },
-    { level: "Level 3", title: "Church and Its Mission" },
-    { level: "Level 3", title: "Eschatology" },
-    { level: "Level 3", title: "The New Creation" },
-    { level: "Level 3", title: "The Walk of Faith" },
-  ]);
+      (track) => track.level === "Level 2",
+    ).map((track) => track.title).slice(6),
+  ).toEqual(["Christology", "Redemption", "Church and Its Mission", "Eschatology", "The New Creation", "The Walk of Faith"]);
   expect(
     sogpLandingContent.curriculum.tracks.filter(
-      (track) => track.level === "Level 4",
-    ),
+      (track) => track.level === "Level 3",
+    ).map((track) => track.title),
   ).toEqual([
-    { level: "Level 4", title: "The Life of Prayer" },
-    { level: "Level 4", title: "Believer’s Authority" },
-    { level: "Level 4", title: "Healing in the Newness of Life" },
-    {
-      level: "Level 4",
-      title: "Natural Assignment in the Newness of Life",
-    },
-    {
-      level: "Level 4",
-      title: "Spiritual Assignment in the Newness of Life",
-    },
-    { level: "Level 4", title: "Supernatural in the Newness of Life" },
+    "The Life of Prayer",
+    "Believer’s Authority",
+    "Healing in the Newness of Life",
+    "Natural Assignment in the Newness of Life",
+    "Spiritual Assignment in the Newness of Life",
+    "Supernatural in the Newness of Life",
   ]);
   expect(sogpLandingContent.structure.schedule).toEqual([
     {

@@ -56,7 +56,8 @@ describe("podcast page", () => {
     expect(seriesGallerySource).toContain("overflow-y-auto rounded-[0.5rem]");
     expect(seriesGallerySource).toContain("[scrollbar-width:thin]");
     expect(seriesGallerySource).toContain("bg-[var(--color-brand-sky)]");
-    expect(seriesGallerySource).toContain("ArrowUpRightIcon");
+    // The ↗ arrow is gone across the app (user, 2 December 2026).
+    expect(seriesGallerySource).not.toContain("ArrowUpRightIcon");
     expect(seriesGallerySource).not.toContain("ExternalLinkIcon");
     expect(seriesGallerySource).toContain("platformIconLinks");
     expect(seriesGallerySource).toContain(

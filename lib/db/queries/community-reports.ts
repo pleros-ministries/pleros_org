@@ -147,10 +147,7 @@ export async function getAllUnitReports() {
     .from(schema.units)
     .where(eq(schema.units.status, "active"))
     .orderBy(desc(schema.units.name));
-  const reports = [];
-  for (const unit of units) {
-    const report = await getLeaderReport(unit.id);
-    if (report) reports.push(report);
-  }
-  return reports;
+  // Every unit's report at once, not one after another (speed, 2 December 2026).
+  const reports = await Promise.all(units.map(unit => getLeaderReport(unit.id)));
+  return reports.filter(report => report !== null && report !== undefined);
 }

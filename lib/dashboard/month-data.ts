@@ -74,7 +74,8 @@ export async function getMonthCalendarData(userId: string, { state, course }: { 
     items = read.days.filter(day => !day.complete).map(day => planDayItem(day.episodes.filter(episode => !episode.listened).map(episode => episode.episodeGuid), catalogue, `/dashboard/sogp/listen?day=${day.dayNumber}`));
   } else if (state?.path === "traditional" || (!state?.revision && course?.tracks.some(track => track.completed))) {
     items = (course?.tracks ?? [])
-      .filter(track => track.lesson.status === "published" && track.dayNumber != null && !track.completed)
+      // Only the chosen level: each level is its own Doctrinal path (user, 2 December 2026).
+      .filter(track => track.lesson.status === "published" && track.dayNumber != null && !track.completed && (track.curriculumLevel ?? 1) === (state?.level ?? 1))
       .sort((a, b) => a.dayNumber! - b.dayNumber!)
       .map(track => ({ title: track.lesson.title, meta: `Level ${track.curriculumLevel} · track ${track.dayNumber}`, href: `/dashboard/sogp/course/day/${track.dayNumber}` }));
   }
@@ -103,7 +104,7 @@ export function monthCarryNote(data: Pick<MonthCalendarData, "carried" | "finish
   if (!data.finishKey) return null;
   const [year, month] = data.month.key.split("-").map(Number);
   const next = nextMonthName.format(new Date(Date.UTC(year!, month!, 1)));
-  const lead = data.carried ? `${data.carried} ${data.carried === 1 ? "day carries" : "days carry"} into ${next}, ending ${dayMonth.format(new Date(`${data.finishKey}T00:00:00.000Z`))}.` : `Your plan ends on ${dayMonth.format(new Date(`${data.finishKey}T00:00:00.000Z`))}.`;
+  const lead = data.carried ? `${data.carried} ${data.carried === 1 ? "day carries" : "days carry"} into ${next}, ending ${dayMonth.format(new Date(`${data.finishKey}T00:00:00.000Z`))}.` : `Your learning plan ends on ${dayMonth.format(new Date(`${data.finishKey}T00:00:00.000Z`))}.`;
   const then = data.path === "podcast_one" || data.path === "podcast_two" ? " Then the doctrinal path from level 1." : data.path === "doctrinal" ? " Add teachings from the Library at any time." : "";
   return lead + then;
 }

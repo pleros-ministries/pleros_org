@@ -1,23 +1,19 @@
 import "server-only";
 import type { getDashboardViewer } from "./viewer";
-import { activityLines } from "@/lib/community/ministry-report";
-import { getOwnDailyDeclarations } from "@/lib/db/queries/daily-report-declarations";
-import { getDayActivity, listActivitiesForDay } from "@/lib/db/queries/ministry-activities";
 import { getSogpDashboardData } from "@/lib/db/queries/sogp";
 import { getOwnSogpLearning } from "@/lib/db/queries/sogp-learning";
 import { learningResume } from "@/lib/sogp/learning-view";
 import { getLearningCatalogue } from "@/lib/db/queries/learning-catalogue";
 import { isPlanPath } from "@/lib/sogp/learning-input";
 import { lagosToday } from "@/lib/sogp/daily-date";
-import { getOwnCertificationFacts } from "@/lib/db/queries/sogp-certification-facts";
+import { reportableDateKeys } from "@/lib/community/ministry-report";
+import { readDayDevotion } from "./day-devotion";
 import { getHomeDiscipleshipSummary } from "@/lib/db/queries/sogp-discipleship";
 import { getActiveSogpJourney } from "@/lib/db/queries/sogp-journey";
 import { getHomeInvite } from "@/lib/db/queries/sogp-referrals";
 import { getMonthlyLeaderboard } from "@/lib/db/queries/monthly-leaderboard";
 import { previewMonthlyLeaderboard } from "@/lib/leaderboard/monthly";
-import { getReminderPreferences } from "@/lib/db/queries/notification-preferences";
-import { getNextLearning, getNextLearningCard } from "@/lib/db/queries/next-learning";
-import { cohortWeekLabel, homeReportRows, homeSogpToday, type DashboardHomeData, type HomeSogp } from "./home";
+import { cohortWeekLabel, homeSogpToday, type DashboardHomeData, type HomeSogp } from "./home";
 import { getMonthCalendarData } from "./month-data";
 
 /** Authenticated, read-only projection. No fixture identity or invented playback position. */
@@ -25,27 +21,25 @@ export async function getDashboardHomeData(viewer: NonNullable<Awaited<ReturnTyp
   const userId = viewer.session.user.id;
   const day = lagosToday();
   const enrolled = viewer.capabilities.sogpEnrolled;
-  const [course, reports, state, journey, facts, leaderboard, group, welcomePackDone, invite] = await Promise.all([
+  // Reads that need nothing from the rest start at once (speed, 2 December 2026): today's
+  // Prayer Watch and Bible data, and the podcast catalogue the card and month both use.
+  const devotionRead = enrolled ? readDayDevotion(userId, day, { plan: Boolean(viewer.capabilities.reporting) }).catch(() => null) : Promise.resolve(null);
+  const catalogueRead = enrolled ? getLearningCatalogue().catch(() => []) : Promise.resolve([]);
+  const [course, state, journey, leaderboard, group, invite] = await Promise.all([
     viewer.capabilities.sogpEnrolled ? getSogpDashboardData(userId) : Promise.resolve(null),
-    viewer.capabilities.reporting ? Promise.all([listActivitiesForDay(userId, day), getDayActivity(userId, day), getOwnDailyDeclarations(userId, day)]).then(([activities, devotional, declarations]) => homeReportRows({
-      devotionalCount: activityLines(devotional).filter(line => line.detail !== null).length,
-      ministryCount: activities.filter(activity => activity.kind === "outreach" || activity.kind === "follow_up").length,
-      meetingCount: activities.filter(activity => activity.kind !== "outreach" && activity.kind !== "follow_up").length,
-      declarations,
-    })) : Promise.resolve(null),
     viewer.capabilities.sogpEnrolled ? getOwnSogpLearning(userId) : Promise.resolve(null),
     // SOGP is the home's centre. Each read degrades to "not shown" on its own.
     enrolled ? getActiveSogpJourney(userId).catch(() => null) : Promise.resolve(null),
-    enrolled ? getOwnCertificationFacts(userId).catch(() => null) : Promise.resolve(null),
     // One board for everyone signed in (Pastor, 25 November 2026).
     getMonthlyLeaderboard(userId).catch(() => null),
     enrolled ? getHomeDiscipleshipSummary(userId).catch(() => ({ kind: "none" as const })) : Promise.resolve({ kind: "none" as const }),
-    // Unreadable preferences hide the row rather than nag.
-    getReminderPreferences(userId).then(prefs => prefs.remindersSavedAt !== null).catch(() => true),
     enrolled ? getHomeInvite(userId).catch(() => null) : Promise.resolve(null),
   ]);
-  const next = course?.tracks.find(track => track.accessible && track.lesson.status === "published" && !track.completed);
-  const last = course?.tracks.filter(track => track.accessible && track.lesson.status === "published").at(-1);
+  // The chosen level only: each level is its own Doctrinal path (user, 2 December 2026).
+  const chosenLevel = state?.level ?? 1;
+  const levelTracks = course?.tracks.filter(track => (track.curriculumLevel ?? 1) === chosenLevel && track.lesson.status === "published") ?? [];
+  const next = levelTracks.find(track => track.accessible && !track.completed);
+  const last = levelTracks.filter(track => track.accessible).at(-1);
   const lesson = next ?? last;
   const waiting = learningResume(state);
   const podcast = isPlanPath(state?.path) && state?.plan;
@@ -59,10 +53,10 @@ export async function getDashboardHomeData(viewer: NonNullable<Awaited<ReturnTyp
     card = { kind: "start", href: course ? "/dashboard/sogp/path" : "/sogp/enrol" };
   } else if (planless) {
     card = doctrinal
-      ? { kind: "start", href: "/dashboard/sogp/plan?path=doctrinal", meta: "Personalised path", title: "Choose your teachings", summary: "Your path is saved. Pick teachings from the Library next", action: "Choose teachings" }
+      ? { kind: "start", href: "/dashboard/sogp/plan?path=doctrinal", meta: "Personalised path", title: "Choose your teachings", summary: "Your path is saved. Pick your teachings next", action: "Choose teachings" }
       : { kind: "start", href: `/dashboard/sogp/plan?path=${state!.path}`, meta: state!.path === "podcast_two" ? "30 min a day · Podcast" : "15 min a day · Podcast", title: "Finish building your plan", summary: "Your path is saved. Take our plan or pick your own episodes", action: "Build my plan" };
   } else if (podcast && waiting) {
-    const catalogue = new Map((await getLearningCatalogue().catch(() => [])).map(row => [row.guid, row]));
+    const catalogue = new Map((await catalogueRead).map(row => [row.guid, row]));
     const positions = new Map(state.progress.playbackPositions.map(row => [row.episodeGuid, row.positionSeconds]));
     const listenedSet = new Set(state.progress.listenedEpisodeGuids);
     const parsed = waiting.episodeGuids.map(guid => {
@@ -76,11 +70,18 @@ export async function getDashboardHomeData(viewer: NonNullable<Awaited<ReturnTyp
     card = { kind: "podcast", doctrinal, pace: state.plan!.episodesPerDay, href: `/dashboard/sogp/listen?day=${waiting.dayNumber}`, series: parsed[0]?.series ?? "Your podcast plan", dayNumber: waiting.dayNumber,
       episodes: parsed.map(({ part, duration, durationSeconds, positionSeconds, listened }) => ({ part, duration, durationSeconds, positionSeconds, listened })) };
   } else if (!podcast && lesson) {
-    card = { kind: "traditional", title: lesson.lesson.title, level: lesson.curriculumLevel, href: `/dashboard/sogp/course/day/${lesson.dayNumber}`, completed: course.tracks.filter(track => track.completed).length, total: course.tracks.length };
+    const levelComplete = levelTracks.length > 0 && levelTracks.every(track => track.completed);
+    card = levelComplete
+      ? { kind: "traditional", title: `You’ve finished Level ${chosenLevel}`, level: chosenLevel, href: "/dashboard/sogp/path", completed: levelTracks.length, total: levelTracks.length, levelDone: true }
+      : { kind: "traditional", title: lesson.lesson.title, level: chosenLevel, href: `/dashboard/sogp/course/day/${lesson.dayNumber}`, completed: levelTracks.filter(track => track.completed).length, total: levelTracks.length };
   }
-  // Learning's own rules (user, 27 November): withdrawn says so; once SOGP is
-  // finished or the cohort has ended, the chosen next learning heads the card,
-  // and a finished doctrinal path celebrates instead of resuming its last track.
+  // The month starts now, alongside what follows, rather than after it (speed, 2 December 2026).
+  // A saved path counts, teachings or not: Prayer Watch and Bible reading don't wait on a plan (user, 2 December 2026).
+  const pathChosen = card?.kind !== "start" || Boolean(state?.revision);
+  const monthRead = journey && pathChosen ? getMonthCalendarData(userId, { state, course }).catch(() => null) : Promise.resolve(null);
+  // Learning's own rules (user, 27 November): withdrawn says so; finishing every level or a
+  // plan says so and offers another path (user, 2 December 2026: SOGP is all three paths, so
+  // what's next is chosen on the path page, not a podcast-only page).
   if (course) {
     const chosen = Boolean(state?.revision || course.tracks.some(track => track.completed));
     const published = course.tracks.filter(track => track.lesson.status === "published" && track.dayNumber != null);
@@ -89,39 +90,33 @@ export async function getDashboardHomeData(viewer: NonNullable<Awaited<ReturnTyp
     const ended = course.learnerState === "completed" || (endsAt ? Date.now() > new Date(endsAt).getTime() : false);
     if (course.learnerState === "withdrawn") {
       if (chosen) card = { kind: "withdrawn", title: card?.kind === "traditional" ? card.title : card?.kind === "podcast" ? card.series : "Your SOGP journey" };
-    } else if (chosen && (doneAll || (podcast && !waiting) || ended)) {
-      const nextCard = await getNextLearning(userId).then(choice => choice ? getNextLearningCard(userId) : null).catch(() => null);
-      if (nextCard) card = { kind: "next", title: nextCard.title, episodeTitle: nextCard.episodeTitle, episodeNumber: nextCard.episodeNumber, totalDays: nextCard.totalDays, listened: nextCard.listened, finished: nextCard.finished, todayListened: nextCard.todayListened };
-      else if (doneAll) card = { kind: "finished", tracks: published.length, certificate: Boolean(course.certificate && !course.certificate.revokedAt) };
+    } else if (chosen && podcast && !waiting) {
+      card = { kind: "finished", tracks: published.length, certificate: Boolean(course.certificate && !course.certificate.revokedAt), plan: { listened: state.progress.listenedEpisodeGuids.filter(guid => planned!.has(guid)).length, unit: doctrinal ? "teaching" : "episode" } };
+    } else if (chosen && doneAll) {
+      card = { kind: "finished", tracks: published.length, certificate: Boolean(course.certificate && !course.certificate.revokedAt) };
+    } else if (chosen && ended && (card?.kind === "traditional" || card?.kind === "podcast")) {
       // Cohort over, SOGP not finished: as on Learning, the lessons stay open and the card says why.
-      else if (ended && (card?.kind === "traditional" || card?.kind === "podcast")) card = { ...card, ended: true };
+      card = { ...card, ended: true };
     }
   }
   // The shared month (Pastor, 25 November 2026); unreadable, Home shows Today without it.
-  const month = journey && card?.kind !== "start" ? await getMonthCalendarData(userId, { state, course }).catch(() => null) : null;
+  // Today's Prayer Watch and Bible data come with Home, so their report sheets open at once.
+  const [month, devotion] = await Promise.all([monthRead, devotionRead]);
+  const todayDevotion = month ? devotion : null;
   const sogp: HomeSogp | null = journey ? {
     cohortTitle: journey.cohort.title,
     weekLabel: cohortWeekLabel(journey.cohort.startsAt, journey.cohort.endsAt, day),
     // On the podcast path, today's teaching is the plan's day, ticked by the player.
     // Your SOGP days wait until a path is chosen, so a new enrolee isn't told to catch up (fix 2).
-    today: card?.kind === "start" ? null : homeSogpToday(journey.days, day, podcast
+    today: !pathChosen ? null : homeSogpToday(journey.days, day, isPlanPath(state?.path)
       ? card?.kind === "podcast" ? { title: card.doctrinal ? card.series : `${card.series} · ${card.episodes.map(episode => episode.part).join(" and ")}`, href: card.href, done: card.episodes.every(episode => episode.listened) } : null
       : undefined, month?.morningPrayedToday ?? false),
-    month: month ? { key: month.month.key, name: month.month.name, todayKey: month.todayKey, daysLeft: month.month.daysLeft, daysSoFar: month.month.daysSoFar, podcast: month.podcast, days: month.days } : null,
-    progress: facts ? {
-      teaching: facts.podcast
-        ? { done: facts.learningDone, total: facts.learningTotal, unit: "episodes" }
-        : { done: journey.days.filter(row => row.track?.audioListened).length, total: journey.days.filter(row => row.track).length, unit: "days" },
-      prayer: { percent: facts.prayer.percent, required: facts.prayer.required },
-      assessment: facts.podcast ? null : { done: facts.learningDone, total: facts.learningTotal },
-    } : null,
+    month: month ? { key: month.month.key, name: month.month.name, todayKey: month.todayKey, daysLeft: month.month.daysLeft, daysSoFar: month.month.daysSoFar, podcast: month.podcast, days: month.days, reportDays: viewer.capabilities.reporting ? reportableDateKeys(day) : null, devotion: todayDevotion ? { [day]: todayDevotion } : undefined } : null,
     group,
     invite,
-    shareDayNumber: journey.days.find(row => row.dateKey === day)?.track?.dayNumber ?? lesson?.dayNumber ?? null,
   } : null;
   return {
-    day, reports, card, sogp,
-    welcomePack: { done: welcomePackDone },
+    day, card, sogp,
     leaderboard: leaderboard ? previewMonthlyLeaderboard(leaderboard) : null,
     learning: podcast ? {
       title: waiting ? `Day ${waiting.dayNumber} is waiting for you` : "Your current plan is complete",

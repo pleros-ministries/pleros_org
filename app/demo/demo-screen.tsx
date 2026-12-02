@@ -28,7 +28,7 @@ export function DemoScreen({ screen }: { screen: "home" | "choose" | "plan" | "l
   useEffect(() => { if (needsPath) router.replace(DEMO_ROUTES.choose); }, [needsPath, router]);
 
   if (!browser) return null;
-  if (screen === "home") return <DashboardHomeView name={DEMO_NAME} greeting="Good morning" data={demoHome(state)} />;
+  if (screen === "home") return <DashboardHomeView name={DEMO_NAME} data={demoHome(state)} />;
   if (screen === "choose") return <PathChooser key={state?.revision ?? 0} data={data} />;
   if (screen === "plan") return needsPath ? null : <PlanEditor key={state?.path} data={data} />;
   return <LearningHub hub={demoHub(state)} learning={data} />;

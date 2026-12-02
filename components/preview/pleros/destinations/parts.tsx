@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import type { ReactNode } from "react";
-import { ArrowUpRightIcon, CheckIcon, ChevronDownIcon, type LucideIcon } from "lucide-react";
+import { CheckIcon, ChevronDownIcon, type LucideIcon } from "lucide-react";
 
 import { cn } from "@/lib/utils";
 
@@ -138,7 +138,6 @@ export function ExternalLink({ href, children, className }: { href: string; chil
   return (
     <a href={href} target="_blank" rel="noreferrer" className={cn("inline-flex items-center gap-1 text-[12.5px] font-medium text-(--color-brand-blue) hover:underline", focusRing, className)}>
       {children}
-      <ArrowUpRightIcon className="size-3.5" aria-hidden />
     </a>
   );
 }

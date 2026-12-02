@@ -22,7 +22,8 @@ test("after the cohort's last day, Today keeps Prayer Watch and the first teachi
   });
   const days = [day("2026-10-08", 1, true), day("2026-10-09", 2, false), day("2026-10-10", 3, false)];
   const after = homeSogpToday(days, "2026-10-22");
-  expect(after.teaching).toMatchObject({ dayNumber: 2, title: "Track 2 · Teaching 2", done: false });
+  // The title alone, no "Track N" prefix (user, 2 December 2026).
+  expect(after.teaching).toMatchObject({ dayNumber: 2, title: "Teaching 2", done: false });
   // The month runs on past the cohort (Pastor, 25 November 2026): Prayer Watch stays, ticked from the month's records.
   expect(after.prayerWatch).toEqual({ complete: false });
   expect([after.done, after.total]).toEqual([0, 3]);

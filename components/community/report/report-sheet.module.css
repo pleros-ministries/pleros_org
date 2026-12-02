@@ -28,7 +28,8 @@
 .input, .select, .textarea { width: 100%; min-width: 0; border: 1px solid rgb(15 23 40 / 12%); border-radius: 10px; background: white; color: var(--color-text-strong); font: inherit; }
 .input { height: 42px; padding: 0 12px; font-size: 16px; }
 .select { height: 42px; padding: 0 12px; font-size: 14px; }
-.textarea { min-height: 72px; padding: 10px 12px; font-size: 16px; line-height: 22px; resize: vertical; }
+/* 14px (user, 2 December 2026): 16px read too big in the sheets. iPhones zoom in on focus below 16px. */
+.textarea { min-height: 72px; padding: 10px 12px; font-size: 14px; line-height: 21px; resize: vertical; }
 .input[aria-invalid="true"], .select[aria-invalid="true"] { border-color: var(--destructive); }
 .row { display: flex; gap: 8px; min-width: 0; }
 

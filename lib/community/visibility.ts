@@ -38,7 +38,8 @@ export function firstNameOf(name: string): string {
 
 /**
  * The whole name, for the new-message picker only: several members share a
- * first name there and must be told apart. Everywhere else use `firstNameOf`.
+ * first name there and must be told apart. People lists and rows show full
+ * names too (user, 2 December 2026); `firstNameOf` is for greetings.
  */
 export function fullNameOf(name: string): string {
   return name.trim().replace(/\s+/g, " ") || "Someone";

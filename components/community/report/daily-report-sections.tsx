@@ -2,28 +2,26 @@
 
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { useState, useTransition, type ReactNode } from "react";
-import { BookOpenIcon, CheckIcon, ChevronRightIcon, HeartHandshakeIcon, PlusIcon, TargetIcon, UsersRoundIcon } from "lucide-react";
+import { useEffect, useRef, useState, useTransition, type ReactNode } from "react";
+import { BookOpenIcon, CheckIcon, ChevronRightIcon, HeartHandshakeIcon, ListChecksIcon, PlusIcon, UsersRoundIcon } from "lucide-react";
 
-import { clearDailyReportDeclaration, declareDailyReport } from "@/app/(site)/dashboard/community/_actions/daily-report-actions";
-import { logPlanReadingAction } from "@/app/(site)/dashboard/community/_actions/report-popup-actions";
-import { saveMeetingAction, saveNoReasonAction } from "@/app/(site)/dashboard/community/_actions/report-answer-actions";
+import { declareDailyReport } from "@/app/(site)/dashboard/community/_actions/daily-report-actions";
+import { saveMeetingAction, saveNoReasonAction, updateMeetingAction } from "@/app/(site)/dashboard/community/_actions/report-answer-actions";
 import { deleteMinistryActivity } from "@/app/(site)/dashboard/community/_actions/report-actions";
 import { MEETING_LABEL, meetingLine, type NoPart } from "@/lib/community/meeting-report";
 import type { NoReasons, OwnMeetingDetail } from "@/lib/db/queries/report-answers";
 import { dailyCategoryStatus, type DailyReportCategory, type DailyReportDeclaration, type DailyReportStatus } from "@/lib/community/daily-report";
-import { activityKindLabel } from "@/lib/community/ministry-activities";
 import { MINISTRY_FIELDS, type ActivityLine } from "@/lib/community/ministry-report";
 import type { MinistryContact } from "@/lib/community/reporting-v3";
 import type { MemberActivity } from "@/lib/db/queries/ministry-activities";
-import { readingEnd, teachingLabel, type MinistryEdit } from "@/lib/community/report-popups";
+import { teachingLabel, type MinistryEdit } from "@/lib/community/report-popups";
 import { prayerSessionsLine } from "@/lib/prayer-watch-session";
 import type { BibleDay, TeachingReport } from "@/lib/db/queries/report-popups";
 
 import { ActivityCard } from "./activity-card";
 import { dayHref } from "./day-picker";
 import { BibleFreeSheet, BiblePlanSheet, BibleTodaySheet, PrayerWatchSheet, TeachingSheet } from "./devotion-sheets";
-import { MeetingSheet, NoRow, ReasonSheet, YesNoRow, type MeetingDraft } from "./answer-sheets";
+import { MeetingSheet, NoRow, ReasonSheet, YesNoRow, type MeetingDraft, type MeetingInitial } from "./answer-sheets";
 import { DiscipleshipSheet, EvangelismSheet } from "./ministry-sheets";
 import { useReportAction } from "./use-report-action";
 import styles from "./daily-report-sections.module.css";
@@ -32,8 +30,6 @@ import styles from "./daily-report-sections.module.css";
 type DevotionOverride = { date: string; prayer?: string[]; times?: string[]; bible?: string; teaching?: string };
 const capitalise = (text: string) => text.charAt(0).toUpperCase() + text.slice(1);
 
-/** Matches the review sheet exit in daily-report-sections.module.css. */
-const REVIEW_EXIT_MS = 180;
 const weekday = new Intl.DateTimeFormat("en-GB", { weekday: "long", timeZone: "UTC" });
 const dayMonth = new Intl.DateTimeFormat("en-GB", { day: "numeric", month: "long", timeZone: "UTC" });
 const longDate = (date: Date) => `${weekday.format(date)}, ${dayMonth.format(date)}`;
@@ -47,11 +43,6 @@ function numbersLine(activity: MemberActivity) {
     .map(row => `${row.value} ${row.field.short.toLowerCase()}`);
   if (parts.length) return parts.join(" · ");
   return activity.kind === "outreach" && !activity.peopleCount ? "reach not counted" : plural(activity.peopleCount, "person", "people");
-}
-
-function activityLine(activity: MemberActivity) {
-  const where = activity.location ? ` at ${activity.location}` : activity.title ? ` · ${activity.title}` : "";
-  return `${activityKindLabel(activity.kind)}${where}: ${numbersLine(activity)}`;
 }
 
 type Tone = "ready" | "todo" | "nil";
@@ -111,8 +102,8 @@ const MEETING_KIND_LABEL: Record<string, string> = { teaching_meeting: MEETING_L
  * Bible reading follows a chapter-a-day plan with a one-tap Done; Teaching
  * covers SOGP and the podcast; Evangelism is broadcast or one-to-one;
  * Discipleship is ticked. Evangelism, Discipleship and Meetings are answered
- * Yes or No, and No needs a reason (Pastor, 21 October); "Review and submit"
- * confirms devotion once every part is answered.
+ * Yes or No, and No needs a reason (Pastor, 21 October). The report sends
+ * itself once every part is answered (user, 2 December 2026): no review step.
  */
 export function DailyReportSections({ today, days, selected, activities, edits = {}, pleros, devotion, declarations, meetingDetails, enabled, week = null, inline, contacts = [], noReasons = {}, meetingReports = [], venues = [], bibleDay, teaching = null, teachings = [], popupsReady = false, assignment, preview = false }: {
   today: string; days: string[]; selected: string; activities: MemberActivity[]; pleros: ActivityLine[];
@@ -204,30 +195,18 @@ export function DailyReportSections({ today, days, selected, activities, edits =
   const meetingsAnswered = meetings.length > 0 || drafts.length > 0 || Boolean(reasonOf("meetings")) || statuses.meetings === "nil";
   const ministryAnswered = partAnswered("evangelism") && partAnswered("discipleship");
   const allAnswered = ministryAnswered && meetingsAnswered;
-  // A section counts as ready for review once it has something in it or was marked nothing.
-  const ready = {
-    devotional: statuses.devotional !== "missing" || devotionDone > 0,
-    ministry: ministryAnswered,
-    meetings: meetingsAnswered,
-  };
-  const readyCount = Object.values(ready).filter(Boolean).length;
 
-  // "closing" keeps the review sheet mounted while it sinks away (REVIEW_EXIT_MS matches the CSS).
-  const [review, setReview] = useState<"open" | "closing" | null>(null);
-  const closeReview = () => {
-    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) { setReview(null); return; }
-    setReview("closing");
-    window.setTimeout(() => setReview(current => current === "closing" ? null : current), REVIEW_EXIT_MS);
-  };
   const dayWord = selected === today ? "today" : "this day";
   const addHref = `/dashboard/community/report/new?day=${encodeURIComponent(selected)}`;
 
-  const undo = (key: DailyReportCategory) => run(() => clearDailyReportDeclaration({ dateKey: selected, category: key }));
-  // Confirm and submit: every part is already answered Yes or No, so only devotion is confirmed.
-  const submit = () => run(async () => {
-    if (statuses.devotional === "missing") return declareDailyReport({ dateKey: selected, category: "devotional", declaration: "confirmed" });
-    return { ok: true as const };
-  }, { onDone: closeReview });
+  // Sent on fill (user, 2 December 2026): once every part is answered, devotion is confirmed by
+  // itself, which is all "Review and submit" used to do. Once per day, so a failure isn't retried in a loop.
+  const sentFor = useRef<string | null>(null);
+  useEffect(() => {
+    if (!writable || !enabled || preview || !allAnswered || statuses.devotional !== "missing" || sentFor.current === selected) return;
+    sentFor.current = selected;
+    run(() => declareDailyReport({ dateKey: selected, category: "devotional", declaration: "confirmed" }));
+  }, [writable, enabled, preview, allAnswered, statuses.devotional, selected, run]);
   /** Shows the No at once, saves it, and takes it back with a message if the save fails. */
   const answerNo = (part: NoPart, reason: string) => {
     const before = reasons;
@@ -251,16 +230,30 @@ export function DailyReportSections({ today, days, selected, activities, edits =
       router.refresh();
     });
   };
+  // A saved meeting reopens with its answers (user, 2 December 2026); the row shows the change at once.
+  const [editingMeeting, setEditingMeeting] = useState<{ activityId: number; initial: MeetingInitial } | null>(null);
+  const [meetingEdits, setMeetingEdits] = useState<Record<number, string>>({});
+  const meetingInitial = (activity: MemberActivity): MeetingInitial | null => {
+    const detail = detailOf(activity.id);
+    const kind = activity.kind === "teaching_meeting" ? "teaching" : activity.kind === "prayer_meeting" ? "prayer" : null;
+    if (!detail || !kind) return null;
+    return { kind, role: detail.role, brought: detail.peopleBrought, emphasis: activity.title ?? "", from: detail.startsAt?.slice(0, 5) ?? "", to: detail.endsAt?.slice(0, 5) ?? "", venue: activity.location ?? "", workers: detail.workers, members: detail.members, note: activity.note ?? "" };
+  };
+  const changeMeeting = (activityId: number, draft: MeetingDraft) => {
+    setMeetingEdits(edits => ({ ...edits, [activityId]: draft.summary }));
+    setSaveError(null);
+    if (preview) return;
+    startSave(async () => {
+      const result = await updateMeetingAction({ dateKey: selected, activityId, meeting: draft.meeting }).catch(() => ({ ok: false as const, error: "That couldn’t be saved. Try again." }));
+      setMeetingEdits(edits => { const next = { ...edits }; delete next[activityId]; return next; });
+      if (!result.ok) { setSaveError(result.error); return; }
+      router.refresh();
+    });
+  };
   const ministryLine = [
     ...ministry.filter(row => row.kind === "outreach").slice(0, 1).map(row => `Evangelism: ${numbersLine(row)}`),
     ...ministry.filter(row => row.kind === "follow_up").slice(0, 1).map(row => `Discipleship: ${numbersLine(row)}`),
   ].join(" · ") || null;
-  // The one-tap Done on Bible reading logs the plan's chapters for the day.
-  const tickBible = () => {
-    if (!plan || !reading) return;
-    const end = readingEnd(reading.start, plan.chaptersPerDay);
-    optimisticSave({ bible: `${plural(plan.chaptersPerDay, "chapter")}, now at ${end.book} ${end.chapter}` }, () => logPlanReadingAction({ dateKey: selected }));
-  };
 
   const statusFor = (key: DailyReportCategory): { label: string; tone: Tone } => {
     if (key === "devotional") return statuses.devotional !== "missing" ? { label: "Confirmed", tone: "ready" } : { label: `${devotionDone} of 3`, tone: devotionDone === 3 ? "ready" : "todo" };
@@ -313,11 +306,9 @@ export function DailyReportSections({ today, days, selected, activities, edits =
 
     <Card icon={<BookOpenIcon className="size-4" strokeWidth={2} />} tone={["#e4ebfd", "#2331ae"]} title="Devotion"
       status={statusFor("devotional").label} statusTone={statusFor("devotional").tone}
-      footer={writable && enabled && statuses.devotional !== "missing" ? <button type="button" className={styles.quiet} disabled={pending} onClick={() => undo("devotional")}>Undo confirmation</button> : undefined}>
-      <Row tick={bibleDone} title="Bible reading" detail={bibleDetail} onOpen={canFillDevotion ? openBible : undefined}
-        action={canFillDevotion && !bibleDone && plan && reading
-          ? <button type="button" className={styles.quick} disabled={pending} onClick={tickBible} aria-label={`Done: I read ${reading.label}`}><CheckIcon className="size-3.5" strokeWidth={2.6} aria-hidden="true" />Done</button>
-          : undefined} />
+>
+      {/* Opens like every other row, with the same chevron (user, 2 December 2026); the one-tap Done is gone. */}
+      <Row tick={bibleDone} title="Bible reading" detail={bibleDetail} onOpen={canFillDevotion ? openBible : undefined} />
       <Row tick={prayerDone} title="Prayer Watch" detail={prayerLine ? capitalise(prayerLine) : "Not recorded"} onOpen={canFillDevotion ? () => open("prayerWatch") : undefined} />
       <Row tick={teachingDone} title="Teaching" detail={teachingDetail} onOpen={writable ? () => open("teaching") : undefined} />
     </Card>
@@ -338,9 +329,12 @@ export function DailyReportSections({ today, days, selected, activities, edits =
         return <div key={activity.id} className={styles.row}>
           <span className={styles.rowCopy} style={{ padding: "8px 0 8px 14px" }}>
             <span className={styles.rowTitle}>{MEETING_KIND_LABEL[activity.kind] ?? "Meeting"}{detail ? detail.role === "led" ? " · you led it" : " · you attended" : ""}</span>
-            <span className={styles.rowDetail} style={{ whiteSpace: "normal" }}>{detail ? meetingLine({ ...detail, brought: detail.peopleBrought, emphasis: activity.title, venue: activity.location }) : ministryLine ?? "From your ministry"}</span>
+            <span className={styles.rowDetail} style={{ whiteSpace: "normal" }}>{meetingEdits[activity.id] ? meetingEdits[activity.id] : detail ? meetingLine({ ...detail, brought: detail.peopleBrought, emphasis: activity.title, venue: activity.location }) : ministryLine ?? "From your ministry"}</span>
           </span>
-          {writable && !preview ? <button type="button" className={styles.quiet} style={{ marginRight: 14 }} disabled={pending} onClick={() => run(() => deleteMinistryActivity(activity.id))}>Remove</button> : null}
+          {writable && !preview ? <span className="flex shrink-0 gap-3.5" style={{ marginRight: 14 }}>
+            {meetingInitial(activity) ? <button type="button" className={styles.quiet} disabled={pending} onClick={() => setEditingMeeting({ activityId: activity.id, initial: meetingInitial(activity)! })}>Edit</button> : null}
+            <button type="button" className={styles.quiet} disabled={pending} onClick={() => run(() => deleteMinistryActivity(activity.id))}>Remove</button>
+          </span> : null}
         </div>;
       })}
       {drafts.map(draft => <div key={draft.id} className={styles.row}>
@@ -360,7 +354,7 @@ export function DailyReportSections({ today, days, selected, activities, edits =
     {/* Other reports (Pastor, 20 October): optional, never part of the daily report. */}
     {assignment ? <section className={styles.card} aria-label="Other reports">
       <div className={styles.cardHead}>
-        <span className={styles.icon} style={{ background: "#e4ebfd", color: "#2331ae" }} aria-hidden="true"><TargetIcon className="size-4" strokeWidth={2} /></span>
+        <span className={styles.icon} style={{ background: "#e4ebfd", color: "#2331ae" }} aria-hidden="true"><ListChecksIcon className="size-4" strokeWidth={2} /></span>
         <h2 className={styles.title}>Other reports</h2>
         <Pill tone="nil">Optional</Pill>
       </div>
@@ -368,16 +362,9 @@ export function DailyReportSections({ today, days, selected, activities, edits =
         detail={assignment.goals ? `${assignment.goals === 1 ? "1 goal" : `${assignment.goals} goals`} · ${assignment.done} of ${assignment.todos} to-dos done` : "Your goals, to-dos and deadlines for the day"} />
     </section> : null}
 
-    {writable ? <p className={styles.meta}>You can report for today and the past 7 days. We’ll remind you at 8 pm if anything’s missing.</p> : null}
+    {writable ? <p className={styles.meta}>You can report for today and the past 7 days. It sends itself once every part is answered. We’ll remind you at 8 pm if anything’s missing.</p> : null}
 
-    {writable && enabled ? <div className={styles.bar} data-floating="">
-      {submitted
-        ? <div className={styles.submitted}><CheckIcon className="size-4" strokeWidth={2.5} aria-hidden="true" />Report submitted for {dayWord}. Add or change anything above.</div>
-        : <>
-          <span className={styles.barMeta}>{allAnswered ? `${readyCount} of 3 sections ready` : "Answer Yes or No for each part"}</span>
-          <button type="button" className={styles.submit} disabled={pending || !allAnswered} onClick={() => setReview("open")}>Review and submit</button>
-        </>}
-    </div> : null}
+    {writable && enabled && submitted ? <p className={styles.sent}><CheckIcon className="size-4" strokeWidth={2.5} aria-hidden="true" />Sent to your oversight for {dayWord}. Anything you add or change goes with it.</p> : null}
 
     {popup === "biblePlan" ? <BiblePlanSheet dateKey={selected} plan={plan} onClose={close} /> : null}
     {popup === "bibleToday" ? plan && reading && bibleDay
@@ -390,31 +377,9 @@ export function DailyReportSections({ today, days, selected, activities, edits =
     {editing?.kind === "outreach" ? <EvangelismSheet key={editing.activityId} dateKey={selected} contacts={contacts} initial={editing} onClose={() => setEditing(null)} /> : null}
     {editing?.kind === "follow_up" ? <DiscipleshipSheet key={editing.activityId} dateKey={selected} contacts={contacts} teachings={teachings} initial={editing} onClose={() => setEditing(null)} /> : null}
     {popup === "meeting" ? <MeetingSheet venues={venues} ministry={ministryLine} onSave={addMeeting} onClose={close} /> : null}
+    {editingMeeting ? <MeetingSheet key={editingMeeting.activityId} venues={venues} ministry={ministryLine} initial={editingMeeting.initial} onSave={draft => changeMeeting(editingMeeting.activityId, draft)} onClose={() => setEditingMeeting(null)} /> : null}
     {noSheet ? <ReasonSheet key={noSheet} part={noSheet} initial={reasonOf(noSheet) ?? undefined} onSave={reason => answerNo(noSheet, reason)}
       onYes={() => { const part = noSheet; setNoSheet(null); open(part === "meetings" ? "meeting" : part); }} onClose={() => setNoSheet(null)} /> : null}
 
-    {review ? <div className={styles.shade} data-closing={review === "closing" || undefined} role="presentation" onClick={event => { if (event.target === event.currentTarget) closeReview(); }}>
-      <div className={styles.sheet} role="dialog" aria-modal="true" aria-labelledby="report-review-title">
-        <span className={styles.grab} aria-hidden="true" />
-        <h2 id="report-review-title" data-dashboard-shell-title>Your report for {selected === today ? "today" : weekday.format(new Date(`${selected}T00:00:00Z`))}</h2>
-        <p className={styles.meta}>Check it, then send it to your oversight.</p>
-        <div className={styles.review}>
-          <b>Devotion</b>
-          <p>{devotionDone ? [bibleDone ? `Bible reading (${bibleDetail})` : null, prayerDone ? `Prayer Watch (${prayerLine})` : null, teachingDone ? `Teaching (${teachingDetail})` : null].filter(Boolean).join(" · ") : `No Bible reading, Prayer Watch or teaching logged ${dayWord}.`}</p>
-        </div>
-        <div className={styles.review}>
-          <b>Ministry</b>
-          <p>{[...ministry.map(activityLine), ...(["evangelism", "discipleship"] as const).flatMap(part => reasonOf(part) ? [`No ${part}: ${reasonOf(part)}`] : [])].join(". ") || `Nothing ${dayWord}`}</p>
-        </div>
-        <div className={styles.review}>
-          <b>Meetings</b>
-          <p>{meetings.length ? meetings.map(activityLine).join(". ") : reasonOf("meetings") ? `No meeting: ${reasonOf("meetings")}` : `Nothing ${dayWord}`}</p>
-        </div>
-        <div className={styles.sheetActions}>
-          <button type="button" className={styles.submit} disabled={pending} onClick={submit}>{pending ? "Submitting…" : "Confirm and submit"}</button>
-          <button type="button" className={styles.secondary} disabled={pending} onClick={closeReview}>Edit</button>
-        </div>
-      </div>
-    </div> : null}
   </div>;
 }
