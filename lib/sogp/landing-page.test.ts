@@ -34,7 +34,7 @@ describe("SOGP landing content", () => {
     expect(serialized).not.toContain('"Headline/Subheadline"');
   });
 
-  test("groups 24 curriculum tracks into four six-track levels", () => {
+  test("groups 24 curriculum tracks into Levels 1–3, with Level 4 still to come", () => {
     const levels = getSogpCurriculumLevels();
 
     expect(
@@ -52,17 +52,17 @@ describe("SOGP landing content", () => {
       {
         value: "level-2",
         label: "Level 2",
-        numbers: [7, 8, 9, 10, 11, 12],
+        numbers: [7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18],
       },
       {
         value: "level-3",
         label: "Level 3",
-        numbers: [13, 14, 15, 16, 17, 18],
+        numbers: [19, 20, 21, 22, 23, 24],
       },
       {
         value: "level-4",
         label: "Level 4",
-        numbers: [19, 20, 21, 22, 23, 24],
+        numbers: [],
       },
     ]);
   });

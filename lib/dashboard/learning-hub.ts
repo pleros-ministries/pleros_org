@@ -134,7 +134,12 @@ export async function getLearningHubData(userId: string, state: SogpLearningStat
 
   const published = course.tracks.filter((track): track is typeof track & { dayNumber: number } => track.lesson.status === "published" && track.dayNumber != null);
   const doneCount = published.filter(track => track.completed).length;
-  const next = published.find(track => track.accessible && !track.completed) ?? null;
+  // Each level is its own Doctrinal path (user, 2 December 2026): the card, its next track and
+  // "done" follow the chosen level; the certificate still counts every level.
+  const chosenLevel = state?.level ?? 1;
+  const levelTracks = published.filter(track => (track.curriculumLevel ?? 1) === chosenLevel);
+  const levelDone = levelTracks.filter(track => track.completed).length;
+  const next = levelTracks.find(track => track.accessible && !track.completed) ?? null;
   const today = journey ? homeSogpToday(journey.days, day, podcast ? null : undefined) : null;
 
   let card: LearningHubData["card"];
@@ -153,13 +158,16 @@ export async function getLearningHubData(userId: string, state: SogpLearningStat
     card = waiting
       ? { eyebrow: `${doctrinal ? "Teaching" : "Episode"} ${Math.min(planned, listened + 1)} of ${planned}`, title: doctrinal ? first : first.replace(/\s*\(Part\s+\d+\)\s*$/i, ""), progress: doctrinal ? `${catalogue.get(waiting.episodeGuids[0]!)?.series ?? "From the Library"} · ${listened} of ${planned} teachings` : `${waiting.listened} of ${waiting.total} ${waiting.total === 1 ? "episode" : "episodes"} today · ${listened} of ${planned} in your plan`, done: listened, total: planned, href: `/dashboard/sogp/listen?day=${waiting.dayNumber}`, action: "Listen now", level: 1 }
       : { eyebrow: "Plan complete", title: "Choose what’s next", progress: `${plural(listened, unit)} listened`, done: listened, total: planned, href: "/dashboard/sogp/plan", action: "Edit your plan", level: 1 };
+  } else if (levelTracks.length && levelDone >= levelTracks.length) {
+    // The level is done: choose the next level, or what's next.
+    card = { eyebrow: `Level ${chosenLevel} · done`, title: `You’ve finished Level ${chosenLevel}`, progress: `${levelTracks.length} of ${levelTracks.length} tracks done`, done: levelTracks.length, total: levelTracks.length, href: "/dashboard/sogp/path", action: "Choose your next level", level: chosenLevel };
   } else {
-    const track = next ?? published.at(-1) ?? null;
-    const level = track?.curriculumLevel ?? 1;
+    const track = next ?? levelTracks.at(-1) ?? null;
+    const position = track ? levelTracks.indexOf(track) + 1 : 0;
     card = track
       ? { // The level alone; its name doesn't need saying on the card (user, 24 November).
-      eyebrow: `Level ${level}`, title: track.lesson.title, progress: `Track ${track.dayNumber} of ${published.length} · ${doneCount} done`, done: doneCount, total: published.length, href: `/dashboard/sogp/course/day/${track.dayNumber}`, action: next ? `Resume track ${track.dayNumber}` : "Review your last track", level }
-      : { eyebrow: "Traditional", title: "Your teachings open soon", progress: "Nothing released yet", done: 0, total: 0, href: "/dashboard/sogp/month", action: "Open this month", level: 1 };
+      eyebrow: `Level ${chosenLevel}`, title: track.lesson.title, progress: `Track ${position} of ${levelTracks.length} · ${levelDone} done`, done: levelDone, total: levelTracks.length, href: `/dashboard/sogp/course/day/${track.dayNumber}`, action: next ? `Resume track ${position}` : "Review your last track", level: chosenLevel }
+      : { eyebrow: `Level ${chosenLevel}`, title: "Your teachings open soon", progress: "Nothing released yet", done: 0, total: 0, href: "/dashboard/sogp/month", action: "Open this month", level: chosenLevel };
   }
 
   // Missed earlier days with an open, unfinished teaching. Never blocks today.

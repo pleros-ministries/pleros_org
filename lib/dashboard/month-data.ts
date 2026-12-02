@@ -74,7 +74,8 @@ export async function getMonthCalendarData(userId: string, { state, course }: { 
     items = read.days.filter(day => !day.complete).map(day => planDayItem(day.episodes.filter(episode => !episode.listened).map(episode => episode.episodeGuid), catalogue, `/dashboard/sogp/listen?day=${day.dayNumber}`));
   } else if (state?.path === "traditional" || (!state?.revision && course?.tracks.some(track => track.completed))) {
     items = (course?.tracks ?? [])
-      .filter(track => track.lesson.status === "published" && track.dayNumber != null && !track.completed)
+      // Only the chosen level: each level is its own Doctrinal path (user, 2 December 2026).
+      .filter(track => track.lesson.status === "published" && track.dayNumber != null && !track.completed && (track.curriculumLevel ?? 1) === (state?.level ?? 1))
       .sort((a, b) => a.dayNumber! - b.dayNumber!)
       .map(track => ({ title: track.lesson.title, meta: `Level ${track.curriculumLevel} · track ${track.dayNumber}`, href: `/dashboard/sogp/course/day/${track.dayNumber}` }));
   }

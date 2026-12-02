@@ -229,3 +229,9 @@ This version has breaking changes — APIs, conventions, and file structure may 
 This block is written and re-added by `next dev` — verify at `node_modules/next/dist/server/lib/generate-agent-files.js`. Removing it from a diff only re-creates the uncommitted change; committing it with your work keeps the tree clean.
 
 <!-- END:nextjs-agent-rules -->
+
+## Levels are separate Doctrinal paths (2 December 2026)
+
+- A learner on the Doctrinal path chooses any level; none is locked behind another. The choice is `sogp_learning_preferences.doctrinal_level` (migration 0083; null means Level 1), saved by `chooseOwnSogpPath` with `level`.
+- The Learning card, Home's card, the month calendar and "done" follow the chosen level only ("Track 3 of 6"). Finishing it offers the next level ("You’ve finished Level 1 / Choose your next level"). The certificate and the SOGP page still count every level.
+- Curriculum (same day, live data and `lib/sogp/curriculum.ts`): Level 1 six tracks; Level 2 "Doctrinal summaries", twelve (the old Levels 2 and 3); Level 3 "Practical walk and assignment", six (the old Level 4); Level 4 empty, "coming soon". Track order (`curriculumOrder`) counts on across levels, never `(level − 1) × 6`.

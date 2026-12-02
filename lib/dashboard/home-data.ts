@@ -36,8 +36,11 @@ export async function getDashboardHomeData(viewer: NonNullable<Awaited<ReturnTyp
     enrolled ? getHomeDiscipleshipSummary(userId).catch(() => ({ kind: "none" as const })) : Promise.resolve({ kind: "none" as const }),
     enrolled ? getHomeInvite(userId).catch(() => null) : Promise.resolve(null),
   ]);
-  const next = course?.tracks.find(track => track.accessible && track.lesson.status === "published" && !track.completed);
-  const last = course?.tracks.filter(track => track.accessible && track.lesson.status === "published").at(-1);
+  // The chosen level only: each level is its own Doctrinal path (user, 2 December 2026).
+  const chosenLevel = state?.level ?? 1;
+  const levelTracks = course?.tracks.filter(track => (track.curriculumLevel ?? 1) === chosenLevel && track.lesson.status === "published") ?? [];
+  const next = levelTracks.find(track => track.accessible && !track.completed);
+  const last = levelTracks.filter(track => track.accessible).at(-1);
   const lesson = next ?? last;
   const waiting = learningResume(state);
   const podcast = isPlanPath(state?.path) && state?.plan;
@@ -68,7 +71,10 @@ export async function getDashboardHomeData(viewer: NonNullable<Awaited<ReturnTyp
     card = { kind: "podcast", doctrinal, pace: state.plan!.episodesPerDay, href: `/dashboard/sogp/listen?day=${waiting.dayNumber}`, series: parsed[0]?.series ?? "Your podcast plan", dayNumber: waiting.dayNumber,
       episodes: parsed.map(({ part, duration, durationSeconds, positionSeconds, listened }) => ({ part, duration, durationSeconds, positionSeconds, listened })) };
   } else if (!podcast && lesson) {
-    card = { kind: "traditional", title: lesson.lesson.title, level: lesson.curriculumLevel, href: `/dashboard/sogp/course/day/${lesson.dayNumber}`, completed: course.tracks.filter(track => track.completed).length, total: course.tracks.length };
+    const levelComplete = levelTracks.length > 0 && levelTracks.every(track => track.completed);
+    card = levelComplete
+      ? { kind: "traditional", title: `You’ve finished Level ${chosenLevel}`, level: chosenLevel, href: "/dashboard/sogp/path", completed: levelTracks.length, total: levelTracks.length, levelDone: true }
+      : { kind: "traditional", title: lesson.lesson.title, level: chosenLevel, href: `/dashboard/sogp/course/day/${lesson.dayNumber}`, completed: levelTracks.filter(track => track.completed).length, total: levelTracks.length };
   }
   // The month starts now, alongside what follows, rather than after it (speed, 2 December 2026).
   const monthRead = journey && card?.kind !== "start" ? getMonthCalendarData(userId, { state, course }).catch(() => null) : Promise.resolve(null);

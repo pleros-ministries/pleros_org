@@ -77,8 +77,8 @@ function learningDoor(card: HomeLearningCard | undefined, fallback: DashboardHom
       // The same words as Learning's card (user, 28 November): level and pace, never a second name for the path.
       meta: [card.level ? `Level ${card.level}` : null, "1 hr a day"].filter(Boolean).join(" · "),
       title: card.title,
-      summary: `${card.completed} of ${card.total} tracks done${card.ended ? " · cohort ended" : ""}`,
-      action: "Resume learning",
+      summary: card.levelDone ? "Choose your next level, or what’s next" : `${card.completed} of ${card.total} tracks done${card.ended ? " · cohort ended" : ""}`,
+      action: card.levelDone ? "Choose your next level" : "Resume learning",
       value: card.completed,
       total: card.total,
     };
@@ -125,6 +125,7 @@ export function homeHeading(card: DashboardHomeData["card"], name?: string): { w
   if (card?.kind === "start") return { welcome, line: "Let’s get you started" };
   if (card?.kind === "finished") return { welcome, line: "Here’s what’s next" };
   if (card?.kind === "withdrawn") return { welcome, line: null };
+  if (card?.kind === "traditional" && card.levelDone) return { welcome, line: "Choose your next level" };
   // As on Learning: once you've begun, continue (user, 2 December 2026).
   const started = card?.kind === "traditional" ? card.completed > 0 : card?.kind === "podcast" ? card.episodes.some(episode => episode.listened || episode.positionSeconds > 0) : card?.kind === "next" ? card.listened > 0 : false;
   const what = card?.kind === "podcast" || card?.kind === "next" ? "listening" : "teaching";

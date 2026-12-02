@@ -45,8 +45,10 @@ export function learningHeading(hub: Pick<LearningHubData, "state" | "path" | "d
   if (hub.state === "withdrawn") return { welcome: "Welcome back", line: null };
   if (finished) return { welcome: "You’ve finished SOGP", line: "Here’s what’s next" };
   const listening = hub.path === "podcast_one" || hub.path === "podcast_two";
+  if (hub.path === "traditional" && hub.card.total > 0 && hub.card.done >= hub.card.total) return { welcome: `You’ve finished Level ${hub.card.level || 1}`, line: "Choose your next level" };
   const where = hub.path === "traditional" ? `the Level ${hub.card.level || 1} Doctrinal path` : listening ? "the Podcast path" : "your Personalised path";
-  const started = hub.doneCount > 0 || hub.card.done > 0;
+  // On the Doctrinal path only the chosen level counts: each level is its own path.
+  const started = hub.path === "traditional" ? hub.card.done > 0 : hub.doneCount > 0 || hub.card.done > 0;
   return { welcome: `You’re currently on ${where}`, line: `${started ? "Continue with" : "Start"} today’s ${listening ? "listening" : "teaching"}` };
 }
 
@@ -62,7 +64,8 @@ function MonthAndPath({ hub }: { hub: LearningHubData }) {
   const plan = hub.path === "podcast_one" || hub.path === "podcast_two" || hub.path === "doctrinal";
   const certificate = hub.certificate.available ? "Ready to download"
     : plan ? `${hub.card.done} of ${hub.card.total} ${hub.path === "doctrinal" ? "teachings" : "episodes"} listened`
-    : `${hub.doneCount} of ${hub.card.total} tracks done`;
+    // The certificate needs every level, so it counts all of them, not just the chosen one.
+    : `${hub.doneCount} of ${hub.levels.reduce((sum, level) => sum + level.total, 0) || hub.card.total} tracks done`;
   const row = (title: string, meta: string, href: string | null, end?: string, lead?: ReactNode) => {
     const body = <>
       {lead}
@@ -102,7 +105,8 @@ export function LearningHub({ hub, learning }: { hub: LearningHubData; learning:
   const share = hub.card.total ? Math.min(100, Math.round((hub.card.done / hub.card.total) * 100)) : 0;
   const podcast = hub.path === "podcast_one" || hub.path === "podcast_two";
   // Every published track done: the card celebrates instead of resuming.
-  const finished = hub.card.total > 0 && hub.doneCount >= hub.card.total && !podcast;
+  // Finished SOGP means every level (the certificate); finishing one level offers the next.
+  const finished = hub.next.finished && !podcast;
   // After SOGP (Pastor, 21 October): the chosen next learning becomes the current learning.
   const next = hub.next.card;
   const heading = learningHeading(hub, next, finished);

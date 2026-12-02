@@ -43,8 +43,8 @@ test("all three learning paths remain available with a read-only explanation dur
   // Doctrinal path, Podcast at 15 or 30 minutes a day, and a personalised path (user, 24 November).
   expect(html).toContain("Choose your SOGP path");
   expect(html).toContain("Doctrinal path");
-  expect(html).toContain("30 min a day");
-  expect(html).toContain("15 min a day");
+  // Pace choices live in the Podcast drawer now (user, 2 December 2026); the card names both.
+  expect(html).toContain("15 or 30 min a day");
   expect(html).toContain("Personalised path");
   expect(html).toContain("Your existing learning remains available");
 });

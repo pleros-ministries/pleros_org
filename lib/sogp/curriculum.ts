@@ -32,9 +32,11 @@ const levelDefinitions = [
     ],
   },
   {
+    // Levels are separate Doctrinal paths (user, 2 December 2026): the old Level 3 joined Level 2,
+    // the old Level 4 became Level 3, and Level 4 waits for its tracks.
     level: 2,
-    title: "Doctrinal foundations",
-    description: "A clear doctrinal foundation for understanding God’s redemptive purpose.",
+    title: "Doctrinal summaries",
+    description: "A clear doctrinal foundation, from Scripture and God’s purpose through Christ, the Church and the new creation.",
     sources: [
       [2, 1, "Introduction to Doctrinal Summaries"],
       [2, 2, "Bibliology"],
@@ -42,13 +44,6 @@ const levelDefinitions = [
       [2, 4, "Biblical Origin and Ontology"],
       [2, 5, "Sin and Its Implication"],
       [2, 6, "God’s Wisdom Towards Redemption"],
-    ],
-  },
-  {
-    level: 3,
-    title: "Redemption and the new creation",
-    description: "Redemption, the Church, the new creation, and the walk of faith.",
-    sources: [
       [2, 7, "Christology"],
       [2, 8, "Redemption"],
       [2, 9, "Church and Its Mission"],
@@ -58,7 +53,7 @@ const levelDefinitions = [
     ],
   },
   {
-    level: 4,
+    level: 3,
     title: "Practical walk and assignment",
     description: "Prayer, authority, healing, assignment, and supernatural life.",
     sources: [
@@ -70,10 +65,22 @@ const levelDefinitions = [
       [3, 9, "Supernatural in the Newness of Life"],
     ],
   },
+  {
+    level: 4,
+    title: "Coming soon",
+    description: "Level 4 is being prepared.",
+    sources: [],
+  },
 ] as const;
 
+// Levels hold different numbers of tracks (Level 2 has twelve, Level 4 none yet), so a
+// track's place counts on from the levels before it.
+const levelStarts = levelDefinitions.map((_, index) =>
+  levelDefinitions.slice(0, index).reduce((sum, definition) => sum + definition.sources.length, 0),
+);
+
 export const SOGP_LEVELS: SogpCurriculumLevelDefinition[] =
-  levelDefinitions.map((definition) => ({
+  levelDefinitions.map((definition, levelIndex) => ({
     level: definition.level,
     title: definition.title,
     description: definition.description,
@@ -83,7 +90,7 @@ export const SOGP_LEVELS: SogpCurriculumLevelDefinition[] =
         sourceLessonNumber,
         title,
         curriculumLevel: definition.level,
-        curriculumOrder: (definition.level - 1) * 6 + index + 1,
+        curriculumOrder: levelStarts[levelIndex]! + index + 1,
         levelPosition: index + 1,
         isRequired: true,
       }),

@@ -11,6 +11,8 @@ import { requireSogpLearningWrites, sogpLearningSchemaReady } from "./sogp-learn
 export type SogpLearningState = {
   path: SogpLearningPath;
   revision: number;
+  /** The Doctrinal path's level (migration 0083): each level is its own path. 1 when none was chosen. */
+  level?: number;
   plan: PodcastLearningPlan | null;
   progress: { listenedEpisodeGuids: string[]; playbackPositions: { episodeGuid: string; positionSeconds: number; revision: number }[] };
 };
@@ -39,7 +41,7 @@ async function loadState(tx: LearningTx, userId: string): Promise<SogpLearningSt
   const restored = history.filter(guid => !listened.has(guid));
   const episodeGuids = [...restored,...items.filter(item => item.source === "queue").map(item => item.episodeGuid)];
   const plan = row?.hasPodcastPlan ? { episodesPerDay: row.episodesPerDay as PodcastPace, episodeGuids, historyEpisodeGuids: history.filter(guid => listened.has(guid)) } : null;
-  return { path: row?.path ?? "traditional", revision: row?.revision ?? 0, plan, progress: { listenedEpisodeGuids: [...listened], playbackPositions: playback } };
+  return { path: row?.path ?? "traditional", revision: row?.revision ?? 0, level: row?.doctrinalLevel ?? 1, plan, progress: { listenedEpisodeGuids: [...listened], playbackPositions: playback } };
 }
 
 /** No automatic insert, inferred podcast choice or staff read bypass. */
@@ -59,20 +61,21 @@ async function availableItems(guids: unknown) {
 }
 const CHANGED = "Your learning plan changed in another tab. Reload before saving.";
 
-async function persist(tx: LearningTx, userId: string, current: SogpLearningState, path: SogpLearningPath, plan: PodcastLearningPlan | null, expectedRevision: number) {
-  if (current.revision > 0 && path === current.path && JSON.stringify(plan) === JSON.stringify(current.plan)) return current;
+async function persist(tx: LearningTx, userId: string, current: SogpLearningState, path: SogpLearningPath, plan: PodcastLearningPlan | null, expectedRevision: number, level: number = current.level ?? 1) {
+  if (current.revision > 0 && path === current.path && level === (current.level ?? 1) && JSON.stringify(plan) === JSON.stringify(current.plan)) return current;
   if (expectedRevision !== current.revision) throw new CommunityError(CHANGED);
   if (plan && new Set([...plan.episodeGuids,...plan.historyEpisodeGuids]).size !== plan.episodeGuids.length + plan.historyEpisodeGuids.length) throw new CommunityError("Completed history cannot be added to the remaining queue.");
   const revision = current.revision + 1;
   // A path may be saved before its plan (user, 24 November), so the pace follows the path.
   const episodesPerDay = plan?.episodesPerDay ?? (isPlanPath(path) ? planPace(path) : 1);
-  await tx.insert(s.sogpLearningPreferences).values({ userId,path,revision,hasPodcastPlan: plan !== null,episodesPerDay }).onConflictDoUpdate({ target: s.sogpLearningPreferences.userId, set: { path,revision,hasPodcastPlan: plan !== null,episodesPerDay,updatedAt: sql`now()` } });
+  const doctrinalLevel = path === "traditional" ? level : null;
+  await tx.insert(s.sogpLearningPreferences).values({ userId,path,revision,hasPodcastPlan: plan !== null,episodesPerDay,doctrinalLevel }).onConflictDoUpdate({ target: s.sogpLearningPreferences.userId, set: { path,revision,hasPodcastPlan: plan !== null,episodesPerDay,doctrinalLevel,updatedAt: sql`now()` } });
   await tx.delete(s.sogpLearningPlanItems).where(eq(s.sogpLearningPlanItems.userId,userId));
   if (plan) {
     const rows = (["queue","history"] as const).flatMap(source => (source === "queue" ? plan.episodeGuids : plan.historyEpisodeGuids).map((episodeGuid,position) => ({ userId,source,position,episodeGuid })));
     if (rows.length) await tx.insert(s.sogpLearningPlanItems).values(rows);
   }
-  return { ...current,path,revision,plan };
+  return { ...current,path,revision,plan,level: path === "traditional" ? level : current.level };
 }
 
 export async function chooseOwnSogpPath(userId: string, value: unknown): Promise<SogpLearningState> {
@@ -101,8 +104,16 @@ export async function chooseOwnSogpPath(userId: string, value: unknown): Promise
         plan = domain(() => switchPodcastPace(plan!,pace,facts(current)));
       }
     }
-    return persist(tx,userId,current,path,plan,expectedRevision);
+    // Any level can be chosen: each is its own Doctrinal path (user, 2 December 2026).
+    const level = path === "traditional" ? doctrinalLevel(input.level, current.level ?? 1) : current.level ?? 1;
+    return persist(tx,userId,current,path,plan,expectedRevision,level);
   });
+}
+
+function doctrinalLevel(value: unknown, fallback: number) {
+  if (value === undefined) return fallback;
+  if (typeof value !== "number" || !Number.isInteger(value) || value < 1 || value > 4) throw new CommunityError("Choose Level 1, 2, 3 or 4.");
+  return value;
 }
 
 export async function editOwnSogpPlan(userId: string, value: unknown): Promise<SogpLearningState> {
