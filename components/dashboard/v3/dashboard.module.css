@@ -268,6 +268,9 @@
 .homeSectionHeader h2 { margin: 0; font-size: 15px; line-height: 22px; font-weight: 500; }
 .homePanel { padding: 4px 16px; border: 1px solid var(--dashboard-panel-edge); border-radius: var(--dashboard-panel-radius, 10px); background: white; box-shadow: var(--shadow-sm); }
 .homeTodayHead { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; padding-top: 12px; }
+/* A quiet line, not a title (user, 2 December 2026). */
+.homeTodayHead .rowTitle { font-size: 13px; line-height: 18px; }
+.homeTodayHead .metadata { font-size: 12px; line-height: 16px; }
 /* Between the month calendar and today's rows. */
 /* Your progress as counts (Pastor, 21 October): the same three as Today, coloured only when something needs attention. */
 
