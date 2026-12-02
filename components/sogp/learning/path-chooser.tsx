@@ -144,7 +144,7 @@ export function PathChooser({ data }: { data: LearningViewData }) {
       {([[1, "15 min a day", "1 episode"], [2, "30 min a day", "2 episodes"]] as const).map(([value, label, sub]) => <button key={value} type="button" role="radio" aria-checked={pace === value} className={styles.choice} onClick={() => { setPace(value); setError(null); }}><strong>{label}</strong><span>{sub}</span></button>)}
     </div>
     {/* The shared month (Pastor, 25 November 2026): the plan in the months it falls in, not 30 days of your own. */}
-    {pace ? <p className={styles.lede} data-tour="pace-finish">{pace * 30} episodes, {pace === 2 ? "two" : "one"} a day: {describeMonthSplit(lagosToday(), 30, pace)}, done by <b>{finishPodcast(30)}</b>. Then the doctrinal path from level 1.</p> : null}
+    {pace ? <p className={styles.lede} data-tour="pace-finish">{pace * 30} episodes, {pace === 2 ? "two" : "one"} a day: {describeMonthSplit(lagosToday(), 30, pace)}, done by <b>{finishPodcast(30)}</b>.</p> : null}
     {pace && planHoldsTeachings ? <p className={styles.lede}>Your personalised path’s order is set aside. Your listens stay.</p> : null}
   </>;
 

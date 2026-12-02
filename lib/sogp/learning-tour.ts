@@ -77,7 +77,7 @@ export function tourSteps(path: TourPath | null, mode: TourMode | null, names: T
     ],
     podcast: [
       { id: "pace", route: "choose", kind: "spot", target: "pace", advance: "tap", title: "Choose your pace", body: "15 minutes is one episode a day. 30 minutes is two.", tap: "Tap a pace" },
-      { id: "finish", route: "choose", kind: "spot", target: "pace-finish", advance: "next", optional: true, title: "Where it leads", body: "Thirty episodes, then the doctrinal path from level 1." },
+      { id: "finish", route: "choose", kind: "spot", target: "pace-finish", advance: "next", optional: true, title: "Where it leads", body: "Thirty episodes, with the date you’ll finish." },
       { id: "go", route: "choose", kind: "spot", target: "path-continue", advance: "tap-nav", title: "Now your plan", body: "Your path saves now, so you won’t lose it.", tap: "Tap Build my podcast plan" },
       { id: "tabs", route: "plan", kind: "spot", target: "plan-tabs", advance: "tap", title: "Ours, or your own", body: "Take our suggested plan in one tap, or build your own from any series.", tap: "Tap one" },
       ...(mode === "own" ? picker("series", "episode") : [

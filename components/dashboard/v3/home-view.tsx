@@ -287,8 +287,9 @@ export function DashboardHomeView({ name, data }: { name?: string; data: Dashboa
       {sogp?.today ? <TodaySection today={sogp.today} month={sogp.month} /> : null}
     </div>
     <div className={styles.homeSide}>
-      {sogp?.invite ? <InvitePanel invite={sogp.invite} /> : null}
+      {/* Your community before inviting someone new (user, 2 December 2026). */}
       {sogp ? <GrowTogether sogp={sogp} leaderboard={data.leaderboard} /> : null}
+      {sogp?.invite ? <InvitePanel invite={sogp.invite} /> : null}
       {/* The month's board, for everyone signed in, last on the page (Pastor, 2 December 2026). */}
       {data.leaderboard?.top.length ? <div className={styles.homeSection}><LeaderboardPreview board={data.leaderboard} id="home-leaderboard" dense month={data.leaderboard.month} /></div> : null}
     </div>
