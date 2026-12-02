@@ -7,7 +7,7 @@ import type { LearningHubData } from "@/lib/dashboard/learning-hub";
 import type { LearningViewData } from "@/lib/sogp/learning-view";
 
 import styles from "./learning-hub.module.css";
-import { SOGP_PAGE } from "./sogp-school";
+import { YourLearning } from "./your-learning";
 
 /** Each level's art; `wide` is the 3:1 cut that covers wide cards without a seam (as on Home). */
 const LEVEL_ART: Record<number, { image: string; wide: string; field: string; ink: string; accent: string }> = {
@@ -57,7 +57,7 @@ const PACE_LINE: Record<NonNullable<LearningHubData["path"]>, string> = { tradit
 /**
  * Learning below the card (user, 27 November): the rest of the month in
  * words, then your path in two rows. No counts strips, no level list: the
- * levels live on the SOGP page.
+ * certificate opens the readiness page.
  */
 function MonthAndPath({ hub }: { hub: LearningHubData }) {
   const month = hub.month!;
@@ -85,7 +85,7 @@ function MonthAndPath({ hub }: { hub: LearningHubData }) {
     <div className={groupStyles.panel}><ul className={groupStyles.list}>
       {/* Opens where the path and pace are changed, with the same arrow as Certificate (user, 2 December 2026). */}
       <li>{row(PATH_NAMES[hub.path ?? "traditional"], PACE_LINE[hub.path ?? "traditional"], "/dashboard/sogp/path", undefined, <RowIcon tone="blue"><RouteIcon /></RowIcon>)}</li>
-      <li>{row("Certificate", certificate, SOGP_PAGE, undefined, <RowIcon tone="sand"><AwardIcon /></RowIcon>)}</li>
+      <li>{row("Certificate", certificate, "/dashboard/sogp/readiness", undefined, <RowIcon tone="sand"><AwardIcon /></RowIcon>)}</li>
     </ul></div>
     {month.note ? <p className={groupStyles.note}>{month.note}</p> : null}
   </>;
@@ -94,11 +94,9 @@ function MonthAndPath({ hub }: { hub: LearningHubData }) {
 const initials = (name: string) => name.trim().split(/\s+/).slice(0, 2).map(part => part[0] ?? "").join("").toUpperCase();
 
 /**
- * Learning (Pastor, 21 October): only what you're learning now. Your current
- * learning is a class of its own, named above the card playing from it, and
- * opens the SOGP page; Home keeps today's tasks. Everything else is Other
- * learning, as cards. Path, history, reviews and the certificate live on the
- * SOGP page.
+ * Learning (Pastor, 21 October): what you're learning now, then the rest of the
+ * month, your path, and Your learning at the foot (the SOGP page folded in here,
+ * 2 December 2026). Home keeps today's tasks.
  */
 export function LearningHub({ hub, learning }: { hub: LearningHubData; learning: LearningViewData }) {
   const art = LEVEL_ART[hub.card.level] ?? LEVEL_ART[1]!;
@@ -166,6 +164,7 @@ export function LearningHub({ hub, learning }: { hub: LearningHubData; learning:
 
 
       {hub.month ? <MonthAndPath hub={hub} /> : null}
+      <YourLearning hub={hub} followUp={learning.followUp} />
     </div>
   </div>;
 }
