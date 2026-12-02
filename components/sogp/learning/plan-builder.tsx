@@ -234,10 +234,10 @@ export function JourneyBuilder({ data }: { data: LearningViewData }) {
   return <section className={learn.page} style={{ paddingBottom: 0 }}>
     <header className={learn.header}><p className={learn.eyebrow}>{eyebrow}</p><h1>Choose your teachings</h1><p className={styles.lede}>Add whole series or single teachings</p></header>
     {!source ? <p className={learn.muted}>Teachings are unavailable right now. Come back to choose yours.</p> : <>
-      <div className={styles.segmented} style={{ gridTemplateColumns: `repeat(${sources.length}, 1fr)`, marginTop: 8 }} role="tablist" aria-label="Choose from">
+      <div className={styles.segmented} style={{ gridTemplateColumns: sources.length === 3 ? "1.35fr 1fr 1fr" : `repeat(${sources.length}, 1fr)`, marginTop: 8 }} role="tablist" aria-label="Choose from">
         {sources.map(entry => {
           const count = chosen.filter(guid => entry.groups.some(group => group.items.some(item => item.guid === guid))).length;
-          return <button key={entry.key} type="button" role="tab" aria-selected={entry.key === source.key} onClick={() => setTab(entry.key)}>{entry.label}{count ? ` · ${count}` : ""}</button>;
+          return <button key={entry.key} type="button" role="tab" aria-selected={entry.key === source.key} onClick={() => setTab(entry.key)} className={styles.sourceTab}>{entry.label}{count ? <span className={styles.tabCount} aria-label={`${count} added`}>{count}</span> : null}</button>;
         })}
       </div>
       <Picker key={source.key} groups={source.groups} chosen={chosen} setChosen={setChosen} max={PERSONAL_PLAN_MAX} perDay={1} unit={{ one: "teaching", many: "teachings" }} searchLabel={source.search} onReview={() => setReview([...chosen])} />
