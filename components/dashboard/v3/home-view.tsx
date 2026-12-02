@@ -6,6 +6,7 @@ import { CheckIcon, CopyIcon, Share2Icon, TrophyIcon, UserPlusIcon, UsersRoundIc
 import type { DashboardHomeData, HomeLeaderboard, HomeLearningCard, HomeMonth, HomeSogp, HomeToday } from "@/lib/dashboard/home";
 import { buildReferralShareMessage } from "@/lib/sogp/referral";
 import { LeaderboardPreview } from "@/components/sogp/learning/leaderboard-preview";
+import { ReportSheet, sheetStyles } from "@/components/community/report/report-sheet";
 import { DashboardIcon } from "./primitives";
 import styles from "./dashboard.module.css";
 import { MonthCalendar } from "@/components/dashboard/month/month-calendar";
@@ -232,6 +233,7 @@ function GrowTogether({ sogp, leaderboard }: { sogp: HomeSogp; leaderboard: Home
 /** Invite someone as its own panel (Pastor, 20 October): the link and code to copy, and Share. Sharing never assigns or invites by itself. */
 function InvitePanel({ invite }: { invite: NonNullable<HomeSogp["invite"]> }) {
   const [copied, setCopied] = useState<"link" | "code" | null>(null);
+  const [open, setOpen] = useState(false);
   const copy = async (kind: "link" | "code") => {
     try { await navigator.clipboard.writeText(kind === "link" ? invite.url : invite.code); setCopied(kind); window.setTimeout(() => setCopied(null), 2000); } catch { setCopied(null); }
   };
@@ -248,18 +250,25 @@ function InvitePanel({ invite }: { invite: NonNullable<HomeSogp["invite"]> }) {
       <h2 id="home-invite-heading">Invite someone to Pleros</h2>
       <Link href="/dashboard/sogp/referrals" className={styles.textAction}>{invite.joined ? `${invite.joined} joined` : "Who joined"}</Link>
     </div>
-    <div className={`${styles.homePanel} ${styles.homeInvite}`}>
-      <p className={styles.homeInviteLead}>Share your link and walk with them through SOGP.</p>
-      <div className={styles.homeInviteField}>
-        <span className={styles.homeInviteValue}><b>{invite.url.replace(/^https?:\/\//, "")}</b><span>Your link</span></span>
-        {copyButton("link")}
-      </div>
-      <div className={styles.homeInviteField}>
-        <span className={styles.homeInviteValue}><b>{invite.code}</b><span>Your code</span></span>
-        {copyButton("code")}
-      </div>
-      <button type="button" className={styles.homeInviteShare} onClick={share}><Share2Icon className="size-4" strokeWidth={2.2} aria-hidden="true" />Share your link</button>
-    </div>
+    {/* One row; the link, code and Share open in a drawer (user, 2 December 2026). */}
+    <ul className={styles.homeActions}>
+      <ActionRow icon={<UserPlusIcon className="size-4" strokeWidth={2} />} tone={["#f6d9de", "#5e2236"]} title="Share your link" action="Share" onClick={() => setOpen(true)}>
+        <span>Walk with them through SOGP</span>
+      </ActionRow>
+    </ul>
+    {open ? <ReportSheet title="Invite someone to Pleros" subtitle="Share your link and walk with them through SOGP" onClose={() => setOpen(false)}
+      footer={() => <button type="button" className={sheetStyles.primary} style={{ gap: 7 }} onClick={share}><Share2Icon className="size-4" strokeWidth={2.2} aria-hidden="true" />Share your link</button>}>
+      {() => <div className={styles.homeInvite}>
+        <div className={styles.homeInviteField}>
+          <span className={styles.homeInviteValue}><b>{invite.url.replace(/^https?:\/\//, "")}</b><span>Your link</span></span>
+          {copyButton("link")}
+        </div>
+        <div className={styles.homeInviteField}>
+          <span className={styles.homeInviteValue}><b>{invite.code}</b><span>Your code</span></span>
+          {copyButton("code")}
+        </div>
+      </div>}
+    </ReportSheet> : null}
   </section>;
 }
 
