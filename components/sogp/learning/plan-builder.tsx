@@ -117,7 +117,7 @@ function Picker({ groups, chosen, setChosen, max, perDay, unit, searchLabel, onR
       </div>;
     })}{visible.length === 0 ? <p className={`${learn.muted} p-4`}>Nothing matches “{query}”.</p> : null}</div>
     <div className={styles.tray} data-tour="plan-tray">
-      <div className={styles.trayRow}><b>{chosen.length} of {max} {unit.many}</b><span className={styles.dur}>{chosen.length ? `${days} ${days === 1 ? "day" : "days"} · done by ${doneBy(days)}` : `Add ${unit.many} to begin`}</span></div>
+      <div className={styles.trayRow}><span className={styles.trayCount}><b>{chosen.length} of {max} {unit.many}</b>{chosen.length ? <button type="button" className={styles.clear} onClick={() => setChosen(() => [])}>Clear</button> : null}</span><span className={styles.dur}>{chosen.length ? perDay === 1 ? `Done by ${doneBy(days)}` : `${days} ${days === 1 ? "day" : "days"} · done by ${doneBy(days)}` : `Add ${unit.many} to begin`}</span></div>
       <div className={styles.meter} aria-hidden="true"><i style={{ transform: `scaleX(${Math.min(1, chosen.length / max)})` }} /></div>
       <button type="button" className={learn.primary} disabled={!chosen.length} onClick={onReview} data-tour="plan-review" style={{ width: "100%" }}>Put them in order<DashboardIcon name="right" size={16} /></button>
     </div>

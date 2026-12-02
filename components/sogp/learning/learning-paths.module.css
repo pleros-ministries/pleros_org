@@ -104,6 +104,10 @@
 @media (min-width: 1024px) { .tray { bottom: 0; padding-bottom: max(14px, env(safe-area-inset-bottom)); } }
 .trayRow { display: flex; align-items: baseline; justify-content: space-between; gap: 8px; font-size: 12.5px; }
 .trayRow b { font-weight: 500; font-size: 13.5px; }
+/* Clears every pick, whichever tab it came from (user, 2 December 2026). */
+.trayCount { display: inline-flex; align-items: baseline; gap: 10px; white-space: nowrap; }
+.trayRow .dur { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; min-width: 0; }
+.clear { padding: 0; border: 0; background: none; color: var(--color-community-blue, #2056d6); font: inherit; font-size: 12.5px; font-weight: 500; cursor: pointer; }
 .meter { height: 6px; border-radius: 99px; background: #e3e6eb; overflow: hidden; }
 .meter i { display: block; height: 100%; border-radius: inherit; background: var(--color-community-blue, #2056d6); transform-origin: left; transition: transform 260ms var(--ease-out); }
 
