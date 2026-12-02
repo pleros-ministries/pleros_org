@@ -115,7 +115,8 @@ export function homeSogpToday(days: JourneyDay[], todayKey: string, podcast?: Ho
   const checks = [...(teaching ? [teaching.done] : []), prayerWatch.complete, ...(assessment ? [assessment.complete] : [])];
   return {
     dateKey: todayKey,
-    dateLabel: new Intl.DateTimeFormat("en-GB", { weekday: "long", day: "numeric", month: "long", timeZone: "UTC" }).format(new Date(`${todayKey}T00:00:00.000Z`)),
+    // Short, so it sits beside the days left (user, 2 December 2026): "Wed Dec 2".
+    dateLabel: (() => { const at = new Date(`${todayKey}T00:00:00.000Z`), part = (o: Intl.DateTimeFormatOptions) => new Intl.DateTimeFormat("en-GB", { ...o, timeZone: "UTC" }).format(at); return `${part({ weekday: "short" })} ${part({ month: "short" })} ${part({ day: "numeric" })}`; })(),
     teaching,
     prayerWatch,
     assessment,
