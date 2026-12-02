@@ -96,7 +96,9 @@
 .search input { flex: 1; min-width: 0; border: 0; outline: 0; background: transparent; font: inherit; font-size: 16px; color: var(--color-text-strong); }
 
 /* A tray above the bottom of the screen with the running count. */
-.tray { position: sticky; bottom: 0; z-index: 2; display: grid; gap: 8px; margin: 4px -16px 0; padding: 12px 16px max(14px, env(safe-area-inset-bottom)); background: rgb(248 246 242 / 94%); backdrop-filter: blur(8px); border-top: 1px solid var(--dashboard-panel-edge, #e2e5ea); }
+/* Above the bottom bar on phones and tablets, so its button is never hidden under it. */
+.tray { position: sticky; bottom: calc(43px + env(safe-area-inset-bottom)); z-index: 2; display: grid; gap: 8px; margin: 4px -16px 0; padding: 12px 16px 14px; background: rgb(248 246 242 / 94%); backdrop-filter: blur(8px); border-top: 1px solid var(--dashboard-panel-edge, #e2e5ea); }
+@media (min-width: 1024px) { .tray { bottom: 0; padding-bottom: max(14px, env(safe-area-inset-bottom)); } }
 .trayRow { display: flex; align-items: baseline; justify-content: space-between; gap: 8px; font-size: 12.5px; }
 .trayRow b { font-weight: 500; font-size: 13.5px; }
 .meter { height: 6px; border-radius: 99px; background: #e3e6eb; overflow: hidden; }

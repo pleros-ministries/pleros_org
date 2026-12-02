@@ -3,7 +3,7 @@ import { and, asc, eq, sql } from "drizzle-orm";
 import { fetchAnchorEpisodes } from "@/lib/anchor-rss";
 import { CommunityError } from "@/lib/community/errors";
 import { createPodcastPlan, editPodcastPlan, switchPodcastPace, type PodcastLearningPlan, type PodcastLearningProgress, type PodcastPace } from "@/lib/sogp/podcast-plan";
-import { isPlanPath, isTeachingKey, learningGuid, learningPath, learningPosition, learningRequest, learningRevision, planPace, type SogpLearningPath } from "@/lib/sogp/learning-input";
+import { isPlanPath, isPodcastGuid, learningGuid, learningPath, learningPosition, learningRequest, learningRevision, planPace, type SogpLearningPath } from "@/lib/sogp/learning-input";
 import { withSogpLearningLock, bumpSogpLearningRevision, type LearningTx } from "@/lib/db/sogp-learning-lock";
 import * as s from "@/lib/db/schema";
 import { requireSogpLearningWrites, sogpLearningSchemaReady } from "./sogp-learning-gate";
@@ -52,12 +52,16 @@ export async function getOwnSogpLearning(userId: string): Promise<SogpLearningSt
 async function availableEpisodes() {
   return new Set((await fetchAnchorEpisodes()).map(episode => episode.guid));
 }
-/** What a plan may hold: podcast episodes, or Library teachings for a doctrinal journey (migration 0079). */
+/** What a plan may hold: podcast episodes, and on the Personalised path Library teachings and SOGP lessons too. */
 async function availableItems(guids: unknown) {
-  const teachings = Array.isArray(guids) && guids.some(guid => typeof guid === "string" && isTeachingKey(guid));
-  if (!teachings) return availableEpisodes();
-  const { getLibraryLearningItems } = await import("./learning-catalogue");
-  return new Set((await getLibraryLearningItems()).map(item => item.guid));
+  const mixed = Array.isArray(guids) && guids.some(guid => typeof guid === "string" && !isPodcastGuid(guid));
+  if (!mixed) return availableEpisodes();
+  const { getLearningCatalogue } = await import("./learning-catalogue");
+  return new Set((await getLearningCatalogue()).map(item => item.guid));
+}
+/** A saved plan is Personalised when the path says so or it holds anything but podcast episodes. */
+function personalPlan(state: SogpLearningState) {
+  return state.path === "doctrinal" || Boolean(state.plan && [...state.plan.episodeGuids,...state.plan.historyEpisodeGuids].some(guid => !isPodcastGuid(guid)));
 }
 const CHANGED = "Your learning plan changed in another tab. Reload before saving.";
 
@@ -88,16 +92,17 @@ export async function chooseOwnSogpPath(userId: string, value: unknown): Promise
     let plan = current.plan;
     if (isPlanPath(path)) {
       const pace = planPace(path), teachings = path === "doctrinal";
-      // A plan holds one kind: podcast episodes or Library teachings. Moving between
-      // Podcast and a doctrinal journey starts that plan afresh; listens are kept.
-      if (plan && [...plan.episodeGuids,...plan.historyEpisodeGuids].some(guid => isTeachingKey(guid) !== teachings)) plan = null;
+      // A Podcast plan holds only episodes; a Personalised one may hold SOGP lessons, podcast
+      // episodes and Library teachings (user, 2 December 2026). Moving between them starts
+      // that plan afresh; listens are kept.
+      if (plan && personalPlan(current) !== teachings) plan = null;
       if (!plan) {
         // The path saves on its own first; the plan follows when it's built (user, 24 November).
         const guids = Array.isArray(input.episodeGuids) ? input.episodeGuids : [];
         if (teachings && guids.length > 120) throw new CommunityError("A personalised path holds up to 120 teachings.");
         if (guids.length) {
           plan = domain(() => createPodcastPlan(guids as string[],pace));
-          if (plan.episodeGuids.some(guid => !catalogue?.has(guid) || isTeachingKey(guid) !== teachings)) throw new CommunityError(teachings ? "One of those teachings is not in the Library. Your choice is unchanged." : "One of those episodes is not available. Your choice is unchanged.");
+          if (plan.episodeGuids.some(guid => !catalogue?.has(guid) || (!teachings && !isPodcastGuid(guid)))) throw new CommunityError(teachings ? "One of those teachings is no longer available. Your choice is unchanged." : "One of those episodes is not available. Your choice is unchanged.");
         }
       } else if (!teachings) {
         if (input.episodeGuids !== undefined && JSON.stringify(input.episodeGuids) !== JSON.stringify(plan.episodeGuids)) throw new CommunityError("A plan already exists. Use the plan editor to change its episodes.");

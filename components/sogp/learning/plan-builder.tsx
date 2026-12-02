@@ -5,7 +5,7 @@ import { useQueryClient } from "@tanstack/react-query";
 import { ArrowDownIcon, ArrowUpIcon, CheckIcon, ChevronDownIcon, PlusIcon, SearchIcon } from "lucide-react";
 
 import { DashboardIcon } from "@/components/dashboard/v3/primitives";
-import { isTeachingKey } from "@/lib/sogp/learning-input";
+import { isLessonKey, isPodcastGuid, isTeachingKey } from "@/lib/sogp/learning-input";
 import { learningWriteNotice, podcastSuggestion, type LearningEpisode, type LearningViewData } from "@/lib/sogp/learning-view";
 
 import { useLearningWrites } from "./learning-writes";
@@ -157,11 +157,11 @@ function Review({ order, setOrder, items, perDay, eyebrow, unit, saving, error, 
 /**
  * Build a podcast plan (user, 24 November): take the suggested plan in one
  * tap, or build your own from whole series or single episodes, then put them
- * in order. The path is already saved; this saves the plan.
+ * in order. Saves the path and the plan together.
  */
 export function PodcastBuilder({ data, path }: { data: LearningViewData; path: "podcast_one" | "podcast_two" }) {
   const pace = path === "podcast_two" ? 2 : 1, slots = pace * 30;
-  const episodes = useMemo(() => data.episodes.filter(episode => !isTeachingKey(episode.guid)), [data.episodes]);
+  const episodes = useMemo(() => data.episodes.filter(episode => isPodcastGuid(episode.guid)), [data.episodes]);
   const items = useMemo(() => new Map(episodes.map(episode => [episode.guid, episode])), [episodes]);
   const groups = useMemo(() => podcastGroups(episodes), [episodes]);
   const suggested = useMemo(() => podcastSuggestion(episodes, pace), [episodes, pace]);
@@ -200,7 +200,7 @@ export function PodcastBuilder({ data, path }: { data: LearningViewData; path: "
         <button type="button" className={learn.primary} disabled={saving || !data.canWrite} onClick={() => save(suggested)} data-tour="plan-use">{saving ? "Saving…" : "Use this plan"}<DashboardIcon name="right" size={16} /></button>
         <button type="button" className={learn.secondary} disabled={saving} onClick={() => setReview([...suggested])}>See it day by day</button>
       </div>
-    </> : !episodes.length ? <p className={learn.muted}>The podcast library is unavailable right now. Your path is saved; come back to build your plan.</p>
+    </> : !episodes.length ? <p className={learn.muted}>The podcast library is unavailable right now. Come back to build your plan.</p>
     : <Picker groups={groups} chosen={chosen} setChosen={setChosen} max={slots} perDay={pace} unit={{ one: "episode", many: "episodes" }} searchLabel="Search series or episodes" onReview={() => setReview([...chosen])}
         intro={!chosen.length && suggested.length ? <button type="button" className={styles.add} style={{ justifySelf: "start" }} onClick={() => setChosen(() => [...suggested])}>Start from the suggested plan</button> : null} />}
   </section>;
@@ -212,17 +212,35 @@ export function PodcastBuilder({ data, path }: { data: LearningViewData; path: "
  * them in order. Counts toward the certificate like a podcast plan.
  */
 export function JourneyBuilder({ data }: { data: LearningViewData }) {
-  const teachings = useMemo(() => data.episodes.filter(episode => isTeachingKey(episode.guid)), [data.episodes]);
-  const items = useMemo(() => new Map(teachings.map(teaching => [teaching.guid, teaching])), [teachings]);
-  const groups = useMemo(() => libraryGroups(teachings), [teachings]);
+  // Three places to choose from (user, 2 December 2026): SOGP's levels, the podcast and the Library.
+  const sources = useMemo(() => {
+    const sogp = data.episodes.filter(episode => isLessonKey(episode.guid));
+    const podcast = data.episodes.filter(episode => isPodcastGuid(episode.guid));
+    const library = data.episodes.filter(episode => isTeachingKey(episode.guid));
+    return [
+      { key: "sogp", label: "SOGP", groups: libraryGroups(sogp), search: "Search SOGP" },
+      { key: "podcast", label: "Podcast", groups: podcastGroups(podcast), search: "Search series or episodes" },
+      { key: "library", label: "Library", groups: libraryGroups(library), search: "Search the Library" },
+    ].filter(source => source.groups.length);
+  }, [data.episodes]);
+  const items = useMemo(() => new Map(data.episodes.map(item => [item.guid, item])), [data.episodes]);
+  const [tab, setTab] = useState(sources[0]?.key ?? "sogp");
+  const source = sources.find(entry => entry.key === tab) ?? sources[0];
   const [chosen, setChosen] = useState<string[]>([]);
   const [review, setReview] = useState<string[] | null>(null);
   const { save, saving, error } = useSavePlan(data, "doctrinal");
   const eyebrow = "Personalised path · one a day";
   if (review) return <Review order={review} setOrder={update => setReview(list => update(list ?? []))} items={items} perDay={1} eyebrow={eyebrow} unit="teaching" saving={saving} error={error} onBack={() => setReview(null)} onStart={() => save(review)} />;
   return <section className={learn.page} style={{ paddingBottom: 0 }}>
-    <header className={learn.header}><p className={learn.eyebrow}>{eyebrow}</p><h1>Choose your teachings</h1><p className={styles.lede}>From the Library. Add a whole series or single teachings</p></header>
-    {!teachings.length ? <p className={learn.muted}>The Library is unavailable right now. Your path is saved; come back to choose your teachings.</p>
-      : <Picker groups={groups} chosen={chosen} setChosen={setChosen} max={120} perDay={1} unit={{ one: "teaching", many: "teachings" }} searchLabel="Search the Library" onReview={() => setReview([...chosen])} />}
+    <header className={learn.header}><p className={learn.eyebrow}>{eyebrow}</p><h1>Choose your teachings</h1><p className={styles.lede}>From SOGP, the podcast and the Library. Add a whole series or single teachings</p></header>
+    {!source ? <p className={learn.muted}>Teachings are unavailable right now. Come back to choose yours.</p> : <>
+      <div className={styles.segmented} style={{ gridTemplateColumns: `repeat(${sources.length}, 1fr)` }} role="tablist" aria-label="Choose from">
+        {sources.map(entry => {
+          const count = chosen.filter(guid => entry.groups.some(group => group.items.some(item => item.guid === guid))).length;
+          return <button key={entry.key} type="button" role="tab" aria-selected={entry.key === source.key} onClick={() => setTab(entry.key)}>{entry.label}{count ? ` · ${count}` : ""}</button>;
+        })}
+      </div>
+      <Picker key={source.key} groups={source.groups} chosen={chosen} setChosen={setChosen} max={120} perDay={1} unit={{ one: "teaching", many: "teachings" }} searchLabel={source.search} onReview={() => setReview([...chosen])} />
+    </>}
   </section>;
 }

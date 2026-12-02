@@ -230,6 +230,13 @@ This block is written and re-added by `next dev` — verify at `node_modules/nex
 
 <!-- END:nextjs-agent-rules -->
 
+## The Personalised path draws on everything (2 December 2026)
+
+- The Personalised path picks from three places, as tabs in its builder: **SOGP** (every level's lessons, grouped by level), **Podcast** (episodes, grouped by series) and **Library** (teachings, grouped by series). One plan, one a day, up to 120, in the order the person puts them.
+- SOGP lessons sit in the plan under `lesson:<id>` keys (beside `teaching:<id>` and podcast guids), using the lesson's own audio. No migration: the plan tables already take any key. `getSogpLessonItems` in `lib/db/queries/learning-catalogue.ts` lists them, published and with audio only.
+- A Podcast plan holds only podcast episodes (`isPodcastGuid`); a Personalised plan may hold all three. A plan counts as Personalised when the path is `doctrinal` or it holds anything but episodes.
+- Choosing the Personalised path, or a Podcast pace with no plan yet, opens the builder at once; the path saves together with the plan. Nothing saves until the person starts the plan, so leaving the builder keeps the old path.
+
 ## Levels are separate Doctrinal paths (2 December 2026)
 
 - A learner on the Doctrinal path chooses any level; none is locked behind another. The choice is `sogp_learning_preferences.doctrinal_level` (migration 0083; null means Level 1), saved by `chooseOwnSogpPath` with `level`.

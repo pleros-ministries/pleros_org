@@ -4,7 +4,7 @@ import { useEffect, useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
 import { useQueryClient } from "@tanstack/react-query";
 import { moveRemainingEpisode, podcastSuggestion, learningWriteNotice, type LearningViewData } from "@/lib/sogp/learning-view";
-import { isPlanPath, isTeachingKey } from "@/lib/sogp/learning-input";
+import { isPlanPath, isPodcastGuid } from "@/lib/sogp/learning-input";
 import { JourneyBuilder, PodcastBuilder } from "./plan-builder";
 import { DashboardIcon } from "@/components/dashboard/v3/primitives";
 import { GripVerticalIcon, LockIcon } from "lucide-react";
@@ -26,7 +26,9 @@ type PlanPathRequest = "podcast_one" | "podcast_two" | "doctrinal";
 export function PlanEditor({ data,requestedPath }: { data: LearningViewData;requestedPath?: PlanPathRequest }) {
   const path = requestedPath ?? (isPlanPath(data.state?.path) ? data.state.path : undefined);
   const plan = data.state?.plan;
-  const kindMatches = !plan || [...plan.episodeGuids,...plan.historyEpisodeGuids].every(guid => isTeachingKey(guid) === (path === "doctrinal"));
+  // A Personalised plan may hold anything; a Podcast plan only episodes (user, 2 December 2026).
+  const personal = data.state?.path === "doctrinal" || Boolean(plan && [...plan.episodeGuids,...plan.historyEpisodeGuids].some(guid => !isPodcastGuid(guid)));
+  const kindMatches = !plan || personal === (path === "doctrinal");
   if (path && (!plan || !kindMatches)) return path === "doctrinal" ? <JourneyBuilder data={data} /> : <PodcastBuilder data={data} path={path} />;
   return <PlanEdit data={data} requestedPath={path === "doctrinal" ? undefined : path} />;
 }
@@ -34,7 +36,7 @@ export function PlanEditor({ data,requestedPath }: { data: LearningViewData;requ
 function PlanEdit({ data: allData,requestedPath }: { data: LearningViewData;requestedPath?: "podcast_one" | "podcast_two" }) {
   // A doctrinal journey edits Library teachings; a podcast plan edits episodes (migration 0079).
   const teachingPlan = allData.state?.path === "doctrinal";
-  const data = { ...allData,episodes: allData.episodes.filter(episode => isTeachingKey(episode.guid) === teachingPlan) };
+  const data = teachingPlan ? allData : { ...allData,episodes: allData.episodes.filter(episode => isPodcastGuid(episode.guid)) };
   const router = useRouter();
   const query = useQueryClient();
   const writes = useLearningWrites();

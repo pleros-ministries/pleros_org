@@ -1,7 +1,7 @@
 import { HUB, home, learningView, type Arrival } from "@/app/preview/dashboard-v3/guided-tour/sample";
 import type { DashboardHomeData } from "@/lib/dashboard/home";
 import type { SogpLearningState } from "@/lib/db/queries/sogp-learning";
-import { isPlanPath, isTeachingKey, type SogpLearningPath } from "@/lib/sogp/learning-input";
+import { isPlanPath, isPodcastGuid, isTeachingKey, type SogpLearningPath } from "@/lib/sogp/learning-input";
 import { tourSteps, type TourMode, type TourPath, type TourRoute, type TourStep } from "@/lib/sogp/learning-tour";
 import type { LearningViewData } from "@/lib/sogp/learning-view";
 import { createPodcastPlan } from "@/lib/sogp/podcast-plan";
@@ -59,7 +59,7 @@ export function savePath(current: SogpLearningState | null, path: SogpLearningPa
 function readyPlan(arrival: Arrival, path: TourPath) {
   const items = learningView(arrival).episodes;
   return path === "doctrinal" ? items.filter(item => isTeachingKey(item.guid)).slice(0, 5).map(item => item.guid)
-    : items.filter(item => !isTeachingKey(item.guid)).slice(0, 60).map(item => item.guid);
+    : items.filter(item => isPodcastGuid(item.guid)).slice(0, 60).map(item => item.guid);
 }
 
 export type Jump = { path: TourPath | null; mode: TourMode | null; step: TourStep; state: SogpLearningState | null; prime: string[] };

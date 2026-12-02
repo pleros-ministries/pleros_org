@@ -8,7 +8,7 @@ import { useQueryClient } from "@tanstack/react-query";
 import { ReportSheet, sheetStyles } from "@/components/community/report/report-sheet";
 import { describeMonthSplit } from "@/lib/learning/month-calendar";
 import { lagosToday } from "@/lib/sogp/daily-date";
-import { isPlanPath, isTeachingKey, type SogpLearningPath } from "@/lib/sogp/learning-input";
+import { isPlanPath, isPodcastGuid, type SogpLearningPath } from "@/lib/sogp/learning-input";
 import { learningWriteNotice, type LearningViewData } from "@/lib/sogp/learning-view";
 
 import { useLearningWrites } from "./learning-writes";
@@ -48,7 +48,7 @@ const keyOf = (path: SogpLearningPath | null): PathKey | null => path === "tradi
 export function PathChooser({ data }: { data: LearningViewData }) {
   const current = data.state?.revision ? data.state.path : null;
   const plan = data.state?.plan ?? null;
-  const planHoldsTeachings = Boolean(plan && [...plan.episodeGuids, ...plan.historyEpisodeGuids].some(isTeachingKey));
+  const planHoldsTeachings = current === "doctrinal" || Boolean(plan && [...plan.episodeGuids, ...plan.historyEpisodeGuids].some(guid => !isPodcastGuid(guid)));
   // Drawers (user, 2 December 2026): the page is three calm cards; tapping one opens its sheet.
   const [open, setOpen] = useState<PathKey | null>(null);
   const [pace, setPace] = useState<1 | 2 | null>(current === "podcast_two" ? 2 : current === "podcast_one" ? 1 : null);
@@ -86,6 +86,10 @@ export function PathChooser({ data }: { data: LearningViewData }) {
   function proceed() {
     if (!target) return;
     if (target === current && !(target === "traditional" && level !== currentLevel)) { router.push(writes.href(isPlanPath(target) && !plan ? `/dashboard/sogp/plan?path=${target}` : "/dashboard/sogp")); return; }
+    // A plan still to be built saves together with its plan, so the builder opens at once
+    // instead of waiting on a save first (user, 2 December 2026).
+    const freshPlan = target === "doctrinal" ? !plan || !planHoldsTeachings : isPlanPath(target) && (!plan || planHoldsTeachings);
+    if (freshPlan) { router.push(writes.href(`/dashboard/sogp/plan?path=${target}`)); return; }
     // Switching between saved plans previews what's kept first (Paper).
     const podcastSide = (path: SogpLearningPath) => path === "traditional" || path === "podcast_one" || path === "podcast_two";
     if (current && plan && !planHoldsTeachings && podcastSide(current) && podcastSide(target)) { setConfirming(true); return; }
@@ -101,7 +105,7 @@ export function PathChooser({ data }: { data: LearningViewData }) {
     const isCurrent = keyOf(current) === key;
     return <div className={styles.slot} data-tour-path={key}>
       <div className={styles.path} data-on={isCurrent} style={look(key)}>
-        <button type="button" aria-haspopup="dialog" className={styles.head} onClick={() => { setOpen(key); setError(null); }}>
+        <button type="button" aria-haspopup="dialog" className={styles.head} onClick={() => { setOpen(key); setError(null); if (key === "doctrinal") router.prefetch(writes.href("/dashboard/sogp/plan?path=doctrinal")); }}>
           <span className={styles.art} aria-hidden="true" />
           <span className={styles.title}>{title}</span>
           <span className={styles.line}>{line}</span>
@@ -145,8 +149,8 @@ export function PathChooser({ data }: { data: LearningViewData }) {
   </>;
 
   const doctrinalBody = <>
-    <p className={styles.lede} data-tour="doctrinal-note">Choose a series or single teachings from the Library next. One a day, up to 120, and it counts toward your certificate.</p>
-    {plan && !planHoldsTeachings && current !== "doctrinal" ? <p className={styles.lede}>Your podcast plan’s order is set aside. Your listens stay.</p> : null}
+    <p className={styles.lede} data-tour="doctrinal-note">Choose from SOGP’s levels, the podcast and the Library next. One a day, up to 120, and it counts toward your certificate.</p>
+    {plan && !planHoldsTeachings ? <p className={styles.lede}>Your podcast plan’s order is set aside. Your listens stay.</p> : null}
   </>;
 
   const action = !target ? "Continue" : target === "traditional" && (current !== "traditional" || level !== currentLevel) ? `Start Level ${level}` : target === current ? "Keep this path" : target === "doctrinal" ? "Choose my teachings" : "Build my podcast plan";

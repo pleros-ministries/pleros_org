@@ -54,7 +54,7 @@ export async function getDashboardHomeData(viewer: NonNullable<Awaited<ReturnTyp
     card = { kind: "start", href: course ? "/dashboard/sogp/path" : "/sogp/enrol" };
   } else if (planless) {
     card = doctrinal
-      ? { kind: "start", href: "/dashboard/sogp/plan?path=doctrinal", meta: "Personalised path", title: "Choose your teachings", summary: "Your path is saved. Pick teachings from the Library next", action: "Choose teachings" }
+      ? { kind: "start", href: "/dashboard/sogp/plan?path=doctrinal", meta: "Personalised path", title: "Choose your teachings", summary: "Your path is saved. Pick your teachings next", action: "Choose teachings" }
       : { kind: "start", href: `/dashboard/sogp/plan?path=${state!.path}`, meta: state!.path === "podcast_two" ? "30 min a day · Podcast" : "15 min a day · Podcast", title: "Finish building your plan", summary: "Your path is saved. Take our plan or pick your own episodes", action: "Build my plan" };
   } else if (podcast && waiting) {
     const catalogue = new Map((await catalogueRead).map(row => [row.guid, row]));
