@@ -18,7 +18,7 @@ const LEVEL_ART: Record<number, { image: string; wide: string; field: string; in
 };
 
 /** The daily time, folded into the card's one top line (user, 24 November); the path itself is named under Your path. */
-const PACE: Record<NonNullable<LearningHubData["path"]>, string> = { traditional: "1 hr a day", podcast_one: "15 min a day", podcast_two: "30 min a day", doctrinal: "One a day" };
+const PACE: Record<NonNullable<LearningHubData["path"]>, string> = { traditional: "1 hr a day", podcast_one: "15 min a day", podcast_two: "30 min a day", doctrinal: "" };
 
 /** What heads Learning for each path. */
 const PATH_NAMES: Record<NonNullable<LearningHubData["path"]>, string> = { traditional: "Doctrinal path", podcast_one: "Podcast", podcast_two: "Podcast", doctrinal: "Personalised path" };
@@ -147,7 +147,7 @@ export function LearningHub({ hub, learning }: { hub: LearningHubData; learning:
 
       {/* The month frames the page (Pastor, 27 November); the cohort line only before a path. */}
       {/* A conversational title (user, 2 December 2026): a welcome to the path, then what to do now. */}
-      <div className={styles.titleBlock}><h1><span className={styles.titleLead}>{heading.welcome}</span>{heading.line ? <span className="block [text-wrap:balance]">{heading.line}</span> : null}</h1>{hub.month ? <p className={groupStyles.sub}>{hub.month.name} · {hub.month.daysLeft === 1 ? "last day" : `${hub.month.daysLeft} days left`}</p> : hub.cohortTitle ? <p className={groupStyles.sub}>{[hub.cohortTitle, hub.weekLabel].filter(Boolean).join(" · ")}</p> : null}</div>
+      <div className={styles.titleBlock}><h1><span className={styles.titleLead}>{heading.welcome}</span>{heading.line ? <span className="block [text-wrap:balance]">{heading.line}</span> : null}</h1>{/* The calendar month, always (user, 2 December 2026), never the cohort. */}<p className={groupStyles.sub}>{hub.journey.month} · {hub.journey.daysLeft === 1 ? "last day" : `${hub.journey.daysLeft} days left`}</p></div>
 
       {resume}
 

@@ -14,7 +14,7 @@ export function YourLearning({ hub }: { hub: LearningHubData }) {
     <div className={styles.sectionTitle}><h2>Your path</h2></div>
     <div className={styles.panel}><Link href="/dashboard/sogp/path" className={styles.row}>
       <span className="shrink-0 text-[var(--color-community-muted)] [&>svg]:size-4" aria-hidden="true"><RepeatIcon /></span>
-      <span className={styles.rowCopy}><span className={styles.rowTitle}>Change path or pace</span><span className={styles.rowMeta}>{hub.paceLabel}</span></span>
+      <span className={styles.rowCopy}><span className={styles.rowTitle}>Change SOGP path</span><span className={styles.rowMeta}>Current: {hub.paceLabel}</span></span>
       <ChevronRightIcon className={`${styles.chev} size-4`} strokeWidth={2} />
     </Link></div>
   </>;

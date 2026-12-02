@@ -59,6 +59,8 @@ export type LearningHubData = {
     preSogp: { done: number; total: number };
     /** The shared month's name, for the SOGP page's link to it (Pastor, 25 November 2026). */
     month: string;
+    /** Days left in the calendar month, for the line under Learning's title. */
+    daysLeft: number;
     prayerToday: boolean | null;
   };
 };
@@ -119,7 +121,7 @@ export async function getLearningHubData(userId: string, state: SogpLearningStat
   const path = state?.revision ? state.path : course.tracks.some(track => track.completed) ? "traditional" : null;
   // A plan path saved before its plan is built (user, 24 November).
   const planless = isPlanPath(path) && !state?.plan;
-  const paceLabel = path === "podcast_two" ? "30 min a day · Podcast" : path === "podcast_one" ? "15 min a day · Podcast" : path === "doctrinal" ? "One a day · Personalised path" : "1 hr a day · Doctrinal path";
+  const paceLabel = path === "podcast_two" ? "30 min a day · Podcast" : path === "podcast_one" ? "15 min a day · Podcast" : path === "doctrinal" ? "Personalised path" : "1 hr a day · Doctrinal path";
   // Cohort status isn't kept current, so the cohort's own dates decide the phase.
   const now = Date.now();
   const starts = new Date(course.cohort.startsAt).getTime();
@@ -223,6 +225,7 @@ export async function getLearningHubData(userId: string, state: SogpLearningStat
       welcomePackDone,
       preSogp,
       month: monthWindow(day).name,
+      daysLeft: monthWindow(day).daysLeft,
       prayerToday: journey ? journey.days.find(row => row.dateKey === day)?.prayerWatchComplete ?? null : null,
     },
   };
