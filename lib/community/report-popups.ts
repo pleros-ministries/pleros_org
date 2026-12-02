@@ -7,7 +7,8 @@ import type { MinistryContact } from "@/lib/community/reporting-v3";
  * discipleship actions. Shared by the server queries and the client sheets.
  */
 
-export const BIBLE_PLAN_CHOICES = [2, 3, 5] as const;
+// One chapter a day is the default (user, 2 December 2026).
+export const BIBLE_PLAN_CHOICES = [1, 3, 5] as const;
 export const BIBLE_PLAN_MAX = 50;
 export const BIBLE_DAY_MAX = 150;
 

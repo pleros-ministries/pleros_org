@@ -46,7 +46,7 @@ export function BiblePlanSheet({ dateKey, plan, onClose, onSaved }: {
 }) {
   const { pending, error, save } = useSheetSave();
   const preset = (n: number | undefined) => n !== undefined && (BIBLE_PLAN_CHOICES as readonly number[]).includes(n);
-  const [perDay, setPerDay] = useState(plan?.chaptersPerDay ?? 3);
+  const [perDay, setPerDay] = useState(plan?.chaptersPerDay ?? 1);
   const [other, setOther] = useState(plan ? !preset(plan.chaptersPerDay) : false);
   const [book, setBook] = useState(plan?.startBook ?? "Matthew");
   const [chapter, setChapter] = useState(String(plan?.startChapter ?? 1));
@@ -59,8 +59,8 @@ export function BiblePlanSheet({ dateKey, plan, onClose, onSaved }: {
     footer={close => <button type="button" className={styles.primary} disabled={pending || !validStart} onClick={() => save(() => saveBiblePlanAction({ dateKey, chaptersPerDay: perDay, book, chapter: start }), () => { close(); onSaved?.(); })}>{pending ? "Saving…" : plan ? "Save my plan" : "Start my plan"}</button>}>
     {() => <>
       <div className={styles.plans} role="group" aria-label="Chapters a day">
-        {BIBLE_PLAN_CHOICES.map(n => <button key={n} type="button" className={styles.plan} aria-pressed={!other && perDay === n} onClick={() => { setOther(false); setPerDay(n); }}><b>{n}</b><span>chapters a day</span></button>)}
-        <button type="button" className={styles.plan} aria-pressed={other} onClick={() => { setOther(true); if (preset(perDay)) setPerDay(4); }}><b>…</b><span>Another number</span></button>
+        {BIBLE_PLAN_CHOICES.map(n => <button key={n} type="button" className={styles.plan} aria-pressed={!other && perDay === n} onClick={() => { setOther(false); setPerDay(n); }}><b>{n}</b><span>{n === 1 ? "chapter a day" : "chapters a day"}</span></button>)}
+        <button type="button" className={styles.plan} aria-pressed={other} onClick={() => { setOther(true); if (preset(perDay)) setPerDay(2); }}><b>…</b><span>Another number</span></button>
       </div>
       {other ? <Stepper label="Chapters a day" value={perDay} min={1} max={BIBLE_PLAN_MAX} onChange={setPerDay} unit={["chapter a day", "chapters a day"]} /> : null}
       <div className={styles.field}>
