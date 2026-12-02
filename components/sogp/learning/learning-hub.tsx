@@ -1,6 +1,6 @@
 import Link from "next/link";
 import type { CSSProperties, ReactNode } from "react";
-import { AwardIcon, ChevronRightIcon, PlayIcon, RefreshCcwIcon, RouteIcon } from "lucide-react";
+import { ArrowRightIcon, AwardIcon, ChevronRightIcon, RefreshCcwIcon, RouteIcon } from "lucide-react";
 
 import groupStyles from "@/components/community/discipleship/discipleship-group.module.css";
 import type { LearningHubData } from "@/lib/dashboard/learning-hub";
@@ -10,11 +10,11 @@ import styles from "./learning-hub.module.css";
 import { SOGP_PAGE } from "./sogp-school";
 
 /** Each level's art; `wide` is the 3:1 cut that covers wide cards without a seam (as on Home). */
-const LEVEL_ART: Record<number, { image: string; wide: string; field: string; ink: string }> = {
-  1: { image: "my-learning-background-v5.webp", wide: "my-learning-background-v5-wide.webp", field: "#2056d6", ink: "#2056d6" },
-  2: { image: "my-learning-level-2.webp", wide: "my-learning-level-2-wide.webp", field: "#24704d", ink: "#1d5e40" },
-  3: { image: "my-learning-level-3.webp", wide: "my-learning-level-3-wide.webp", field: "#b84f35", ink: "#a8432c" },
-  4: { image: "my-learning-level-4.webp", wide: "my-learning-level-4-wide.webp", field: "#56298a", ink: "#4a2275" },
+const LEVEL_ART: Record<number, { image: string; wide: string; field: string; ink: string; accent: string }> = {
+  1: { image: "my-learning-background-v5.webp", wide: "my-learning-background-v5-wide.webp", field: "#2056d6", ink: "#2056d6", accent: "#d8ff65" },
+  2: { image: "my-learning-level-2.webp", wide: "my-learning-level-2-wide.webp", field: "#24704d", ink: "#1d5e40", accent: "#ffd479" },
+  3: { image: "my-learning-level-3.webp", wide: "my-learning-level-3-wide.webp", field: "#b84f35", ink: "#a8432c", accent: "#ffe0a3" },
+  4: { image: "my-learning-level-4.webp", wide: "my-learning-level-4-wide.webp", field: "#56298a", ink: "#4a2275", accent: "#ffd479" },
 };
 
 /** The daily time, folded into the card's one top line (user, 24 November); the path itself is named under Your path. */
@@ -36,6 +36,19 @@ function DateTile({ weekday, day, today }: { weekday: string; day: string; today
 function RowIcon({ tone, children }: { tone: "blue" | "sand"; children: ReactNode }) {
   const [bg, fg] = tone === "blue" ? ["#e4ebfd", "#2331ae"] : ["#f0dcb4", "#5a3d0c"];
   return <span className="grid size-9 shrink-0 place-items-center rounded-full [&>svg]:size-[17px]" style={{ background: bg, color: fg }} aria-hidden="true">{children}</span>;
+}
+
+const PATH_WELCOME: Record<NonNullable<LearningHubData["path"]>, string> = { traditional: "doctrinal path", podcast_one: "podcast path", podcast_two: "podcast path", doctrinal: "personalised path" };
+
+/** Learning's title: welcome to the path, then start or carry on with today's (user, 2 December 2026). */
+export function learningHeading(hub: Pick<LearningHubData, "state" | "path" | "doneCount" | "card">, next: LearningHubData["next"]["card"], finished: boolean): { welcome: string; line: string | null } {
+  if (next) return { welcome: "Welcome to your next learning", line: next.finished ? "Choose what’s next" : next.todayListened ? "Carry on with today’s episode" : "Start today’s episode" };
+  if (hub.state === "start" || !hub.path) return { welcome: "Welcome to Learning", line: "Choose a path to begin" };
+  if (hub.state === "withdrawn") return { welcome: "Welcome back", line: null };
+  if (finished) return { welcome: "You’ve finished SOGP", line: "Here’s what’s next" };
+  const listening = hub.path === "podcast_one" || hub.path === "podcast_two";
+  const started = hub.doneCount > 0 || hub.card.done > 0;
+  return { welcome: `Welcome to your ${PATH_WELCOME[hub.path]}`, line: `${started ? "Carry on with" : "Start"} today’s ${listening ? "listening" : "teaching"}` };
 }
 
 const PACE_LINE: Record<NonNullable<LearningHubData["path"]>, string> = { traditional: "A track a day, about an hour", podcast_one: "One episode a day, about 15 minutes", podcast_two: "Two episodes a day, about 30 minutes", doctrinal: "One teaching a day, chosen by you" };
@@ -93,45 +106,46 @@ export function LearningHub({ hub, learning }: { hub: LearningHubData; learning:
   const finished = hub.card.total > 0 && hub.doneCount >= hub.card.total && !podcast;
   // After SOGP (Pastor, 21 October): the chosen next learning becomes the current learning.
   const next = hub.next.card;
+  const heading = learningHeading(hub, next, finished);
   const nextArt = LEVEL_ART[1]!;
-  const nextStyle = { "--hub-art": `url("/assets/dashboard/learning-card/${nextArt.image}")`, "--hub-art-wide": `url("/assets/dashboard/learning-card/${nextArt.wide}")`, "--hub-field": nextArt.field, "--hub-ink": nextArt.ink } as CSSProperties;
+  const nextStyle = { "--hub-art": `url("/assets/dashboard/learning-card/${nextArt.image}")`, "--hub-art-wide": `url("/assets/dashboard/learning-card/${nextArt.wide}")`, "--hub-field": nextArt.field, "--hub-ink": nextArt.ink, "--hub-accent": nextArt.accent } as CSSProperties;
 
   const resume = next
     ? <section data-tour="learning-card" className={styles.card} aria-label="Resume learning" style={nextStyle}>
       <div className={styles.cardTop}><span>{next.finished ? "Journey complete" : `Episode ${next.episodeNumber} of ${next.totalDays} · Podcast`}</span></div>
       <div>
-        <h2>{next.finished ? "You’ve finished this journey" : next.episodeTitle ?? next.title}</h2>
+        <h2 data-dashboard-learning-title>{next.finished ? "You’ve finished this journey" : next.episodeTitle ?? next.title}</h2>
         <span className={styles.cardMeta}>{next.listened} of {next.totalDays} listened</span>
-        <div className={styles.meter} aria-hidden="true"><i style={{ width: `${next.totalDays ? Math.min(100, Math.round((next.listened / next.totalDays) * 100)) : 0}%` }} /></div>
+        {(() => { const pct = next.totalDays ? Math.min(100, Math.round((next.listened / next.totalDays) * 100)) : 0; return <div className={styles.meterRow}><div className={styles.meter} aria-hidden="true"><i style={{ width: `${pct}%` }} /></div><span>{pct}%</span></div>; })()}
       </div>
       {next.finished
-        ? <Link href="/dashboard/sogp/next" className={styles.resume}>Choose what’s next <ChevronRightIcon className="size-4" strokeWidth={2.2} /></Link>
-        : <Link href="/dashboard/podcast" className={styles.resume}>{next.todayListened ? "Open today’s episode" : "Listen now"} <PlayIcon className="size-4" fill="currentColor" strokeWidth={0} /></Link>}
+        ? <Link href="/dashboard/sogp/next" className={styles.resume}>Choose what’s next <ArrowRightIcon className="size-4" strokeWidth={2} aria-hidden="true" /></Link>
+        : <Link href="/dashboard/podcast" className={styles.resume}>{next.todayListened ? "Open today’s episode" : "Listen now"} <ArrowRightIcon className="size-4" strokeWidth={2} aria-hidden="true" /></Link>}
     </section>
     : hub.state === "start"
-    ? <section data-tour="learning-card" className={styles.card} style={{ "--hub-art": `url("/assets/dashboard/learning-card/${art.image}")`, "--hub-art-wide": `url("/assets/dashboard/learning-card/${art.wide}")`, "--hub-field": art.field, "--hub-ink": art.ink } as CSSProperties}>
+    ? <section data-tour="learning-card" className={styles.card} style={{ "--hub-art": `url("/assets/dashboard/learning-card/${art.image}")`, "--hub-art-wide": `url("/assets/dashboard/learning-card/${art.wide}")`, "--hub-field": art.field, "--hub-ink": art.ink, "--hub-accent": art.accent } as CSSProperties}>
       {/* The cohort is already under the page heading; the card says only what's next. */}
       <div className={styles.cardTop}><span>Not chosen yet</span></div>
-      <div><h2>Choose your SOGP path</h2><span className={styles.cardMeta}>Doctrinal, podcast or your own personalised path</span></div>
-      <Link href="/dashboard/sogp/path" className={styles.resume}>Choose a path <ChevronRightIcon className="size-4" strokeWidth={2.2} /></Link>
+      <div><h2 data-dashboard-learning-title>Choose your SOGP path</h2><span className={styles.cardMeta}>Doctrinal, podcast or your own personalised path</span></div>
+      <Link href="/dashboard/sogp/path" className={styles.resume}>Choose a path <ArrowRightIcon className="size-4" strokeWidth={2} aria-hidden="true" /></Link>
     </section>
     : finished ? <section data-tour="learning-card" className={styles.card} aria-label="SOGP finished" style={{ "--hub-art": `url("/assets/dashboard/learning-card/${LEVEL_ART[2]!.image}")`, "--hub-art-wide": `url("/assets/dashboard/learning-card/${LEVEL_ART[2]!.wide}")`, "--hub-field": LEVEL_ART[2]!.field, "--hub-ink": LEVEL_ART[2]!.ink } as CSSProperties}>
       <div className={styles.cardTop}><span>{hub.cohortTitle ?? "SOGP"} · Completed</span></div>
-      <div><h2>You’ve finished SOGP</h2><span className={styles.cardMeta}>{hub.doneCount} tracks{hub.certificate.available ? " · certificate ready" : " complete"}</span></div>
+      <div><h2 data-dashboard-learning-title>You’ve finished SOGP</h2><span className={styles.cardMeta}>{hub.doneCount} tracks{hub.certificate.available ? " · certificate ready" : " complete"}</span></div>
       {hub.next.canChoose
-        ? <Link href="/dashboard/sogp/next" className={styles.resume}>Choose what’s next <ChevronRightIcon className="size-4" strokeWidth={2.2} /></Link>
-        : <Link href={hub.certificate.available ? "/dashboard/sogp/certificate" : "/dashboard/sogp/readiness"} className={styles.resume}>{hub.certificate.available ? "View your certificate" : "Check your certificate"} <ChevronRightIcon className="size-4" strokeWidth={2.2} /></Link>}
+        ? <Link href="/dashboard/sogp/next" className={styles.resume}>Choose what’s next <ArrowRightIcon className="size-4" strokeWidth={2} aria-hidden="true" /></Link>
+        : <Link href={hub.certificate.available ? "/dashboard/sogp/certificate" : "/dashboard/sogp/readiness"} className={styles.resume}>{hub.certificate.available ? "View your certificate" : "Check your certificate"} <ArrowRightIcon className="size-4" strokeWidth={2} aria-hidden="true" /></Link>}
     </section>
-    : <section data-tour="learning-card" className={styles.card} aria-label="Resume learning" style={{ "--hub-art": `url("/assets/dashboard/learning-card/${art.image}")`, "--hub-art-wide": `url("/assets/dashboard/learning-card/${art.wide}")`, "--hub-field": art.field, "--hub-ink": art.ink } as CSSProperties}>
+    : <section data-tour="learning-card" className={styles.card} aria-label="Resume learning" style={{ "--hub-art": `url("/assets/dashboard/learning-card/${art.image}")`, "--hub-art-wide": `url("/assets/dashboard/learning-card/${art.wide}")`, "--hub-field": art.field, "--hub-ink": art.ink, "--hub-accent": art.accent } as CSSProperties}>
       <div className={styles.cardTop}><span>{[hub.card.eyebrow, hub.path ? PACE[hub.path] : null].filter(Boolean).join(" · ")}</span></div>
       <div>
-        <h2>{hub.card.title}</h2>
+        <h2 data-dashboard-learning-title>{hub.card.title}</h2>
         <span className={styles.cardMeta}>{hub.card.progress}</span>
-        {hub.card.total ? <div className={styles.meter} aria-hidden="true"><i style={{ width: `${share}%` }} /></div> : null}
+        {hub.card.total ? <div className={styles.meterRow}><div className={styles.meter} aria-hidden="true"><i style={{ width: `${share}%` }} /></div><span>{Math.round(share)}%</span></div> : null}
       </div>
       {hub.state === "withdrawn"
         ? <span className={styles.cardMeta}>Your enrolment is withdrawn. Your history stays here.</span>
-        : <Link href={hub.card.href} className={styles.resume}>{hub.card.action} <PlayIcon className="size-4" fill="currentColor" strokeWidth={0} /></Link>}
+        : <Link href={hub.card.href} className={styles.resume}>{hub.card.action} <ArrowRightIcon className="size-4" strokeWidth={2} aria-hidden="true" /></Link>}
     </section>;
 
   // A learner who joined by someone's link chooses whether to keep them (user, 18 October).
@@ -145,7 +159,8 @@ export function LearningHub({ hub, learning }: { hub: LearningHubData; learning:
       </Link> : null}
 
       {/* The month frames the page (Pastor, 27 November); the cohort line only before a path. */}
-      <div><h1>Learning</h1>{next ? <p className={groupStyles.sub}>Your next learning, after SOGP</p> : hub.month ? <p className={groupStyles.sub}>{hub.month.name} · {hub.month.daysLeft === 1 ? "last day" : `${hub.month.daysLeft} days left`}</p> : hub.cohortTitle ? <p className={groupStyles.sub}>{[hub.cohortTitle, hub.weekLabel].filter(Boolean).join(" · ")}</p> : null}</div>
+      {/* A conversational title (user, 2 December 2026): a welcome to the path, then what to do now. */}
+      <div><h1>{heading.welcome}{heading.line ? <span className="block [text-wrap:balance]">{heading.line}</span> : null}</h1>{next ? <p className={groupStyles.sub}>Your next learning, after SOGP</p> : hub.month ? <p className={groupStyles.sub}>{hub.month.name} · {hub.month.daysLeft === 1 ? "last day" : `${hub.month.daysLeft} days left`}</p> : hub.cohortTitle ? <p className={groupStyles.sub}>{[hub.cohortTitle, hub.weekLabel].filter(Boolean).join(" · ")}</p> : null}</div>
 
       {resume}
 
