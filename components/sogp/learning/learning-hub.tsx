@@ -45,8 +45,7 @@ export function learningHeading(hub: Pick<LearningHubData, "state" | "path" | "d
   if (hub.state === "withdrawn") return { welcome: "Welcome back", line: null };
   if (finished) return { welcome: "You’ve finished SOGP", line: "Here’s what’s next" };
   const listening = hub.path === "podcast_one" || hub.path === "podcast_two";
-  // Levels are stages of the one Doctrinal path, never paths of their own (user, 2 December 2026).
-  const where = hub.path === "traditional" ? `Level ${hub.card.level || 1} of the Doctrinal path` : listening ? "the Podcast path" : "your Personalised path";
+  const where = hub.path === "traditional" ? `the Level ${hub.card.level || 1} Doctrinal path` : listening ? "the Podcast path" : "your Personalised path";
   const started = hub.doneCount > 0 || hub.card.done > 0;
   return { welcome: `You’re currently on ${where}`, line: `${started ? "Continue with" : "Start"} today’s ${listening ? "listening" : "teaching"}` };
 }
