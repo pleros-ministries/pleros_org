@@ -1,6 +1,6 @@
 import Link from "next/link";
 import type { CSSProperties, ReactNode } from "react";
-import { ChevronRightIcon, PlayIcon, RefreshCcwIcon } from "lucide-react";
+import { AwardIcon, ChevronRightIcon, PlayIcon, RefreshCcwIcon, RouteIcon } from "lucide-react";
 
 import groupStyles from "@/components/community/discipleship/discipleship-group.module.css";
 import type { LearningHubData } from "@/lib/dashboard/learning-hub";
@@ -32,6 +32,12 @@ function DateTile({ weekday, day, today }: { weekday: string; day: string; today
 }
 
 /** How each path runs, in words, for Your path's first row. */
+/** A 36px tinted icon chip leading a Your path row (user, 2 December 2026), as the days lead with a date tile. */
+function RowIcon({ tone, children }: { tone: "blue" | "sand"; children: ReactNode }) {
+  const [bg, fg] = tone === "blue" ? ["#e4ebfd", "#2331ae"] : ["#f0dcb4", "#5a3d0c"];
+  return <span className="grid size-9 shrink-0 place-items-center rounded-full [&>svg]:size-[17px]" style={{ background: bg, color: fg }} aria-hidden="true">{children}</span>;
+}
+
 const PACE_LINE: Record<NonNullable<LearningHubData["path"]>, string> = { traditional: "A track a day, about an hour", podcast_one: "One episode a day, about 15 minutes", podcast_two: "Two episodes a day, about 30 minutes", doctrinal: "One teaching a day, chosen by you" };
 
 /**
@@ -62,8 +68,9 @@ function MonthAndPath({ hub }: { hub: LearningHubData }) {
 
     <div className={groupStyles.sectionTitle}><h2>Your path</h2><Link href="/dashboard/sogp/path" className={`${groupStyles.quiet} inline-flex items-center gap-0.5`}>Change<ChevronRightIcon className="size-3.5" strokeWidth={2.2} aria-hidden="true" /></Link></div>
     <div className={groupStyles.panel}><ul className={groupStyles.list}>
-      <li>{row(PATH_NAMES[hub.path ?? "traditional"], PACE_LINE[hub.path ?? "traditional"], null)}</li>
-      <li>{row("Certificate", certificate, SOGP_PAGE)}</li>
+      {/* Opens where the path and pace are changed, with the same arrow as Certificate (user, 2 December 2026). */}
+      <li>{row(PATH_NAMES[hub.path ?? "traditional"], PACE_LINE[hub.path ?? "traditional"], "/dashboard/sogp/path", undefined, <RowIcon tone="blue"><RouteIcon /></RowIcon>)}</li>
+      <li>{row("Certificate", certificate, SOGP_PAGE, undefined, <RowIcon tone="sand"><AwardIcon /></RowIcon>)}</li>
     </ul></div>
     {month.note ? <p className={groupStyles.note}>{month.note}</p> : null}
   </>;
