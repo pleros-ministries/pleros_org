@@ -15,5 +15,6 @@ test("Learning's title welcomes you to your path, then starts or carries on toda
   expect(learningHeading(hub({ state: "start", path: null }), false)).toEqual({ welcome: "Welcome to Learning", line: "Choose a path to begin" });
   expect(learningHeading(hub({ doneCount: 24 }), true)).toEqual({ welcome: "You’ve finished every level", line: "Here’s what’s next" });
   expect(learningHeading(hub({ path: "podcast_one", card: { done: 30, total: 30, level: 1, eyebrow: "Plan complete" } }), false)).toEqual({ welcome: "You’ve finished your plan", line: "Here’s what’s next" });
+  expect(learningHeading(hub({ path: "doctrinal", planless: true }), false)).toEqual({ welcome: "You’re starting your Personalised path", line: "Pick what you’ll learn this month" });
   expect(learningHeading(hub({ card: { done: 6, total: 6, level: 2 } }), false)).toEqual({ welcome: "You’ve finished Level 2", line: "Choose your next level" });
 });

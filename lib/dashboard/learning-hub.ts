@@ -46,6 +46,8 @@ export type LearningHubData = {
    * the next learning is another path, chosen on the path page.
    */
   next: { canChoose: boolean; finished: boolean };
+  /** A plan path chosen but its plan not built yet: the card asks for it, and nothing else does. */
+  planless: boolean;
   /**
    * The rest of this month on Learning (user, 27 November): the next few days
    * in words, no counts strip. Null before a path or while a plan is unbuilt.
@@ -215,6 +217,7 @@ export async function getLearningHubData(userId: string, state: SogpLearningStat
     levels,
     advancedInterest,
     next: { canChoose: canChooseNext, finished: finishedSogp },
+    planless,
     month,
     journey: {
       welcomePackDone,

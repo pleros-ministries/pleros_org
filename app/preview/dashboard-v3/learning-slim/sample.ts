@@ -22,6 +22,7 @@ export const SAMPLE_HUB: LearningHubData = {
   ],
   advancedInterest: false,
   next: { canChoose: false, finished: false },
+  planless: false,
   month: {
     name: "November", daysLeft: 4,
     rows: [

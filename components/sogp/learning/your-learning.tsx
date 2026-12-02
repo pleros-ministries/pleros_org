@@ -17,7 +17,7 @@ export function YourLearning({ hub, followUp }: { hub: LearningHubData; followUp
   const tools: Array<{ href: string; icon: ReactNode; title: string; meta: string }> = [
     // Your path above already opens the path page once there's a month to show.
     ...(hub.month ? [] : [{ href: "/dashboard/sogp/path", icon: <RepeatIcon />, title: "Change path or pace", meta: hub.paceLabel }]),
-    ...(plan ? [{ href: "/dashboard/sogp/plan", icon: <ListMusicIcon />, title: personal ? "Your teachings" : "Your tracklist", meta: personal ? "The teachings in your path" : "The episodes in your plan" }] : []),
+    ...(plan && !hub.planless ? [{ href: "/dashboard/sogp/plan", icon: <ListMusicIcon />, title: personal ? "Your teachings" : "Your tracklist", meta: personal ? "The teachings in your path" : "The episodes in your plan" }] : []),
     { href: "/dashboard/sogp/history", icon: <HistoryIcon />, title: "History", meta: plan ? `${hub.card.done} ${personal ? "teachings" : "episodes"} listened` : `${hub.doneCount} ${hub.doneCount === 1 ? "teaching" : "teachings"} done` },
     { href: "/dashboard/sogp/reviews", icon: <CalendarCheckIcon />, title: "Group reviews", meta: hub.review ? `Next: ${hub.review.when}` : "Weekly, with your group" },
     { href: hub.discipler ? "/dashboard/community/discipleship" : "/dashboard/community/ask", icon: <MessageCircleQuestionIcon />, title: "Ask about a teaching", meta: hub.discipler ? `${hub.discipler.firstName} answers` : "Pleros answers" },

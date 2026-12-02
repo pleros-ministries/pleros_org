@@ -39,10 +39,12 @@ function RowIcon({ tone, children }: { tone: "blue" | "sand"; children: ReactNod
 }
 
 /** Learning's title (user, 2 December 2026): where you are on your path, then start or continue today's. */
-export function learningHeading(hub: Pick<LearningHubData, "state" | "path" | "doneCount" | "card">, finished: boolean): { welcome: string; line: string | null } {
+export function learningHeading(hub: Pick<LearningHubData, "state" | "path" | "doneCount" | "card"> & { planless?: boolean }, finished: boolean): { welcome: string; line: string | null } {
   if (hub.state === "start" || !hub.path) return { welcome: "Welcome to Learning", line: "Choose a path to begin" };
   if (hub.state === "withdrawn") return { welcome: "Welcome back", line: null };
   if (finished) return { welcome: "You’ve finished every level", line: "Here’s what’s next" };
+  // A plan still to build says so, not "today's teaching" (user, 2 December 2026).
+  if (hub.planless) return { welcome: hub.path === "doctrinal" ? "You’re starting your Personalised path" : "You’re starting the Podcast path", line: "Pick what you’ll learn this month" };
   if (hub.card.eyebrow === "Plan complete") return { welcome: "You’ve finished your plan", line: "Here’s what’s next" };
   const listening = hub.path === "podcast_one" || hub.path === "podcast_two";
   if (hub.path === "traditional" && hub.card.total > 0 && hub.card.done >= hub.card.total) return { welcome: `You’ve finished Level ${hub.card.level || 1}`, line: "Choose your next level" };
@@ -150,8 +152,8 @@ export function LearningHub({ hub, learning }: { hub: LearningHubData; learning:
       {resume}
 
       {hub.state === "preparing" ? <p className={styles.notice}>Your cohort hasn’t started yet. Pre-SOGP is open now, and your first teachings unlock on the start date.</p> : null}
-      {hub.next.canChoose ? <p className={styles.notice}>{hub.next.finished ? "Choose another path or level so you always have something to learn and share." : <>{hub.month?.rows.length ? "Your cohort has ended. Your plan carries on below at your own pace." : "Your cohort has ended. Your history and any remaining lessons stay open."} <Link href="/dashboard/sogp/path" className={groupStyles.quiet}>Choose what’s next</Link></>}</p>
-        : hub.state === "completed" ? <p className={styles.notice}>Your cohort has ended. Your history and any remaining lessons stay open here.</p> : null}
+      {hub.next.canChoose && !hub.planless ? <p className={styles.notice}>{hub.next.finished ? "Choose another path or level so you always have something to learn and share." : <>{hub.month?.rows.length ? "Your cohort has ended. Your plan carries on below at your own pace." : "Your cohort has ended. Your history and any remaining lessons stay open."} <Link href="/dashboard/sogp/path" className={groupStyles.quiet}>Choose what’s next</Link></>}</p>
+        : hub.state === "completed" && !hub.planless ? <p className={styles.notice}>Your cohort has ended. Your history and any remaining lessons stay open here.</p> : null}
 
       {hub.catchUp && hub.state === "active" ? <div className={styles.catch}>
         <span className={styles.catchIcon} aria-hidden="true"><RefreshCcwIcon className="size-4" strokeWidth={2.2} /></span>
