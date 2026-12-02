@@ -28,7 +28,7 @@
   --status-blue-bg: #e4ebfd; --status-blue-text: #2331ae;
   --status-neutral-bg: #e9edf5; --status-neutral-text: #4a5273;
   --status-lilac-bg: #dec8fa; --status-lilac-text: #56209c;
-  background: white; color: var(--color-text); min-height: 100dvh;
+  background: var(--color-community-canvas, #fbfaf7); color: var(--color-text); min-height: 100dvh;
   /* Be Vietnam Pro treatment: headings track −2%, body slightly tight, small text and
      uppercase eyebrows stay open for legibility. */
   --dashboard-tracking-heading: -0.02em;
