@@ -101,7 +101,8 @@ export function BibleTodaySheet({ dateKey, day, onClose, onChangePlan, onOptimis
 
   return <ReportSheet title="Bible reading" subtitle={longDate(dateKey)} onClose={onClose}
     footer={close => <>
-      <button type="button" className={styles.quiet} onClick={() => { close(); onChangePlan(); }}>Change plan</button>
+      {/* Swaps straight to the plan sheet: closing first ran its exit timer, which then shut the plan sheet too (fix, 2 December 2026). */}
+      <button type="button" className={styles.quiet} onClick={onChangePlan}>Change plan</button>
       {count !== plan.chaptersPerDay || logged ? <button type="button" className={`${styles.primary} ${styles.fit}`} disabled={pending} onClick={() => log(count, close)}>{pending ? "Saving…" : `Save ${chapters(count)}`}</button> : null}
     </>}>
     {close => <>
