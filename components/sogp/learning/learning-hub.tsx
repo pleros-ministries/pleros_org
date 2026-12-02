@@ -166,7 +166,7 @@ export function LearningHub({ hub, learning }: { hub: LearningHubData; learning:
 
 
       {hub.month ? <MonthAndPath hub={hub} /> : null}
-      <YourLearning hub={hub} followUp={learning.followUp} />
+      <YourLearning hub={hub} />
     </div>
   </div>;
 }
