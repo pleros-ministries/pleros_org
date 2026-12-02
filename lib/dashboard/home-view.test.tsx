@@ -104,7 +104,7 @@ test("the SOGP sections bring the old dashboard's day, checklist, progress and t
   expect(html).not.toContain("Your Welcome Pack");
   expect(html).not.toContain("5:30 am Prayer Watch");
   // Today is the shared month and the ticks (Pastor, 25 November 2026); podcast learners have no assessment.
-  expect(html).toContain("16 days left");
+  expect(html).toContain("15 days left");
   expect(html).toContain("See all of October");
   expect(html).toContain("Thursday 15 October: learnt, Prayer Watch 2 times, Bible read");
   expect(html).not.toContain("Day 5 of");

@@ -10,6 +10,7 @@ import { ReportSheet, sheetStyles } from "@/components/community/report/report-s
 import { DashboardIcon } from "./primitives";
 import styles from "./dashboard.module.css";
 import { MonthCalendar } from "@/components/dashboard/month/month-calendar";
+import { daysLeftLabel } from "@/lib/learning/month-calendar";
 
 // Only loaded when a learner opens it.
 
@@ -190,7 +191,7 @@ function TodaySection({ today, month }: { today: HomeToday; month: HomeMonth | n
     <div className={styles.homePanel}>
       <div className={styles.homeTodayHead}>
         <span className={styles.rowTitle}>{today.dateLabel}</span>
-        {month ? <span className={styles.metadata}>{month.daysSoFar === 1 ? "A new month" : month.daysLeft === 1 ? "Last day" : `${month.daysLeft} days left`}</span> : null}
+        {month ? <span className={styles.metadata}>{month.daysSoFar === 1 ? "A new month" : daysLeftLabel(month.daysLeft, "Last day")}</span> : null}
       </div>
       {month ? <MonthCalendar monthKey={month.key} todayKey={month.todayKey} days={month.days} podcast={month.podcast} reportDays={month.reportDays} collapsible selectToday pendingToday reportInSheet devotion={month.devotion} /> : null}
     </div>

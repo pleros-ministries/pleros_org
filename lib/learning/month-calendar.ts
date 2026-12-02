@@ -143,3 +143,12 @@ export function describeMonthSplit(fromKey: string, totalDays: number, perDay = 
   const phrases = parts.map((part, index) => `${part.days * perDay} in ${index === 0 && !fromKey.endsWith("-01") ? `what’s left of ${part.name}` : part.name}`);
   return phrases.length > 1 ? `${phrases.slice(0, -1).join(", ")} and ${phrases.at(-1)}` : phrases[0] ?? "";
 }
+
+/**
+ * "29 days left" on 2 December: the days after today, as people count them (user,
+ * 2 December 2026). `daysLeft` counts today too, so the last day reads "last day".
+ */
+export function daysLeftLabel(daysLeft: number, lastDay = "last day") {
+  const after = daysLeft - 1;
+  return after <= 0 ? lastDay : after === 1 ? "1 day left" : `${after} days left`;
+}

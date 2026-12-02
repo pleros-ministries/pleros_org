@@ -8,6 +8,7 @@ import type { LearningViewData } from "@/lib/sogp/learning-view";
 
 import styles from "./learning-hub.module.css";
 import { YourLearning } from "./your-learning";
+import { daysLeftLabel } from "@/lib/learning/month-calendar";
 
 /** Each level's art; `wide` is the 3:1 cut that covers wide cards without a seam (as on Home). */
 const LEVEL_ART: Record<number, { image: string; wide: string; field: string; ink: string; accent: string }> = {
@@ -147,7 +148,7 @@ export function LearningHub({ hub, learning }: { hub: LearningHubData; learning:
 
       {/* The month frames the page (Pastor, 27 November); the cohort line only before a path. */}
       {/* A conversational title (user, 2 December 2026): a welcome to the path, then what to do now. */}
-      <div className={styles.titleBlock}><h1><span className={styles.titleLead}>{heading.welcome}</span>{heading.line ? <span className="block [text-wrap:balance]">{heading.line}</span> : null}</h1>{/* The calendar month, always (user, 2 December 2026), never the cohort. */}<p className={groupStyles.sub}>{hub.journey.month} · {hub.journey.daysLeft === 1 ? "last day" : `${hub.journey.daysLeft} days left`}</p></div>
+      <div className={styles.titleBlock}><h1><span className={styles.titleLead}>{heading.welcome}</span>{heading.line ? <span className="block [text-wrap:balance]">{heading.line}</span> : null}</h1>{/* The calendar month, always (user, 2 December 2026), never the cohort. */}<p className={groupStyles.sub}>{hub.journey.month} · {daysLeftLabel(hub.journey.daysLeft)}</p></div>
 
       {resume}
 
