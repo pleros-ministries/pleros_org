@@ -1,8 +1,7 @@
 "use client";
-import { useState, useTransition, type CSSProperties, type ReactNode } from "react";
+import { Fragment, useState, useTransition, type CSSProperties, type ReactNode } from "react";
 import { useRouter } from "next/navigation";
 import { useQueryClient } from "@tanstack/react-query";
-import { CheckIcon } from "lucide-react";
 
 import { ReportSheet, sheetStyles } from "@/components/community/report/report-sheet";
 import { describeMonthSplit } from "@/lib/learning/month-calendar";
@@ -102,7 +101,7 @@ export function PathChooser({ data }: { data: LearningViewData }) {
       <div className={styles.path} data-on={isCurrent} style={look(key)}>
         <button type="button" aria-haspopup="dialog" className={styles.head} onClick={() => { setOpen(key); setError(null); }}>
           <span className={styles.art} aria-hidden="true" />
-          <span className={styles.title}>{title}{isCurrent ? <span className={styles.current}>Current</span> : null}{isCurrent ? <span className={styles.check} aria-hidden="true"><CheckIcon className="size-3" strokeWidth={3} /></span> : null}</span>
+          <span className={styles.title}>{title}</span>
           <span className={styles.line}>{line}</span>
           <span className={styles.fact}>{fact}</span>
         </button>
@@ -158,13 +157,34 @@ export function PathChooser({ data }: { data: LearningViewData }) {
     {() => body}
   </ReportSheet> : null;
 
+  // Someone on a path sees it on its own, then the others to switch to; someone new
+  // chooses from all three (user, 2 December 2026).
+  const doctrinalFact = current === "traditional" ? `Level ${currentLevel} · 1 hr a day` : `1 hr a day · Level ${taught.map(entry => entry.level).join(", ").replace(/, (\d)$/, " or $1") || "1, 2 or 3"}`;
+  const cards: Record<PathKey, ReactNode> = {
+    sogp: card("sogp", "Doctrinal path", "A teaching, quiz and written response each day", doctrinalFact),
+    podcast: card("podcast", "Podcast", "Short episodes at your own pace", "15 or 30 min a day"),
+    doctrinal: card("doctrinal", "Personalised path", "The doctrinal series you want, in your order", "One a day · up to 120"),
+  };
+  const currentKey = keyOf(current);
+  const order: PathKey[] = ["sogp", "podcast", "doctrinal"];
+
   return <section className={`${learn.page} ${learn.choicePage}`}>
-    <header className={learn.header}><h1>Choose your SOGP path</h1><p className={styles.lede}>{current ? "You keep everything you’ve done. Switching only changes what comes next" : "See where each one leads. You can change later"}</p></header>
-    <div role="group" aria-label="Learning path" className={styles.paths} data-tour="paths">
-      {card("sogp", "Doctrinal path", "A teaching, quiz and written response each day", `1 hr a day · Level ${taught.map(entry => entry.level).join(", ").replace(/, (\d)$/, " or $1") || "1, 2 or 3"}`)}
-      {card("podcast", "Podcast", "Short episodes at your own pace", "15 or 30 min a day")}
-      {card("doctrinal", "Personalised path", "The doctrinal series you want, in your order", "One a day · up to 120")}
-    </div>
+    {currentKey ? <>
+      <header className={learn.header}><h1>Your SOGP path</h1><p className={styles.lede}>You keep everything you’ve done. Switching only changes what comes next</p></header>
+      <div className={styles.group} data-tour="paths">
+        <div className={styles.group}>
+          <div className={learn.sectionTitle}><h2>Your current path</h2></div>
+          {cards[currentKey]}
+        </div>
+        <div className={styles.group}>
+          <div className={learn.sectionTitle}><h2>Switch to another path</h2></div>
+          <div role="group" aria-label="Other learning paths" className={styles.paths}>{order.filter(key => key !== currentKey).map(key => <Fragment key={key}>{cards[key]}</Fragment>)}</div>
+        </div>
+      </div>
+    </> : <>
+      <header className={learn.header}><h1>Choose your SOGP path</h1><p className={styles.lede}>See where each one leads. You can change later</p></header>
+      <div role="group" aria-label="Learning path" className={styles.paths} data-tour="paths">{order.map(key => <Fragment key={key}>{cards[key]}</Fragment>)}</div>
+    </>}
     <p className={styles.lede}>Tap a path to see where it leads and start.</p>
     {!data.canWrite ? <p className={learn.muted}>{learningWriteNotice(data)}</p> : null}
     {sheet("sogp", "Doctrinal path", "A teaching, quiz and written response each day. Each level is its own path.", sogpBody)}

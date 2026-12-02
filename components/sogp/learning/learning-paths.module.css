@@ -6,6 +6,9 @@
 
 /* ---------- Path cards: coloured fields with the learning-card art ---------- */
 .paths { display: grid; gap: 10px; }
+/* Your current path, then the paths to switch to (user, 2 December 2026). */
+.group { display: grid; gap: 10px; }
+.group > .group + .group { margin-top: 14px; }
 .slot { display: grid; }
 .path { position: relative; isolation: isolate; overflow: hidden; border-radius: var(--dashboard-card-radius, 16px); background: var(--field); color: var(--ink); }
 /* Calmer (user, 2 December 2026): no paper grain, and the current path is a thin soft edge, not a thick
