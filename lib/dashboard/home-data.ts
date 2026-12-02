@@ -76,7 +76,9 @@ export async function getDashboardHomeData(viewer: NonNullable<Awaited<ReturnTyp
       : { kind: "traditional", title: lesson.lesson.title, level: chosenLevel, href: `/dashboard/sogp/course/day/${lesson.dayNumber}`, completed: levelTracks.filter(track => track.completed).length, total: levelTracks.length };
   }
   // The month starts now, alongside what follows, rather than after it (speed, 2 December 2026).
-  const monthRead = journey && card?.kind !== "start" ? getMonthCalendarData(userId, { state, course }).catch(() => null) : Promise.resolve(null);
+  // A saved path counts, teachings or not: Prayer Watch and Bible reading don't wait on a plan (user, 2 December 2026).
+  const pathChosen = card?.kind !== "start" || Boolean(state?.revision);
+  const monthRead = journey && pathChosen ? getMonthCalendarData(userId, { state, course }).catch(() => null) : Promise.resolve(null);
   // Learning's own rules (user, 27 November): withdrawn says so; finishing every level or a
   // plan says so and offers another path (user, 2 December 2026: SOGP is all three paths, so
   // what's next is chosen on the path page, not a podcast-only page).
@@ -106,7 +108,7 @@ export async function getDashboardHomeData(viewer: NonNullable<Awaited<ReturnTyp
     weekLabel: cohortWeekLabel(journey.cohort.startsAt, journey.cohort.endsAt, day),
     // On the podcast path, today's teaching is the plan's day, ticked by the player.
     // Your SOGP days wait until a path is chosen, so a new enrolee isn't told to catch up (fix 2).
-    today: card?.kind === "start" ? null : homeSogpToday(journey.days, day, podcast
+    today: !pathChosen ? null : homeSogpToday(journey.days, day, isPlanPath(state?.path)
       ? card?.kind === "podcast" ? { title: card.doctrinal ? card.series : `${card.series} · ${card.episodes.map(episode => episode.part).join(" and ")}`, href: card.href, done: card.episodes.every(episode => episode.listened) } : null
       : undefined, month?.morningPrayedToday ?? false),
     month: month ? { key: month.month.key, name: month.month.name, todayKey: month.todayKey, daysLeft: month.month.daysLeft, daysSoFar: month.month.daysSoFar, podcast: month.podcast, days: month.days, reportDays: viewer.capabilities.reporting ? reportableDateKeys(day) : null, devotion: todayDevotion ? { [day]: todayDevotion } : undefined } : null,
