@@ -149,7 +149,7 @@ export function PathChooser({ data }: { data: LearningViewData }) {
   </>;
 
   const doctrinalBody = <>
-    <p className={styles.lede} data-tour="doctrinal-note">Choose from SOGP’s levels, the podcast and the Library next. One a day, up to 120, and it counts toward your certificate.</p>
+    <p className={styles.lede} data-tour="doctrinal-note">Choose from SOGP’s levels, the podcast and the Library next. One a day for a month, up to 30, and it counts toward your certificate.</p>
     {plan && !planHoldsTeachings ? <p className={styles.lede}>Your podcast plan’s order is set aside. Your listens stay.</p> : null}
   </>;
 
@@ -169,7 +169,7 @@ export function PathChooser({ data }: { data: LearningViewData }) {
   const cards: Record<PathKey, ReactNode> = {
     sogp: card("sogp", "Doctrinal path", "A teaching, quiz and written response each day", doctrinalFact),
     podcast: card("podcast", "Podcast", "Short episodes at your own pace", "15 or 30 min a day"),
-    doctrinal: card("doctrinal", "Personalised path", "The doctrinal series you want, in your order", "One a day · up to 120"),
+    doctrinal: card("doctrinal", "Personalised path", "The doctrinal series you want, in your order", "One a day · up to 30"),
   };
   const currentKey = keyOf(current);
   const order: PathKey[] = ["sogp", "podcast", "doctrinal"];

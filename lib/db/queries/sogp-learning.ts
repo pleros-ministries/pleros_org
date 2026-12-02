@@ -3,7 +3,7 @@ import { and, asc, eq, sql } from "drizzle-orm";
 import { fetchAnchorEpisodes } from "@/lib/anchor-rss";
 import { CommunityError } from "@/lib/community/errors";
 import { createPodcastPlan, editPodcastPlan, switchPodcastPace, type PodcastLearningPlan, type PodcastLearningProgress, type PodcastPace } from "@/lib/sogp/podcast-plan";
-import { isPlanPath, isPodcastGuid, learningGuid, learningPath, learningPosition, learningRequest, learningRevision, planPace, type SogpLearningPath } from "@/lib/sogp/learning-input";
+import { PERSONAL_PLAN_MAX, isPlanPath, isPodcastGuid, learningGuid, learningPath, learningPosition, learningRequest, learningRevision, planPace, type SogpLearningPath } from "@/lib/sogp/learning-input";
 import { withSogpLearningLock, bumpSogpLearningRevision, type LearningTx } from "@/lib/db/sogp-learning-lock";
 import * as s from "@/lib/db/schema";
 import { requireSogpLearningWrites, sogpLearningSchemaReady } from "./sogp-learning-gate";
@@ -99,7 +99,7 @@ export async function chooseOwnSogpPath(userId: string, value: unknown): Promise
       if (!plan) {
         // The path saves on its own first; the plan follows when it's built (user, 24 November).
         const guids = Array.isArray(input.episodeGuids) ? input.episodeGuids : [];
-        if (teachings && guids.length > 120) throw new CommunityError("A personalised path holds up to 120 teachings.");
+        if (teachings && guids.length > PERSONAL_PLAN_MAX) throw new CommunityError(`A personalised path holds up to ${PERSONAL_PLAN_MAX} teachings, a month of one a day.`);
         if (guids.length) {
           plan = domain(() => createPodcastPlan(guids as string[],pace));
           if (plan.episodeGuids.some(guid => !catalogue?.has(guid) || (!teachings && !isPodcastGuid(guid)))) throw new CommunityError(teachings ? "One of those teachings is no longer available. Your choice is unchanged." : "One of those episodes is not available. Your choice is unchanged.");
@@ -128,6 +128,7 @@ export async function editOwnSogpPlan(userId: string, value: unknown): Promise<S
     await requireEnrollment(tx,userId,true);
     const current = await loadState(tx,userId);
     if (!current.plan) throw new CommunityError("Build your plan first.");
+    if (current.path === "doctrinal" && Array.isArray(input.episodeGuids) && input.episodeGuids.length > PERSONAL_PLAN_MAX) throw new CommunityError(`A personalised path holds up to ${PERSONAL_PLAN_MAX} teachings, a month of one a day.`);
     const plan = domain(() => editPodcastPlan(current.plan!,input.episodeGuids as string[],facts(current),catalogue));
     return persist(tx,userId,current,current.path,plan,expectedRevision);
   });

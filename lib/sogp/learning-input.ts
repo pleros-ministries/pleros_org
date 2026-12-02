@@ -17,6 +17,8 @@ export const isLessonKey = (guid: string) => guid.startsWith(LESSON_KEY_PREFIX);
 export const lessonKey = (id: number) => `${LESSON_KEY_PREFIX}${id}`;
 /** A podcast episode, as opposed to a Library teaching or an SOGP lesson. */
 export const isPodcastGuid = (guid: string) => !isTeachingKey(guid) && !isLessonKey(guid);
+/** A Personalised path is a month: up to 30 teachings, one a day (user, 2 December 2026). */
+export const PERSONAL_PLAN_MAX = 30;
 /** Paths that follow a saved plan of items rather than the cohort's tracks. */
 export const isPlanPath = (path: SogpLearningPath | null | undefined): path is "podcast_one" | "podcast_two" | "doctrinal" => path === "podcast_one" || path === "podcast_two" || path === "doctrinal";
 /** Items per day on each plan path. */

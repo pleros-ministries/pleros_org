@@ -5,7 +5,7 @@ import { useQueryClient } from "@tanstack/react-query";
 import { ArrowDownIcon, ArrowUpIcon, CheckIcon, ChevronDownIcon, PlusIcon, SearchIcon } from "lucide-react";
 
 import { DashboardIcon } from "@/components/dashboard/v3/primitives";
-import { isLessonKey, isPodcastGuid, isTeachingKey } from "@/lib/sogp/learning-input";
+import { PERSONAL_PLAN_MAX, isLessonKey, isPodcastGuid, isTeachingKey } from "@/lib/sogp/learning-input";
 import { learningWriteNotice, podcastSuggestion, type LearningEpisode, type LearningViewData } from "@/lib/sogp/learning-view";
 
 import { useLearningWrites } from "./learning-writes";
@@ -208,7 +208,7 @@ export function PodcastBuilder({ data, path }: { data: LearningViewData; path: "
 
 /**
  * Choose doctrinal journey (user, 24 November): the Teachings Library inside
- * the picker. Add a series or single teachings, one a day, up to 120, then put
+ * the picker. Add a series or single teachings, one a day, up to 30 (a month), then put
  * them in order. Counts toward the certificate like a podcast plan.
  */
 export function JourneyBuilder({ data }: { data: LearningViewData }) {
@@ -240,7 +240,7 @@ export function JourneyBuilder({ data }: { data: LearningViewData }) {
           return <button key={entry.key} type="button" role="tab" aria-selected={entry.key === source.key} onClick={() => setTab(entry.key)}>{entry.label}{count ? ` · ${count}` : ""}</button>;
         })}
       </div>
-      <Picker key={source.key} groups={source.groups} chosen={chosen} setChosen={setChosen} max={120} perDay={1} unit={{ one: "teaching", many: "teachings" }} searchLabel={source.search} onReview={() => setReview([...chosen])} />
+      <Picker key={source.key} groups={source.groups} chosen={chosen} setChosen={setChosen} max={PERSONAL_PLAN_MAX} perDay={1} unit={{ one: "teaching", many: "teachings" }} searchLabel={source.search} onReview={() => setReview([...chosen])} />
     </>}
   </section>;
 }
