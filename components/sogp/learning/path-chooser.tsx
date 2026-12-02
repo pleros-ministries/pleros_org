@@ -153,7 +153,8 @@ export function PathChooser({ data }: { data: LearningViewData }) {
     {plan && !planHoldsTeachings ? <p className={styles.lede}>Your podcast plan’s order is set aside. Your listens stay.</p> : null}
   </>;
 
-  const action = !target ? "Continue" : target === "traditional" && (current !== "traditional" || level !== currentLevel) ? `Start Level ${level}` : target === current ? "Keep this path" : target === "doctrinal" ? "Choose my teachings" : "Build my podcast plan";
+  // The current path says what tapping does next, never "Keep this path" (user, 2 December 2026).
+  const action = !target ? "Continue" : target === "traditional" && (current !== "traditional" || level !== currentLevel) ? `Start Level ${level}` : target === current ? (target === "traditional" ? `Continue Level ${level}` : !plan ? (target === "doctrinal" ? "Choose my teachings" : "Build my podcast plan") : target === "doctrinal" ? "Continue my teachings" : "Continue listening") : target === "doctrinal" ? "Choose my teachings" : "Build my podcast plan";
   const sheet = (key: PathKey, title: string, line: string, body: ReactNode) => open === key ? <ReportSheet title={title} subtitle={line} onClose={() => { setOpen(null); setError(null); if (current === "traditional") setLevel(currentLevel); }}
     footer={() => <>
       {error ? <p role="alert" className={learn.error}>{error}</p> : null}
