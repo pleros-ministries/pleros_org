@@ -1,4 +1,6 @@
 "use client";
+import { ChevronRightIcon } from "lucide-react";
+import { SOGP_LEVELS } from "@/lib/sogp/curriculum";
 import { Fragment, useState, useTransition, type CSSProperties, type ReactNode } from "react";
 import { useRouter } from "next/navigation";
 import { useQueryClient } from "@tanstack/react-query";
@@ -148,7 +150,7 @@ export function PathChooser({ data }: { data: LearningViewData }) {
   </>;
 
   const action = !target ? "Continue" : target === "traditional" && (current !== "traditional" || level !== currentLevel) ? `Start Level ${level}` : target === current ? "Keep this path" : target === "doctrinal" ? "Choose my teachings" : "Build my podcast plan";
-  const sheet = (key: PathKey, title: string, line: string, body: ReactNode) => open === key ? <ReportSheet title={title} subtitle={line} onClose={() => { setOpen(null); setError(null); }}
+  const sheet = (key: PathKey, title: string, line: string, body: ReactNode) => open === key ? <ReportSheet title={title} subtitle={line} onClose={() => { setOpen(null); setError(null); if (current === "traditional") setLevel(currentLevel); }}
     footer={() => <>
       {error ? <p role="alert" className={learn.error}>{error}</p> : null}
       {key === "podcast" && !pace ? <p className={styles.footNote}>Choose a pace to continue</p> : null}
@@ -176,6 +178,15 @@ export function PathChooser({ data }: { data: LearningViewData }) {
           <div className={learn.sectionTitle}><h2>Your current path</h2></div>
           {cards[currentKey]}
         </div>
+        {current === "traditional" && taught.length > 1 ? <div className={styles.group}>
+          <div className={learn.sectionTitle}><h2>Switch to another level</h2></div>
+          <div className={learn.rows}>{taught.filter(entry => entry.level !== currentLevel).map(entry =>
+            <button key={entry.level} type="button" aria-haspopup="dialog" className={`${learn.row} ${styles.levelRow}`} onClick={() => { setLevel(entry.level); setOpen("sogp"); setError(null); }}>
+              <span><strong>Level {entry.level} · {SOGP_LEVELS.find(item => item.level === entry.level)?.title}</strong><span className={styles.levelMeta}>{entry.done >= entry.tracks.length ? "Done" : entry.done ? `${entry.done} of ${entry.tracks.length} done` : `${entry.tracks.length} tracks`}</span></span>
+              <ChevronRightIcon className="size-4" aria-hidden="true" />
+            </button>)}
+          </div>
+        </div> : null}
         <div className={styles.group}>
           <div className={learn.sectionTitle}><h2>Switch to another path</h2></div>
           <div role="group" aria-label="Other learning paths" className={styles.paths}>{order.filter(key => key !== currentKey).map(key => <Fragment key={key}>{cards[key]}</Fragment>)}</div>

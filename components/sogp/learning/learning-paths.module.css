@@ -9,6 +9,9 @@
 /* Your current path, then the paths to switch to (user, 2 December 2026). */
 .group { display: grid; gap: 10px; }
 .group > .group + .group { margin-top: 14px; }
+.levelRow { width: 100%; min-height: 56px; border: 0; background: white; font: inherit; text-align: left; cursor: pointer; }
+.levelRow:hover { background: #f8f9fb; }
+.levelRow .levelMeta { margin-top: 2px; }
 .slot { display: grid; }
 .path { position: relative; isolation: isolate; overflow: hidden; border-radius: var(--dashboard-card-radius, 16px); background: var(--field); color: var(--ink); }
 /* Calmer (user, 2 December 2026): no paper grain, and the current path is a thin soft edge, not a thick
