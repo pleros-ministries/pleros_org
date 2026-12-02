@@ -4,6 +4,10 @@
 .page { display: grid; gap: 14px; max-width: 640px; margin-inline: auto; padding: 16px 16px max(28px, env(safe-area-inset-bottom)); color: var(--color-text-strong); }
 
 /* The same card as Home's (user, 2 December 2026): pill, 24px title, lime bar with the share, arrow button. */
+/* The title (user, 2 December 2026): where you are as a quiet lead line, the action as the heading, the month under it, and room before the card. */
+.titleBlock { display: grid; gap: 2px; margin-bottom: 8px; }
+.titleBlock h1 { display: grid; gap: 2px; }
+.titleLead { display: block; font-family: var(--font-be-vietnam-pro), sans-serif; font-size: 14px; line-height: 20px; font-weight: 400; letter-spacing: 0; color: var(--color-text-muted); }
 .card { position: relative; display: grid; align-content: space-between; gap: 14px; min-height: 252px; padding: 20px; overflow: hidden; border-radius: var(--dashboard-card-radius, 16px); container-type: inline-size; background-color: var(--hub-field, #2056d6); background-image: var(--hub-art); background-position: right -22px bottom -30px; background-repeat: no-repeat; background-size: auto 114%; color: white; box-shadow: 0 12px 28px rgb(32 86 214 / 18%); }
 .cardTop { display: flex; align-items: center; justify-content: flex-start; gap: 8px; min-width: 0; }
 .cardTop > span { overflow: hidden; min-width: 0; padding: 2px 9px; border-radius: 999px; background: rgb(255 255 255 / 16%); color: #eef4ff; font-size: 11.5px; line-height: 18px; font-weight: 500; white-space: nowrap; text-overflow: ellipsis; }

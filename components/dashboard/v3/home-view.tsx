@@ -125,10 +125,10 @@ export function homeHeading(card: DashboardHomeData["card"], name?: string): { w
   if (card?.kind === "start") return { welcome, line: "Let’s get you started" };
   if (card?.kind === "finished") return { welcome, line: "Here’s what’s next" };
   if (card?.kind === "withdrawn") return { welcome, line: null };
-  // As on Learning: once you've begun, carry on (user, 2 December 2026).
+  // As on Learning: once you've begun, continue (user, 2 December 2026).
   const started = card?.kind === "traditional" ? card.completed > 0 : card?.kind === "podcast" ? card.episodes.some(episode => episode.listened || episode.positionSeconds > 0) : card?.kind === "next" ? card.listened > 0 : false;
   const what = card?.kind === "podcast" || card?.kind === "next" ? "listening" : "teaching";
-  return { welcome, line: started ? `Carry on with today’s ${what}` : `Start today’s ${what}` };
+  return { welcome, line: started ? `Continue with today’s ${what}` : `Start today’s ${what}` };
 }
 
 /** One illustrated card per SOGP level; level 1, podcast paths and unknown levels use the staircase. */

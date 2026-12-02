@@ -38,17 +38,16 @@ function RowIcon({ tone, children }: { tone: "blue" | "sand"; children: ReactNod
   return <span className="grid size-9 shrink-0 place-items-center rounded-full [&>svg]:size-[17px]" style={{ background: bg, color: fg }} aria-hidden="true">{children}</span>;
 }
 
-const PATH_WELCOME: Record<NonNullable<LearningHubData["path"]>, string> = { traditional: "doctrinal path", podcast_one: "podcast path", podcast_two: "podcast path", doctrinal: "personalised path" };
-
-/** Learning's title: welcome to the path, then start or carry on with today's (user, 2 December 2026). */
+/** Learning's title (user, 2 December 2026): where you are on your path, then start or continue today's. */
 export function learningHeading(hub: Pick<LearningHubData, "state" | "path" | "doneCount" | "card">, next: LearningHubData["next"]["card"], finished: boolean): { welcome: string; line: string | null } {
-  if (next) return { welcome: "Welcome to your next learning", line: next.finished ? "Choose what’s next" : next.todayListened ? "Carry on with today’s episode" : "Start today’s episode" };
+  if (next) return { welcome: "You’re on your next learning", line: next.finished ? "Choose what’s next" : next.todayListened ? "Continue with today’s episode" : "Start today’s episode" };
   if (hub.state === "start" || !hub.path) return { welcome: "Welcome to Learning", line: "Choose a path to begin" };
   if (hub.state === "withdrawn") return { welcome: "Welcome back", line: null };
   if (finished) return { welcome: "You’ve finished SOGP", line: "Here’s what’s next" };
   const listening = hub.path === "podcast_one" || hub.path === "podcast_two";
+  const where = hub.path === "traditional" ? `the Level ${hub.card.level || 1} Doctrinal path` : listening ? "the Podcast path" : "your Personalised path";
   const started = hub.doneCount > 0 || hub.card.done > 0;
-  return { welcome: `Welcome to your ${PATH_WELCOME[hub.path]}`, line: `${started ? "Carry on with" : "Start"} today’s ${listening ? "listening" : "teaching"}` };
+  return { welcome: `You’re currently on ${where}`, line: `${started ? "Continue with" : "Start"} today’s ${listening ? "listening" : "teaching"}` };
 }
 
 const PACE_LINE: Record<NonNullable<LearningHubData["path"]>, string> = { traditional: "A track a day, about an hour", podcast_one: "One episode a day, about 15 minutes", podcast_two: "Two episodes a day, about 30 minutes", doctrinal: "One teaching a day, chosen by you" };
@@ -160,7 +159,7 @@ export function LearningHub({ hub, learning }: { hub: LearningHubData; learning:
 
       {/* The month frames the page (Pastor, 27 November); the cohort line only before a path. */}
       {/* A conversational title (user, 2 December 2026): a welcome to the path, then what to do now. */}
-      <div><h1>{heading.welcome}{heading.line ? <span className="block [text-wrap:balance]">{heading.line}</span> : null}</h1>{next ? <p className={groupStyles.sub}>Your next learning, after SOGP</p> : hub.month ? <p className={groupStyles.sub}>{hub.month.name} · {hub.month.daysLeft === 1 ? "last day" : `${hub.month.daysLeft} days left`}</p> : hub.cohortTitle ? <p className={groupStyles.sub}>{[hub.cohortTitle, hub.weekLabel].filter(Boolean).join(" · ")}</p> : null}</div>
+      <div className={styles.titleBlock}><h1><span className={styles.titleLead}>{heading.welcome}</span>{heading.line ? <span className="block [text-wrap:balance]">{heading.line}</span> : null}</h1>{next ? <p className={groupStyles.sub}>Your next learning, after SOGP</p> : hub.month ? <p className={groupStyles.sub}>{hub.month.name} · {hub.month.daysLeft === 1 ? "last day" : `${hub.month.daysLeft} days left`}</p> : hub.cohortTitle ? <p className={groupStyles.sub}>{[hub.cohortTitle, hub.weekLabel].filter(Boolean).join(" · ")}</p> : null}</div>
 
       {resume}
 

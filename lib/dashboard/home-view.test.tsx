@@ -96,7 +96,7 @@ test("the SOGP sections bring the old dashboard's day, checklist, progress and t
   const html = renderToStaticMarkup(<DashboardHomeView name="Ada" data={{ ...data, sogp, leaderboard: { month: "October", top: [], me: null, total: 0, points: 0 } }} />);
 
   expect(html).not.toContain("Week 2 of 4");
-  expect(html).toContain("Welcome, Ada<span class=\"block [text-wrap:balance]\">Carry on with today’s listening</span>");
+  expect(html).toContain("Welcome, Ada<span class=\"block [text-wrap:balance]\">Continue with today’s listening</span>");
   expect(html).toContain("Friday 16 October");
   // Prayer Watch shows in today's pending list, not its own section (Pastor, 2 December 2026).
   expect(html).not.toContain(">Have you prayed today?</h2>");
@@ -169,7 +169,7 @@ test("Home's learning card follows Learning once SOGP is finished, after it, and
   expect(ended).toContain("Resume learning");
 
   // One welcoming title, no greeting or cohort line (Pastor, 2 December 2026).
-  expect(homeHeading({ kind: "traditional", title: "x", href: "#", completed: 1, total: 24 }, "Ada")).toEqual({ welcome: "Welcome, Ada", line: "Carry on with today’s teaching" });
+  expect(homeHeading({ kind: "traditional", title: "x", href: "#", completed: 1, total: 24 }, "Ada")).toEqual({ welcome: "Welcome, Ada", line: "Continue with today’s teaching" });
   expect(homeHeading({ kind: "traditional", title: "x", href: "#", completed: 0, total: 24 }, "Ada")).toEqual({ welcome: "Welcome, Ada", line: "Start today’s teaching" });
   expect(homeHeading({ kind: "start", href: "#" }, "Ada")).toEqual({ welcome: "Welcome, Ada", line: "Let’s get you started" });
   expect(homeHeading({ kind: "withdrawn", title: "x" })).toEqual({ welcome: "Welcome", line: null });
