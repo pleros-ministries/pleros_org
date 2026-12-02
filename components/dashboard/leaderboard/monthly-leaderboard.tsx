@@ -146,7 +146,7 @@ export function MonthlyLeaderboard({ data, saveHidden, saveAlias }: {
     <div className={group.strip}>
       <div><span>Your rank</span><strong>{board.myRank ? `#${board.myRank}` : "Not yet"}</strong></div>
       <div><span>Points</span><strong>{me.points}</strong></div>
-      <div><span>{month.daysLeft === 1 ? "Last day" : "Days left"}</span><strong>{month.daysLeft}</strong></div>
+      <div><span>{month.daysLeft <= 1 ? "Last day" : "Days left"}</span><strong>{Math.max(0, month.daysLeft - 1)}</strong></div>
     </div>
 
     <section className={hub.board} aria-labelledby="monthly-ranking">

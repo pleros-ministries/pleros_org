@@ -6,6 +6,7 @@ import { monthCarryNote, type MonthCalendarData } from "@/lib/dashboard/month-da
 
 import { MonthCalendar } from "./month-calendar";
 import styles from "./month-calendar.module.css";
+import { daysLeftLabel } from "@/lib/learning/month-calendar";
 
 const dayMonth = new Intl.DateTimeFormat("en-GB", { day: "numeric", month: "short", timeZone: "UTC" });
 const plural = (count: number, one: string, many = `${one}s`) => `${count} ${count === 1 ? one : many}`;
@@ -22,7 +23,7 @@ export function MonthView({ data, reportDays = null }: { data: MonthCalendarData
   return <section className={styles.page}>
     <header>
       <h1>{month.name}</h1>
-      <p className={group.sub}>Your plan and what you did · {first ? "a new month" : month.daysLeft === 1 ? "last day" : `${month.daysLeft} days left`}</p>
+      <p className={group.sub}>Your plan and what you did · {first ? "a new month" : daysLeftLabel(month.daysLeft)}</p>
     </header>
 
     <div className={group.strip}>

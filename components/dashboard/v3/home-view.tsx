@@ -10,6 +10,7 @@ import { ReportSheet, sheetStyles } from "@/components/community/report/report-s
 import { DashboardIcon } from "./primitives";
 import styles from "./dashboard.module.css";
 import { MonthCalendar } from "@/components/dashboard/month/month-calendar";
+import { daysLeftLabel } from "@/lib/learning/month-calendar";
 
 // Only loaded when a learner opens it.
 
@@ -190,7 +191,7 @@ function TodaySection({ today, month }: { today: HomeToday; month: HomeMonth | n
     <div className={styles.homePanel}>
       <div className={styles.homeTodayHead}>
         <span className={styles.rowTitle}>{today.dateLabel}</span>
-        {month ? <span className={styles.metadata}>{month.daysSoFar === 1 ? "A new month" : month.daysLeft === 1 ? "Last day" : `${month.daysLeft} days left`}</span> : null}
+        {month ? <span className={styles.metadata}>{month.daysSoFar === 1 ? "A new month" : daysLeftLabel(month.daysLeft, "Last day")}</span> : null}
       </div>
       {month ? <MonthCalendar monthKey={month.key} todayKey={month.todayKey} days={month.days} podcast={month.podcast} reportDays={month.reportDays} collapsible selectToday pendingToday reportInSheet devotion={month.devotion} /> : null}
     </div>
@@ -286,8 +287,9 @@ export function DashboardHomeView({ name, data }: { name?: string; data: Dashboa
       {sogp?.today ? <TodaySection today={sogp.today} month={sogp.month} /> : null}
     </div>
     <div className={styles.homeSide}>
-      {sogp?.invite ? <InvitePanel invite={sogp.invite} /> : null}
+      {/* Your community before inviting someone new (user, 2 December 2026). */}
       {sogp ? <GrowTogether sogp={sogp} leaderboard={data.leaderboard} /> : null}
+      {sogp?.invite ? <InvitePanel invite={sogp.invite} /> : null}
       {/* The month's board, for everyone signed in, last on the page (Pastor, 2 December 2026). */}
       {data.leaderboard?.top.length ? <div className={styles.homeSection}><LeaderboardPreview board={data.leaderboard} id="home-leaderboard" dense month={data.leaderboard.month} /></div> : null}
     </div>

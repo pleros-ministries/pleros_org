@@ -64,6 +64,9 @@
 /* ---------- Building a plan ---------- */
 .segmented { display: grid; grid-template-columns: 1fr 1fr; padding: 3px; border-radius: 10px; background: #eceef2; }
 .segmented button { height: 32px; border: 0; border-radius: 8px; background: transparent; color: var(--color-text-muted); font: inherit; font-size: 13px; font-weight: 500; cursor: pointer; transition: background-color 150ms var(--ease-out), color 150ms var(--ease-out); }
+/* Where a Personalised path's teachings come from: a count badge per tab, never a squeezed " · 12" (user, 2 December 2026). */
+.segmented .sourceTab { display: inline-flex; align-items: center; justify-content: center; gap: 5px; min-width: 0; padding: 0 6px; white-space: nowrap; }
+.tabCount { display: inline-grid; place-items: center; box-sizing: border-box; min-width: 18px; height: 18px; padding: 0 5px; border-radius: 99px; background: var(--color-community-blue, #2056d6); color: white; font-size: 11px; line-height: 1; font-weight: 500; font-variant-numeric: tabular-nums; }
 .segmented button[aria-selected="true"] { background: white; color: var(--color-text-strong); box-shadow: 0 1px 2px rgb(16 24 40 / 10%); }
 
 .planCard { position: relative; isolation: isolate; overflow: hidden; display: grid; gap: 4px; padding: 14px 100px 14px 14px; border-radius: var(--dashboard-card-radius, 16px); background: var(--field); color: var(--ink); }
@@ -101,6 +104,10 @@
 @media (min-width: 1024px) { .tray { bottom: 0; padding-bottom: max(14px, env(safe-area-inset-bottom)); } }
 .trayRow { display: flex; align-items: baseline; justify-content: space-between; gap: 8px; font-size: 12.5px; }
 .trayRow b { font-weight: 500; font-size: 13.5px; }
+/* Clears every pick, whichever tab it came from (user, 2 December 2026). */
+.trayCount { display: inline-flex; align-items: baseline; gap: 10px; white-space: nowrap; }
+.trayRow .dur { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; min-width: 0; }
+.clear { padding: 0; border: 0; background: none; color: var(--color-community-blue, #2056d6); font: inherit; font-size: 12.5px; font-weight: 500; cursor: pointer; }
 .meter { height: 6px; border-radius: 99px; background: #e3e6eb; overflow: hidden; }
 .meter i { display: block; height: 100%; border-radius: inherit; background: var(--color-community-blue, #2056d6); transform-origin: left; transition: transform 260ms var(--ease-out); }
 

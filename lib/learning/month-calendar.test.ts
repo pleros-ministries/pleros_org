@@ -99,3 +99,12 @@ describe("describeMonthSplit", () => {
     expect(describeMonthSplit("2027-01-31", 30)).toBe("1 in what’s left of January, 28 in February and 1 in March");
   });
 });
+
+it("days left count the days after today (user, 2 December 2026)", async () => {
+  const { daysLeftLabel } = await import("./month-calendar");
+  // 2 December: 30 days including today, 29 after it.
+  expect(daysLeftLabel(30)).toBe("29 days left");
+  expect(daysLeftLabel(2)).toBe("1 day left");
+  expect(daysLeftLabel(1)).toBe("last day");
+  expect(daysLeftLabel(1, "Last day")).toBe("Last day");
+});

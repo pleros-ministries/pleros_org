@@ -32,7 +32,7 @@ export const SAMPLE_HUB: LearningHubData = {
     ],
     note: "A track a day, with a group review at the end of each level.", empty: null,
   },
-  journey: { welcomePackDone: true, preSogp: { done: 10, total: 10 }, month: "December", prayerToday: true },
+  journey: { welcomePackDone: true, preSogp: { done: 10, total: 10 }, month: "December", daysLeft: 29, prayerToday: true },
 };
 
 export const SAMPLE_FACTS: CertificationFacts = {

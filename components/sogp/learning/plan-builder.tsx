@@ -117,7 +117,7 @@ function Picker({ groups, chosen, setChosen, max, perDay, unit, searchLabel, onR
       </div>;
     })}{visible.length === 0 ? <p className={`${learn.muted} p-4`}>Nothing matches “{query}”.</p> : null}</div>
     <div className={styles.tray} data-tour="plan-tray">
-      <div className={styles.trayRow}><b>{chosen.length} of {max} {unit.many}</b><span className={styles.dur}>{chosen.length ? `${days} ${days === 1 ? "day" : "days"} · done by ${doneBy(days)}` : `Add ${unit.many} to begin`}</span></div>
+      <div className={styles.trayRow}><span className={styles.trayCount}><b>{chosen.length} of {max} {unit.many}</b>{chosen.length ? <button type="button" className={styles.clear} onClick={() => setChosen(() => [])}>Clear</button> : null}</span><span className={styles.dur}>{chosen.length ? perDay === 1 ? `Done by ${doneBy(days)}` : `${days} ${days === 1 ? "day" : "days"} · done by ${doneBy(days)}` : `Add ${unit.many} to begin`}</span></div>
       <div className={styles.meter} aria-hidden="true"><i style={{ transform: `scaleX(${Math.min(1, chosen.length / max)})` }} /></div>
       <button type="button" className={learn.primary} disabled={!chosen.length} onClick={onReview} data-tour="plan-review" style={{ width: "100%" }}>Put them in order<DashboardIcon name="right" size={16} /></button>
     </div>
@@ -189,7 +189,7 @@ export function PodcastBuilder({ data, path }: { data: LearningViewData; path: "
         <span className={styles.art} aria-hidden="true" />
         <span className={styles.planMeta}>Foundations plan</span>
         <span className={styles.planBig}>{suggested.length} episodes · {days} days</span>
-        <span className={styles.planMeta}>Done by {doneBy(days)}, then the doctrinal path from level 1</span>
+        <span className={styles.planMeta}>Done by {doneBy(days)}</span>
       </div>
       <h2 className="text-[15px] font-medium">In this order</h2>
       <div className={styles.box} data-tour="plan-order">{inOrder.map(group => <div key={`${group.title}-${group.first}`} className={styles.series}><div className={styles.seriesRow}>
@@ -234,10 +234,10 @@ export function JourneyBuilder({ data }: { data: LearningViewData }) {
   return <section className={learn.page} style={{ paddingBottom: 0 }}>
     <header className={learn.header}><p className={learn.eyebrow}>{eyebrow}</p><h1>Choose your teachings</h1><p className={styles.lede}>Add whole series or single teachings</p></header>
     {!source ? <p className={learn.muted}>Teachings are unavailable right now. Come back to choose yours.</p> : <>
-      <div className={styles.segmented} style={{ gridTemplateColumns: `repeat(${sources.length}, 1fr)`, marginTop: 8 }} role="tablist" aria-label="Choose from">
+      <div className={styles.segmented} style={{ gridTemplateColumns: sources.length === 3 ? "1.35fr 1fr 1fr" : `repeat(${sources.length}, 1fr)`, marginTop: 8 }} role="tablist" aria-label="Choose from">
         {sources.map(entry => {
           const count = chosen.filter(guid => entry.groups.some(group => group.items.some(item => item.guid === guid))).length;
-          return <button key={entry.key} type="button" role="tab" aria-selected={entry.key === source.key} onClick={() => setTab(entry.key)}>{entry.label}{count ? ` · ${count}` : ""}</button>;
+          return <button key={entry.key} type="button" role="tab" aria-selected={entry.key === source.key} onClick={() => setTab(entry.key)} className={styles.sourceTab}>{entry.label}{count ? <span className={styles.tabCount} aria-label={`${count} added`}>{count}</span> : null}</button>;
         })}
       </div>
       <Picker key={source.key} groups={source.groups} chosen={chosen} setChosen={setChosen} max={PERSONAL_PLAN_MAX} perDay={1} unit={{ one: "teaching", many: "teachings" }} searchLabel={source.search} onReview={() => setReview([...chosen])} />
