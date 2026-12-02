@@ -2,7 +2,7 @@
 
 import { useRouter } from "next/navigation";
 import { useEffect, useState, useTransition } from "react";
-import { CheckIcon } from "lucide-react";
+import { CheckIcon, PencilIcon } from "lucide-react";
 
 import { clearTeachingReportAction, listReportPodcastEpisodesAction, logPlanReadingAction, saveBiblePlanAction, saveTeachingReportAction } from "@/app/(site)/dashboard/community/_actions/report-popup-actions";
 import { removeBibleReadingLogAction } from "@/app/_actions/prayer-watch-actions";
@@ -100,13 +100,12 @@ export function BibleTodaySheet({ dateKey, day, onClose, onChangePlan, onOptimis
   };
 
   return <ReportSheet title="Bible reading" subtitle={longDate(dateKey)} onClose={onClose}
-    footer={close => <>
-      {/* Swaps straight to the plan sheet: closing first ran its exit timer, which then shut the plan sheet too (fix, 2 December 2026). */}
-      <button type="button" className={styles.quiet} onClick={onChangePlan}>Change plan</button>
-      {count !== plan.chaptersPerDay || logged ? <button type="button" className={`${styles.primary} ${styles.fit}`} disabled={pending} onClick={() => log(count, close)}>{pending ? "Saving…" : `Save ${chapters(count)}`}</button> : null}
-    </>}>
+    footer={count !== plan.chaptersPerDay || logged ? close => <button type="button" className={styles.primary} disabled={pending} onClick={() => log(count, close)}>{pending ? "Saving…" : `Save ${chapters(count)}`}</button> : undefined}>
     {close => <>
       <div className={styles.today}>
+        {/* Edit plan sits on the card that names the plan (user, 2 December 2026). It swaps straight to the
+            plan sheet: closing first ran its exit timer, which then shut the plan sheet too. */}
+        <button type="button" className={styles.editPlan} onClick={onChangePlan}><PencilIcon className="size-3.5" aria-hidden="true" />Edit plan</button>
         <span>{logged ? "Logged for this day" : `Today on your plan · ${plan.chaptersPerDay} a day`}</span>
         <h3>{logged ? `${chapters(logged.chapters)}, now at ${logged.book} ${logged.chapter}` : reading.label}</h3>
         <p>Day {plan.day} · {chapters(plan.readSince)} read since you started</p>
