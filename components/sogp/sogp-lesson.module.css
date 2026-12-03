@@ -75,7 +75,7 @@ a.row:hover { background: #f8f9fb; }
 .primary { display: inline-flex; align-items: center; justify-content: center; gap: 8px; width: 100%; min-width: 0; height: 40px; padding: 0 16px; border: 0; border-radius: 12px; background: var(--color-community-blue, #2056d6); color: white; font: inherit; font-size: 14px; font-weight: 500; text-decoration: none; cursor: pointer; }
 .primary:hover { background: var(--color-community-blue-dark, #1948b8); }
 .primary:disabled { opacity: .55; cursor: default; }
-.secondary { display: inline-flex; align-items: center; justify-content: center; gap: 8px; min-width: 0; height: 38px; padding: 0 14px; border: 1px solid var(--dashboard-panel-edge, #e2e5ea); border-radius: 11px; background: white; color: var(--color-community-blue, #2056d6); font: inherit; font-size: 13.5px; font-weight: 500; text-decoration: none; cursor: pointer; justify-self: start; }
+.secondary { display: inline-flex; align-items: center; justify-content: center; gap: 8px; min-width: 0; height: 38px; padding: 0 14px; border: 1px solid var(--dashboard-panel-edge, #e2e5ea); border-radius: 11px; background: white; color: var(--color-text-strong); font: inherit; font-size: 13.5px; font-weight: 500; text-decoration: none; cursor: pointer; justify-self: start; }
 .secondary:disabled { opacity: .6; cursor: default; }
 .textLink { display: inline-flex; align-items: center; justify-content: center; gap: 6px; min-height: 40px; color: var(--color-community-blue, #2056d6); font-size: 13.5px; font-weight: 500; text-decoration: none; }
 .actions { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.4fr); gap: 8px; }
@@ -165,6 +165,17 @@ a.panel.row { display: flex; border: 1px solid var(--dashboard-panel-edge, #e2e5
 .doneAction { display: inline-flex; flex: none; align-items: center; gap: 4px; height: 28px; padding: 0 10px; border: 0; border-radius: 8px; background: white; color: var(--color-community-blue, #2056d6); font: inherit; font-size: 12.5px; font-weight: 500; cursor: pointer; }
 .pending { display: flex; align-items: center; gap: 10px; padding: 12px 14px; border-radius: 10px; background: #f7e4cd; color: #92400e; font-size: 13.5px; font-weight: 500; }
 .textareaShort { min-height: 116px; }
-.footerBack { display: inline-flex; align-items: center; justify-content: center; gap: 6px; height: 40px; padding: 0 14px; border: 1px solid var(--dashboard-panel-edge, #e2e5ea); border-radius: 12px; background: white; color: var(--color-community-blue, #2056d6); font-size: 13.5px; font-weight: 500; text-decoration: none; }
+.footerBack { display: inline-flex; align-items: center; justify-content: center; gap: 6px; height: 40px; padding: 0 14px; border: 1px solid var(--dashboard-panel-edge, #e2e5ea); border-radius: 12px; background: white; color: var(--color-text-strong); font-size: 13.5px; font-weight: 500; text-decoration: none; }
 .notesPlaceholder { margin: 0; font-size: 13.5px; line-height: 20px; color: var(--color-text-muted); }
 .lockedResponse { padding: 12px 14px; border: 1px solid var(--dashboard-panel-edge, #e2e5ea); border-radius: 12px; background: #f8f9fb; color: var(--color-text-strong); font-size: 14px; line-height: 22px; white-space: pre-wrap; overflow-wrap: anywhere; }
+
+/* Calmer lesson page (user, 3 December 2026): blue only for play, the seek bar and Continue.
+   The player is a white panel; done is the deep green ink; secondary actions read dark. */
+.playerWrap > div { background: white !important; border: 1px solid var(--dashboard-panel-edge, #e2e5ea); }
+.playerWrap :is(button, a):not([aria-label^="Play"]):not([aria-label^="Pause"]):not(.listenToggle) { color: var(--color-text-strong); }
+.playerWrap :is(button, a):not([aria-label^="Play"]):not([aria-label^="Pause"]):not(.listenToggle):hover { background: #f1f3f6; }
+.playerWrap [aria-label$="audio controls"] > div:first-of-type > div { color: var(--color-text-muted); }
+.listenToggle { border-color: var(--dashboard-panel-edge, #e2e5ea); color: var(--color-text-strong); }
+.listenToggle[aria-pressed="true"] { border-color: transparent; background: transparent; color: var(--color-community-green-ink, #2c6a22); }
+.stepMark[data-done] { border-color: transparent; background: transparent; color: var(--color-community-green-ink, #2c6a22); }
+.lessonTabs button[aria-selected="true"] { color: var(--color-text-strong); }
