@@ -7,12 +7,12 @@ import { fulfillPageLevels } from "@/lib/fulfill-page-content";
 import learn from "@/components/sogp/learning/learning.module.css";
 import styles from "@/components/sogp/learning/learning-paths.module.css";
 
-/** PPC's Levels 1 to 3 (5, 11 and 30 teachings). Level 3 has audio for nine so far; the rest show as being recorded. */
-const RECORDED = new Set(["Baptism of the Holy Ghost", "Discipline — The Drive of the Spirit", "The Walk of Faith", "The Life of Prayer", "Believer’s Authority", "Healing in the Newness of Life", "Natural Assignment in God's Purpose", "Spiritual Assignment in God's Purpose", "Supernatural in the Newness of Life"]);
+/** PPC's Levels 1 to 3: 5, 11 and 34 teachings. Level 3 is the Drive folder's numbered recordings (user, 3 December 2026). */
+const WALK_IN_PURPOSE = ["Knowing God in Truth", "The Process of Bible Interpretation", "Reality of Redemption", "Roadmap of Purpose", "Baptism of the Holy Ghost", "Discipleship – The Path for Growth", "Your Place in the Local Church", "The Walk of Faith", "The Life of Prayer", "True Worship", "The Newness of Life", "The Forgiveness of Sins", "The Truth on Morality", "The Righteousness of God in Christ", "The Love Nature", "Spiritual Warfare", "Believer’s Authority", "Healing in the Newness of Life", "Supernatural in the Newness of Life", "Leading in the Newness of Life", "Relationship in the Newness of Life", "Natural Assignment in the Newness of Life", "Spiritual Assignment in the Newness of Life", "The Hidden Man", "Discipline – The Drive of the Spirit", "Faith for Natural Life", "Biblical Financial Stewardship", "Angels – Ministers in God’s Purpose", "The Law – The Content and Its Systems", "Concerning the Last Days", "Understanding the Book of Revelation", "Civic Responsibility in God’s Purpose", "The Decision of a Local Church", "Leadership in the Body of Christ"];
 const LEVELS = fulfillPageLevels.map((level, index) => ({
   level: index + 1,
-  title: index === 1 ? "Doctrinal summaries" : level.title,
-  items: level.modules.map((title, n) => ({ id: `${index + 1}.${n + 1}`, title, ready: index < 2 || RECORDED.has(title) })),
+  title: index === 1 ? "Doctrinal summaries" : index === 2 ? "Your Walk in Purpose" : level.title,
+  items: (index === 2 ? WALK_IN_PURPOSE : level.modules).map((title, n) => ({ id: `${index + 1}.${n + 1}`, title, ready: true })),
 }));
 const READY = LEVELS.flatMap(level => level.items.filter(item => item.ready));
 
@@ -46,8 +46,6 @@ export function DoctrinalLevelsMockup() {
 
       {tab === "suggested" ? <>
         <div className={styles.planCard} style={field} data-quiet>
-          <span className={styles.art} aria-hidden="true" />
-          <span className={styles.planMeta}>Levels 1, 2 and 3, in order</span>
           <span className={styles.planBig}>{READY.length} teachings</span>
           <span className={styles.planMeta}>A teaching a day, done by {longDay.format(from(READY.length - 1))}</span>
         </div>
@@ -68,7 +66,6 @@ export function DoctrinalLevelsMockup() {
             </div></div>
           </div>;
         })}</div>
-        <p className={styles.lede}>Level 3 has {LEVELS[2]!.items.length - blocks[2]!.ready} more teachings being recorded. They join your path as they’re ready.</p>
         <div className={styles.footer}>
           <button type="button" className={learn.primary}>Use this path<DashboardIcon name="right" size={16} /></button>
           <button type="button" className={learn.secondary}>See it day by day</button>
