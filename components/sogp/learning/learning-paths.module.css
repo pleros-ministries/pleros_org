@@ -97,6 +97,9 @@
 
 .search { display: flex; align-items: center; gap: 8px; min-height: 40px; padding: 0 12px; border: 1px solid var(--dashboard-panel-edge, #e2e5ea); border-radius: 10px; background: white; color: var(--color-text-muted); }
 .search input { flex: 1; min-width: 0; border: 0; outline: 0; background: transparent; font: inherit; font-size: 16px; color: var(--color-text-strong); }
+/* One edge only (user, 3 December 2026): the box shows focus; the field inside never draws its own outline. */
+.search input:focus, .search input:focus-visible { outline: none !important; box-shadow: none; }
+.search:focus-within { border-color: var(--color-community-blue, #2056d6); box-shadow: 0 0 0 1px var(--color-community-blue, #2056d6); }
 
 /* A tray above the bottom of the screen with the running count. */
 /* Above the bottom bar on phones and tablets, so its button is never hidden under it. */
