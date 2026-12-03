@@ -74,11 +74,6 @@
   -webkit-mask-image: linear-gradient(to right, transparent, #000 32%), linear-gradient(to bottom, transparent, #000 32%);
   mask-image: linear-gradient(to right, transparent, #000 32%), linear-gradient(to bottom, transparent, #000 32%); }
 .planBig { font-family: var(--font-dashboard-heading); font-size: 22px; line-height: 28px; font-weight: 500; }
-/* A quieter plan card (user, 3 December 2026): white with a thin edge, the art as a small tile, a 17px title. */
-.planCard[data-quiet] { padding: 12px 72px 12px 14px; border: 1px solid var(--dashboard-panel-edge, #e2e5ea); background: white; color: var(--color-text-strong); }
-.planCard[data-quiet] .art { width: 56px; height: 56px; top: 50%; right: 10px; bottom: auto; transform: translateY(-50%); border-radius: 12px; background-color: var(--field); -webkit-mask-image: none; mask-image: none; }
-.planCard[data-quiet] .planBig { font-size: 17px; line-height: 24px; }
-.planCard[data-quiet] .planMeta { opacity: 1; color: var(--color-text-muted); font-size: 12.5px; }
 .planMeta { font-size: 12.5px; line-height: 18px; opacity: .86; }
 
 .box { overflow: hidden; border: 1px solid var(--dashboard-panel-edge, #e2e5ea); border-radius: var(--dashboard-panel-radius, 10px); background: white; }

@@ -1,5 +1,5 @@
 "use client";
-import { useState, type CSSProperties } from "react";
+import { useState } from "react";
 import { CheckIcon, ChevronDownIcon, PlusIcon, SearchIcon } from "lucide-react";
 
 import { DashboardIcon } from "@/components/dashboard/v3/primitives";
@@ -14,12 +14,10 @@ const LEVELS = fulfillPageLevels.map((level, index) => ({
   title: index === 1 ? "Doctrinal summaries" : index === 2 ? "Your Walk in Purpose" : level.title,
   items: (index === 2 ? WALK_IN_PURPOSE : level.modules).map((title, n) => ({ id: `${index + 1}.${n + 1}`, title, ready: true })),
 }));
-const READY = LEVELS.flatMap(level => level.items.filter(item => item.ready));
 
 const day = new Intl.DateTimeFormat("en-GB", { day: "numeric", month: "short", timeZone: "Africa/Lagos" });
 const longDay = new Intl.DateTimeFormat("en-GB", { day: "numeric", month: "long", timeZone: "Africa/Lagos" });
 const from = (offset: number) => new Date(Date.now() + offset * 86_400_000);
-const field = { "--field": "#fcd9c7", "--ink": "#6e2a17", "--art-1x": 'url("/assets/dashboard/learning-cards/sogp-tile-192.webp")', "--art-2x": 'url("/assets/dashboard/learning-cards/sogp-tile-384.webp")' } as CSSProperties;
 
 export function DoctrinalLevelsMockup() {
   const [tab, setTab] = useState<"suggested" | "own">("suggested");
@@ -45,10 +43,6 @@ export function DoctrinalLevelsMockup() {
       </div>
 
       {tab === "suggested" ? <>
-        <div className={styles.planCard} style={field} data-quiet>
-          <span className={styles.planBig}>{READY.length} teachings</span>
-          <span className={styles.planMeta}>A teaching a day, done by {longDay.format(from(READY.length - 1))}</span>
-        </div>
         <h2 className="text-[15px] font-medium">In this order</h2>
         {/* Each level opens to show its teachings and their dates (user, 3 December 2026); all closed to begin with. */}
         <div className={styles.box}>{blocks.map(level => {
