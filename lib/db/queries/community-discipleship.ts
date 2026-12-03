@@ -1,5 +1,5 @@
 import { cache } from "react";
-import { and, asc, count, desc, eq, ne } from "drizzle-orm";
+import { and, asc, count, eq, ne } from "drizzle-orm";
 import { alias } from "drizzle-orm/pg-core";
 
 import { db } from "@/lib/db";

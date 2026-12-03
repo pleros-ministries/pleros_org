@@ -5,7 +5,13 @@ on:
     branches:
       - main
 
+# A new push to a pull request stops the run for the commit it replaced.
+concurrency:
+  group: ci-${{ github.event.pull_request.number }}
+  cancel-in-progress: true
+
 jobs:
+  # The job name is the required check on main; keep it.
   build-and-test:
     runs-on: ubuntu-latest
     env:
@@ -20,21 +26,43 @@ jobs:
     steps:
       - name: Checkout code
         uses: actions/checkout@v4
-      
+
       - name: Setup Node.js
         uses: actions/setup-node@v4
         with:
           node-version: '22'
           cache: 'npm'
-      
+
       - name: Install dependencies
         run: npm ci
-      
-      - name: Lint code
-        run: npm run lint
-      
-      - name: Build application
-        run: npm run build
-      
-      - name: Run tests
-        run: npm run test
+
+      # Caches only speed things up; every check still runs in full on each commit.
+      - name: Restore Next.js build cache
+        uses: actions/cache@v4
+        with:
+          path: .next/cache
+          key: nextjs-${{ runner.os }}-${{ hashFiles('package-lock.json') }}-${{ github.sha }}
+          restore-keys: nextjs-${{ runner.os }}-${{ hashFiles('package-lock.json') }}-
+
+      - name: Restore ESLint cache
+        uses: actions/cache@v4
+        with:
+          path: .eslintcache
+          key: eslint-${{ runner.os }}-${{ hashFiles('package-lock.json', 'eslint.config.mjs') }}-${{ github.sha }}
+          restore-keys: eslint-${{ runner.os }}-${{ hashFiles('package-lock.json', 'eslint.config.mjs') }}-
+
+      # Lint, tests and the build (which also type-checks) run side by side.
+      # Any one failing fails the job; each one's output is printed in its own group.
+      - name: Lint, test and build
+        run: |
+          npx eslint --cache --cache-location .eslintcache --cache-strategy content > lint.log 2>&1 & lint=$!
+          npm run test > test.log 2>&1 & tests=$!
+          npm run build > build.log 2>&1 & build=$!
+          status=0
+          for check in lint:$lint test:$tests build:$build; do
+            name=${check%%:*}; pid=${check#*:}
+            if wait "$pid"; then result=passed; else result=failed; status=1; fi
+            echo "::group::$name ($result)"; cat "$name.log"; echo "::endgroup::"
+            [ "$result" = failed ] && echo "::error::$name failed"
+          done
+          exit $status

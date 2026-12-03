@@ -1,6 +1,5 @@
 "use client";
 
-/* eslint-disable react-hooks/set-state-in-effect */
 
 import { useState, useTransition, useCallback, useEffect, useMemo } from "react";
 import { useQueryClient } from "@tanstack/react-query";

@@ -429,7 +429,6 @@ export function ShareLearningProgressDialog({
             <div className="overflow-hidden rounded-[var(--radius-md)] border border-[var(--color-line)] bg-[var(--color-surface-muted)]">
               {share.kind === "video" ? (
                 videoUrl ? (
-                  // eslint-disable-next-line jsx-a11y/media-has-caption
                   <video controls playsInline src={videoUrl} className="w-full" />
                 ) : (
                   <div className="grid aspect-[9/16] place-items-center">
