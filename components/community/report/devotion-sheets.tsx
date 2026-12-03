@@ -2,7 +2,7 @@
 
 import { useRouter } from "next/navigation";
 import { useEffect, useState, useTransition } from "react";
-import { CheckIcon } from "lucide-react";
+import { CheckIcon, PencilIcon } from "lucide-react";
 
 import { clearTeachingReportAction, listReportPodcastEpisodesAction, logPlanReadingAction, saveBiblePlanAction, saveTeachingReportAction } from "@/app/(site)/dashboard/community/_actions/report-popup-actions";
 import { removeBibleReadingLogAction } from "@/app/_actions/prayer-watch-actions";
@@ -46,7 +46,7 @@ export function BiblePlanSheet({ dateKey, plan, onClose, onSaved }: {
 }) {
   const { pending, error, save } = useSheetSave();
   const preset = (n: number | undefined) => n !== undefined && (BIBLE_PLAN_CHOICES as readonly number[]).includes(n);
-  const [perDay, setPerDay] = useState(plan?.chaptersPerDay ?? 3);
+  const [perDay, setPerDay] = useState(plan?.chaptersPerDay ?? 1);
   const [other, setOther] = useState(plan ? !preset(plan.chaptersPerDay) : false);
   const [book, setBook] = useState(plan?.startBook ?? "Matthew");
   const [chapter, setChapter] = useState(String(plan?.startChapter ?? 1));
@@ -59,8 +59,8 @@ export function BiblePlanSheet({ dateKey, plan, onClose, onSaved }: {
     footer={close => <button type="button" className={styles.primary} disabled={pending || !validStart} onClick={() => save(() => saveBiblePlanAction({ dateKey, chaptersPerDay: perDay, book, chapter: start }), () => { close(); onSaved?.(); })}>{pending ? "Saving…" : plan ? "Save my plan" : "Start my plan"}</button>}>
     {() => <>
       <div className={styles.plans} role="group" aria-label="Chapters a day">
-        {BIBLE_PLAN_CHOICES.map(n => <button key={n} type="button" className={styles.plan} aria-pressed={!other && perDay === n} onClick={() => { setOther(false); setPerDay(n); }}><b>{n}</b><span>chapters a day</span></button>)}
-        <button type="button" className={styles.plan} aria-pressed={other} onClick={() => { setOther(true); if (preset(perDay)) setPerDay(4); }}><b>…</b><span>Another number</span></button>
+        {BIBLE_PLAN_CHOICES.map(n => <button key={n} type="button" className={styles.plan} aria-pressed={!other && perDay === n} onClick={() => { setOther(false); setPerDay(n); }}><b>{n}</b><span>{n === 1 ? "chapter a day" : "chapters a day"}</span></button>)}
+        <button type="button" className={styles.plan} aria-pressed={other} onClick={() => { setOther(true); if (preset(perDay)) setPerDay(2); }}><b>…</b><span>Another number</span></button>
       </div>
       {other ? <Stepper label="Chapters a day" value={perDay} min={1} max={BIBLE_PLAN_MAX} onChange={setPerDay} unit={["chapter a day", "chapters a day"]} /> : null}
       <div className={styles.field}>
@@ -100,12 +100,12 @@ export function BibleTodaySheet({ dateKey, day, onClose, onChangePlan, onOptimis
   };
 
   return <ReportSheet title="Bible reading" subtitle={longDate(dateKey)} onClose={onClose}
-    footer={close => <>
-      <button type="button" className={styles.quiet} onClick={() => { close(); onChangePlan(); }}>Change plan</button>
-      {count !== plan.chaptersPerDay || logged ? <button type="button" className={`${styles.primary} ${styles.fit}`} disabled={pending} onClick={() => log(count, close)}>{pending ? "Saving…" : `Save ${chapters(count)}`}</button> : null}
-    </>}>
+    footer={count !== plan.chaptersPerDay || logged ? close => <button type="button" className={styles.primary} disabled={pending} onClick={() => log(count, close)}>{pending ? "Saving…" : `Save ${chapters(count)}`}</button> : undefined}>
     {close => <>
       <div className={styles.today}>
+        {/* Edit plan sits on the card that names the plan (user, 2 December 2026). It swaps straight to the
+            plan sheet: closing first ran its exit timer, which then shut the plan sheet too. */}
+        <button type="button" className={styles.editPlan} onClick={onChangePlan}><PencilIcon className="size-3.5" aria-hidden="true" />Edit plan</button>
         <span>{logged ? "Logged for this day" : `Today on your plan · ${plan.chaptersPerDay} a day`}</span>
         <h3>{logged ? `${chapters(logged.chapters)}, now at ${logged.book} ${logged.chapter}` : reading.label}</h3>
         <p>Day {plan.day} · {chapters(plan.readSince)} read since you started</p>
