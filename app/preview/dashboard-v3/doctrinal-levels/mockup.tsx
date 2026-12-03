@@ -45,7 +45,7 @@ export function DoctrinalLevelsMockup() {
       </div>
 
       {tab === "suggested" ? <>
-        <div className={styles.planCard} style={field}>
+        <div className={styles.planCard} style={field} data-quiet>
           <span className={styles.art} aria-hidden="true" />
           <span className={styles.planMeta}>Levels 1, 2 and 3, in order</span>
           <span className={styles.planBig}>{READY.length} teachings</span>
