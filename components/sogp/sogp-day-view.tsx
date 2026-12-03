@@ -193,11 +193,16 @@ export function SogpDayView({ dayNumber }: { dayNumber: number }) {
     },
   });
   const listened = data.track.progress.audioListened;
+  // PPC Level 3's newer teachings have no notes, quiz or written prompt yet (3 December 2026):
+  // they're listen only, and listening finishes them.
+  const listenOnly = !(data.track.lesson.notesContent ?? "").trim() && !data.track.lesson.responsePrompt;
   const steps = [
     { key: "listen", label: "Listen", short: "listening", done: listened },
-    { key: "notes", label: "Notes", short: "notes", done: data.track.progress.notesRead },
-    { key: "quiz", label: "Quiz", short: "quiz", done: data.track.progress.quizPassed },
-    { key: "response", label: "Response", short: "response", done: data.track.progress.writtenApproved },
+    ...(listenOnly ? [] : [
+      { key: "notes", label: "Notes", short: "notes", done: data.track.progress.notesRead },
+      { key: "quiz", label: "Quiz", short: "quiz", done: data.track.progress.quizPassed },
+      { key: "response", label: "Response", short: "response", done: data.track.progress.writtenApproved },
+    ]),
   ];
   const doneSteps = steps.filter(step => step.done).length;
   // A one-line holding message ("Transcripts would be uploaded soon.") is a
@@ -211,18 +216,19 @@ export function SogpDayView({ dayNumber }: { dayNumber: number }) {
     <section className={lesson.page}>
       <header className={lesson.header}>
         <h1>{data.track.lesson.title}</h1>
-        <p className={lesson.sub}>Week {data.track.weekNumber} · Track {position || data.track.dayNumber} of {tracks.length} · Traditional, 1 hr/day</p>
+        <p className={lesson.sub}>Week {data.track.weekNumber} · Track {position || data.track.dayNumber} of {tracks.length} · Doctrinal path</p>
       </header>
       {/* Option B (user, 18 October): a four-step strip, the player with its own
           listened tick, then Notes, Quiz and Response as tabs that carry theirs. */}
-      <div className={lesson.strip} aria-label={`${doneSteps} of 4 steps done`}>
+      {listenOnly ? <p className={lesson.meta}>{listened ? "Listened. This teaching is done" : "Listen to this teaching to finish it"}</p> : <div className={lesson.strip} aria-label={`${doneSteps} of 4 steps done`}>
         <div className={lesson.stripBars}>{steps.map(step => <i key={step.key} data-done={step.done || undefined} />)}</div>
         <p className={lesson.meta}>{doneSteps === 4 ? "All four steps done" : `${doneSteps} of 4 steps · ${steps.filter(step => !step.done).map(step => step.short).join(", ")} left`}</p>
-      </div>
+      </div>}
       <div className={lesson.playerWrap}>
         <button type="button" className={lesson.listenToggle} aria-pressed={listened} disabled={listenedMutation.isPending} onClick={() => listenedMutation.mutate(!listened)}>{listened ? <><Check className="size-3.5" aria-hidden /> Listened</> : "Mark listened"}</button>
         {data.track.lesson.audioUrl ? <SogpAudioPlayer key={dayNumber} dayNumber={dayNumber} src={data.track.lesson.audioUrl} listened={listened} onFirstListen={openShare => ask.prompt({ guid: `sogp-lesson-${data.track.lesson.id}`, title: data.track.lesson.title }, openShare)}/> : <p className={lesson.notice}>Teaching audio is being prepared.</p>}
       </div>
+      {listenOnly ? null : <>
       <div className={lesson.lessonTabs} role="tablist" aria-label="Lesson sections">
         {steps.slice(1).map(step => <button key={step.key} type="button" role="tab" id={`tab-${step.key}`} aria-controls={`panel-${step.key}`} aria-selected={tab === step.key} onClick={() => chooseTab(step.key as LessonTab)}>{step.label}<StepMark done={step.done} small /></button>)}
       </div>
@@ -233,6 +239,7 @@ export function SogpDayView({ dayNumber }: { dayNumber: number }) {
         </> : tab === "quiz" ? <BrowserSuspense fallback={<p className={lesson.meta}>Loading the quiz…</p>}><SogpQuiz dayNumber={dayNumber} embedded /></BrowserSuspense>
         : <BrowserSuspense fallback={<p className={lesson.meta}>Loading your response…</p>}><SogpWrittenResponse dayNumber={dayNumber} embedded /></BrowserSuspense>}
       </div>
+      </>}
       <footer className={lesson.footer}>
         {data.previousDay?<Link className={lesson.footerBack} href={`/dashboard/sogp/course/day/${data.previousDay.dayNumber}`} aria-label="Previous track"><ArrowLeft className="size-4" aria-hidden/> Previous</Link>:null}
         {data.nextDay?<Link className={lesson.primary} href={`/dashboard/sogp/course/day/${data.nextDay.dayNumber}`}>Continue to track {(position || data.track.dayNumber) + 1}<ArrowRight className="size-4" aria-hidden/></Link>:<Link className={lesson.primary} href="/dashboard/sogp">Back to Learning<ArrowRight className="size-4" aria-hidden/></Link>}

@@ -1,6 +1,5 @@
 import type { SogpCurriculumLevel } from "./curriculum";
 
-const TRACKS_PER_LEVEL = 6;
 const WEEK_IN_MILLISECONDS = 7 * 24 * 60 * 60 * 1_000;
 
 export type SogpLevelStatus =
@@ -38,7 +37,7 @@ export function summarizeSogpLevels(input: {
 }): SogpLevelSummary[] {
   const summaries: SogpLevelSummary[] = [];
 
-  for (const level of [1, 2, 3, 4] as const) {
+  for (const level of [1, 2, 3] as const) {
     const levelTracks = input.tracks.filter(
       (track) => track.curriculumLevel === level,
     );
@@ -52,7 +51,8 @@ export function summarizeSogpLevels(input: {
       level === 1 || summaries[level - 2]?.status === "complete";
 
     let status: SogpLevelStatus;
-    if (completed === TRACKS_PER_LEVEL) status = "complete";
+    // Levels hold 5, 11 and 34 teachings (PPC, 2 December 2026).
+    if (levelTracks.length > 0 && completed === levelTracks.length) status = "complete";
     else if (
       input.now.getTime() < unlocksAt.getTime() ||
       !previousLevelComplete
@@ -65,7 +65,7 @@ export function summarizeSogpLevels(input: {
       level,
       status,
       completed,
-      total: TRACKS_PER_LEVEL,
+      total: levelTracks.length,
       unlocksAt,
     });
   }

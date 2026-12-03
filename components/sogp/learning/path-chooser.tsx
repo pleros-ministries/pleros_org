@@ -1,5 +1,4 @@
 "use client";
-import { ChevronRightIcon } from "lucide-react";
 import { SOGP_LEVELS } from "@/lib/sogp/curriculum";
 import { Fragment, useState, useTransition, type CSSProperties, type ReactNode } from "react";
 import { useRouter } from "next/navigation";
@@ -30,13 +29,7 @@ const look = (key: PathKey) => ({
   "--art-2x": `url("/assets/dashboard/learning-cards/${ART[key].art}-tile-384.webp")`,
 }) as CSSProperties;
 
-const dayMonth = new Intl.DateTimeFormat("en-GB", { day: "numeric", month: "short", timeZone: "Africa/Lagos" });
 const longDate = new Intl.DateTimeFormat("en-GB", { day: "numeric", month: "long", timeZone: "Africa/Lagos" });
-/** "24–29 Nov", or "28 Nov – 4 Dec" across months. */
-function dateRange(from: Date, to: Date) {
-  const part = (date: Date, type: "day" | "month") => dayMonth.formatToParts(date).find(entry => entry.type === type)?.value;
-  return part(from, "month") === part(to, "month") ? `${part(from, "day")}–${dayMonth.format(to)}` : `${dayMonth.format(from)} – ${dayMonth.format(to)}`;
-}
 const keyOf = (path: SogpLearningPath | null): PathKey | null => path === "traditional" ? "sogp" : path === "doctrinal" ? "doctrinal" : path ? "podcast" : null;
 
 /**
@@ -53,10 +46,6 @@ export function PathChooser({ data }: { data: LearningViewData }) {
   const [open, setOpen] = useState<PathKey | null>(null);
   const [pace, setPace] = useState<1 | 2 | null>(current === "podcast_two" ? 2 : current === "podcast_one" ? 1 : null);
   const taught = data.traditional.levels.filter(level => level.tracks.length);
-  // Each level is its own Doctrinal path (user, 2 December 2026): any level, no locks.
-  const currentLevel = data.state?.level ?? 1;
-  const unfinished = taught.find(level => level.done < level.tracks.length) ?? taught[0];
-  const [level, setLevel] = useState<number>(current === "traditional" ? currentLevel : unfinished?.level ?? 1);
   // Read once when the chooser opens, so dates stay stable across renders.
   const [openedAt] = useState(() => Date.now());
   const [confirming, setConfirming] = useState(false);
@@ -73,7 +62,7 @@ export function PathChooser({ data }: { data: LearningViewData }) {
     setError(null);
     startSave(async () => {
       try {
-        const result = await writes.choosePath({ path, expectedRevision: data.state?.revision ?? 0, ...(path === "traditional" ? { level } : {}) });
+        const result = await writes.choosePath({ path, expectedRevision: data.state?.revision ?? 0, });
         if (!result.ok) { setError(result.error); return; }
         query.setQueryData<LearningViewData>(["sogp", "learning-v3"], old => ({ ...(old ?? data), state: result.value }));
         // A plan path without its plan goes on to build it; everything else ends on Learning.
@@ -85,7 +74,9 @@ export function PathChooser({ data }: { data: LearningViewData }) {
 
   function proceed() {
     if (!target) return;
-    if (target === current && !(target === "traditional" && level !== currentLevel)) { router.push(writes.href(isPlanPath(target) && !plan ? `/dashboard/sogp/plan?path=${target}` : "/dashboard/sogp")); return; }
+    // The Doctrinal path is planned on its own page, Suggested path or Choose your path (PPC levels, 3 December 2026).
+    if (target === "traditional") { router.push(writes.href("/dashboard/sogp/plan?path=traditional")); return; }
+    if (target === current) { router.push(writes.href(isPlanPath(target) && !plan ? `/dashboard/sogp/plan?path=${target}` : "/dashboard/sogp")); return; }
     // A plan still to be built saves together with its plan, so the builder opens at once
     // instead of waiting on a save first (user, 2 December 2026).
     const freshPlan = target === "doctrinal" ? !plan || !planHoldsTeachings : isPlanPath(target) && (!plan || planHoldsTeachings);
@@ -115,27 +106,11 @@ export function PathChooser({ data }: { data: LearningViewData }) {
     </div>;
   };
 
-  // A level's tracks, one a day from today; then the other levels to choose from.
-  const chosen = taught.find(entry => entry.level === level);
-  const others = taught.filter(entry => entry.level !== level).map(entry => entry.level);
-  const dayFrom = (index: number) => new Date(openedAt + index * 86_400_000);
-  const levelFourSoon = !data.traditional.levels.find(entry => entry.level === 4)?.tracks.length;
-  const sogpBody = taught.length ? <>
-    <span className={styles.ask} id="start-level">Which level?</span>
-    <div role="radiogroup" aria-labelledby="start-level" className={styles.choices} data-count="3" data-tour="start-level">
-      {taught.map(entry => <button key={entry.level} type="button" role="radio" aria-checked={level === entry.level} className={styles.choice} onClick={() => setLevel(entry.level)}>
-        <strong>Level {entry.level}</strong><span>{entry.done >= entry.tracks.length ? "Done" : entry.done ? `${entry.done} of ${entry.tracks.length} done` : `${entry.tracks.length} tracks`}</span>
-      </button>)}
-    </div>
-    {chosen ? <>
-      <p className={styles.levelMeta}>{chosen.tracks.length} tracks · {dateRange(dayFrom(0), dayFrom(chosen.tracks.length - 1))}</p>
-      <ol className={styles.tracks} data-tour="level-tracks">{chosen.tracks.map((track, index) => <li key={track.title + track.releaseAt}><span className={styles.no}>{index + 1}</span><span>{track.title}</span><span className={styles.date}>{dayMonth.format(dayFrom(index))}</span></li>)}</ol>
-      <p className={styles.lede} data-tour="level-finish">
-        {chosen.tracks.length} tracks, a track a day, done by <b>{longDate.format(dayFrom(chosen.tracks.length - 1))}</b>. {others.length ? <>Then choose Level {others.length > 1 ? `${others.slice(0, -1).join(", ")} or ${others.at(-1)}` : others[0]}, or what’s next. </> : null}
-        {levelFourSoon ? "Level 4 is coming soon." : null}
-      </p>
-    </> : null}
-  </> : <p className={styles.lede}>Your teachings open with your cohort, a track a day with a group review at the end of each level.</p>;
+  // The three levels in brief; the plan page shows every teaching (PPC levels, 3 December 2026).
+  const sogpBody = <>
+    <ul className={styles.tracks} data-tour="start-level">{taught.map(entry => <li key={entry.level}><span className={styles.no}>{entry.level}</span><span>Level {entry.level} · {SOGP_LEVELS.find(item => item.level === entry.level)?.title}</span><span className={styles.date}>{entry.done >= entry.tracks.length ? "Done" : entry.done ? `${entry.done} of ${entry.tracks.length}` : `${entry.tracks.length} teachings`}</span></li>)}</ul>
+    <p className={styles.lede} data-tour="level-finish">Take our suggested path through all three levels in order, or choose your own teachings.</p>
+  </>;
 
   const finishPodcast = (days: number) => longDate.format(new Date(openedAt + (days - 1) * 86_400_000));
   const podcastBody = <>
@@ -154,8 +129,8 @@ export function PathChooser({ data }: { data: LearningViewData }) {
   </>;
 
   // The current path says what tapping does next, never "Keep this path" (user, 2 December 2026).
-  const action = !target ? "Continue" : target === "traditional" && (current !== "traditional" || level !== currentLevel) ? `Start Level ${level}` : target === current ? (target === "traditional" ? `Continue Level ${level}` : !plan ? (target === "doctrinal" ? "Choose my teachings" : "Build my podcast plan") : target === "doctrinal" ? "Continue my teachings" : "Continue listening") : target === "doctrinal" ? "Choose my teachings" : "Build my podcast plan";
-  const sheet = (key: PathKey, title: string, line: string, body: ReactNode) => open === key ? <ReportSheet title={title} subtitle={line} onClose={() => { setOpen(null); setError(null); if (current === "traditional") setLevel(currentLevel); }}
+  const action = !target ? "Continue" : target === "traditional" ? (current === "traditional" ? "Change my plan" : "Plan my doctrinal path") : target === current ? (!plan ? (target === "doctrinal" ? "Choose my teachings" : "Build my podcast plan") : target === "doctrinal" ? "Continue my teachings" : "Continue listening") : target === "doctrinal" ? "Choose my teachings" : "Build my podcast plan";
+  const sheet = (key: PathKey, title: string, line: string, body: ReactNode) => open === key ? <ReportSheet title={title} subtitle={line} onClose={() => { setOpen(null); setError(null); }}
     footer={() => <>
       {error ? <p role="alert" className={learn.error}>{error}</p> : null}
       {key === "podcast" && !pace ? <p className={styles.footNote}>Choose a pace to continue</p> : null}
@@ -166,7 +141,7 @@ export function PathChooser({ data }: { data: LearningViewData }) {
 
   // Someone on a path sees it on its own, then the others to switch to; someone new
   // chooses from all three (user, 2 December 2026).
-  const doctrinalFact = current === "traditional" ? `Level ${currentLevel} · 1 hr a day` : `1 hr a day · Level ${taught.map(entry => entry.level).join(", ").replace(/, (\d)$/, " or $1") || "1, 2 or 3"}`;
+  const doctrinalFact = "1 hr a day · Levels 1, 2 and 3";
   const cards: Record<PathKey, ReactNode> = {
     sogp: card("sogp", "Doctrinal path", "A teaching, quiz and written response each day", doctrinalFact),
     podcast: card("podcast", "Podcast", "Short episodes at your own pace", "15 or 30 min a day"),
@@ -183,15 +158,6 @@ export function PathChooser({ data }: { data: LearningViewData }) {
           <div className={learn.sectionTitle}><h2>Your current path</h2></div>
           {cards[currentKey]}
         </div>
-        {current === "traditional" && taught.length > 1 ? <div className={styles.group}>
-          <div className={learn.sectionTitle}><h2>Switch to another level</h2></div>
-          <div className={learn.rows}>{taught.filter(entry => entry.level !== currentLevel).map(entry =>
-            <button key={entry.level} type="button" aria-haspopup="dialog" className={`${learn.row} ${styles.levelRow}`} onClick={() => { setLevel(entry.level); setOpen("sogp"); setError(null); }}>
-              <span><strong>Level {entry.level} · {SOGP_LEVELS.find(item => item.level === entry.level)?.title}</strong><span className={styles.levelMeta}>{entry.done >= entry.tracks.length ? "Done" : entry.done ? `${entry.done} of ${entry.tracks.length} done` : `${entry.tracks.length} tracks`}</span></span>
-              <ChevronRightIcon className="size-4" aria-hidden="true" />
-            </button>)}
-          </div>
-        </div> : null}
         <div className={styles.group}>
           <div className={learn.sectionTitle}><h2>Switch to another path</h2></div>
           <div role="group" aria-label="Other learning paths" className={styles.paths}>{order.filter(key => key !== currentKey).map(key => <Fragment key={key}>{cards[key]}</Fragment>)}</div>
@@ -203,7 +169,7 @@ export function PathChooser({ data }: { data: LearningViewData }) {
     </>}
     <p className={styles.lede}>Tap a path to see where it leads and start.</p>
     {!data.canWrite ? <p className={learn.muted}>{learningWriteNotice(data)}</p> : null}
-    {sheet("sogp", "Doctrinal path", "A teaching, quiz and written response each day. Each level is its own path.", sogpBody)}
+    {sheet("sogp", "Doctrinal path", "A teaching, quiz and written response each day, through three levels.", sogpBody)}
     {sheet("podcast", "Podcast", "Short episodes at your own pace", podcastBody)}
     {sheet("doctrinal", "Personalised path", "The doctrinal series you want, in your order", doctrinalBody)}
   </section>;

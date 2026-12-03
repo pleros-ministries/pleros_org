@@ -1,3 +1,4 @@
+import { doctrinalOrder } from "@/lib/sogp/doctrinal-order";
 import "server-only";
 
 import { getLearningCatalogue } from "@/lib/db/queries/learning-catalogue";
@@ -73,10 +74,9 @@ export async function getMonthCalendarData(userId: string, { state, course }: { 
     const read = readPodcastPlan(plan, { listenedEpisodeGuids: new Set(state!.progress.listenedEpisodeGuids), playbackPositionSeconds: new Map() });
     items = read.days.filter(day => !day.complete).map(day => planDayItem(day.episodes.filter(episode => !episode.listened).map(episode => episode.episodeGuid), catalogue, `/dashboard/sogp/listen?day=${day.dayNumber}`));
   } else if (state?.path === "traditional" || (!state?.revision && course?.tracks.some(track => track.completed))) {
-    items = (course?.tracks ?? [])
-      // Only the chosen level: each level is its own Doctrinal path (user, 2 December 2026).
-      .filter(track => track.lesson.status === "published" && track.dayNumber != null && !track.completed && (track.curriculumLevel ?? 1) === (state?.level ?? 1))
-      .sort((a, b) => a.dayNumber! - b.dayNumber!)
+    // The order taken: the learner's own picks, or Level 1, 2 then 3 (PPC levels, 3 December 2026).
+    items = doctrinalOrder((course?.tracks ?? []).filter(track => track.lesson.status === "published"), state)
+      .filter(track => !track.completed)
       .map(track => ({ title: track.lesson.title, meta: `Level ${track.curriculumLevel} · track ${track.dayNumber}`, href: `/dashboard/sogp/course/day/${track.dayNumber}` }));
   }
 

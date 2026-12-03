@@ -48,9 +48,8 @@ export function learningHeading(hub: Pick<LearningHubData, "state" | "path" | "d
   if (hub.planless) return { welcome: hub.path === "doctrinal" ? "You’re starting your Personalised path" : "You’re starting the Podcast path", line: "Pick what you’ll learn this month" };
   if (hub.card.eyebrow === "Plan complete") return { welcome: "You’ve finished your plan", line: "Here’s what’s next" };
   const listening = hub.path === "podcast_one" || hub.path === "podcast_two";
-  if (hub.path === "traditional" && hub.card.total > 0 && hub.card.done >= hub.card.total) return { welcome: `You’ve finished Level ${hub.card.level || 1}`, line: "Choose your next level" };
-  const where = hub.path === "traditional" ? `the Level ${hub.card.level || 1} Doctrinal path` : listening ? "the Podcast path" : "your Personalised path";
-  // On the Doctrinal path only the chosen level counts: each level is its own path.
+  const where = hub.path === "traditional" ? "the Doctrinal path" : listening ? "the Podcast path" : "your Personalised path";
+  // The Doctrinal path counts its own order; the other paths count any listen.
   const started = hub.path === "traditional" ? hub.card.done > 0 : hub.doneCount > 0 || hub.card.done > 0;
   return { welcome: `You’re currently on ${where}`, line: `${started ? "Continue with" : "Start"} today’s ${listening ? "listening" : "teaching"}` };
 }

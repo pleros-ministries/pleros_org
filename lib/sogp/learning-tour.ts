@@ -70,10 +70,9 @@ export function tourSteps(path: TourPath | null, mode: TourMode | null, names: T
   ];
   const branch: Record<TourPath, TourStep[]> = {
     sogp: [
-      { id: "level", route: "choose", kind: "spot", target: "start-level", advance: "next", title: "Where you start", body: "Each level is its own path. New here? Level 1 is the place to begin." },
-      { id: "tracks", route: "choose", kind: "spot", target: "level-tracks", advance: "next", title: "Your first week", body: "Six tracks, one a day. Each has a short quiz and a written response, then a group review." },
-      { id: "finish", route: "choose", kind: "spot", target: "level-finish", advance: "next", optional: true, title: "Where it leads", body: "See when you’d finish if you keep a track a day." },
-      { id: "go", route: "choose", kind: "spot", target: "path-continue", advance: "tap-nav", title: "Ready when you are", body: "Your path saves now. You can change it later.", tap: "Tap Start Level 1" },
+      { id: "level", route: "choose", kind: "spot", target: "start-level", advance: "next", title: "Where you start", body: "Three levels: Foundations, Doctrinal summaries and Your Walk in Purpose, a teaching a day." },
+      { id: "finish", route: "choose", kind: "spot", target: "level-finish", advance: "next", optional: true, title: "Ours, or your own", body: "Take our suggested path through the levels in order, or choose your own teachings." },
+      { id: "go", route: "choose", kind: "spot", target: "path-continue", advance: "tap-nav", title: "Ready when you are", body: "Plan your path next. You can change it later.", tap: "Tap Plan my doctrinal path" },
     ],
     podcast: [
       { id: "pace", route: "choose", kind: "spot", target: "pace", advance: "tap", title: "Choose your pace", body: "15 minutes is one episode a day. 30 minutes is two.", tap: "Tap a pace" },

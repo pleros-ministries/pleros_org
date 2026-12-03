@@ -5,7 +5,7 @@ import { useRouter } from "next/navigation";
 import { useQueryClient } from "@tanstack/react-query";
 import { moveRemainingEpisode, podcastSuggestion, learningWriteNotice, type LearningViewData } from "@/lib/sogp/learning-view";
 import { isPlanPath, isPodcastGuid } from "@/lib/sogp/learning-input";
-import { JourneyBuilder, PodcastBuilder } from "./plan-builder";
+import { DoctrinalPlanner, JourneyBuilder, PodcastBuilder } from "./plan-builder";
 import { DashboardIcon } from "@/components/dashboard/v3/primitives";
 import { GripVerticalIcon, LockIcon } from "lucide-react";
 import { useLearningWrites } from "./learning-writes";
@@ -16,7 +16,7 @@ function seconds(duration: string | undefined) {
   return parts.length > 1 && !parts.some(Number.isNaN) ? parts.reduce((total, value) => total * 60 + value, 0) : 0;
 }
 
-type PlanPathRequest = "podcast_one" | "podcast_two" | "doctrinal";
+type PlanPathRequest = "podcast_one" | "podcast_two" | "doctrinal" | "traditional";
 
 /**
  * A first plan opens its builder (user, 24 November): Podcast takes a suggested
@@ -24,6 +24,8 @@ type PlanPathRequest = "podcast_one" | "podcast_two" | "doctrinal";
  * existing plan opens the editor below.
  */
 export function PlanEditor({ data,requestedPath }: { data: LearningViewData;requestedPath?: PlanPathRequest }) {
+  // The Doctrinal path is planned on its own: Suggested path or Choose your path (PPC levels, 3 December 2026).
+  if (requestedPath === "traditional") return <DoctrinalPlanner data={data} />;
   const path = requestedPath ?? (isPlanPath(data.state?.path) ? data.state.path : undefined);
   const plan = data.state?.plan;
   // A Personalised plan may hold anything; a Podcast plan only episodes (user, 2 December 2026).

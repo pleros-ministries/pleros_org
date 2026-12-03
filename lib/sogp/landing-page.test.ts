@@ -44,26 +44,10 @@ describe("SOGP landing content", () => {
         numbers: level.tracks.map((track) => track.number),
       })),
     ).toEqual([
-      {
-        value: "level-1",
-        label: "Level 1",
-        numbers: [1, 2, 3, 4, 5, 6],
-      },
-      {
-        value: "level-2",
-        label: "Level 2",
-        numbers: [7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18],
-      },
-      {
-        value: "level-3",
-        label: "Level 3",
-        numbers: [19, 20, 21, 22, 23, 24],
-      },
-      {
-        value: "level-4",
-        label: "Level 4",
-        numbers: [],
-      },
+      // PPC's Levels 1 to 3 (Pastor, 2 December 2026).
+      { value: "level-1", label: "Level 1", numbers: [1, 2, 3, 4, 5] },
+      { value: "level-2", label: "Level 2", numbers: Array.from({ length: 11 }, (_, index) => index + 6) },
+      { value: "level-3", label: "Level 3", numbers: Array.from({ length: 34 }, (_, index) => index + 17) },
     ]);
   });
 

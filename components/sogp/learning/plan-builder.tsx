@@ -12,6 +12,7 @@ import { useLearningWrites } from "./learning-writes";
 import learn from "./learning.module.css";
 import styles from "./learning-paths.module.css";
 
+const shortDay = new Intl.DateTimeFormat("en-GB", { day: "numeric", month: "short", timeZone: "Africa/Lagos" });
 const longDate = new Intl.DateTimeFormat("en-GB", { day: "numeric", month: "long", timeZone: "Africa/Lagos" });
 const doneBy = (days: number) => longDate.format(new Date(Date.now() + Math.max(0, days - 1) * 86_400_000));
 const art = (key: string, field: string, ink: string) => ({ "--field": field, "--ink": ink, "--art-1x": `url("/assets/dashboard/learning-cards/${key}-tile-192.webp")`, "--art-2x": `url("/assets/dashboard/learning-cards/${key}-tile-384.webp")` }) as CSSProperties;
@@ -52,7 +53,7 @@ function libraryGroups(teachings: LearningEpisode[]): Group[] {
 }
 
 /** Saves the plan (the path may already be saved) and ends on Learning, like every path (user, 24 November). */
-function useSavePlan(data: LearningViewData, path: "podcast_one" | "podcast_two" | "doctrinal") {
+function useSavePlan(data: LearningViewData, path: "podcast_one" | "podcast_two" | "doctrinal" | "traditional") {
   const router = useRouter();
   const query = useQueryClient();
   const writes = useLearningWrites();
@@ -244,5 +245,65 @@ export function JourneyBuilder({ data }: { data: LearningViewData }) {
       </div>
       <Picker key={source.key} groups={source.groups} chosen={chosen} setChosen={setChosen} max={PERSONAL_PLAN_MAX} perDay={1} unit={{ one: "teaching", many: "teachings" }} searchLabel={source.search} onReview={() => setReview([...chosen])} />
     </>}
+  </section>;
+}
+
+/**
+ * The Doctrinal path's plan (Pastor, 2 December 2026; mockup /preview/dashboard-v3/doctrinal-levels):
+ * PPC's three levels. Suggested path takes them all in order, Level 1, 2 then 3; Choose your
+ * path picks teachings from closed level lists and puts them in order. Either way the
+ * teachings keep their quiz and written response.
+ */
+export function DoctrinalPlanner({ data }: { data: LearningViewData }) {
+  const lessons = useMemo(() => data.episodes.filter(episode => isLessonKey(episode.guid)), [data.episodes]);
+  const items = useMemo(() => new Map(lessons.map(item => [item.guid, item])), [lessons]);
+  const groups = useMemo(() => libraryGroups(lessons), [lessons]);
+  const mine = data.state?.path === "traditional" && data.state.plan ? [...data.state.plan.historyEpisodeGuids, ...data.state.plan.episodeGuids].filter(isLessonKey) : [];
+  const [tab, setTab] = useState<"suggested" | "own">(mine.length ? "own" : "suggested");
+  const [chosen, setChosen] = useState<string[]>(mine);
+  const [review, setReview] = useState<string[] | null>(null);
+  const [open, setOpen] = useState<string | null>(null);
+  const [query, setQuery] = useState("");
+  // Read once, so the dates stay put while the page is open.
+  const [openedAt] = useState(() => Date.now());
+  const { save, saving, error } = useSavePlan(data, "traditional");
+  const eyebrow = "Doctrinal path";
+  if (review) return <Review order={review} setOrder={update => setReview(list => update(list ?? []))} items={items} perDay={1} eyebrow={eyebrow} unit="teaching" saving={saving} error={error} onBack={() => setReview(null)} onStart={() => save(review)} />;
+
+  const needle = query.trim().toLowerCase();
+  const matches = (title: string) => !needle || title.toLowerCase().includes(needle);
+  const blocks = groups.map((group, index) => ({ ...group, first: groups.slice(0, index).reduce((sum, earlier) => sum + earlier.items.length, 0) }));
+  const doneBy = (index: number) => shortDay.format(new Date(openedAt + index * 86_400_000));
+
+  return <section className={learn.page} style={tab === "own" ? { paddingBottom: 0 } : undefined}>
+    <header className={learn.header}><p className={learn.eyebrow}>{eyebrow}</p><h1>Plan your doctrinal path</h1><p className={styles.lede}>Three levels, a teaching a day. Use ours or choose your own</p></header>
+    <div className={styles.segmented} style={{ marginTop: 8 }} role="tablist" aria-label="Plan">
+      <button type="button" role="tab" aria-selected={tab === "suggested"} onClick={() => setTab("suggested")}>Suggested path</button>
+      <button type="button" role="tab" aria-selected={tab === "own"} onClick={() => setTab("own")}>Choose your path</button>
+    </div>
+    {!lessons.length ? <p className={learn.muted}>The teachings are unavailable right now. Come back to plan your path.</p>
+    : tab === "suggested" ? <>
+      <label className={styles.search}><SearchIcon className="size-4" strokeWidth={2} aria-hidden="true" /><input type="search" placeholder="Search the teachings" aria-label="Search the teachings" value={query} onChange={event => setQuery(event.target.value)} /></label>
+      <h2 className="text-[15px] font-medium">In this order</h2>
+      {/* Each level opens to show its teachings and their dates; all closed to begin with. */}
+      <div className={styles.box}>{blocks.filter(block => !needle || block.items.some(item => matches(item.title))).map(block => {
+        const expanded = Boolean(needle) || open === block.id;
+        return <div key={block.id} className={styles.series}>
+          <div className={styles.seriesRow} style={{ gridTemplateColumns: "1fr" }}>
+            <button type="button" className={styles.toggle} aria-expanded={expanded} onClick={() => setOpen(expanded ? null : block.id)}>
+              <strong>{block.title}</strong>
+              <span>{block.items.length} teachings · {doneBy(block.first)} to {doneBy(block.first + block.items.length - 1)}<ChevronDownIcon className="size-3.5" strokeWidth={2} aria-hidden="true" /></span>
+            </button>
+          </div>
+          <div className={styles.more} data-open={expanded} inert={!expanded}><div className={styles.moreInner}>
+            <ol className={styles.tracks} style={{ margin: "0 12px 12px" }}>{block.items.map((item, n) => matches(item.title) ? <li key={item.guid}><span className={styles.no}>{n + 1}</span><span>{item.title}</span><span className={styles.date}>{doneBy(block.first + n)}</span></li> : null)}</ol>
+          </div></div>
+        </div>;
+      })}</div>
+      <div className={styles.footer}>
+        {error ? <p role="alert" className={learn.error}>{error}</p> : null}
+        <button type="button" className={learn.primary} disabled={saving || !data.canWrite} onClick={() => save([])}>{saving ? "Saving…" : "Use this path"}<DashboardIcon name="right" size={16} /></button>
+      </div>
+    </> : <Picker groups={groups} chosen={chosen} setChosen={setChosen} max={lessons.length} perDay={1} unit={{ one: "teaching", many: "teachings" }} searchLabel="Search the teachings" onReview={() => setReview([...chosen])} />}
   </section>;
 }

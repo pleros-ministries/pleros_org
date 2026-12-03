@@ -42,7 +42,7 @@ export const getSogpLessonItems = unstable_cache(
       return row?.audioUrl ? [{ guid: lessonKey(row.id), title: track.title, duration: "", audioUrl: row.audioUrl, series: `Level ${level.level} · ${level.title}` }] : [];
     }));
   },
-  ["learning-sogp-lesson-items"],
+  ["learning-sogp-lesson-items-ppc"],
   { revalidate: 60 },
 );
 

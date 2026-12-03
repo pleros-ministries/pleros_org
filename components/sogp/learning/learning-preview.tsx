@@ -14,9 +14,9 @@ const podcastEpisodes = suggestions.suggested60EpisodeDefault.map(row => ({ guid
 /** Sample Library teachings for the doctrinal journey builder; generic titles only. */
 const teachings = ["Foundations", "Faith and practice", "The new creation"].flatMap((series, group) => Array.from({ length: 5 }, (_, index) => ({ guid: `teaching:${group * 10 + index + 1}`, title: `${series}: sample teaching ${index + 1}`, duration: "00:52:10", audioUrl: "", series })));
 const episodes = [...podcastEpisodes, ...teachings];
-/** Sample SOGP levels from today, a track a day; level 4 not taught yet. */
+/** Sample SOGP levels from today, a track a day. */
 const levels = SOGP_LEVELS.map(level => ({ level: level.level, done: 0, open: level.level === 1,
-  tracks: level.level === 4 ? [] : level.tracks.map((track, index) => ({ title: track.title, releaseAt: new Date(Date.now() + ((level.level - 1) * 7 + index) * 86_400_000).toISOString() })) }));
+  tracks: level.tracks.map((track, index) => ({ title: track.title, releaseAt: new Date(Date.now() + ((level.level - 1) * 7 + index) * 86_400_000).toISOString() })) }));
 function sample(screen: string): LearningViewData {
   const two = screen.endsWith("two");
   const pace = two ? 2 as const : 1 as const;
