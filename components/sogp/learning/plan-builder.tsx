@@ -36,7 +36,8 @@ function podcastGroups(episodes: LearningEpisode[]): Group[] {
     groups.set(key, group);
   }
   for (const group of groups.values()) group.items.sort((a, b) => Number(/\d+/.exec(partOf(a.title))?.[0] ?? 0) - Number(/\d+/.exec(partOf(b.title))?.[0] ?? 0));
-  return [...groups.values(), ...(singles.length ? [{ id: "singles", title: "Single episodes", items: singles }] : [])];
+  // The feed lists the newest first; series run from the beginning, oldest first (Pastor, 2 December 2026).
+  return [...[...groups.values()].reverse(), ...(singles.length ? [{ id: "singles", title: "Single episodes", items: singles }] : [])];
 }
 /** Library teachings grouped by their series, in Library order. */
 function libraryGroups(teachings: LearningEpisode[]): Group[] {
@@ -79,7 +80,8 @@ function Picker({ groups, chosen, setChosen, max, perDay, unit, searchLabel, onR
   groups: Group[]; chosen: string[]; setChosen: (update: (list: string[]) => string[]) => void; max: number; perDay: 1 | 2;
   unit: { one: string; many: string }; searchLabel: string; onReview: () => void; intro?: React.ReactNode;
 }) {
-  const [open, setOpen] = useState<string | null>(groups[0]?.id ?? null);
+  // Every list starts closed; people open what they want (Pastor, 2 December 2026).
+  const [open, setOpen] = useState<string | null>(null);
   const [query, setQuery] = useState("");
   const full = chosen.length >= max;
   const days = Math.ceil(chosen.length / perDay);
