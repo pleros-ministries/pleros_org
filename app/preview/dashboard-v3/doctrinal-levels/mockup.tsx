@@ -24,6 +24,7 @@ const field = { "--field": "#fcd9c7", "--ink": "#6e2a17", "--art-1x": 'url("/ass
 export function DoctrinalLevelsMockup() {
   const [tab, setTab] = useState<"suggested" | "own">("suggested");
   const [open, setOpen] = useState<number | null>(null); // All closed to begin with (Pastor, 2 December 2026).
+  const [seen, setSeen] = useState<number | null>(null);
   const [chosen, setChosen] = useState<string[]>([]);
   const toggle = (id: string) => setChosen(list => list.includes(id) ? list.filter(item => item !== id) : [...list, id]);
   const addLevel = (ids: string[]) => setChosen(list => ids.every(id => list.includes(id)) ? list.filter(id => !ids.includes(id)) : [...list, ...ids.filter(id => !list.includes(id))]);
@@ -51,9 +52,22 @@ export function DoctrinalLevelsMockup() {
           <span className={styles.planMeta}>A teaching a day, done by {longDay.format(from(READY.length - 1))}</span>
         </div>
         <h2 className="text-[15px] font-medium">In this order</h2>
-        <div className={styles.box}>{blocks.map(level => <div key={level.level} className={styles.series}><div className={styles.seriesRow}>
-          <span className={styles.toggle}><strong>Level {level.level} · {level.title}</strong><span>{level.ready} teachings · {level.first === level.last ? `day ${level.first}` : `days ${level.first}–${level.last}`} · {day.format(from(level.first - 1))} to {day.format(from(level.last - 1))}</span></span>
-        </div></div>)}</div>
+        {/* Each level opens to show its teachings and their dates (user, 3 December 2026); all closed to begin with. */}
+        <div className={styles.box}>{blocks.map(level => {
+          const expanded = seen === level.level;
+          const ready = level.items.filter(item => item.ready);
+          return <div key={level.level} className={styles.series}>
+            <div className={styles.seriesRow} style={{ gridTemplateColumns: "1fr" }}>
+              <button type="button" className={styles.toggle} aria-expanded={expanded} onClick={() => setSeen(expanded ? null : level.level)}>
+                <strong>Level {level.level} · {level.title}</strong>
+                <span>{level.ready} teachings · {day.format(from(level.first - 1))} to {day.format(from(level.last - 1))}<ChevronDownIcon className="size-3.5" strokeWidth={2} aria-hidden="true" /></span>
+              </button>
+            </div>
+            <div className={styles.more} data-open={expanded} inert={!expanded}><div className={styles.moreInner}>
+              <ol className={styles.tracks} style={{ margin: "0 12px 12px" }}>{ready.map((item, n) => <li key={item.id}><span className={styles.no}>{n + 1}</span><span>{item.title}</span><span className={styles.date}>{day.format(from(level.first - 1 + n))}</span></li>)}</ol>
+            </div></div>
+          </div>;
+        })}</div>
         <p className={styles.lede}>Level 3 has {LEVELS[2]!.items.length - blocks[2]!.ready} more teachings being recorded. They join your path as they’re ready.</p>
         <div className={styles.footer}>
           <button type="button" className={learn.primary}>Use this path<DashboardIcon name="right" size={16} /></button>
