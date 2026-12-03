@@ -36,7 +36,7 @@ describe("learning tour steps", () => {
 describe("resuming and skipping ahead", () => {
   const steps = tourSteps("sogp", null, names);
   it("resumes at the saved step, or the start when it's gone", () => {
-    expect(steps[resumeIndex(steps, "tracks")]!.id).toBe("tracks");
+    expect(steps[resumeIndex(steps, "finish")]!.id).toBe("finish");
     expect(resumeIndex(steps, "no-such-step")).toBe(0);
     expect(resumeIndex(steps, null)).toBe(0);
   });

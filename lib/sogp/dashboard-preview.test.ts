@@ -24,12 +24,11 @@ describe("SOGP dashboard previews", () => {
     expect(fixtures.preSogpPreviewData.countdown.phase).toBe("upcoming");
     expect(availablePreparationLessons).toHaveLength(0);
     expect(fixtures.sogpPreviewData.days).toHaveLength(28);
-    expect(fixtures.sogpPreviewData.levels).toHaveLength(4);
+    expect(fixtures.sogpPreviewData.levels).toHaveLength(3);
     expect(fixtures.sogpPreviewData.progress.coreTotal).toBe(24);
     expect(fixtures.sogpPreviewData.levels.map((level) => level.status)).toEqual([
       "complete",
       "in_progress",
-      "locked",
       "locked",
     ]);
   });

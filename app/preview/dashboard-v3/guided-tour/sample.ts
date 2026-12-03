@@ -31,7 +31,7 @@ export function learningView(arrival: Arrival): LearningViewData {
     traditional: {
       completed: 0, total: 18, nextTitle: "Gospel: The Word of Truth", resumeHref: "#",
       levels: SOGP_LEVELS.map(level => ({ level: level.level, done: 0, open: level.level === 1,
-        tracks: level.level === 4 ? [] : level.tracks.map((track, index) => ({ title: track.title, releaseAt: new Date(start + ((level.level - 1) * 7 + index) * DAY).toISOString() })) })),
+        tracks: level.tracks.map((track, index) => ({ title: track.title, releaseAt: new Date(start + ((level.level - 1) * 7 + index) * DAY).toISOString() })) })),
     },
   };
 }

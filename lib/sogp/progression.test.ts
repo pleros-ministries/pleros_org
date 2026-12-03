@@ -26,7 +26,6 @@ describe("summarizeSogpLevels", () => {
       "available",
       "locked",
       "locked",
-      "locked",
     ]);
   });
 
@@ -66,7 +65,6 @@ describe("summarizeSogpLevels", () => {
       "complete",
       "complete",
       "available",
-      "locked",
     ]);
   });
 });

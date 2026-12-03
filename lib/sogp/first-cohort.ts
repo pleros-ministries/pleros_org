@@ -4,7 +4,7 @@ export type SogpTrackSelection = {
   levelId: 1 | 2 | 3;
   lessonNumber: number;
   dayNumber: number;
-  weekNumber: SogpCurriculumLevel;
+  weekNumber: number;
   curriculumLevel: SogpCurriculumLevel;
   curriculumOrder: number;
   isRequired: true;
@@ -16,7 +16,8 @@ export function buildFirstCohortTrackSelection(): SogpTrackSelection[] {
     levelId: track.sourceLevelId,
     lessonNumber: track.sourceLessonNumber,
     dayNumber: track.curriculumOrder,
-    weekNumber: track.curriculumLevel,
+    // Seven teachings a week, in the order taken (PPC levels, 3 December 2026).
+    weekNumber: Math.ceil(track.curriculumOrder / 7),
     curriculumLevel: track.curriculumLevel,
     curriculumOrder: track.curriculumOrder,
     isRequired: true,

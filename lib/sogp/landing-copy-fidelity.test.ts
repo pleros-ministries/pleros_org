@@ -52,31 +52,12 @@ test("uses the approved curriculum, structure, and enrollment copy", () => {
   expect(sogpLandingContent.curriculum.description).toBe(
     "The curriculum of SOGP is paced to answer foundational questions, strengthen your overall doctrinal persuasion, and stir you into a practical walk with God and in His purpose.",
   );
-  expect(sogpLandingContent.curriculum.tracks[4]).toEqual({
-    level: "Level 1",
-    title: "Discipline – The Drive of the Spirit",
-  });
-  expect(sogpLandingContent.curriculum.tracks[5]).toEqual({
-    level: "Level 1",
-    title: "Baptism of the Holy Ghost",
-  });
-  expect(
-    sogpLandingContent.curriculum.tracks.filter(
-      (track) => track.level === "Level 2",
-    ).map((track) => track.title).slice(6),
-  ).toEqual(["Christology", "Redemption", "Church and Its Mission", "Eschatology", "The New Creation", "The Walk of Faith"]);
-  expect(
-    sogpLandingContent.curriculum.tracks.filter(
-      (track) => track.level === "Level 3",
-    ).map((track) => track.title),
-  ).toEqual([
-    "The Life of Prayer",
-    "Believer’s Authority",
-    "Healing in the Newness of Life",
-    "Natural Assignment in the Newness of Life",
-    "Spiritual Assignment in the Newness of Life",
-    "Supernatural in the Newness of Life",
+  // PPC's Levels 1 to 3 (Pastor, 2 December 2026): 5, 11 and 34 teachings.
+  expect(sogpLandingContent.curriculum.tracks.filter((track) => track.level === "Level 1").map((track) => track.title)).toEqual([
+    "Gospel: The Word of Truth", "God’s Purpose: Why We Exist", "The New Creation: Who You Are in Christ", "Faith Stand: How to Grow in Christ", "Commitment: How to Fulfil Purpose",
   ]);
+  expect(sogpLandingContent.curriculum.tracks.filter((track) => track.level === "Level 2")).toHaveLength(11);
+  expect(sogpLandingContent.curriculum.tracks.filter((track) => track.level === "Level 3")).toHaveLength(34);
   expect(sogpLandingContent.structure.schedule).toEqual([
     {
       label: "Teaching days",

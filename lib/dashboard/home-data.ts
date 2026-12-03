@@ -15,6 +15,7 @@ import { getMonthlyLeaderboard } from "@/lib/db/queries/monthly-leaderboard";
 import { previewMonthlyLeaderboard } from "@/lib/leaderboard/monthly";
 import { cohortWeekLabel, homeSogpToday, type DashboardHomeData, type HomeSogp } from "./home";
 import { getMonthCalendarData } from "./month-data";
+import { doctrinalOrder, doctrinalPicks } from "@/lib/sogp/doctrinal-order";
 
 /** Authenticated, read-only projection. No fixture identity or invented playback position. */
 export async function getDashboardHomeData(viewer: NonNullable<Awaited<ReturnType<typeof getDashboardViewer>>>): Promise<DashboardHomeData> {
@@ -35,11 +36,11 @@ export async function getDashboardHomeData(viewer: NonNullable<Awaited<ReturnTyp
     enrolled ? getHomeDiscipleshipSummary(userId).catch(() => ({ kind: "none" as const })) : Promise.resolve({ kind: "none" as const }),
     enrolled ? getHomeInvite(userId).catch(() => null) : Promise.resolve(null),
   ]);
-  // The chosen level only: each level is its own Doctrinal path (user, 2 December 2026).
-  const chosenLevel = state?.level ?? 1;
-  const levelTracks = course?.tracks.filter(track => (track.curriculumLevel ?? 1) === chosenLevel && track.lesson.status === "published") ?? [];
-  const next = levelTracks.find(track => track.accessible && !track.completed);
-  const last = levelTracks.filter(track => track.accessible).at(-1);
+  // The Doctrinal path in the order it's taken: the learner's own picks, or Level 1, 2 then 3
+  // (PPC levels, 3 December 2026).
+  const ordered = course ? doctrinalOrder(course.tracks.filter(track => track.lesson.status === "published"), state) : [];
+  const next = ordered.find(track => track.accessible && !track.completed);
+  const last = ordered.filter(track => track.accessible).at(-1);
   const lesson = next ?? last;
   const waiting = learningResume(state);
   const podcast = isPlanPath(state?.path) && state?.plan;
@@ -70,10 +71,7 @@ export async function getDashboardHomeData(viewer: NonNullable<Awaited<ReturnTyp
     card = { kind: "podcast", doctrinal, pace: state.plan!.episodesPerDay, href: `/dashboard/sogp/listen?day=${waiting.dayNumber}`, series: parsed[0]?.series ?? "Your podcast plan", dayNumber: waiting.dayNumber,
       episodes: parsed.map(({ part, duration, durationSeconds, positionSeconds, listened }) => ({ part, duration, durationSeconds, positionSeconds, listened })) };
   } else if (!podcast && lesson) {
-    const levelComplete = levelTracks.length > 0 && levelTracks.every(track => track.completed);
-    card = levelComplete
-      ? { kind: "traditional", title: `You’ve finished Level ${chosenLevel}`, level: chosenLevel, href: "/dashboard/sogp/path", completed: levelTracks.length, total: levelTracks.length, levelDone: true }
-      : { kind: "traditional", title: lesson.lesson.title, level: chosenLevel, href: `/dashboard/sogp/course/day/${lesson.dayNumber}`, completed: levelTracks.filter(track => track.completed).length, total: levelTracks.length };
+    card = { kind: "traditional", title: lesson.lesson.title, level: lesson.curriculumLevel ?? 1, href: `/dashboard/sogp/course/day/${lesson.dayNumber}`, completed: ordered.filter(track => track.completed).length, total: ordered.length };
   }
   // The month starts now, alongside what follows, rather than after it (speed, 2 December 2026).
   // A saved path counts, teachings or not: Prayer Watch and Bible reading don't wait on a plan (user, 2 December 2026).
@@ -85,7 +83,8 @@ export async function getDashboardHomeData(viewer: NonNullable<Awaited<ReturnTyp
   if (course) {
     const chosen = Boolean(state?.revision || course.tracks.some(track => track.completed));
     const published = course.tracks.filter(track => track.lesson.status === "published" && track.dayNumber != null);
-    const doneAll = !podcast && published.length > 0 && published.every(track => track.completed);
+    // Finished means every teaching in the order taken: all three levels, or every pick.
+    const doneAll = !podcast && ordered.length > 0 && ordered.every(track => track.completed);
     const endsAt = course.cohort?.endsAt;
     const ended = course.learnerState === "completed" || (endsAt ? Date.now() > new Date(endsAt).getTime() : false);
     if (course.learnerState === "withdrawn") {
@@ -93,7 +92,7 @@ export async function getDashboardHomeData(viewer: NonNullable<Awaited<ReturnTyp
     } else if (chosen && podcast && !waiting) {
       card = { kind: "finished", tracks: published.length, certificate: Boolean(course.certificate && !course.certificate.revokedAt), plan: { listened: state.progress.listenedEpisodeGuids.filter(guid => planned!.has(guid)).length, unit: doctrinal ? "teaching" : "episode" } };
     } else if (chosen && doneAll) {
-      card = { kind: "finished", tracks: published.length, certificate: Boolean(course.certificate && !course.certificate.revokedAt) };
+      card = { kind: "finished", tracks: ordered.length, certificate: Boolean(course.certificate && !course.certificate.revokedAt), ...(doctrinalPicks(state) ? { plan: { listened: ordered.length, unit: "teaching" as const } } : {}) };
     } else if (chosen && ended && (card?.kind === "traditional" || card?.kind === "podcast")) {
       // Cohort over, SOGP not finished: as on Learning, the lessons stay open and the card says why.
       card = { ...card, ended: true };

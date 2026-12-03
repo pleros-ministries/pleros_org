@@ -23,7 +23,7 @@ export function homeReportRows(input: { devotionalCount: number; ministryCount: 
 export type HomeLearningCard =
   /** No path yet, or a plan path saved before its plan; the copy defaults to choosing a path. */
   | { kind: "start"; href: string; meta?: string; title?: string; summary?: string; action?: string }
-  | { kind: "traditional"; title: string; href: string; completed: number; total: number; level?: number; ended?: boolean; levelDone?: boolean }
+  | { kind: "traditional"; title: string; href: string; completed: number; total: number; level?: number; ended?: boolean }
   | { kind: "podcast"; pace: 1 | 2; href: string; doctrinal?: boolean; series: string; episodes: { part: string; duration: string; durationSeconds: number; positionSeconds: number; listened: boolean }[]; dayNumber: number; ended?: boolean }
   // The same states as Learning's card (user, 27 November).
   // Finished every level, or a podcast or personalised plan: what's next is another path (user, 2 December 2026).
