@@ -4,10 +4,15 @@ on:
   pull_request:
     branches:
       - main
+  # A run on main saves the caches; pull requests can only read caches saved by main or by
+  # themselves, so without it every PR starts cold (3 December 2026).
+  push:
+    branches:
+      - main
 
-# A new push to a pull request stops the run for the commit it replaced.
+# A new push to a pull request (or to main) stops the run for the commit it replaced.
 concurrency:
-  group: ci-${{ github.event.pull_request.number }}
+  group: ci-${{ github.event.pull_request.number || github.ref }}
   cancel-in-progress: true
 
 jobs:
