@@ -33,7 +33,16 @@ jobs:
           node-version: '22'
           cache: 'npm'
 
+      # Installed packages carry between runs; an unchanged lockfile skips the install.
+      - name: Restore installed packages
+        id: modules
+        uses: actions/cache@v4
+        with:
+          path: node_modules
+          key: modules-${{ runner.os }}-node22-${{ hashFiles('package-lock.json') }}
+
       - name: Install dependencies
+        if: steps.modules.outputs.cache-hit != 'true'
         run: npm ci
 
       # Caches only speed things up; every check still runs in full on each commit.
