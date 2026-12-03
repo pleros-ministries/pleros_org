@@ -1,6 +1,5 @@
 "use client";
 
-/* eslint-disable react-hooks/set-state-in-effect */
 
 import { useEffect, useState, type MouseEvent } from "react";
 import Link from "next/link";

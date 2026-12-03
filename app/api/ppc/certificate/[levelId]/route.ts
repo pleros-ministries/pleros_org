@@ -2,8 +2,6 @@ import { NextResponse } from "next/server";
 import type { NextRequest } from "next/server";
 import { getAppSession } from "@/lib/app-session";
 import { db } from "@/lib/db";
-import { levelGraduations, levels, users } from "@/lib/db/schema";
-import { eq, and } from "drizzle-orm";
 import { generateCertificatePdf } from "@/lib/certificate/generate";
 
 export async function GET(
