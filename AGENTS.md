@@ -229,16 +229,14 @@ This block is written and re-added by `next dev` — verify at `node_modules/nex
 
 <!-- END:nextjs-agent-rules -->
 
-## The Personalised path draws on everything (2 December 2026)
+## The Personalised path was removed (4 December 2026)
 
-- The Personalised path picks from three places, as tabs in its builder: **Doctrinal path** (every level's lessons, grouped by level), **Podcast** (episodes, grouped by series) and **Library** (teachings, grouped by series). One plan, one a day, up to 30, in the order the person puts them.
-- SOGP lessons sit in the plan under `lesson:<id>` keys (beside `teaching:<id>` and podcast guids), using the lesson's own audio. No migration: the plan tables already take any key. `getSogpLessonItems` in `lib/db/queries/learning-catalogue.ts` lists them, published and with audio only.
-- A Podcast plan holds only podcast episodes (`isPodcastGuid`); a Personalised plan may hold all three. A plan counts as Personalised when the path is `doctrinal` or it holds anything but episodes.
-- Choosing the Personalised path, or a Podcast pace with no plan yet, opens the builder at once; the path saves together with the plan. Nothing saves until the person starts the plan, so leaving the builder keeps the old path.
+- SOGP has two paths: the Doctrinal path (PPC Levels 1 to 3, Suggested path or Choose your path) and Podcast (user, 4 December 2026). The Personalised path (stored as `doctrinal`) is gone from the chooser, the plan builder, the tour and every card.
+- Rows still holding `doctrinal` read as no path chosen (`loadState`), so those learners see "Choose your SOGP path" again; nothing was written to them and their listens stay. A tour saved on that path starts its path again. The database still allows the value, for those rows.
 
 ## The Doctrinal path's levels are PPC's (3 December 2026)
 
-- The Doctrinal path is PPC's Levels 1 to 3 (Pastor, 2 December 2026): Level 1 Foundations (5), Level 2 Doctrinal summaries (11), Level 3 Your Walk in Purpose (34), 50 teachings, a day each. `lib/sogp/curriculum.ts` holds them; each track's source is its PPC lesson (level, number). Level 3's numbers follow the 34 recordings.
+- The Doctrinal path is PPC's Levels 1 to 3 (Pastor, 2 December 2026): Level 1 Foundations (5), Level 2 Doctrinal summaries (11), Level 3 Foundational teachings (34), 50 teachings, a day each. `lib/sogp/curriculum.ts` holds them; each track's source is its PPC lesson (level, number). Level 3's numbers follow the 34 recordings.
 - Live data (applied 3 December 2026, `scripts/sql/2026-12-03-ppc-levels.sql`): 25 new Level 3 lessons; every PPC lesson's audio on `https://media.pleros.org/level-N/NN-slug.mp3` (R2 bucket `ppc-tracks`, church Cloudflare account); both cohorts' tracks rebuilt as the 50 in order, seven to a week. Progress hangs off lesson ids, so it carried over.
 - Choosing: the path page's Doctrinal drawer lists the levels and opens `/dashboard/sogp/plan?path=traditional` (`DoctrinalPlanner`): **Suggested path** (Level 1, 2 then 3; saves `traditional` with no plan) or **Choose your path** (picks from closed level lists, put in order; saves `traditional` with a plan of `lesson:<id>` keys). `doctrinalOrder` (`lib/sogp/doctrinal-order.ts`) gives the order Home, Learning and the month follow. There is no per-level choice any more; `doctrinal_level` is cleared on save and unread.
 - A lesson finishes on the parts it has: the newer Level 3 teachings have no notes, quiz or written prompt, so marking them listened marks the missing parts done too (`markLessonAudioListened`), and their lesson page shows listening only. The certificate counts all 50.

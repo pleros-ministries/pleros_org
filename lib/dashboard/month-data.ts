@@ -105,6 +105,5 @@ export function monthCarryNote(data: Pick<MonthCalendarData, "carried" | "finish
   const [year, month] = data.month.key.split("-").map(Number);
   const next = nextMonthName.format(new Date(Date.UTC(year!, month!, 1)));
   const lead = data.carried ? `${data.carried} ${data.carried === 1 ? "day carries" : "days carry"} into ${next}, ending ${dayMonth.format(new Date(`${data.finishKey}T00:00:00.000Z`))}.` : `Your learning plan ends on ${dayMonth.format(new Date(`${data.finishKey}T00:00:00.000Z`))}.`;
-  const then = data.path === "doctrinal" ? " Add teachings from the Library at any time." : "";
-  return lead + then;
+  return lead;
 }

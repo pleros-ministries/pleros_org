@@ -12,7 +12,7 @@ export default async function SogpPlanPage({ searchParams }: { searchParams: Pro
   const data = await getOwnLearningView(session.user.id);
   if (!data) redirect("/sogp/enrol");
   const { path } = await searchParams;
-  const requestedPath = path === "podcast_one" || path === "podcast_two" || path === "doctrinal" || path === "traditional" ? path : undefined;
+  const requestedPath = path === "podcast_one" || path === "podcast_two" || path === "traditional" ? path : undefined;
   // A plan path saved before its plan comes here to build it (user, 24 November).
   if (!data.state?.plan && !requestedPath && !isPlanPath(data.state?.path)) redirect("/dashboard/sogp/path");
   return <LearningBoundary mode="plan" initialData={data} requestedPath={requestedPath} />;

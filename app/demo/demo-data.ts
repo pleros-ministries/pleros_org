@@ -1,7 +1,7 @@
 import { HUB, home, learningView, type Arrival } from "@/app/preview/dashboard-v3/guided-tour/sample";
 import type { DashboardHomeData } from "@/lib/dashboard/home";
 import type { SogpLearningState } from "@/lib/db/queries/sogp-learning";
-import { isPlanPath, isPodcastGuid, isTeachingKey, type SogpLearningPath } from "@/lib/sogp/learning-input";
+import { isPlanPath, isPodcastGuid, type SogpLearningPath } from "@/lib/sogp/learning-input";
 import { tourSteps, type TourMode, type TourPath, type TourRoute, type TourStep } from "@/lib/sogp/learning-tour";
 import type { LearningViewData } from "@/lib/sogp/learning-view";
 import { createPodcastPlan } from "@/lib/sogp/podcast-plan";
@@ -28,7 +28,7 @@ export function demoHref(href: string): string | null {
 }
 
 export const tourPathOf = (path: SogpLearningPath | null | undefined): TourPath | null =>
-  path === "traditional" ? "sogp" : path === "doctrinal" ? "doctrinal" : path ? "podcast" : null;
+  path === "traditional" ? "sogp" : path ? "podcast" : null;
 
 export function demoLearning(arrival: Arrival, state: SogpLearningState | null): LearningViewData {
   return { ...learningView(arrival), state };
@@ -58,8 +58,8 @@ export function savePath(current: SogpLearningState | null, path: SogpLearningPa
 /** The suggested plan, as "Use this plan" would save it. */
 function readyPlan(arrival: Arrival, path: TourPath) {
   const items = learningView(arrival).episodes;
-  return path === "doctrinal" ? items.filter(item => isTeachingKey(item.guid)).slice(0, 5).map(item => item.guid)
-    : items.filter(item => isPodcastGuid(item.guid)).slice(0, 60).map(item => item.guid);
+  void path;
+  return items.filter(item => isPodcastGuid(item.guid)).slice(0, 60).map(item => item.guid);
 }
 
 export type Jump = { path: TourPath | null; mode: TourMode | null; step: TourStep; state: SogpLearningState | null; prime: string[] };
@@ -70,7 +70,7 @@ export function jumpTo(arrival: Arrival, path: TourPath | null, mode: TourMode |
   const index = Math.max(0, steps.findIndex(step => step.id === id));
   const step = steps[index]!;
   const go = steps.findIndex(entry => entry.id === "go");
-  const saved: SogpLearningPath | null = path === "sogp" ? "traditional" : path === "podcast" ? "podcast_two" : path === "doctrinal" ? "doctrinal" : null;
+  const saved: SogpLearningPath | null = path === "sogp" ? "traditional" : path === "podcast" ? "podcast_two" : null;
   const before = !path || go < 0 || index <= go;
   const state = before || !saved ? null
     : step.route === "plan" ? savePath(null, saved)

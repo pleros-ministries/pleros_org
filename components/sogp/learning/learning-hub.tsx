@@ -19,10 +19,10 @@ const LEVEL_ART: Record<number, { image: string; wide: string; field: string; in
 };
 
 /** The daily time, folded into the card's one top line (user, 24 November); the path itself is named under Your path. */
-const PACE: Record<NonNullable<LearningHubData["path"]>, string> = { traditional: "1 hr a day", podcast_one: "15 min a day", podcast_two: "30 min a day", doctrinal: "" };
+const PACE: Record<NonNullable<LearningHubData["path"]>, string> = { traditional: "1 hr a day", podcast_one: "15 min a day", podcast_two: "30 min a day" };
 
 /** What heads Learning for each path. */
-const PATH_NAMES: Record<NonNullable<LearningHubData["path"]>, string> = { traditional: "Doctrinal path", podcast_one: "Podcast", podcast_two: "Podcast", doctrinal: "Personalised path" };
+const PATH_NAMES: Record<NonNullable<LearningHubData["path"]>, string> = { traditional: "Doctrinal path", podcast_one: "Podcast", podcast_two: "Podcast" };
 
 /** A day as a small calendar leaf (user, 27 November): weekday over the date; today in soft blue. */
 function DateTile({ weekday, day, today }: { weekday: string; day: string; today: boolean }) {
@@ -45,16 +45,16 @@ export function learningHeading(hub: Pick<LearningHubData, "state" | "path" | "d
   if (hub.state === "withdrawn") return { welcome: "Welcome back", line: null };
   if (finished) return { welcome: "You’ve finished every level", line: "Here’s what’s next" };
   // A plan still to build says so, not "today's teaching" (user, 2 December 2026).
-  if (hub.planless) return { welcome: hub.path === "doctrinal" ? "You’re starting your Personalised path" : "You’re starting the Podcast path", line: "Pick what you’ll learn this month" };
+  if (hub.planless) return { welcome: "You’re starting the Podcast path", line: "Pick what you’ll learn this month" };
   if (hub.card.eyebrow === "Plan complete") return { welcome: "You’ve finished your plan", line: "Here’s what’s next" };
   const listening = hub.path === "podcast_one" || hub.path === "podcast_two";
-  const where = hub.path === "traditional" ? "the Doctrinal path" : listening ? "the Podcast path" : "your Personalised path";
+  const where = hub.path === "traditional" ? "the Doctrinal path" : "the Podcast path";
   // The Doctrinal path counts its own order; the other paths count any listen.
   const started = hub.path === "traditional" ? hub.card.done > 0 : hub.doneCount > 0 || hub.card.done > 0;
   return { welcome: `You’re currently on ${where}`, line: `${started ? "Continue with" : "Start"} today’s ${listening ? "listening" : "teaching"}` };
 }
 
-const PACE_LINE: Record<NonNullable<LearningHubData["path"]>, string> = { traditional: "A track a day, about an hour", podcast_one: "One episode a day, about 15 minutes", podcast_two: "Two episodes a day, about 30 minutes", doctrinal: "One teaching a day, chosen by you" };
+const PACE_LINE: Record<NonNullable<LearningHubData["path"]>, string> = { traditional: "A track a day, about an hour", podcast_one: "One episode a day, about 15 minutes", podcast_two: "Two episodes a day, about 30 minutes" };
 
 /**
  * Learning below the card (user, 27 November): the rest of the month in
@@ -63,9 +63,9 @@ const PACE_LINE: Record<NonNullable<LearningHubData["path"]>, string> = { tradit
  */
 function MonthAndPath({ hub }: { hub: LearningHubData }) {
   const month = hub.month!;
-  const plan = hub.path === "podcast_one" || hub.path === "podcast_two" || hub.path === "doctrinal";
+  const plan = hub.path === "podcast_one" || hub.path === "podcast_two";
   const certificate = hub.certificate.available ? "Ready to download"
-    : plan ? `${hub.card.done} of ${hub.card.total} ${hub.path === "doctrinal" ? "teachings" : "episodes"} listened`
+    : plan ? `${hub.card.done} of ${hub.card.total} episodes listened`
     // The certificate needs every level, so it counts all of them, not just the chosen one.
     : `${hub.doneCount} of ${hub.levels.reduce((sum, level) => sum + level.total, 0) || hub.card.total} tracks done`;
   const row = (title: string, meta: string, href: string | null, end?: string, lead?: ReactNode) => {
@@ -113,7 +113,7 @@ export function LearningHub({ hub, learning }: { hub: LearningHubData; learning:
     ? <section data-tour="learning-card" className={styles.card} style={{ "--hub-art": `url("/assets/dashboard/learning-card/${art.image}")`, "--hub-art-wide": `url("/assets/dashboard/learning-card/${art.wide}")`, "--hub-field": art.field, "--hub-ink": art.ink, "--hub-accent": art.accent } as CSSProperties}>
       {/* The cohort is already under the page heading; the card says only what's next. */}
       <div className={styles.cardTop}><span>Not chosen yet</span></div>
-      <div><h2 data-dashboard-learning-title>Choose your SOGP path</h2><span className={styles.cardMeta}>Doctrinal, podcast or your own personalised path</span></div>
+      <div><h2 data-dashboard-learning-title>Choose your SOGP path</h2><span className={styles.cardMeta}>The Doctrinal path or the podcast</span></div>
       <Link href="/dashboard/sogp/path" className={styles.resume}>Choose a path <ArrowRightIcon className="size-4" strokeWidth={2} aria-hidden="true" /></Link>
     </section>
     : finished ? <section data-tour="learning-card" className={styles.card} aria-label="SOGP finished" style={{ "--hub-art": `url("/assets/dashboard/learning-card/${LEVEL_ART[2]!.image}")`, "--hub-art-wide": `url("/assets/dashboard/learning-card/${LEVEL_ART[2]!.wide}")`, "--hub-field": LEVEL_ART[2]!.field, "--hub-ink": LEVEL_ART[2]!.ink } as CSSProperties}>

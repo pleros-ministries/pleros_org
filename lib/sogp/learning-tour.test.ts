@@ -9,7 +9,7 @@ describe("learning tour steps", () => {
     expect(tourSteps(null, null, names).map(step => step.id)).toEqual(["welcome", "start", "paths", "pick"]);
   });
   it("follows each path through to Home, with ids unique within a tour", () => {
-    for (const [path, mode] of [["sogp", null], ["podcast", "suggested"], ["podcast", "own"], ["doctrinal", null]] as const) {
+    for (const [path, mode] of [["sogp", null], ["podcast", "suggested"], ["podcast", "own"]] as const) {
       const ids = tourSteps(path, mode, names).map(step => step.id);
       expect(new Set(ids).size).toBe(ids.length);
       expect(ids.at(-1)).toBe("done");
@@ -28,7 +28,7 @@ describe("learning tour steps", () => {
     expect(ids).not.toContain("use");
   });
   it("never equates the doctrinal path with SOGP", () => {
-    const copy = ["sogp", "podcast", "doctrinal"].flatMap(path => tourSteps(path as never, "own", names)).map(step => `${step.title} ${step.body}`).join(" ");
+    const copy = ["sogp", "podcast"].flatMap(path => tourSteps(path as never, "own", names)).map(step => `${step.title} ${step.body}`).join(" ");
     expect(copy).not.toMatch(/then SOGP|SOGP’s teachings/);
   });
 });

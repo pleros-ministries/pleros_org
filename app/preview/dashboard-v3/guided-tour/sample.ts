@@ -46,7 +46,7 @@ export const HUB: Record<TourPath | "none", LearningHubData> = {
   podcast: { ...base, path: "podcast_two", state: "active",
     card: { eyebrow: "Episode 1 of 60", title: "The Reality of God’s Purpose", progress: "0 of 2 episodes today · 0 of 60 in your plan", done: 0, total: 60, href: "#", action: "Listen now", level: 1 },
     month: { name: new Date(start).toLocaleDateString("en-GB", { month: "long", timeZone: "Africa/Lagos" }), daysLeft: 30, rows: [0, 1, 2].map(day => ({ weekday: dayParts(day).weekday, day: dayParts(day).day, today: day === 0, title: "The Reality of God’s Purpose", meta: `Episodes ${day * 2 + 1} and ${day * 2 + 2}`, href: "#" })), note: "When your plan is done, SOGP follows from level 1.", empty: null } },
-  doctrinal: { ...base, path: "doctrinal", state: "active",
+  doctrinal: { ...base, path: "traditional", state: "active",
     card: { eyebrow: "Teaching 1 of 5", title: "Understanding the Gospel", progress: "Faith & Growth · 0 of 5 teachings", done: 0, total: 5, href: "#", action: "Listen now", level: 1 },
     month: { name: new Date(start).toLocaleDateString("en-GB", { month: "long", timeZone: "Africa/Lagos" }), daysLeft: 30, rows: library.slice(0, 3).map((item, day) => ({ weekday: dayParts(day).weekday, day: dayParts(day).day, today: day === 0, title: item.title, meta: item.series, href: "#" })), note: "Add teachings from the Library at any time.", empty: null } },
 };

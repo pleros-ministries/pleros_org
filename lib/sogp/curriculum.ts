@@ -53,8 +53,8 @@ const levelDefinitions = [
   },
   {
     level: 3,
-    title: "Your Walk in Purpose",
-    description: "Walking in God’s purpose: prayer, authority, assignment, the Church and the last days.",
+    title: "Foundational teachings",
+    description: "Foundational teachings for the walk in God’s purpose: prayer, authority, assignment, the Church and the last days.",
     sources: [
       [3, 1, "Knowing God in Truth"],
       [3, 2, "The Process of Bible Interpretation"],

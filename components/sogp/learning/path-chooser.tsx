@@ -15,13 +15,13 @@ import learn from "./learning.module.css";
 import styles from "./learning-paths.module.css";
 import { PaceSwitchConfirm, PathSwitchConfirm } from "./path-switch";
 
-type PathKey = "sogp" | "podcast" | "doctrinal";
+// Two paths: the Personalised path was removed (user, 4 December 2026).
+type PathKey = "sogp" | "podcast";
 
 /** Each path takes its learning-card field and object (DESIGN.md). Podcast is the brighter sky (user, 24 November). */
 const ART: Record<PathKey, { art: string; field: string; ink: string }> = {
   sogp: { art: "sogp", field: "#fcd9c7", ink: "#6e2a17" },
   podcast: { art: "podcast-sky", field: "#d4e8fc", ink: "#16406e" },
-  doctrinal: { art: "library", field: "#f3e0c4", ink: "#4d3a26" },
 };
 const look = (key: PathKey) => ({
   "--field": ART[key].field, "--ink": ART[key].ink,
@@ -30,7 +30,7 @@ const look = (key: PathKey) => ({
 }) as CSSProperties;
 
 const longDate = new Intl.DateTimeFormat("en-GB", { day: "numeric", month: "long", timeZone: "Africa/Lagos" });
-const keyOf = (path: SogpLearningPath | null): PathKey | null => path === "traditional" ? "sogp" : path === "doctrinal" ? "doctrinal" : path ? "podcast" : null;
+const keyOf = (path: SogpLearningPath | null): PathKey | null => path === "traditional" ? "sogp" : path ? "podcast" : null;
 
 /**
  * Choose your SOGP path (user and Pastor, 18–24 November). Three coloured
@@ -41,8 +41,8 @@ const keyOf = (path: SogpLearningPath | null): PathKey | null => path === "tradi
 export function PathChooser({ data }: { data: LearningViewData }) {
   const current = data.state?.revision ? data.state.path : null;
   const plan = data.state?.plan ?? null;
-  const planHoldsTeachings = current === "doctrinal" || Boolean(plan && [...plan.episodeGuids, ...plan.historyEpisodeGuids].some(guid => !isPodcastGuid(guid)));
-  // Drawers (user, 2 December 2026): the page is three calm cards; tapping one opens its sheet.
+  const planHoldsTeachings = Boolean(plan && [...plan.episodeGuids, ...plan.historyEpisodeGuids].some(guid => !isPodcastGuid(guid)));
+  // Drawers (user, 2 December 2026): the page is calm path cards; tapping one opens its sheet.
   const [open, setOpen] = useState<PathKey | null>(null);
   const [pace, setPace] = useState<1 | 2 | null>(current === "podcast_two" ? 2 : current === "podcast_one" ? 1 : null);
   const taught = data.traditional.levels.filter(level => level.tracks.length);
@@ -55,7 +55,7 @@ export function PathChooser({ data }: { data: LearningViewData }) {
   const query = useQueryClient();
   const writes = useLearningWrites();
 
-  const target: SogpLearningPath | null = open === "sogp" ? "traditional" : open === "doctrinal" ? "doctrinal" : open === "podcast" && pace ? pace === 2 ? "podcast_two" : "podcast_one" : null;
+  const target: SogpLearningPath | null = open === "sogp" ? "traditional" : open === "podcast" && pace ? pace === 2 ? "podcast_two" : "podcast_one" : null;
   const ready = target !== null && data.canWrite;
 
   function save(path: SogpLearningPath) {
@@ -79,7 +79,7 @@ export function PathChooser({ data }: { data: LearningViewData }) {
     if (target === current) { router.push(writes.href(isPlanPath(target) && !plan ? `/dashboard/sogp/plan?path=${target}` : "/dashboard/sogp")); return; }
     // A plan still to be built saves together with its plan, so the builder opens at once
     // instead of waiting on a save first (user, 2 December 2026).
-    const freshPlan = target === "doctrinal" ? !plan || !planHoldsTeachings : isPlanPath(target) && (!plan || planHoldsTeachings);
+    const freshPlan = isPlanPath(target) && (!plan || planHoldsTeachings);
     if (freshPlan) { router.push(writes.href(`/dashboard/sogp/plan?path=${target}`)); return; }
     // Switching between saved plans previews what's kept first (Paper).
     const podcastSide = (path: SogpLearningPath) => path === "traditional" || path === "podcast_one" || path === "podcast_two";
@@ -96,7 +96,7 @@ export function PathChooser({ data }: { data: LearningViewData }) {
     const isCurrent = keyOf(current) === key;
     return <div className={styles.slot} data-tour-path={key}>
       <div className={styles.path} data-on={isCurrent} style={look(key)}>
-        <button type="button" aria-haspopup="dialog" className={styles.head} onClick={() => { setOpen(key); setError(null); if (key === "doctrinal") router.prefetch(writes.href("/dashboard/sogp/plan?path=doctrinal")); }}>
+        <button type="button" aria-haspopup="dialog" className={styles.head} onClick={() => { setOpen(key); setError(null); }}>
           <span className={styles.art} aria-hidden="true" />
           <span className={styles.title}>{title}</span>
           <span className={styles.line}>{line}</span>
@@ -120,16 +120,11 @@ export function PathChooser({ data }: { data: LearningViewData }) {
     </div>
     {/* The shared month (Pastor, 25 November 2026): the plan in the months it falls in, not 30 days of your own. */}
     {pace ? <p className={styles.lede} data-tour="pace-finish">{pace * 30} episodes, {pace === 2 ? "two" : "one"} a day: {describeMonthSplit(lagosToday(), 30, pace)}, done by <b>{finishPodcast(30)}</b>.</p> : null}
-    {pace && planHoldsTeachings ? <p className={styles.lede}>Your personalised path’s order is set aside. Your listens stay.</p> : null}
-  </>;
-
-  const doctrinalBody = <>
-    <p className={styles.lede} data-tour="doctrinal-note">Choose from the Doctrinal path’s levels, the podcast and the Library next. One a day for a month, up to 30, and it counts toward your certificate.</p>
-    {plan && !planHoldsTeachings ? <p className={styles.lede}>Your podcast plan’s order is set aside. Your listens stay.</p> : null}
+    {pace && planHoldsTeachings ? <p className={styles.lede}>Your own doctrinal order is set aside. Your listens stay.</p> : null}
   </>;
 
   // The current path says what tapping does next, never "Keep this path" (user, 2 December 2026).
-  const action = !target ? "Continue" : target === "traditional" ? (current === "traditional" ? "Change my plan" : "Plan my doctrinal path") : target === current ? (!plan ? (target === "doctrinal" ? "Choose my teachings" : "Build my podcast plan") : target === "doctrinal" ? "Continue my teachings" : "Continue listening") : target === "doctrinal" ? "Choose my teachings" : "Build my podcast plan";
+  const action = !target ? "Continue" : target === "traditional" ? (current === "traditional" ? "Change my plan" : "Plan my doctrinal path") : target === current ? (!plan ? "Build my podcast plan" : "Continue listening") : "Build my podcast plan";
   const sheet = (key: PathKey, title: string, line: string, body: ReactNode) => open === key ? <ReportSheet title={title} subtitle={line} onClose={() => { setOpen(null); setError(null); }}
     footer={() => <>
       {error ? <p role="alert" className={learn.error}>{error}</p> : null}
@@ -140,15 +135,14 @@ export function PathChooser({ data }: { data: LearningViewData }) {
   </ReportSheet> : null;
 
   // Someone on a path sees it on its own, then the others to switch to; someone new
-  // chooses from all three (user, 2 December 2026).
+  // chooses from them all (user, 2 December 2026).
   const doctrinalFact = "1 hr a day · Levels 1, 2 and 3";
   const cards: Record<PathKey, ReactNode> = {
     sogp: card("sogp", "Doctrinal path", "A teaching, quiz and written response each day", doctrinalFact),
     podcast: card("podcast", "Podcast", "Short episodes at your own pace", "15 or 30 min a day"),
-    doctrinal: card("doctrinal", "Personalised path", "The doctrinal series you want, in your order", "One a day · up to 30"),
   };
   const currentKey = keyOf(current);
-  const order: PathKey[] = ["sogp", "podcast", "doctrinal"];
+  const order: PathKey[] = ["sogp", "podcast"];
 
   return <section className={`${learn.page} ${learn.choicePage}`}>
     {currentKey ? <>
@@ -171,6 +165,5 @@ export function PathChooser({ data }: { data: LearningViewData }) {
     {!data.canWrite ? <p className={learn.muted}>{learningWriteNotice(data)}</p> : null}
     {sheet("sogp", "Doctrinal path", "A teaching, quiz and written response each day, through three levels.", sogpBody)}
     {sheet("podcast", "Podcast", "Short episodes at your own pace", podcastBody)}
-    {sheet("doctrinal", "Personalised path", "The doctrinal series you want, in your order", doctrinalBody)}
   </section>;
 }

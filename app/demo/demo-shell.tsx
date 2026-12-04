@@ -22,7 +22,7 @@ export const useDemo = () => useContext(DemoContext);
 type Tour = { key: number; arrival: Arrival; resume: { step: string | null; path: TourPath | null; mode: TourMode | null } };
 type ChooseResult = Awaited<ReturnType<LearningWrites["choosePath"]>>;
 const pause = (ms: number) => new Promise(resolve => setTimeout(resolve, ms));
-const PATHS: Array<[TourPath, string]> = [["sogp", "Doctrinal"], ["podcast", "Podcast"], ["doctrinal", "Personalised"]];
+const PATHS: Array<[TourPath, string]> = [["sogp", "Doctrinal"], ["podcast", "Podcast"]];
 
 /**
  * /demo (user, 27 November): the newcomer's guided tour over the real screens

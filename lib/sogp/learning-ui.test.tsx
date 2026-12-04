@@ -38,7 +38,7 @@ test("traditional resume uses its own saved lesson, not podcast marks", () => {
   expect(html).toContain('href="/dashboard/sogp/course/day/3"');
   expect(html).toContain("2 of 24 tracks completed");
 });
-test("all three learning paths remain available with a read-only explanation during activation rollback", () => {
+test("both learning paths remain available with a read-only explanation during activation rollback", () => {
   const html = renderToStaticMarkup(<QueryClientProvider client={new QueryClient()}><PathChooser data={{ ...data,canWrite: false }} /></QueryClientProvider>);
   // Doctrinal path, Podcast at 15 or 30 minutes a day, and a personalised path (user, 24 November).
   // Someone on a path sees it apart from the others (user, 2 December 2026).
@@ -48,7 +48,8 @@ test("all three learning paths remain available with a read-only explanation dur
   expect(html).toContain("Doctrinal path");
   // Pace choices live in the Podcast drawer now (user, 2 December 2026); the card names both.
   expect(html).toContain("15 or 30 min a day");
-  expect(html).toContain("Personalised path");
+  // The Personalised path was removed (user, 4 December 2026).
+  expect(html).not.toContain("Personalised path");
   expect(html).toContain("Your existing learning remains available");
 });
 test("withdrawn learners get an access explanation rather than a rollout message", () => {
