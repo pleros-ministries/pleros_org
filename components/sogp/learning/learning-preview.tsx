@@ -34,7 +34,7 @@ export function LearningPreview({ screen }: { screen: string }) {
   const [client] = useState(() => new QueryClient());
   const data = sample(screen);
   const view = screen.startsWith("path") ? <PathChooser data={data} />
-    : screen === "journey-new" ? <PlanEditor data={data} requestedPath="doctrinal" />
+    : screen === "journey-new" ? <PlanEditor data={data} requestedPath="traditional" />
     : screen.startsWith("plan") ? <PlanEditor data={data} requestedPath={screen.startsWith("plan-new") ? (screen.endsWith("two") ? "podcast_two" : "podcast_one") : undefined} />
       : screen.startsWith("listen") ? <ListeningPage data={data} />
         : <LearningHome data={data} />;

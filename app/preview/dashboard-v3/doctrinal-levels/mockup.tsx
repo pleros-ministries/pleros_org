@@ -11,7 +11,7 @@ import styles from "@/components/sogp/learning/learning-paths.module.css";
 const WALK_IN_PURPOSE = ["Knowing God in Truth", "The Process of Bible Interpretation", "Reality of Redemption", "Roadmap of Purpose", "Baptism of the Holy Ghost", "Discipleship – The Path for Growth", "Your Place in the Local Church", "The Walk of Faith", "The Life of Prayer", "True Worship", "The Newness of Life", "The Forgiveness of Sins", "The Truth on Morality", "The Righteousness of God in Christ", "The Love Nature", "Spiritual Warfare", "Believer’s Authority", "Healing in the Newness of Life", "Supernatural in the Newness of Life", "Leading in the Newness of Life", "Relationship in the Newness of Life", "Natural Assignment in the Newness of Life", "Spiritual Assignment in the Newness of Life", "The Hidden Man", "Discipline – The Drive of the Spirit", "Faith for Natural Life", "Biblical Financial Stewardship", "Angels – Ministers in God’s Purpose", "The Law – The Content and Its Systems", "Concerning the Last Days", "Understanding the Book of Revelation", "Civic Responsibility in God’s Purpose", "The Decision of a Local Church", "Leadership in the Body of Christ"];
 const LEVELS = fulfillPageLevels.map((level, index) => ({
   level: index + 1,
-  title: index === 1 ? "Doctrinal summaries" : index === 2 ? "Your Walk in Purpose" : level.title,
+  title: index === 1 ? "Doctrinal summaries" : index === 2 ? "Foundational teachings" : level.title,
   items: (index === 2 ? WALK_IN_PURPOSE : level.modules).map((title, n) => ({ id: `${index + 1}.${n + 1}`, title, ready: true })),
 }));
 

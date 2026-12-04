@@ -4,7 +4,7 @@ import { fetchAnchorEpisodes } from "@/lib/anchor-rss";
 import { CommunityError } from "@/lib/community/errors";
 import { createPodcastPlan, editPodcastPlan, switchPodcastPace, type PodcastLearningPlan, type PodcastLearningProgress, type PodcastPace } from "@/lib/sogp/podcast-plan";
 import { SOGP_TRACK_COUNT } from "@/lib/sogp/curriculum";
-import { PERSONAL_PLAN_MAX, isLessonKey, isPlanPath, isPodcastGuid, learningGuid, learningPath, learningPosition, learningRequest, learningRevision, planPace, type SogpLearningPath } from "@/lib/sogp/learning-input";
+import { isLessonKey, isPlanPath, isPodcastGuid, learningGuid, learningPath, learningPosition, learningRequest, learningRevision, planPace, type SogpLearningPath } from "@/lib/sogp/learning-input";
 import { withSogpLearningLock, bumpSogpLearningRevision, type LearningTx } from "@/lib/db/sogp-learning-lock";
 import * as s from "@/lib/db/schema";
 import { requireSogpLearningWrites, sogpLearningSchemaReady } from "./sogp-learning-gate";
@@ -39,8 +39,12 @@ async function loadState(tx: LearningTx, userId: string): Promise<SogpLearningSt
   const history = items.filter(item => item.source === "history").map(item => item.episodeGuid);
   const restored = history.filter(guid => !listened.has(guid));
   const episodeGuids = [...restored,...items.filter(item => item.source === "queue").map(item => item.episodeGuid)];
-  const plan = row?.hasPodcastPlan ? { episodesPerDay: row.episodesPerDay as PodcastPace, episodeGuids, historyEpisodeGuids: history.filter(guid => listened.has(guid)) } : null;
-  return { path: row?.path ?? "traditional", revision: row?.revision ?? 0, plan, progress: { listenedEpisodeGuids: [...listened], playbackPositions: playback } };
+  const progress = { listenedEpisodeGuids: [...listened], playbackPositions: playback };
+  // The Personalised path was removed (user, 4 December 2026): a row still on it reads as no path
+  // chosen yet, so the learner chooses again. Its listens stay; its old plan is set aside.
+  if (!row || row.path === "doctrinal") return { path: "traditional", revision: 0, plan: null, progress };
+  const plan = row.hasPodcastPlan ? { episodesPerDay: row.episodesPerDay as PodcastPace, episodeGuids, historyEpisodeGuids: history.filter(guid => listened.has(guid)) } : null;
+  return { path: row.path, revision: row.revision, plan, progress };
 }
 
 /** No automatic insert, inferred podcast choice or staff read bypass. */
@@ -59,9 +63,9 @@ async function availableItems(guids: unknown) {
   const { getLearningCatalogue } = await import("./learning-catalogue");
   return new Set((await getLearningCatalogue()).map(item => item.guid));
 }
-/** A saved plan is Personalised when the path says so or it holds anything but podcast episodes. */
-function personalPlan(state: SogpLearningState) {
-  return state.path === "doctrinal" || Boolean(state.plan && [...state.plan.episodeGuids,...state.plan.historyEpisodeGuids].some(guid => !isPodcastGuid(guid)));
+/** A saved plan that isn't a Podcast plan: the Doctrinal path's own picks. */
+function nonPodcastPlan(state: SogpLearningState) {
+  return Boolean(state.plan && [...state.plan.episodeGuids,...state.plan.historyEpisodeGuids].some(guid => !isPodcastGuid(guid)));
 }
 const CHANGED = "Your learning plan changed in another tab. Reload before saving.";
 
@@ -91,20 +95,18 @@ export async function chooseOwnSogpPath(userId: string, value: unknown): Promise
     const current = await loadState(tx,userId);
     let plan = current.plan;
     if (isPlanPath(path)) {
-      const pace = planPace(path), teachings = path === "doctrinal";
-      // A Podcast plan holds only episodes; a Personalised one may hold SOGP lessons, podcast
-      // episodes and Library teachings (user, 2 December 2026). Moving between them starts
-      // that plan afresh; listens are kept.
-      if (plan && personalPlan(current) !== teachings) plan = null;
+      const pace = planPace(path);
+      // A Podcast plan holds only episodes. Moving from the Doctrinal path's own picks starts
+      // the plan afresh; listens are kept.
+      if (plan && nonPodcastPlan(current)) plan = null;
       if (!plan) {
         // The path saves on its own first; the plan follows when it's built (user, 24 November).
         const guids = Array.isArray(input.episodeGuids) ? input.episodeGuids : [];
-        if (teachings && guids.length > PERSONAL_PLAN_MAX) throw new CommunityError(`A personalised path holds up to ${PERSONAL_PLAN_MAX} teachings, a month of one a day.`);
         if (guids.length) {
           plan = domain(() => createPodcastPlan(guids as string[],pace));
-          if (plan.episodeGuids.some(guid => !catalogue?.has(guid) || (!teachings && !isPodcastGuid(guid)))) throw new CommunityError(teachings ? "One of those teachings is no longer available. Your choice is unchanged." : "One of those episodes is not available. Your choice is unchanged.");
+          if (plan.episodeGuids.some(guid => !catalogue?.has(guid) || !isPodcastGuid(guid))) throw new CommunityError("One of those episodes is not available. Your choice is unchanged.");
         }
-      } else if (!teachings) {
+      } else {
         if (input.episodeGuids !== undefined && JSON.stringify(input.episodeGuids) !== JSON.stringify(plan.episodeGuids)) throw new CommunityError("A plan already exists. Use the plan editor to change its episodes.");
         plan = domain(() => switchPodcastPace(plan!,pace,facts(current)));
       }
@@ -128,7 +130,6 @@ export async function editOwnSogpPlan(userId: string, value: unknown): Promise<S
     await requireEnrollment(tx,userId,true);
     const current = await loadState(tx,userId);
     if (!current.plan) throw new CommunityError("Build your plan first.");
-    if (current.path === "doctrinal" && Array.isArray(input.episodeGuids) && input.episodeGuids.length > PERSONAL_PLAN_MAX) throw new CommunityError(`A personalised path holds up to ${PERSONAL_PLAN_MAX} teachings, a month of one a day.`);
     const plan = domain(() => editPodcastPlan(current.plan!,input.episodeGuids as string[],facts(current),catalogue));
     return persist(tx,userId,current,current.path,plan,expectedRevision);
   });

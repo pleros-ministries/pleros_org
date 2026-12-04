@@ -11,7 +11,7 @@ describe("canonical SOGP curriculum", () => {
   // The Doctrinal path's levels are PPC's Levels 1 to 3 (Pastor, 2 December 2026).
   test("defines PPC Level 1 (5), Level 2 (11) and Level 3 (34)", () => {
     expect(SOGP_LEVELS.map((level) => [level.title, level.tracks.length])).toEqual([
-      ["Foundations", 5], ["Doctrinal summaries", 11], ["Your Walk in Purpose", 34],
+      ["Foundations", 5], ["Doctrinal summaries", 11], ["Foundational teachings", 34],
     ]);
     expect(SOGP_TRACKS).toHaveLength(50);
     expect(SOGP_TRACKS.every((track) => track.isRequired)).toBe(true);

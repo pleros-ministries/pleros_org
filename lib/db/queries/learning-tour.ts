@@ -28,7 +28,8 @@ export async function getLearningTourStart(userId: string, name: string): Promis
   ]);
   const firstName = name.trim().split(/\s+/)[0] || "there";
   const leaderFirstName = group.kind === "member" ? group.leaderFirstName : null;
-  const resume = row ? (row.status === "active" ? { step: row.step, path: row.path, mode: row.planMode } : null)
+  // A tour saved on the removed Personalised path starts its path again (4 December 2026).
+  const resume = row ? (row.status === "active" ? (row.path === "doctrinal" ? { step: null, path: null, mode: null } : { step: row.step, path: row.path, mode: row.planMode }) : null)
     : preference ? null : { step: null, path: null, mode: null };
   return { resume, firstName, leaderFirstName };
 }

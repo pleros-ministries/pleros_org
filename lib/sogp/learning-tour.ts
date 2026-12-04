@@ -6,7 +6,8 @@
  * Pure: no DOM, no database.
  */
 
-export type TourPath = "sogp" | "podcast" | "doctrinal";
+// The Personalised path was removed (user, 4 December 2026): two paths.
+export type TourPath = "sogp" | "podcast";
 export type TourMode = "suggested" | "own";
 export type TourStatus = "active" | "done" | "skipped";
 /** The dashboard pages the tour visits. */
@@ -49,7 +50,7 @@ export function tourSteps(path: TourPath | null, mode: TourMode | null, names: T
   const common: TourStep[] = [
     welcome,
     { id: "start", route: "home", kind: "spot", target: "home-learning", advance: "tap-nav", title: "Start here", body: "Your learning lives in this card.", tap: "Tap Choose your SOGP path" },
-    { id: "paths", route: "choose", kind: "spot", target: "paths", advance: "next", title: "Three ways through SOGP", body: "The doctrinal path is a track a day, with a quiz and a written response. Podcast is shorter episodes. A personalised path is teachings you pick from the Library." },
+    { id: "paths", route: "choose", kind: "spot", target: "paths", advance: "next", title: "Two ways through SOGP", body: "The doctrinal path is a teaching a day, with a quiz and a written response. Podcast is shorter episodes." },
     { id: "pick", route: "choose", kind: "spot", target: "paths", advance: "tap", title: "Pick the one that fits your days", body: "Each one shows where it leads before you commit.", tap: "Tap a path" },
   ];
   if (!path) return common;
@@ -70,7 +71,7 @@ export function tourSteps(path: TourPath | null, mode: TourMode | null, names: T
   ];
   const branch: Record<TourPath, TourStep[]> = {
     sogp: [
-      { id: "level", route: "choose", kind: "spot", target: "start-level", advance: "next", title: "Where you start", body: "Three levels: Foundations, Doctrinal summaries and Your Walk in Purpose, a teaching a day." },
+      { id: "level", route: "choose", kind: "spot", target: "start-level", advance: "next", title: "Where you start", body: "Three levels: Foundations, Doctrinal summaries and Foundational teachings, a teaching a day." },
       { id: "finish", route: "choose", kind: "spot", target: "level-finish", advance: "next", optional: true, title: "Ours, or your own", body: "Take our suggested path through the levels in order, or choose your own teachings." },
       { id: "go", route: "choose", kind: "spot", target: "path-continue", advance: "tap-nav", title: "Ready when you are", body: "Plan your path next. You can change it later.", tap: "Tap Plan my doctrinal path" },
     ],
@@ -83,11 +84,6 @@ export function tourSteps(path: TourPath | null, mode: TourMode | null, names: T
         { id: "order", route: "plan" as const, kind: "spot" as const, target: "plan-order", advance: "next" as const, title: "What you’ll hear", body: "Each series in order, with the dates it falls on." },
         { id: "use", route: "plan" as const, kind: "spot" as const, target: "plan-use", advance: "tap-nav" as const, title: "Start listening", body: "You can still swap or reorder episodes later.", tap: "Tap Use this plan" },
       ]),
-    ],
-    doctrinal: [
-      { id: "journey", route: "choose", kind: "spot", target: "doctrinal-note", advance: "next", title: "Your personalised path", body: "You’ll pick teachings from the Library, one a day. It counts toward your certificate." },
-      { id: "go", route: "choose", kind: "spot", target: "path-continue", advance: "tap-nav", title: "Into the Library", body: "Your path saves now, so you won’t lose it.", tap: "Tap Choose my teachings" },
-      ...picker("teaching", "teaching"),
     ],
   };
   return [...common, ...branch[path], ...end];
@@ -120,5 +116,6 @@ export function tourInput(value: unknown): { status: TourStatus; step: string | 
   if (step !== null && (typeof step !== "string" || !/^[a-z][a-z-]{0,39}$/.test(step))) throw new Error("Check the tour step.");
   if (path !== null && path !== "sogp" && path !== "podcast" && path !== "doctrinal") throw new Error("Check the tour path.");
   if (mode !== null && mode !== "suggested" && mode !== "own") throw new Error("Check the tour plan mode.");
-  return { status, step: step as string | null, path: path as TourPath | null, mode: mode as TourMode | null };
+  // A tour saved on the removed Personalised path starts its path again.
+  return { status, step: path === "doctrinal" ? null : step as string | null, path: path === "doctrinal" ? null : path as TourPath | null, mode: mode as TourMode | null };
 }

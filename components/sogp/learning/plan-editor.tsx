@@ -5,7 +5,7 @@ import { useRouter } from "next/navigation";
 import { useQueryClient } from "@tanstack/react-query";
 import { moveRemainingEpisode, podcastSuggestion, learningWriteNotice, type LearningViewData } from "@/lib/sogp/learning-view";
 import { isPlanPath, isPodcastGuid } from "@/lib/sogp/learning-input";
-import { DoctrinalPlanner, JourneyBuilder, PodcastBuilder } from "./plan-builder";
+import { DoctrinalPlanner, PodcastBuilder } from "./plan-builder";
 import { DashboardIcon } from "@/components/dashboard/v3/primitives";
 import { GripVerticalIcon, LockIcon } from "lucide-react";
 import { useLearningWrites } from "./learning-writes";
@@ -16,29 +16,26 @@ function seconds(duration: string | undefined) {
   return parts.length > 1 && !parts.some(Number.isNaN) ? parts.reduce((total, value) => total * 60 + value, 0) : 0;
 }
 
-type PlanPathRequest = "podcast_one" | "podcast_two" | "doctrinal" | "traditional";
+type PlanPathRequest = "podcast_one" | "podcast_two" | "traditional";
 
 /**
  * A first plan opens its builder (user, 24 November): Podcast takes a suggested
- * plan or your own picks, a doctrinal journey picks from the Library. An
- * existing plan opens the editor below.
+ * plan or your own picks. An existing plan opens the editor below.
  */
 export function PlanEditor({ data,requestedPath }: { data: LearningViewData;requestedPath?: PlanPathRequest }) {
   // The Doctrinal path is planned on its own: Suggested path or Choose your path (PPC levels, 3 December 2026).
-  if (requestedPath === "traditional") return <DoctrinalPlanner data={data} />;
+  if (requestedPath === "traditional" || (!requestedPath && data.state?.path === "traditional")) return <DoctrinalPlanner data={data} />;
   const path = requestedPath ?? (isPlanPath(data.state?.path) ? data.state.path : undefined);
   const plan = data.state?.plan;
-  // A Personalised plan may hold anything; a Podcast plan only episodes (user, 2 December 2026).
-  const personal = data.state?.path === "doctrinal" || Boolean(plan && [...plan.episodeGuids,...plan.historyEpisodeGuids].some(guid => !isPodcastGuid(guid)));
-  const kindMatches = !plan || personal === (path === "doctrinal");
-  if (path && (!plan || !kindMatches)) return path === "doctrinal" ? <JourneyBuilder data={data} /> : <PodcastBuilder data={data} path={path} />;
-  return <PlanEdit data={data} requestedPath={path === "doctrinal" ? undefined : path} />;
+  // A Podcast plan holds only episodes; any other saved plan (the Doctrinal path's picks) starts afresh.
+  const kindMatches = !plan || ![...plan.episodeGuids,...plan.historyEpisodeGuids].some(guid => !isPodcastGuid(guid));
+  if (path && (!plan || !kindMatches)) return <PodcastBuilder data={data} path={path} />;
+  return <PlanEdit data={data} requestedPath={path} />;
 }
 
 function PlanEdit({ data: allData,requestedPath }: { data: LearningViewData;requestedPath?: "podcast_one" | "podcast_two" }) {
-  // A doctrinal journey edits Library teachings; a podcast plan edits episodes (migration 0079).
-  const teachingPlan = allData.state?.path === "doctrinal";
-  const data = teachingPlan ? allData : { ...allData,episodes: allData.episodes.filter(episode => isPodcastGuid(episode.guid)) };
+  // A podcast plan edits episodes only.
+  const data = { ...allData,episodes: allData.episodes.filter(episode => isPodcastGuid(episode.guid)) };
   const router = useRouter();
   const query = useQueryClient();
   const writes = useLearningWrites();
