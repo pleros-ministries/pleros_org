@@ -9,36 +9,37 @@
 .title > span { display: block; }
 .lead { margin: 6px 0 0; font-size: 13.5px; line-height: 21px; color: var(--color-text-muted); }
 .count { font-variant-numeric: tabular-nums; }
-.dots { display: flex; gap: 6px; margin-top: 12px; }
-.dots i { width: 8px; height: 8px; border-radius: 50%; background: #dfe2e8; transition: background 220ms var(--ease-out), transform 220ms var(--ease-out); }
-.dots i[data-on] { background: var(--color-community-green-ink, #2c6a22); transform: scale(1.12); }
+/* A thin segmented track, one piece per task (Anything, Joi on Mobbin). */
+.track { display: grid; grid-auto-flow: column; grid-auto-columns: 1fr; gap: 4px; margin-top: 14px; }
+.track i { height: 4px; border-radius: 2px; background: #e4e7ec; transition: background 260ms var(--ease-out); }
+.track i[data-on] { background: var(--color-community-green-ink, #2c6a22); }
 
 .section { margin-top: 24px; }
 .sectionHead { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin: 0 1px 12px; }
 .sectionHead h2 { margin: 0; font-size: 15px; line-height: 22px; font-weight: 500; }
 .quiet { padding: 0; border: 0; background: none; color: var(--color-community-blue, #2056d6); font: inherit; font-size: 12.5px; font-weight: 500; text-decoration: none; cursor: pointer; }
 
-.list { margin: 0; padding: 0 14px; list-style: none; border: 1px solid var(--dashboard-panel-edge, #e2e5ea); border-radius: var(--dashboard-panel-radius, 10px); background: white; box-shadow: var(--shadow-sm); }
-.task { display: flex; align-items: center; gap: 12px; min-width: 0; padding: 12px 0; }
-.task + .task { border-top: 1px solid var(--color-line, #e7e9ec); }
-.num { display: grid; flex: none; place-items: center; width: 22px; height: 22px; border-radius: 50%; background: #eef0f4; color: var(--color-text-muted); font-size: 11.5px; font-weight: 500; font-variant-numeric: tabular-nums; }
-.task[data-done] .num { background: var(--color-community-green-ink, #2c6a22); color: white; animation: pop 260ms var(--ease-out); }
-@keyframes pop { 0% { transform: scale(.6); } 70% { transform: scale(1.12); } }
-.chip { display: grid; flex: none; place-items: center; width: 36px; height: 36px; overflow: hidden; border-radius: 10px; }
-.chip img { width: 100%; height: 100%; object-fit: cover; }
-.copy { display: grid; flex: 1; min-width: 0; gap: 1px; }
-.copy b { font-size: 13.5px; line-height: 20px; font-weight: 500; }
-.copy span { font-size: 12px; line-height: 17px; color: var(--color-text-muted); }
+.list { margin: 0; padding: 0 16px; list-style: none; border: 1px solid var(--dashboard-panel-edge, #e2e5ea); border-radius: var(--dashboard-panel-radius, 10px); background: white; }
+/* Rows in the manner of Things 3 and Joi: a ring, the words, a quiet action. No tinted tiles. */
+.task { display: flex; align-items: center; gap: 14px; min-width: 0; min-height: 60px; padding: 10px 0; }
+.task + .task { border-top: 1px solid #eef0f3; }
+.num { display: grid; flex: none; place-items: center; box-sizing: border-box; width: 24px; height: 24px; border: 1.5px solid #c9ced6; border-radius: 50%; color: #8a919c; font-size: 11px; font-weight: 500; font-variant-numeric: tabular-nums; transition: background 200ms var(--ease-out), border-color 200ms var(--ease-out); }
+.task[data-done] .num { border-color: var(--color-community-green-ink, #2c6a22); background: var(--color-community-green-ink, #2c6a22); color: white; animation: pop 260ms var(--ease-out); }
+@keyframes pop { 0% { transform: scale(.7); } 70% { transform: scale(1.1); } }
+.copy { display: grid; flex: 1; min-width: 0; gap: 2px; }
+.copy b { font-size: 14px; line-height: 20px; font-weight: 500; }
+.copy span { font-size: 12.5px; line-height: 18px; color: var(--color-text-muted); }
 .copy .need { color: #a15c12; }
 .copy .ok { color: var(--color-community-green-ink, #2c6a22); }
-.task[data-done] .copy b { color: var(--color-text-muted); }
-.action { flex: none; display: inline-grid; place-items: center; height: 32px; padding: 0 12px; border: 1px solid rgb(15 23 40 / 12%); border-radius: 10px; background: white; color: var(--color-text-strong); font: inherit; font-size: 12.5px; font-weight: 500; text-decoration: none; cursor: pointer; }
-.action[data-primary] { border-color: transparent; background: var(--color-community-blue, #2056d6); color: white; }
+.task[data-done] .copy b { color: #8a919c; }
+.action { flex: none; display: inline-flex; align-items: center; gap: 2px; min-height: 36px; padding: 0 0 0 8px; border: 0; background: none; color: var(--color-community-blue, #2056d6); font: inherit; font-size: 13px; font-weight: 500; text-decoration: none; cursor: pointer; }
+.action svg { width: 14px; height: 14px; }
+.task[data-done] .action { color: #8a919c; }
+/* The one thing to do first: a small solid button. */
+.action[data-primary] { min-height: 32px; padding: 0 12px; border-radius: 10px; background: var(--color-community-blue, #2056d6); color: white; }
+.group { margin: 0; padding: 10px 0 2px; border-top: 1px solid #eef0f3; font-size: 11.5px; font-weight: 500; letter-spacing: .02em; color: #8a919c; }
+.newCount { color: var(--color-community-blue, #2056d6) !important; }
 .optional { margin: 10px 2px 0; font-size: 12px; color: var(--color-text-muted); }
 .note { display: flex; gap: 6px; margin: 14px 2px 0; font-size: 12.5px; line-height: 19px; color: var(--color-text-muted); }
 .note svg { flex: none; margin-top: 2px; }
-.badge { display: inline-grid; place-items: center; box-sizing: border-box; min-width: 18px; height: 18px; margin-left: 6px; padding: 0 5px; border-radius: 9px; background: #e4ebfd; color: #2331ae; font-size: 11px; font-weight: 500; line-height: 1; font-variant-numeric: tabular-nums; vertical-align: 1px; }
-.avatars { display: flex; margin-top: 4px; }
-.avatars i { display: grid; place-items: center; width: 22px; height: 22px; margin-left: -5px; border: 2px solid white; border-radius: 50%; background: #e4ebfd; color: #2331ae; font-size: 9.5px; font-style: normal; font-weight: 500; }
-.avatars i:first-child { margin-left: 0; }
-@media (prefers-reduced-motion: reduce) { .task[data-done] .num { animation: none; } .dots i { transition: none; } }
+@media (prefers-reduced-motion: reduce) { .task[data-done] .num { animation: none; } .track i, .num { transition: none; } }

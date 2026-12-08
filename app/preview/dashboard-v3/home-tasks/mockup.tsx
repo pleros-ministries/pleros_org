@@ -1,25 +1,20 @@
 "use client";
 import { useState } from "react";
-import { BookOpenIcon, BriefcaseIcon, CalendarCheckIcon, CheckIcon, HandHeartIcon, MoonStarIcon } from "lucide-react";
+import { CheckIcon, ChevronRightIcon } from "lucide-react";
 
 import { ReportSheet, sheetStyles } from "@/components/community/report/report-sheet";
 import { DiscipleshipSheet, EvangelismSheet } from "@/components/community/report/ministry-sheets";
 import styles from "./tasks.module.css";
 
 type Key = "teaching" | "prayer" | "bible" | "ministry" | "meetings";
-type Task = { key: Key; title: string; todo: string; done: string; action: string; chip: React.ReactNode; tone?: [string, string] };
+type Task = { key: Key; title: string; todo: string; done: string; action: string };
 
 const TASKS: Task[] = [
-  { key: "teaching", title: "Today’s teaching", todo: "Level 1 · The Walk of Faith", done: "Listened", action: "Listen",
-    chip: <img src="/assets/dashboard/learning-cards/sogp-tile-192.webp" alt="" /> },
-  { key: "prayer", title: "Prayer Watch", todo: "Morning 5:30 am · Evening 8:30 pm", done: "Morning reported", action: "Report",
-    chip: <MoonStarIcon className="size-[18px]" />, tone: ["#f0dcb4", "#6b4a12"] },
-  { key: "bible", title: "Bible reading", todo: "Romans 5–6 · 2 chapters", done: "Romans 5–6 read", action: "Report",
-    chip: <BookOpenIcon className="size-[18px]" />, tone: ["#e4ebfd", "#2331ae"] },
-  { key: "ministry", title: "Ministry", todo: "Evangelism or discipleship", done: "", action: "Report",
-    chip: <HandHeartIcon className="size-[18px]" />, tone: ["#dcefe3", "#1f6b45"] },
-  { key: "meetings", title: "Meetings", todo: "A service or meeting you attended", done: "Sunday service reported", action: "Report",
-    chip: <CalendarCheckIcon className="size-[18px]" />, tone: ["#f6d9de", "#7a2e45"] },
+  { key: "teaching", title: "Today’s teaching", todo: "Level 1 · The Walk of Faith", done: "Listened", action: "Listen" },
+  { key: "prayer", title: "Prayer Watch", todo: "Next watch at 12:30 pm", done: "Morning reported", action: "Report" },
+  { key: "bible", title: "Bible reading", todo: "Romans 5–6 · 2 chapters", done: "Romans 5–6 read", action: "Report" },
+  { key: "ministry", title: "Ministry", todo: "Evangelism or discipleship", done: "", action: "Report" },
+  { key: "meetings", title: "Meetings", todo: "A service or meeting you attended", done: "Sunday service reported", action: "Report" },
 ];
 
 const STATES = { fresh: [] as Key[], partway: ["teaching", "prayer"] as Key[], done: TASKS.map(task => task.key) };
@@ -51,7 +46,7 @@ export function HomeTasksMockup() {
 
     <h1 className={styles.title}>Welcome, Tolu<span><span className={styles.count}>{count} of {TASKS.length}</span> tasks done today</span></h1>
     <p className={styles.lead}>{lead(count, TASKS.length)}</p>
-    <div className={styles.dots} aria-hidden="true">{TASKS.map((task, index) => <i key={task.key} data-on={index < count ? "" : undefined} />)}</div>
+    <div className={styles.track} aria-hidden="true">{TASKS.map((task, index) => <i key={task.key} data-on={index < count ? "" : undefined} />)}</div>
 
     <section className={styles.section} aria-labelledby="tasks-heading">
       <div className={styles.sectionHead}><h2 id="tasks-heading">Today’s tasks</h2><a className={styles.quiet} href="#">See your month</a></div>
@@ -61,18 +56,17 @@ export function HomeTasksMockup() {
           const isDone = done.includes(task.key);
           return <li key={task.key} className={styles.task} data-done={isDone ? "" : undefined}>
             <span className={styles.num} aria-hidden="true">{isDone ? <CheckIcon className="size-3" strokeWidth={3} /> : TASKS.indexOf(task) + 1}</span>
-            <span className={styles.chip} style={task.tone ? { background: task.tone[0], color: task.tone[1] } : undefined} aria-hidden="true">{task.chip}</span>
             <span className={styles.copy}><b>{task.title}</b>
               <span className={isDone ? styles.ok : undefined}>{isDone ? (task.key === "ministry" ? ministryNote : task.done) : task.todo}</span></span>
-            <button type="button" className={styles.action} data-primary={!isDone && task.key === "teaching" ? "" : undefined} onClick={() => report(task)}>{isDone ? "Edit" : task.action}</button>
+            <button type="button" className={styles.action} data-primary={!isDone && task.key === "teaching" ? "" : undefined} onClick={() => report(task)}>{isDone ? "Edit" : task.action}{!isDone && task.key !== "teaching" ? <ChevronRightIcon aria-hidden="true" /> : null}</button>
           </li>;
         })}
-      </ol>
-      <ol className={styles.list} style={{ marginTop: 10 }}>
+        {/* Optional, so outside the count, but in the same list (user, 9 December 2026). */}
+        <li><p className={styles.group}>Optional</p></li>
         <li className={styles.task} data-done={assignment ? "" : undefined}>
-          <span className={styles.chip} style={{ background: "#efe7d8", color: "#6b4a12" }} aria-hidden="true"><BriefcaseIcon className="size-[18px]" /></span>
-          <span className={styles.copy}><b>Natural assignment</b><span className={assignment ? styles.ok : undefined}>{assignment ? "Reported" : "Optional · your work or studies today"}</span></span>
-          <button type="button" className={styles.action} onClick={() => setAssignment(true)}>{assignment ? "Edit" : "Report"}</button>
+          <span className={styles.num} aria-hidden="true">{assignment ? <CheckIcon className="size-3" strokeWidth={3} /> : null}</span>
+          <span className={styles.copy}><b>Natural assignment</b><span className={assignment ? styles.ok : undefined}>{assignment ? "Reported" : "Your work or studies today"}</span></span>
+          <button type="button" className={styles.action} onClick={() => setAssignment(true)}>{assignment ? "Edit" : <>Report<ChevronRightIcon aria-hidden="true" /></>}</button>
         </li>
       </ol>
       <p className={styles.note}>Reporting a task here files it in My reports, so there’s nothing to report twice.</p>
