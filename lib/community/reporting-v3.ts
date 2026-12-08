@@ -2,19 +2,19 @@ import { churchBranchIds, type ChurchAssignment } from "@/lib/church/permissions
 import { normaliseContactInput } from "./outreach-contacts";
 import { MINISTRY_COUNT_MAX, type MinistryFieldKey } from "./ministry-report";
 
-export type PrivateContactInput = { name: string; phone: string; email: string | null; note: string | null };
-export type MinistryContact = Omit<PrivateContactInput, "phone"> & { key: string; phone: string | null };
+/** A phone is optional (migration 0084, Pastor, 6 December 2026). */
+export type PrivateContactInput = { name: string; phone: string | null; email: string | null; note: string | null };
+export type MinistryContact = PrivateContactInput & { key: string };
 
 /** New capture rules only: legacy contacts with no phone remain untouched. */
 export function normalisePrivateContact(input: { name?: unknown; phone?: unknown; email?: unknown; note?: unknown }):
   { ok: true; value: PrivateContactInput } | { ok: false; error: string; field: "name" | "phone" | "email" | "note" } {
   const parsed = normaliseContactInput(input);
   if (!parsed.ok) return { ...parsed, field: parsed.error.includes("phone") ? "phone" : parsed.error.includes("note") ? "note" : "name" };
-  if (!parsed.value.phone) return { ok: false, field: "phone", error: "Enter a phone number." };
   if (input.email != null && typeof input.email !== "string") return { ok: false, field: "email", error: "Enter a valid email address, or leave it blank." };
   const email = typeof input.email === "string" ? input.email.trim() : "";
   if (email && (email.length > 254 || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email))) return { ok: false, field: "email", error: "Enter a valid email address, or leave it blank." };
-  return { ok: true, value: { ...parsed.value, phone: parsed.value.phone, email: email || null } };
+  return { ok: true, value: { ...parsed.value, phone: parsed.value.phone || null, email: email || null } };
 }
 
 /** Contacts are a subset of this count, never an extra amount added to it. */

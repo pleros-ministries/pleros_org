@@ -2644,12 +2644,12 @@ export const privateMinistryContacts = pgTable("private_ministry_contacts", {
   id: serial("id").primaryKey(),
   userId: text("user_id").notNull().references(() => users.id),
   requestKey: text("request_key").notNull(),
-  name: text("name").notNull(), phone: text("phone").notNull(), email: text("email"), note: text("note"),
+  name: text("name").notNull(), phone: text("phone"), email: text("email"), note: text("note"),
   createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
 }, (t) => [
   uniqueIndex("private_ministry_contacts_request_idx").on(t.userId, t.requestKey),
   index("private_ministry_contacts_owner_idx").on(t.userId, t.id),
-  check("private_ministry_contacts_required_check", sql`length(trim(${t.name})) between 2 and 80 and length(trim(${t.phone})) between 7 and 30`),
+  check("private_ministry_contacts_required_check", sql`length(trim(${t.name})) between 2 and 80 and (${t.phone} is null or length(trim(${t.phone})) between 7 and 30)`),
 ]);
 
 /**

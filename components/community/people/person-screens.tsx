@@ -260,7 +260,7 @@ export function InvitationSent({ invitation }: { invitation: SentInvitation }) {
 const REPORT_KIND: Record<string, string> = { outreach: "Evangelism report", follow_up: "Discipleship report", teaching_meeting: "Teaching meeting", prayer_meeting: "Prayer meeting" };
 
 export type ContactDetailData = {
-  id: number; name: string; phone: string; email: string | null; note: string | null; createdAt: string;
+  id: number; name: string; phone: string | null; email: string | null; note: string | null; createdAt: string;
   whatsappUrl: string | null; callHref: string | null;
   history: Array<{ activityId: number; date: string; kind: string }>;
   invite: { groupName: string; at: string } | null;
@@ -276,7 +276,7 @@ export function ContactDetail({ contact, followUps }: { contact: ContactDetailDa
       <Initials name={contact.name} size="lg" />
       <div className="grid min-w-0 gap-1">
         <h1>{contact.name}</h1>
-        <span className={styles.profileMeta}>{contact.phone}{contact.email ? ` · ${contact.email}` : ""}</span>
+        <span className={styles.profileMeta}>{[contact.phone, contact.email].filter(Boolean).join(" · ") || "No phone number"}</span>
         <span className="flex flex-wrap gap-1.5"><Tag>Saved {day.format(saved)}</Tag>{contact.invite ? <Tag>Invited to {contact.invite.groupName}</Tag> : <Tag tone="risk">Not invited yet</Tag>}</span>
       </div>
     </div>

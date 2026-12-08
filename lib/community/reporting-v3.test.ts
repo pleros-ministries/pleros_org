@@ -3,8 +3,9 @@ import { normalisePrivateContact, canUseMeetingUnit, validateMinistryPeople, val
 import type { ChurchAssignment } from "@/lib/church/permissions";
 
 describe("private contact capture", () => {
-  it("requires a phone and permits an omitted email", () => {
-    expect(normalisePrivateContact({ name: "Ada Bello", phone: "" }).ok).toBe(false);
+  it("permits an omitted phone and email, and still checks a phone that is given", () => {
+    expect(normalisePrivateContact({ name: "Ada Bello", phone: "" })).toEqual({ ok: true, value: { name: "Ada Bello", phone: null, email: null, note: null } });
+    expect(normalisePrivateContact({ name: "Ada Bello", phone: "12" }).ok).toBe(false);
     expect(normalisePrivateContact({ name: "Ada Bello", phone: "+234 800 000 0102" })).toEqual({ ok: true, value: { name: "Ada Bello", phone: "+234 800 000 0102", email: null, note: null } });
   });
   it.each(["not-an-email", "a@", "a b@example.com", "a@example.com\nBcc:x@y.com"])("rejects invalid email %s", (email) => {

@@ -27,15 +27,15 @@ describe("planRows", () => {
     expect(planRows([{ name: "Ada Okafor", phone: "", savedKey: "a" }, { name: "", phone: "0803" }, { name: "Femi Ade", phone: " 0809 555 0100 " }, { name: "Bisi", phone: "" }])).toEqual([
       { kind: "saved", key: "a", name: "Ada Okafor" },
       { kind: "create", name: "Femi Ade", phone: "0809 555 0100", index: 2 },
-      { kind: "nameOnly", name: "Bisi" },
+      { kind: "create", name: "Bisi", phone: "", index: 3 },
     ]);
   });
 });
 
 describe("composeMinistryNote", () => {
-  it("keeps the note, then names not saved, then comments", () => {
-    expect(composeMinistryNote({ kept: "Good day", nameOnly: ["Bisi", "Kunle"], comments: [{ name: "Ada Okafor", comment: " Wants  prayer " }, { name: "Tunde Bello", comment: "" }] }))
-      .toBe("Good day\nAlso: Bisi, Kunle.\nAda Okafor: Wants prayer");
+  it("keeps the note, then comments", () => {
+    expect(composeMinistryNote({ kept: "Good day", comments: [{ name: "Ada Okafor", comment: " Wants  prayer " }, { name: "Tunde Bello", comment: "" }] }))
+      .toBe("Good day\nAda Okafor: Wants prayer");
   });
   it("stays within the note limit", () => {
     expect(composeMinistryNote({ kept: "x".repeat(600) }).length).toBe(500);
