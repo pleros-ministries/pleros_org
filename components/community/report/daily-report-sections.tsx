@@ -105,7 +105,7 @@ const MEETING_KIND_LABEL: Record<string, string> = { teaching_meeting: MEETING_L
  * Yes or No, and No needs a reason (Pastor, 21 October). The report sends
  * itself once every part is answered (user, 2 December 2026): no review step.
  */
-export function DailyReportSections({ today, days, selected, activities, edits = {}, pleros, devotion, declarations, meetingDetails, enabled, week = null, inline, contacts = [], noReasons = {}, meetingReports = [], venues = [], bibleDay, teaching = null, teachings = [], popupsReady = false, assignment, preview = false }: {
+export function DailyReportSections({ today, days, selected, activities, edits = {}, pleros, devotion, declarations, meetingDetails, enabled, week = null, inline, contacts = [], noReasons = {}, meetingReports = [], venues = [], bibleDay, teaching = null, popupsReady = false, assignment, preview = false }: {
   today: string; days: string[]; selected: string; activities: MemberActivity[]; pleros: ActivityLine[];
   /** Saved evangelism and discipleship reports that reopen in their pop-up, by activity id. */
   edits?: Record<number, MinistryEdit>;
@@ -129,8 +129,6 @@ export function DailyReportSections({ today, days, selected, activities, edits =
   /** The Bible reading plan and where it stands on this day (migration 0068). */
   bibleDay?: BibleDay;
   teaching?: TeachingReport | null;
-  /** This week's SOGP teachings, for the discipleship "What did you teach?" choices. */
-  teachings?: string[];
   /** Migration 0068 is applied: plans and Teaching notes can be saved. */
   popupsReady?: boolean;
   /** The day's natural assignment (migration 0073), for the Other reports card; undefined hides it. */
@@ -373,9 +371,9 @@ export function DailyReportSections({ today, days, selected, activities, edits =
     {popup === "prayerWatch" ? <PrayerWatchSheet dateKey={selected} attended={shown.prayer ?? devotion?.prayerWatch ?? []} times={shown.times ?? devotion?.prayerTimes ?? []} onClose={close} onChange={(sessions, times) => setOverride({ ...shown, prayer: sessions, times, date: selected })} /> : null}
     {popup === "teaching" ? <TeachingSheet dateKey={selected} sogp={sogpDetail} podcast={podcastDetail} report={teaching} available={popupsReady} onClose={close} onOptimistic={optimisticSave} /> : null}
     {popup === "evangelism" ? <EvangelismSheet dateKey={selected} contacts={contacts} onClose={close} /> : null}
-    {popup === "discipleship" ? <DiscipleshipSheet dateKey={selected} contacts={contacts} teachings={teachings} onClose={close} /> : null}
+    {popup === "discipleship" ? <DiscipleshipSheet dateKey={selected} contacts={contacts} onClose={close} /> : null}
     {editing?.kind === "outreach" ? <EvangelismSheet key={editing.activityId} dateKey={selected} contacts={contacts} initial={editing} onClose={() => setEditing(null)} /> : null}
-    {editing?.kind === "follow_up" ? <DiscipleshipSheet key={editing.activityId} dateKey={selected} contacts={contacts} teachings={teachings} initial={editing} onClose={() => setEditing(null)} /> : null}
+    {editing?.kind === "follow_up" ? <DiscipleshipSheet key={editing.activityId} dateKey={selected} contacts={contacts} initial={editing} onClose={() => setEditing(null)} /> : null}
     {popup === "meeting" ? <MeetingSheet venues={venues} ministry={ministryLine} onSave={addMeeting} onClose={close} /> : null}
     {editingMeeting ? <MeetingSheet key={editingMeeting.activityId} venues={venues} ministry={ministryLine} initial={editingMeeting.initial} onSave={draft => changeMeeting(editingMeeting.activityId, draft)} onClose={() => setEditingMeeting(null)} /> : null}
     {noSheet ? <ReasonSheet key={noSheet} part={noSheet} initial={reasonOf(noSheet) ?? undefined} onSave={reason => answerNo(noSheet, reason)}

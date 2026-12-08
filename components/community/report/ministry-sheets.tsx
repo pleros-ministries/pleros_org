@@ -1,319 +1,228 @@
 "use client";
 
 import { useRouter } from "next/navigation";
-import { useMemo, useRef, useState, useTransition } from "react";
-import { CheckIcon, ChevronDownIcon, MegaphoneIcon, PlusIcon, SearchIcon, UserRoundIcon, XIcon } from "lucide-react";
+import { useRef, useState, useTransition } from "react";
+import { CheckIcon, PlusIcon, XIcon } from "lucide-react";
 
 import { createPrivateContactAction, saveUnifiedMinistryAction } from "@/app/(site)/dashboard/community/_actions/reporting-v3-actions";
-import { OUTREACH_PLATFORMS } from "@/lib/community/ministry-activities";
 import { MINISTRY_NOTE_MAX } from "@/lib/community/ministry-report";
-import { CONTACTS_PER_DAY_MAX } from "@/lib/community/outreach-contacts";
-import { DIRECT_METHODS, DISCIPLESHIP_ACTIONS, PERSON_OUTCOMES, outcomeTotals, type ContactOutcomes, type DiscipleshipAction, type MinistryEdit, type PersonOutcome } from "@/lib/community/report-popups";
+import { CONTACT_NAME_MAX, CONTACT_PHONE_MAX, CONTACTS_PER_DAY_MAX } from "@/lib/community/outreach-contacts";
+import { DISCIPLESHIP_ACTIONS, type DiscipleshipAction, type MinistryEdit } from "@/lib/community/report-popups";
 import type { MinistryContact } from "@/lib/community/reporting-v3";
+import { composeMinistryNote, exactSavedName, matchSavedNames, planRows } from "@/lib/community/simple-ministry";
 
-import { ContactSheet } from "./ministry-v3/ministry-form";
-import { ReportSheet, Segmented, Stepper, sheetStyles as styles } from "./report-sheet";
+import { ReportSheet, sheetStyles as styles } from "./report-sheet";
+import own from "./ministry-sheets.module.css";
 
-const COUNT_MAX = 100_000;
-const OUTCOME_LABEL: Record<PersonOutcome, string> = { saved: "Saved", filled: "Filled", healed: "Healed" };
-const initials = (name: string) => name.split(/\s+/).map(word => word[0]).slice(0, 2).join("").toUpperCase();
-const firstName = (name: string) => name.trim().split(/\s+/)[0];
+/**
+ * Evangelism and discipleship (Pastor, 6 December 2026: "remove the psychological
+ * barriers"). Each row is a name and one other box: a phone number for evangelism,
+ * what you did for discipleship. Typing a name offers the people already saved.
+ */
+
+/** The five discipleship actions shown; the rest stay valid for older reports. */
+const SHOWN_ACTIONS: readonly DiscipleshipAction[] = ["checked_in", "taught", "prayed", "visited"];
+const actionLabel = (key: DiscipleshipAction) => DISCIPLESHIP_ACTIONS.find(row => row.key === key)?.label ?? key;
+
+type Row = { id: string; name: string; phone: string; savedKey?: string; requestKey: string; did: DiscipleshipAction[]; comment: string; commentOpen: boolean };
+const newRow = (did: DiscipleshipAction[] = ["checked_in"]): Row => ({ id: crypto.randomUUID(), name: "", phone: "", requestKey: crypto.randomUUID(), did, comment: "", commentOpen: false });
 /** The saved report's own people join the choices, in case they fall outside the loaded list. */
 const withSaved = (contacts: MinistryContact[], saved: MinistryContact[] = []) =>
   [...contacts, ...saved.filter(row => !contacts.some(contact => contact.key === row.key))];
 
-/** Saves through the unified ministry action, once per sheet (the request key stops double saves). */
-function useMinistrySave() {
+/** A name box that offers saved people as you type. */
+function NameBox({ value, contacts, taken, label, onChange, onPick }: {
+  value: string; contacts: MinistryContact[]; taken: string[]; label: string;
+  onChange: (value: string) => void; onPick: (contact: MinistryContact) => void;
+}) {
+  const [focused, setFocused] = useState(false);
+  const matches = focused ? matchSavedNames(contacts, value, taken).filter(row => row.name.trim().toLowerCase() !== value.trim().toLowerCase()) : [];
+  return <div className={own.nameWrap}>
+    <input className={styles.input} value={value} placeholder="Name" aria-label={label} autoComplete="off" maxLength={CONTACT_NAME_MAX}
+      onFocus={() => setFocused(true)} onBlur={() => setTimeout(() => setFocused(false), 150)} onChange={event => onChange(event.target.value)} />
+    {matches.length ? <div className={own.suggest}>
+      {matches.map(row => <button key={row.key} type="button" onMouseDown={event => event.preventDefault()} onClick={() => { onPick(row); setFocused(false); }}>
+        <span>{row.name}</span><span>Saved contact</span>
+      </button>)}
+    </div> : null}
+  </div>;
+}
+
+/** Rows, saved people and the save itself, shared by both sheets. */
+function usePeopleRows(initialContacts: MinistryContact[], edit: MinistryEdit | undefined, startRows: () => Row[], onPreviewSave?: PreviewSave) {
   const router = useRouter();
-  const requestKey = useRef<string | null>(null);
+  const [contacts, setContacts] = useState(() => withSaved(initialContacts, edit?.contacts));
+  const [rows, setRows] = useState<Row[]>(startRows);
   const [pending, start] = useTransition();
   const [error, setError] = useState<string | null>(null);
-  const save = (payload: Record<string, unknown>, done: () => void) => {
+  const requestKey = useRef<string | null>(null);
+  const taken = rows.flatMap(row => row.savedKey ? [row.savedKey] : []);
+  const update = (id: string, patch: Partial<Row>) => setRows(list => list.map(row => row.id === id ? { ...row, ...patch } : row));
+  /** Typing keeps the row linked only while the name is still a saved person's. */
+  const typeName = (row: Row, name: string) => {
+    const match = exactSavedName(contacts, name, taken.filter(key => key !== row.savedKey));
+    update(row.id, { name, savedKey: match?.key, phone: match ? match.phone ?? "" : row.savedKey ? "" : row.phone });
+  };
+  const pick = (row: Row, contact: MinistryContact) => update(row.id, { name: contact.name, savedKey: contact.key, phone: contact.phone ?? "" });
+  const addRow = (did?: DiscipleshipAction[]) => setRows(list => list.length >= CONTACTS_PER_DAY_MAX ? list : [...list, newRow(did)]);
+
+  /** Saves new contacts first (each once, by its row's key), then the report. */
+  function save(build: (keys: string[], nameOnly: string[]) => Record<string, unknown> | string, done: () => void) {
     setError(null);
     start(async () => {
       try {
+        const plans = planRows(rows);
+        // Under /preview nothing reaches the server.
+        if (onPreviewSave) {
+          const payload = build(plans.flatMap(plan => plan.kind === "nameOnly" ? [] : [plan.kind === "saved" ? plan.key : `new:${plan.index}`]), plans.flatMap(plan => plan.kind === "nameOnly" ? [plan.name] : []));
+          if (typeof payload === "string") { setError(payload); return; }
+          onPreviewSave(payload); done(); return;
+        }
+        const keys: string[] = [], nameOnly: string[] = [];
+        for (const plan of plans) {
+          if (plan.kind === "saved") keys.push(plan.key);
+          else if (plan.kind === "nameOnly") nameOnly.push(plan.name);
+          else {
+            const row = rows[plan.index];
+            const result = await createPrivateContactAction({ name: plan.name, phone: plan.phone, requestKey: row.requestKey });
+            if (!result.ok) { setError(`${plan.name}: ${result.error}`); return; }
+            keys.push(result.value.key);
+            setContacts(current => current.some(contact => contact.key === result.value.key) ? current : [...current, result.value]);
+            update(row.id, { savedKey: result.value.key });
+          }
+        }
+        const payload = build(keys, nameOnly);
+        if (typeof payload === "string") { setError(payload); return; }
         requestKey.current ??= crypto.randomUUID();
         const result = await saveUnifiedMinistryAction({ ...payload, requestKey: requestKey.current });
         if (!result.ok) { setError(result.error); return; }
-        // A new entry after this one (broadcast, then one-to-one) needs its own key.
-        requestKey.current = null;
         router.refresh(); done();
-      } catch { setError("Your report could not be saved. Your entries are still here. Try again."); }
+      } catch { setError("Couldn’t save that. Your entries are still here. Check your connection and try again."); }
     });
-  };
-  return { pending, error, setError, save };
+  }
+  return { contacts, rows, setRows, taken, update, typeName, pick, addRow, pending, error, setError, save };
 }
 
-/** Find a saved contact or add a new one; picked people come back through `onPick`. */
-function PeopleSearch({ contacts, picked, onPick, onCreated, placeholder = "Find a saved contact or add someone" }: {
-  contacts: MinistryContact[]; picked: string[]; onPick: (contact: MinistryContact) => void;
-  onCreated: (contact: MinistryContact) => void; placeholder?: string;
-}) {
-  const [query, setQuery] = useState("");
-  const [adding, setAdding] = useState(false);
-  const term = query.trim().toLowerCase();
-  const matches = term ? contacts.filter(row => !picked.includes(row.key) && `${row.name} ${row.phone ?? ""}`.toLowerCase().includes(term)).slice(0, 8) : [];
-  const full = picked.length >= CONTACTS_PER_DAY_MAX;
-  return <>
-    <label className={styles.searchBox}>
-      <SearchIcon className="size-4" aria-hidden="true" />
-      <span className={styles.srOnly}>Find a saved contact</span>
-      <input type="search" value={query} placeholder={placeholder} disabled={full} onChange={event => setQuery(event.target.value)} />
-    </label>
-    {term ? <div className={`${styles.box} ${styles.results}`}>
-      {matches.map(row => <button key={row.key} type="button" className={styles.result} onClick={() => { onPick(row); setQuery(""); }}>
-        <span>{row.name}</span><PlusIcon className="size-4" aria-hidden="true" />
-      </button>)}
-      <button type="button" className={styles.result} onClick={() => setAdding(true)}><span>Add “{query.trim()}” as a new contact</span><PlusIcon className="size-4" aria-hidden="true" /></button>
-    </div> : <button type="button" className={`${styles.chip} ${styles.chipAdd}`} disabled={full} onClick={() => setAdding(true)}><PlusIcon className="size-3.5" aria-hidden="true" />Add someone new</button>}
-    {adding ? <ContactSheet onClose={() => setAdding(false)} onPersist={createPrivateContactAction} onAdd={contact => { onCreated(contact); setAdding(false); setQuery(""); }} /> : null}
-  </>;
+/** Under /preview the sheet hands back what it would save, and nothing is sent. */
+export type PreviewSave = (payload: Record<string, unknown>) => void;
+
+/** Older reports carry people whose names weren't given; an edit keeps that count. */
+const othersIn = (edit?: MinistryEdit) => edit ? Math.max(0, edit.peopleCount - edit.contacts.length) : 0;
+
+function NoteField({ value, onChange }: { value: string; onChange: (value: string) => void }) {
+  return <label className={styles.field}><span className={styles.label}>Note <em>Optional</em></span>
+    <textarea className={styles.textarea} maxLength={MINISTRY_NOTE_MAX} value={value} onChange={event => onChange(event.target.value)} /></label>;
 }
 
-// ─── Evangelism ────────────────────────────────────────────────────────────
+// ─── Evangelism: a name and a phone number ────────────────────────────────
 
-type Step = "kind" | "broadcast" | "direct";
-type Where = "online" | "offline" | "both";
-const WHERE: readonly { key: Where; label: string }[] = [{ key: "online", label: "Online" }, { key: "offline", label: "Offline" }, { key: "both", label: "Both" }];
-
-/**
- * Evangelism (Pastor: branch by the kind of outreach). Broadcast needs no names;
- * one-to-one is about the people, each with their own saved/filled/healed.
- */
-export function EvangelismSheet({ dateKey, contacts: initialContacts, initial, onClose }: {
+export function EvangelismSheet({ dateKey, contacts: initialContacts, initial, onClose, onPreviewSave }: {
   dateKey: string; contacts: MinistryContact[];
-  /** A saved evangelism report to edit: it opens on its own style, filled in. */
-  initial?: MinistryEdit; onClose: () => void;
+  /** A saved evangelism report to edit, filled in. */
+  initial?: MinistryEdit; onClose: () => void; onPreviewSave?: PreviewSave;
 }) {
   const edit = initial?.kind === "outreach" ? initial : undefined;
-  const broadcastEdit = edit?.style === "broadcast" ? edit : undefined, directEdit = edit?.style === "direct" ? edit : undefined;
-  const editWhere: Where = broadcastEdit?.method === "Online" ? "online" : broadcastEdit?.method === "Both" ? "both" : broadcastEdit ? "offline" : "online";
-  const { pending, error, setError, save } = useMinistrySave();
-  const [step, setStep] = useState<Step>(directEdit ? "direct" : broadcastEdit ? "broadcast" : "kind");
-  // Both kinds can be picked (Pastor, 20 October): each is saved as its own entry, broadcast first.
-  const [choice, setChoice] = useState<Set<"broadcast" | "direct">>(() => new Set([directEdit ? "direct" : "broadcast"]));
-  const both = !edit && choice.has("broadcast") && choice.has("direct");
-  const toggleChoice = (kind: "broadcast" | "direct") => setChoice(current => {
-    const next = new Set(current);
-    if (next.has(kind)) next.delete(kind); else next.add(kind);
-    return next;
-  });
-  const [contacts, setContacts] = useState(() => withSaved(initialContacts, edit?.contacts));
-  const [picked, setPicked] = useState<string[]>(() => edit?.contacts.map(row => row.key) ?? []);
+  // Three rows to begin with (Pastor, 6 December 2026); empty rows are ignored.
+  const people = usePeopleRows(initialContacts, edit, () => edit?.contacts.length
+    ? edit.contacts.map(contact => ({ ...newRow([]), name: contact.name, phone: contact.phone ?? "", savedKey: contact.key }))
+    : [newRow([]), newRow([]), newRow([])], onPreviewSave);
+  const [crowd, setCrowd] = useState(() => othersIn(edit) ? String(othersIn(edit)) : "");
+  const [crowdOpen, setCrowdOpen] = useState(othersIn(edit) > 0);
   const [note, setNote] = useState(edit?.note ?? "");
-  const [noteOpen, setNoteOpen] = useState(Boolean(edit?.note));
-  // Broadcast
-  const [where, setWhere] = useState<Where>(editWhere);
-  const [platform, setPlatform] = useState(broadcastEdit?.platform ?? "");
-  const [platformOther, setPlatformOther] = useState(broadcastEdit?.platformOther ?? "");
-  const [place, setPlace] = useState(edit?.context ?? "");
-  // A broadcast's reach is an estimate and may be left blank (saved as 0), so 0 reopens blank.
-  const count = (n: number | undefined) => n ? String(n) : "";
-  const [reached, setReached] = useState(editWhere !== "both" ? count(broadcastEdit?.peopleCount) : "");
-  const [online, setOnline] = useState(editWhere === "both" ? count(broadcastEdit?.onlineCount) : "");
-  const [offline, setOffline] = useState(editWhere === "both" ? count(broadcastEdit?.offlineCount) : "");
-  const savedOutcomes = (key: PersonOutcome) => broadcastEdit?.outcomes[key] ?? "";
-  const [outcomesOpen, setOutcomesOpen] = useState(PERSON_OUTCOMES.some(key => savedOutcomes(key)));
-  const [outcomes, setOutcomes] = useState<Record<PersonOutcome, string>>({ saved: savedOutcomes("saved"), filled: savedOutcomes("filled"), healed: savedOutcomes("healed") });
-  // Numbers the sheet doesn't show (an older report's "not saved") are kept as they were.
-  const keptOutcomes = Object.fromEntries(Object.entries(broadcastEdit?.outcomes ?? {}).filter(([key, value]) => value && !(PERSON_OUTCOMES as readonly string[]).includes(key)));
-  // One-to-one
-  const [method, setMethod] = useState<(typeof DIRECT_METHODS)[number]>(DIRECT_METHODS.find(value => value === directEdit?.method) ?? "In person");
-  const [ticks, setTicks] = useState<ContactOutcomes>(directEdit?.contactOutcomes ?? {});
-  const [others, setOthers] = useState(directEdit ? Math.max(0, directEdit.peopleCount - directEdit.contacts.length) : 0);
 
-  const byKey = useMemo(() => new Map(contacts.map(row => [row.key, row])), [contacts]);
-  const pick = (contact: MinistryContact) => setPicked(current => current.includes(contact.key) ? current : [...current, contact.key]);
-  const created = (contact: MinistryContact) => { setContacts(current => [...current, contact]); pick(contact); };
-  const unpick = (key: string) => { setPicked(current => current.filter(row => row !== key)); setTicks(({ [key]: _gone, ...rest }) => rest); };
-  const toggleTick = (key: string, tick: PersonOutcome) => setTicks(current => {
-    const now = current[key] ?? [];
-    return { ...current, [key]: now.includes(tick) ? now.filter(row => row !== tick) : [...now, tick] };
-  });
-  const totals = outcomeTotals(ticks);
-  const directCount = picked.length + others;
+  const submit = (close: () => void) => people.save((keys, nameOnly) => {
+    const total = keys.length + nameOnly.length + (Number(crowd) || 0);
+    if (!total) return "Add at least one name.";
+    const common = { dateKey, activityId: edit?.activityId, kind: "outreach", peopleCount: total, contacts: keys, note: composeMinistryNote({ kept: note, nameOnly }) };
+    // An older broadcast keeps where and how it was shared, and its numbers.
+    if (edit?.style === "broadcast") {
+      const offline = Math.min(edit.offlineCount, total);
+      return { ...common, style: "broadcast", method: edit.method, context: edit.context, platform: edit.platform, platformOther: edit.platformOther, outcomes: edit.outcomes, onlineCount: String(total - offline), offlineCount: String(offline) };
+    }
+    // An older one-to-one keeps the saved, filled and healed ticks of the people still in it.
+    const contactOutcomes = Object.fromEntries(Object.entries(edit?.contactOutcomes ?? {}).filter(([key]) => keys.includes(key)));
+    return { ...common, style: "direct", method: edit?.style === "direct" ? edit.method : "In person", context: edit?.style === "direct" ? edit.context : "", contactOutcomes };
+  }, close);
 
-  const noteField = noteOpen
-    ? <label className={styles.field}><span className={styles.label}>Note <em>Optional</em></span><textarea className={styles.textarea} maxLength={MINISTRY_NOTE_MAX} value={note} onChange={event => setNote(event.target.value)} /></label>
-    : null;
-
-  function saveBroadcast(close: () => void) {
-    // Sent to an unknown number of people: the estimate is optional, and blank means not counted.
-    const total = where === "both" ? (Number(online) || 0) + (Number(offline) || 0) : Number(reached) || 0;
-    if (total > 0 && total < picked.length) { setError("Include the people you named in the total."); return; }
-    const peopleCount = Math.max(total, picked.length);
-    save({
-      dateKey, activityId: edit?.activityId, kind: "outreach", style: "broadcast", method: where === "online" ? "Online" : where === "both" ? "Both" : "In person",
-      context: where === "online" ? "" : place, platform: where === "offline" ? "" : platform, platformOther,
-      peopleCount, onlineCount: where === "both" && !total ? String(peopleCount) : online || "0", offlineCount: offline || "0", contacts: picked,
-      outcomes: { ...keptOutcomes, ...Object.fromEntries(Object.entries(outcomes).filter(([, value]) => value.trim())) }, note,
-    }, close);
-  }
-  function saveDirect(close: () => void) {
-    if (directCount < 1) { setError("Add the people you spoke with, or count those whose names you didn’t get."); return; }
-    save({ dateKey, activityId: edit?.activityId, kind: "outreach", style: "direct", method, context: method === "In person" || method === "Visit" ? place : "", peopleCount: directCount, contacts: picked, contactOutcomes: ticks, note }, close);
-  }
-
-  if (step === "kind") return <ReportSheet title="Evangelism" subtitle="What kind of outreach was it?" onClose={onClose}
-    footer={() => <button type="button" className={styles.primary} disabled={!choice.size} onClick={() => { setError(null); setStep(choice.has("broadcast") ? "broadcast" : "direct"); }}>Continue</button>}>
+  return <ReportSheet title="Evangelism" subtitle="Who did you reach today?" onClose={onClose}
+    footer={close => <button type="button" className={styles.primary} disabled={people.pending} onClick={() => submit(close)}>{people.pending ? "Saving…" : edit ? "Save changes" : "Save evangelism"}</button>}>
     {() => <>
-      <button type="button" className={styles.kind} aria-pressed={choice.has("broadcast")} onClick={() => toggleChoice("broadcast")}>
-        <span className={styles.kindIcon} style={{ background: "#e4ebfd", color: "#2331ae" }} aria-hidden="true"><MegaphoneIcon className="size-5" /></span>
-        <span><h3>Broadcast</h3><p>You shared the gospel with many at once. No names needed.</p>
-          <span className={styles.examples}><span>Status or post</span><span>Live</span><span>Street preaching</span><span>Bus or market</span></span></span>
-      </button>
-      <button type="button" className={styles.kind} aria-pressed={choice.has("direct")} onClick={() => toggleChoice("direct")}>
-        <span className={styles.kindIcon} style={{ background: "#dcefe3", color: "#1f6b45" }} aria-hidden="true"><UserRoundIcon className="size-5" /></span>
-        <span><h3>One-to-one</h3><p>You spoke with specific people. Add them so you can follow them up.</p>
-          <span className={styles.examples}><span>Conversation</span><span>Call or chat</span><span>Visit</span></span></span>
-      </button>
-      <p className={styles.hint}>Did both today? Choose both, and you’ll fill in each in turn.</p>
-    </>}
-  </ReportSheet>;
-
-  if (step === "broadcast") return <ReportSheet title="Broadcast" subtitle="Shared with many at once" back="Evangelism" onBack={() => setStep("kind")} onClose={onClose}
-    footer={close => <button type="button" className={styles.primary} disabled={pending} onClick={() => saveBroadcast(both ? () => {
-      // The one-to-one part starts with its own people and note.
-      setPicked([]); setNote(""); setNoteOpen(false); setTicks({}); setOthers(0); setPlace(""); setStep("direct");
-    } : close)}>{pending ? "Saving…" : edit ? "Save changes" : both ? "Save and continue to one-to-one" : "Save broadcast"}</button>}>
-    {() => <>
-      <div className={styles.field}><span className={styles.label}>Where?</span><Segmented label="Where" options={WHERE} value={where} onChange={setWhere} /></div>
-      {where !== "offline" ? <label className={styles.field}><span className={styles.label}>Platform</span>
-        <select className={styles.select} value={platform} onChange={event => setPlatform(event.target.value)}>
-          <option value="">Choose a platform</option>
-          {OUTREACH_PLATFORMS.map(row => <option key={row.key} value={row.key}>{row.label}</option>)}
-        </select>
-      </label> : null}
-      {where !== "offline" && platform === "other" ? <label className={styles.field}><span className={styles.label}>Which platform?</span><input className={styles.input} maxLength={120} value={platformOther} onChange={event => setPlatformOther(event.target.value)} /></label> : null}
-      {where !== "online" ? <label className={styles.field}><span className={styles.label}>Where were you?</span><input className={styles.input} maxLength={120} value={place} placeholder="For example, Yaba market" onChange={event => setPlace(event.target.value)} /></label> : null}
-      {where === "both" ? <div className={styles.row}>
-        <label className={styles.field} style={{ flex: 1 }}><span className={styles.label}>Reached online <em>Optional</em></span><input className={styles.input} inputMode="numeric" value={online} onChange={event => setOnline(event.target.value.replace(/\D/g, ""))} /></label>
-        <label className={styles.field} style={{ flex: 1 }}><span className={styles.label}>Reached offline <em>Optional</em></span><input className={styles.input} inputMode="numeric" value={offline} onChange={event => setOffline(event.target.value.replace(/\D/g, ""))} /></label>
-      </div> : <label className={styles.field}><span className={styles.label}>About how many people saw or heard it? <em>Optional</em></span>
-        <input className={styles.input} inputMode="numeric" value={reached} onChange={event => setReached(event.target.value.replace(/\D/g, ""))} />
-        <span className={styles.hint}>Leave it blank if you can’t tell. A rough estimate is fine{where === "online" ? ", for example views on your status" : ""}.</span>
-      </label>}
-      <button type="button" className={styles.disclosure} aria-expanded={outcomesOpen} onClick={() => setOutcomesOpen(open => !open)}>
-        <span className={styles.lineCopy}><span className={styles.lineTitle}>Anyone respond?</span><span className={styles.hint}>Saved, filled or healed · optional</span></span>
-        <ChevronDownIcon className="size-4" aria-hidden="true" />
-      </button>
-      {outcomesOpen ? <div className={styles.outcomes}>
-        {PERSON_OUTCOMES.map(key => <label key={key} className={styles.field}><span className={styles.label}>{OUTCOME_LABEL[key]}</span><input className={styles.input} inputMode="numeric" value={outcomes[key]} onChange={event => setOutcomes(current => ({ ...current, [key]: event.target.value.replace(/\D/g, "") }))} /></label>)}
-        <p className={styles.hint} style={{ gridColumn: "1 / -1" }}>Saved: believed the Gospel. Filled: filled with the Holy Ghost. Healed: testified they were healed after prayer.</p>
-      </div> : null}
-      <div className={styles.field}>
-        <span className={styles.label}>Got someone’s name? <em>Optional</em></span>
-        {picked.length ? <div className={styles.chips}>{picked.map(key => <button key={key} type="button" className={styles.chip} aria-pressed="true" onClick={() => unpick(key)} aria-label={`Remove ${byKey.get(key)?.name ?? "contact"}`}><span>{byKey.get(key)?.name}</span><XIcon className="size-3.5" aria-hidden="true" /></button>)}</div> : null}
-        <PeopleSearch contacts={contacts} picked={picked} onPick={pick} onCreated={created} placeholder="Find a saved contact" />
-        <span className={styles.hint}>Add them to your contacts to follow up.</span>
+      <div className={own.people}>
+        {people.rows.map((row, index) => <div key={row.id} className={own.plain}>
+          <div className={own.pair}>
+            <NameBox value={row.name} contacts={people.contacts} taken={people.taken} label={`Name ${index + 1}`} onChange={name => people.typeName(row, name)} onPick={contact => people.pick(row, contact)} />
+            <input className={styles.input} value={row.phone} inputMode="tel" maxLength={CONTACT_PHONE_MAX} placeholder="Phone · optional" aria-label={`Phone for name ${index + 1}, optional`} readOnly={Boolean(row.savedKey)} onChange={event => people.update(row.id, { phone: event.target.value })} />
+          </div>
+          {row.savedKey ? <span className={own.known}>In your contacts<button type="button" className={own.unlink} onClick={() => people.update(row.id, { name: "", phone: "", savedKey: undefined })} aria-label={`Clear ${row.name}`}><XIcon className="size-3.5" aria-hidden="true" /></button></span> : null}
+        </div>)}
       </div>
-      {noteField}
-      {noteOpen ? null : <button type="button" className={styles.quiet} style={{ justifySelf: "start" }} onClick={() => setNoteOpen(true)}>Add a note</button>}
-      {error ? <p role="alert" className={styles.error}>{error}</p> : null}
-    </>}
-  </ReportSheet>;
-
-  return <ReportSheet title="One-to-one" subtitle="The people you spoke with" back="Evangelism" onBack={() => setStep("kind")} onClose={onClose}
-    footer={close => <button type="button" className={styles.primary} disabled={pending} onClick={() => saveDirect(close)}>{pending ? "Saving…" : edit ? "Save changes" : "Save one-to-one"}</button>}>
-    {() => <>
-      <div className={styles.field}><span className={styles.label}>How?</span>
-        <div className={styles.chips}>{DIRECT_METHODS.map(value => <button key={value} type="button" className={styles.chip} aria-pressed={method === value} onClick={() => setMethod(value)}>{value}</button>)}</div>
-      </div>
-      {method === "In person" || method === "Visit" ? <label className={styles.field}><span className={styles.label}>Where?</span><input className={styles.input} maxLength={120} value={place} placeholder="For example, at work" onChange={event => setPlace(event.target.value)} /></label> : null}
-      <div className={styles.field}><span className={styles.label}>Who did you speak with?</span>
-        <PeopleSearch contacts={contacts} picked={picked} onPick={pick} onCreated={created} />
-        {picked.length ? <div className={styles.box}>{picked.map(key => {
-          const person = byKey.get(key);
-          return <div key={key} className={styles.line}>
-            <span className={styles.avatar} aria-hidden="true">{initials(person?.name ?? "?")}</span>
-            <span className={styles.lineCopy}><span className={styles.lineTitle}>{person?.name}</span>
-              <span className={styles.mini} role="group" aria-label={`What happened with ${person?.name}`}>
-                {PERSON_OUTCOMES.map(tick => <button key={tick} type="button" aria-pressed={(ticks[key] ?? []).includes(tick)} onClick={() => toggleTick(key, tick)}>{OUTCOME_LABEL[tick]}</button>)}
-              </span>
-            </span>
-            <button type="button" className={styles.iconButton} onClick={() => unpick(key)} aria-label={`Remove ${person?.name}`}><XIcon className="size-4" aria-hidden="true" /></button>
-          </div>;
-        })}</div> : null}
-      </div>
-      <div className={styles.field}><span className={styles.label}>Others whose names you didn’t get</span>
-        <Stepper label="Others whose names you didn’t get" value={others} max={COUNT_MAX} onChange={setOthers} />
-      </div>
-      <div className={styles.summary}>
-        <span>{directCount} {directCount === 1 ? "person" : "people"} reached{totals.saved ? ` · ${totals.saved} saved` : ""}{totals.filled ? ` · ${totals.filled} filled` : ""}{totals.healed ? ` · ${totals.healed} healed` : ""}</span>
-        {noteOpen ? null : <button type="button" className={styles.quiet} onClick={() => setNoteOpen(true)}>Add a note</button>}
-      </div>
-      {noteField}
-      {error ? <p role="alert" className={styles.error}>{error}</p> : null}
+      {people.rows.length < CONTACTS_PER_DAY_MAX ? <button type="button" className={own.add} onClick={() => people.addRow([])}><PlusIcon className="size-4" aria-hidden="true" />Add another person</button> : null}
+      {crowdOpen
+        ? <label className={styles.field}><span className={styles.label}>About how many others heard it? <em>Optional</em></span>
+          <input className={styles.input} inputMode="numeric" value={crowd} onChange={event => setCrowd(event.target.value.replace(/\D/g, "").slice(0, 6))} />
+          <span className={styles.hint}>For a crowd, a post or a status. A rough number is fine.</span></label>
+        : <button type="button" className={styles.quiet} style={{ justifySelf: "start" }} onClick={() => setCrowdOpen(true)}>Shared with a crowd or online? Add a rough number</button>}
+      {edit?.note ? <NoteField value={note} onChange={setNote} /> : <p className={styles.hint}>No phone number? Just the name is fine.</p>}
+      {people.error ? <p role="alert" className={styles.error}>{people.error}</p> : null}
     </>}
   </ReportSheet>;
 }
 
-// ─── Discipleship ──────────────────────────────────────────────────────────
+// ─── Discipleship: a name and what you did ────────────────────────────────
 
-const HOW = [{ key: "In person", label: "In person" }, { key: "Phone call", label: "Call" }, { key: "WhatsApp", label: "WhatsApp" }] as const;
-type How = (typeof HOW)[number]["key"];
-
-/** Discipleship (Pastor: tickable choices instead of writing it out). Always specific people, never a broadcast. */
-export function DiscipleshipSheet({ dateKey, contacts: initialContacts, teachings, initial, onClose }: {
+export function DiscipleshipSheet({ dateKey, contacts: initialContacts, initial, onClose, onPreviewSave }: {
   dateKey: string; contacts: MinistryContact[];
-  /** This week's SOGP teaching titles, offered as one-tap answers to "What did you teach?". */
-  teachings: string[];
   /** A saved discipleship report to edit, filled in. */
-  initial?: MinistryEdit; onClose: () => void;
+  initial?: MinistryEdit; onClose: () => void; onPreviewSave?: PreviewSave;
 }) {
   const edit = initial?.kind === "follow_up" ? initial : undefined;
-  const editTaught = edit?.actions.includes("taught") ? edit.context : "";
-  const { pending, error, setError, save } = useMinistrySave();
-  const [contacts, setContacts] = useState(() => withSaved(initialContacts, edit?.contacts));
-  const [actions, setActions] = useState<DiscipleshipAction[]>(edit?.actions ?? []);
-  const [taught, setTaught] = useState<string>(editTaught);
-  const [ownSubject, setOwnSubject] = useState(Boolean(editTaught) && !teachings.includes(editTaught));
-  const [picked, setPicked] = useState<string[]>(() => edit?.contacts.map(row => row.key) ?? []);
-  const [others, setOthers] = useState(edit ? Math.max(0, edit.peopleCount - edit.contacts.length) : 0);
-  const [how, setHow] = useState<How>(HOW.find(row => row.key === edit?.method)?.key ?? "In person");
+  const people = usePeopleRows(initialContacts, edit, () => edit?.contacts.length
+    ? edit.contacts.map(contact => ({ ...newRow(edit.actions), name: contact.name, savedKey: contact.key }))
+    : [newRow(), newRow(), newRow()], onPreviewSave);
   const [note, setNote] = useState(edit?.note ?? "");
-  const [noteOpen, setNoteOpen] = useState(Boolean(edit?.note));
-  const byKey = useMemo(() => new Map(contacts.map(row => [row.key, row])), [contacts]);
-  // The people you report on most often come first: those already picked, then the start of your list.
-  const suggestions = [...picked, ...contacts.map(row => row.key).filter(key => !picked.includes(key)).slice(0, Math.max(0, 6 - picked.length))];
-  const toggle = (key: string) => setPicked(current => current.includes(key) ? current.filter(row => row !== key) : [...current, key]);
-  const toggleAction = (key: DiscipleshipAction) => setActions(current => current.includes(key) ? current.filter(row => row !== key) : [...current, key]);
-  const count = picked.length + others;
+  const others = othersIn(edit);
 
-  function submit(close: () => void) {
-    if (!actions.length) { setError("Tick at least one thing you did."); return; }
-    if (count < 1) { setError("Choose who you discipled."); return; }
-    save({ dateKey, activityId: edit?.activityId, kind: "follow_up", method: how, actions, context: actions.includes("taught") ? taught : "", peopleCount: count, contacts: picked, note }, close);
-  }
+  const submit = (close: () => void) => people.save((keys, nameOnly) => {
+    const named = people.rows.filter(row => row.name.trim());
+    if (!named.length && !others) return "Add at least one name.";
+    if (named.some(row => !row.did.length)) return "Tick what you did with each person.";
+    // Ticks are kept for the report as a whole; anything else said about a person goes in the note.
+    const actions = [...new Set([...named.flatMap(row => row.did), ...(named.length ? [] : edit?.actions ?? [])])];
+    return {
+      dateKey, activityId: edit?.activityId, kind: "follow_up", method: edit?.method || "In person", actions, context: edit?.context ?? "",
+      peopleCount: keys.length + nameOnly.length + others, contacts: keys,
+      note: composeMinistryNote({ kept: note, nameOnly, comments: named.map(row => ({ name: row.name.trim(), comment: row.comment })) }),
+    };
+  }, close);
 
-  return <ReportSheet title="Discipleship" subtitle="Tick what you did. No need to write it out." onClose={onClose}
-    footer={close => <button type="button" className={styles.primary} disabled={pending} onClick={() => submit(close)}>{pending ? "Saving…" : edit ? "Save changes" : "Save discipleship"}</button>}>
+  return <ReportSheet title="Discipleship" subtitle="Who did you disciple today?" onClose={onClose}
+    footer={close => <button type="button" className={styles.primary} disabled={people.pending} onClick={() => submit(close)}>{people.pending ? "Saving…" : edit ? "Save changes" : "Save discipleship"}</button>}>
     {() => <>
-      <div className={styles.field}><span className={styles.label}>What did you do?</span>
-        <div className={styles.chips}>{DISCIPLESHIP_ACTIONS.map(row => {
-          const on = actions.includes(row.key);
-          return <button key={row.key} type="button" className={styles.chip} aria-pressed={on} onClick={() => toggleAction(row.key)}>{on ? <CheckIcon className="size-3.5" strokeWidth={2.6} aria-hidden="true" /> : null}{row.label}</button>;
-        })}</div>
+      <div className={own.people}>
+        {people.rows.map((row, index) => {
+          const toggle = (key: DiscipleshipAction) => people.update(row.id, { did: row.did.includes(key) ? row.did.filter(item => item !== key) : [...row.did, key] });
+          return <div key={row.id} className={row.name.trim() ? own.person : own.plain}>
+            <NameBox value={row.name} contacts={people.contacts} taken={people.taken} label={`Person ${index + 1}`} onChange={name => people.typeName(row, name)} onPick={contact => people.pick(row, contact)} />
+            {/* "What you did" opens once there's a name, so empty rows stay one box. */}
+            {row.name.trim() ? <div className={own.reveal}>
+              <span className={own.didLabel} id={`did-${row.id}`}>What you did</span>
+              <div className={styles.chips} role="group" aria-labelledby={`did-${row.id}`}>
+                {[...SHOWN_ACTIONS, ...row.did.filter(key => !SHOWN_ACTIONS.includes(key))].map(key => {
+                  const on = row.did.includes(key);
+                  return <button key={key} type="button" className={styles.chip} aria-pressed={on} onClick={() => toggle(key)}>{on ? <CheckIcon className="size-3.5" strokeWidth={2.6} aria-hidden="true" /> : null}{actionLabel(key)}</button>;
+                })}
+              </div>
+              {row.commentOpen
+                ? <textarea className={styles.textarea} rows={2} maxLength={200} placeholder="Comment · optional" aria-label={`Comment about ${row.name.trim()}, optional`} value={row.comment} onChange={event => people.update(row.id, { comment: event.target.value })} />
+                : <button type="button" className={styles.quiet} style={{ justifySelf: "start" }} onClick={() => people.update(row.id, { commentOpen: true })}>Add a comment</button>}
+            </div> : null}
+          </div>;
+        })}
       </div>
-      {actions.includes("taught") ? <div className={styles.field}><span className={styles.label}>What did you teach? <em>Optional</em></span>
-        <div className={styles.chips}>
-          {teachings.map(title => <button key={title} type="button" className={styles.chip} aria-pressed={!ownSubject && taught === title} onClick={() => { setOwnSubject(false); setTaught(current => current === title ? "" : title); }}><span>{title}</span></button>)}
-          <button type="button" className={styles.chip} aria-pressed={ownSubject} onClick={() => { setOwnSubject(true); setTaught(""); }}>Something else</button>
-        </div>
-        {ownSubject ? <input className={styles.input} maxLength={120} value={taught} placeholder="The topic or passage" aria-label="What you taught" onChange={event => setTaught(event.target.value)} /> : null}
-      </div> : null}
-      <div className={styles.field}><span className={styles.label}>With whom?</span>
-        {suggestions.length ? <div className={styles.chips}>{suggestions.map(key => <button key={key} type="button" className={styles.chip} aria-pressed={picked.includes(key)} onClick={() => toggle(key)}><span>{firstName(byKey.get(key)?.name ?? "")}</span></button>)}</div> : null}
-        <PeopleSearch contacts={contacts} picked={picked} onPick={contact => toggle(contact.key)} onCreated={contact => { setContacts(current => [...current, contact]); toggle(contact.key); }} placeholder="Find someone else" />
-      </div>
-      <div className={styles.field}><span className={styles.label}>Others not on your list <em>Optional</em></span>
-        <Stepper label="Others not on your list" value={others} max={COUNT_MAX} onChange={setOthers} />
-      </div>
-      <div className={styles.field}><span className={styles.label}>How?</span><Segmented label="How" options={HOW} value={how} onChange={setHow} /></div>
-      {noteOpen
-        ? <label className={styles.field}><span className={styles.label}>Note <em>Optional</em></span><textarea className={styles.textarea} maxLength={MINISTRY_NOTE_MAX} value={note} onChange={event => setNote(event.target.value)} /></label>
-        : <button type="button" className={styles.quiet} style={{ justifySelf: "start" }} onClick={() => setNoteOpen(true)}>Add a note</button>}
-      {error ? <p role="alert" className={styles.error}>{error}</p> : null}
+      {people.rows.length < CONTACTS_PER_DAY_MAX ? <button type="button" className={own.add} onClick={() => people.addRow()}><PlusIcon className="size-4" aria-hidden="true" />Add another person</button> : null}
+      {others ? <p className={styles.hint}>This report also counts {others} {others === 1 ? "person" : "people"} without a name.</p> : null}
+      {edit?.note ? <NoteField value={note} onChange={setNote} /> : null}
+      {people.error ? <p role="alert" className={styles.error}>{people.error}</p> : null}
     </>}
   </ReportSheet>;
 }

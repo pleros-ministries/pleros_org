@@ -241,6 +241,10 @@ Most of these classes come from `components/community/discipleship/discipleship-
   - episode search is deduped and ranked (`lib/podcast-episode-search.ts`).
 - **Pickers:** the new-message picker closes when you choose someone. Long lists open near where the person left off and use "Show earlier" / "Show more", eight at a time, plus a search box.
 
+### Evangelism and discipleship sheets
+
+A name and one other box per row (Pastor, 6 December 2026): evangelism takes a phone number (optional), discipleship takes what you did as chips that open once a name is written. Empty rows are a bare field with no card; a filled discipleship row becomes a card. "Add another person" is a dashed 36px button. Never bring back steps, method pickers or outcome counts without the Pastor.
+
 ### Report section colours (My reports)
 
 - Devotion: blue (#e4ebfd on #2331ae).

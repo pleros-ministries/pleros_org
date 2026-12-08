@@ -18,7 +18,7 @@ import {
 import { lagosToday } from "@/lib/sogp/daily-date";
 import { getOwnSharedMeetingDetails } from "@/lib/db/queries/shared-church-meetings";
 import { getOwnReportWeek } from "@/lib/db/queries/own-report-week";
-import { getBibleDay, getTeachingReport, listMinistryDetails, listRecentTeachingTitles, reportPopupsReady } from "@/lib/db/queries/report-popups";
+import { getBibleDay, getTeachingReport, listMinistryDetails, reportPopupsReady } from "@/lib/db/queries/report-popups";
 import { getOwnMinistryReportV3 } from "@/lib/db/queries/ministry-report-v3";
 import { ministryEdit, type MinistryEdit } from "@/lib/community/report-popups";
 import type { MemberActivity } from "@/lib/db/queries/ministry-activities";
@@ -63,7 +63,7 @@ export default async function MinistryReportRoute({
   const inline = reportingV3Enabled() && days.includes(selected);
   const plerosRead = getDayActivity(ctx.userId, selected);
   const activitiesRead = listActivitiesForDay(ctx.userId, selected);
-  const [activities, edits, pleros, declarations, meetingDetails, sharedDetails, week, contacts, noReasons, meetingReports, venues, popupsReady, bibleDay, teaching, teachings, prayerTimes, assignment] = await Promise.all([
+  const [activities, edits, pleros, declarations, meetingDetails, sharedDetails, week, contacts, noReasons, meetingReports, venues, popupsReady, bibleDay, teaching, prayerTimes, assignment] = await Promise.all([
     activitiesRead,
     inline ? activitiesRead.then(list => loadMinistryEdits(ctx.userId, list)).catch((): Record<number, MinistryEdit> => ({})) : Promise.resolve<Record<number, MinistryEdit>>({}),
     plerosRead,
@@ -76,11 +76,10 @@ export default async function MinistryReportRoute({
     getOwnNoReasons(ctx.userId, selected).catch(() => ({})),
     getOwnMeetingReports(ctx.userId, selected).catch(() => []),
     inline ? listOwnVenues(ctx.userId).catch(() => []) : Promise.resolve([]),
-    // Report pop-ups (migration 0068): Bible plan, Teaching note and this week's teachings.
+    // Report pop-ups (migration 0068): Bible plan and Teaching note.
     reportPopupsReady().catch(() => false),
     plerosRead.then(day => getBibleDay(ctx.userId, selected, day.bible)).catch(() => undefined),
     getTeachingReport(ctx.userId, selected).catch(() => null),
-    inline ? listRecentTeachingTitles(ctx.userId, selected).catch(() => []) : Promise.resolve([]),
     // Times prayed under Another time (migration 0071).
     listPrayerOtherTimes(ctx.userId, selected).catch(() => [] as string[]),
     // Natural assignment under Other reports (migration 0073).
@@ -108,7 +107,6 @@ export default async function MinistryReportRoute({
       popupsReady={popupsReady}
       bibleDay={bibleDay}
       teaching={teaching}
-      teachings={teachings}
       assignment={assignment}
     />
   );

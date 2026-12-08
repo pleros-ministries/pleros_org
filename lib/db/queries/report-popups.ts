@@ -139,17 +139,3 @@ export async function clearTeachingReport(userId: string, input: { dateKey: unkn
   await db.delete(s.dailyTeachingReports).where(and(eq(s.dailyTeachingReports.userId, userId), eq(s.dailyTeachingReports.reportDate, dateKey)));
 }
 
-// ─── Recent teachings ──────────────────────────────────────────────────────
-
-/** Titles of the member's cohort teachings released in the week up to the end of the day, newest first. */
-export async function listRecentTeachingTitles(userId: string, dateKey: string): Promise<string[]> {
-  const [enrollment] = await db.select({ cohortId: s.sogpEnrollments.cohortId }).from(s.sogpEnrollments)
-    .where(eq(s.sogpEnrollments.userId, userId)).orderBy(desc(s.sogpEnrollments.createdAt)).limit(1);
-  if (!enrollment?.cohortId) return [];
-  const end = new Date(Date.parse(`${dateKey}T23:00:00Z`)); // end of the Lagos day (UTC+1)
-  const rows = await db.select({ title: s.lessons.title }).from(s.sogpCohortTracks)
-    .innerJoin(s.lessons, eq(s.lessons.id, s.sogpCohortTracks.lessonId))
-    .where(and(eq(s.sogpCohortTracks.cohortId, enrollment.cohortId), lt(s.sogpCohortTracks.releaseAt, end), gte(s.sogpCohortTracks.releaseAt, new Date(end.getTime() - 7 * 86_400_000))))
-    .orderBy(desc(s.sogpCohortTracks.releaseAt)).limit(3);
-  return [...new Set(rows.map(row => row.title))];
-}
