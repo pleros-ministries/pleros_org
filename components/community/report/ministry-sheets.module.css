@@ -1,0 +1,18 @@
+/* The simple evangelism and discipleship rows (Pastor, 6 December 2026). */
+.people { display: grid; gap: 10px; }
+.plain { display: grid; gap: 6px; }
+.person { display: grid; gap: 8px; padding: 12px; border: 1px solid var(--color-line); border-radius: 12px; background: white; animation: rowIn 220ms var(--ease-out); }
+.reveal { display: grid; gap: 8px; animation: rowIn 220ms var(--ease-out); }
+@keyframes rowIn { from { opacity: 0; transform: translateY(6px); } }
+@media (prefers-reduced-motion: reduce) { .person, .reveal { animation: none; } }
+.pair { display: grid; grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr); gap: 8px; }
+.nameWrap { position: relative; min-width: 0; }
+.suggest { position: absolute; z-index: 2; top: calc(100% + 4px); left: 0; right: 0; overflow: hidden; border: 1px solid var(--color-line); border-radius: 10px; background: white; box-shadow: 0 8px 24px rgb(10 15 40 / 12%); }
+.suggest button { display: grid; width: 100%; min-height: 44px; padding: 6px 12px; border: 0; border-top: 1px solid var(--color-line); background: white; color: inherit; font: inherit; text-align: left; cursor: pointer; }
+.suggest button:first-child { border-top: 0; }
+.suggest button span:first-child { font-size: 13.5px; font-weight: 500; }
+.suggest button span + span { font-size: 12px; color: var(--color-text-muted); }
+.known { display: inline-flex; align-items: center; gap: 2px; font-size: 12px; line-height: 16px; color: var(--color-text-muted); }
+.unlink { display: grid; place-items: center; width: 28px; height: 28px; margin: -6px 0; border: 0; background: none; color: var(--color-text-muted); cursor: pointer; }
+.didLabel { font-size: 12px; line-height: 16px; color: var(--color-text-muted); }
+.add { display: inline-flex; align-items: center; justify-self: start; gap: 6px; height: 36px; padding: 0 12px; border: 1px dashed rgb(15 23 40 / 20%); border-radius: 10px; background: none; color: var(--color-community-blue, #2056d6); font: inherit; font-size: 13px; font-weight: 500; cursor: pointer; }

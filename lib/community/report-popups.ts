@@ -91,7 +91,7 @@ export const DISCIPLESHIP_ACTIONS = [
   { key: "taught", label: "Taught" },
   { key: "prayed", label: "Prayed together" },
   { key: "bible_study", label: "Bible study" },
-  { key: "checked_in", label: "Checked in" },
+  { key: "checked_in", label: "Checked up on" },
   { key: "visited", label: "Visited" },
   { key: "counselled", label: "Counselled" },
   { key: "brought_to_meeting", label: "Brought to a meeting" },
