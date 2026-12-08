@@ -25,7 +25,7 @@ export function PrivateContactFields({ value, update, error }: {
   value: ContactDraft; update: (patch: Partial<ContactDraft>) => void; error?: ContactError;
 }) {
   return <div className={styles.contactFields}>
-    {([ ["name", "Full name · required", "text", CONTACT_NAME_MAX], ["phone", "Phone number · required", "tel", CONTACT_PHONE_MAX], ["email", "Email · optional", "email", 254] ] as const).map(([key, label, type, maxLength]) => {
+    {([ ["name", "Full name · required", "text", CONTACT_NAME_MAX], ["phone", "Phone number · optional", "tel", CONTACT_PHONE_MAX], ["email", "Email · optional", "email", 254] ] as const).map(([key, label, type, maxLength]) => {
       const id = `private-contact-${key}`;
       return <label key={key} className={styles.field} htmlFor={id}>{label}
         <input id={id} type={type} inputMode={key === "phone" ? "tel" : key === "email" ? "email" : "text"} maxLength={maxLength} value={value[key]} onChange={event => update({ [key]: event.target.value })} aria-invalid={error?.field === key || undefined} aria-describedby={error?.field === key ? `${id}-error` : undefined} />

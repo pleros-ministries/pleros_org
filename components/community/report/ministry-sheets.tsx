@@ -67,21 +67,20 @@ function usePeopleRows(initialContacts: MinistryContact[], edit: MinistryEdit | 
   const addRow = (did?: DiscipleshipAction[]) => setRows(list => list.length >= CONTACTS_PER_DAY_MAX ? list : [...list, newRow(did)]);
 
   /** Saves new contacts first (each once, by its row's key), then the report. */
-  function save(build: (keys: string[], nameOnly: string[]) => Record<string, unknown> | string, done: () => void) {
+  function save(build: (keys: string[]) => Record<string, unknown> | string, done: () => void) {
     setError(null);
     start(async () => {
       try {
         const plans = planRows(rows);
         // Under /preview nothing reaches the server.
         if (onPreviewSave) {
-          const payload = build(plans.flatMap(plan => plan.kind === "nameOnly" ? [] : [plan.kind === "saved" ? plan.key : `new:${plan.index}`]), plans.flatMap(plan => plan.kind === "nameOnly" ? [plan.name] : []));
+          const payload = build(plans.map(plan => plan.kind === "saved" ? plan.key : `new:${plan.index}`));
           if (typeof payload === "string") { setError(payload); return; }
           onPreviewSave(payload); done(); return;
         }
-        const keys: string[] = [], nameOnly: string[] = [];
+        const keys: string[] = [];
         for (const plan of plans) {
           if (plan.kind === "saved") keys.push(plan.key);
-          else if (plan.kind === "nameOnly") nameOnly.push(plan.name);
           else {
             const row = rows[plan.index];
             const result = await createPrivateContactAction({ name: plan.name, phone: plan.phone, requestKey: row.requestKey });
@@ -91,7 +90,7 @@ function usePeopleRows(initialContacts: MinistryContact[], edit: MinistryEdit | 
             update(row.id, { savedKey: result.value.key });
           }
         }
-        const payload = build(keys, nameOnly);
+        const payload = build(keys);
         if (typeof payload === "string") { setError(payload); return; }
         requestKey.current ??= crypto.randomUUID();
         const result = await saveUnifiedMinistryAction({ ...payload, requestKey: requestKey.current });
@@ -130,10 +129,10 @@ export function EvangelismSheet({ dateKey, contacts: initialContacts, initial, o
   const [crowdOpen, setCrowdOpen] = useState(othersIn(edit) > 0);
   const [note, setNote] = useState(edit?.note ?? "");
 
-  const submit = (close: () => void) => people.save((keys, nameOnly) => {
-    const total = keys.length + nameOnly.length + (Number(crowd) || 0);
+  const submit = (close: () => void) => people.save(keys => {
+    const total = keys.length + (Number(crowd) || 0);
     if (!total) return "Add at least one name.";
-    const common = { dateKey, activityId: edit?.activityId, kind: "outreach", peopleCount: total, contacts: keys, note: composeMinistryNote({ kept: note, nameOnly }) };
+    const common = { dateKey, activityId: edit?.activityId, kind: "outreach", peopleCount: total, contacts: keys, note: composeMinistryNote({ kept: note }) };
     // An older broadcast keeps where and how it was shared, and its numbers.
     if (edit?.style === "broadcast") {
       const offline = Math.min(edit.offlineCount, total);
@@ -182,7 +181,7 @@ export function DiscipleshipSheet({ dateKey, contacts: initialContacts, initial,
   const [note, setNote] = useState(edit?.note ?? "");
   const others = othersIn(edit);
 
-  const submit = (close: () => void) => people.save((keys, nameOnly) => {
+  const submit = (close: () => void) => people.save(keys => {
     const named = people.rows.filter(row => row.name.trim());
     if (!named.length && !others) return "Add at least one name.";
     if (named.some(row => !row.did.length)) return "Tick what you did with each person.";
@@ -190,8 +189,8 @@ export function DiscipleshipSheet({ dateKey, contacts: initialContacts, initial,
     const actions = [...new Set([...named.flatMap(row => row.did), ...(named.length ? [] : edit?.actions ?? [])])];
     return {
       dateKey, activityId: edit?.activityId, kind: "follow_up", method: edit?.method || "In person", actions, context: edit?.context ?? "",
-      peopleCount: keys.length + nameOnly.length + others, contacts: keys,
-      note: composeMinistryNote({ kept: note, nameOnly, comments: named.map(row => ({ name: row.name.trim(), comment: row.comment })) }),
+      peopleCount: keys.length + others, contacts: keys,
+      note: composeMinistryNote({ kept: note, comments: named.map(row => ({ name: row.name.trim(), comment: row.comment })) }),
     };
   }, close);
 

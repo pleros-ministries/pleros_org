@@ -35,24 +35,22 @@ export function exactSavedName(contacts: readonly MinistryContact[], name: strin
 }
 
 export type SimpleRow = { name: string; phone: string; savedKey?: string };
-/** What saving does with each filled row: link a saved person, save a new one, or count the name. */
-export type RowPlan = { kind: "saved"; key: string; name: string } | { kind: "create"; name: string; phone: string; index: number } | { kind: "nameOnly"; name: string };
+/** What saving does with each filled row: link a saved person or save a new one. */
+export type RowPlan = { kind: "saved"; key: string; name: string } | { kind: "create"; name: string; phone: string; index: number };
 
 export function planRows(rows: readonly SimpleRow[]): RowPlan[] {
   return rows.flatMap((row, index): RowPlan[] => {
     const name = row.name.replace(/\s+/g, " ").trim();
     if (!name) return [];
     if (row.savedKey) return [{ kind: "saved", key: row.savedKey, name }];
-    // A saved contact needs a phone number, so a name alone is counted and kept in the note.
-    if (row.phone.trim()) return [{ kind: "create", name, phone: row.phone.trim(), index }];
-    return [{ kind: "nameOnly", name }];
+    // A name alone is enough: the phone is optional (migration 0084).
+    return [{ kind: "create", name, phone: row.phone.trim(), index }];
   });
 }
 
-/** The report's note: what the person wrote, then the names not saved and each person's comment, within the limit. */
-export function composeMinistryNote({ kept = "", nameOnly = [], comments = [] }: { kept?: string; nameOnly?: readonly string[]; comments?: readonly { name: string; comment: string }[] }): string {
+/** The report's note: what the person wrote, then each person's comment, within the limit. */
+export function composeMinistryNote({ kept = "", comments = [] }: { kept?: string; comments?: readonly { name: string; comment: string }[] }): string {
   const lines = [kept.trim()];
-  if (nameOnly.length) lines.push(`Also: ${nameOnly.join(", ")}.`);
   for (const { name, comment } of comments) if (comment.trim()) lines.push(`${name}: ${comment.trim().replace(/\s+/g, " ")}`);
   const note = lines.filter(Boolean).join("\n");
   return note.length > MINISTRY_NOTE_MAX ? `${note.slice(0, MINISTRY_NOTE_MAX - 1).trimEnd()}…` : note;
