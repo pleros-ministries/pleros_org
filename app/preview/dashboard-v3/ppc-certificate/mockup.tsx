@@ -1,6 +1,6 @@
 "use client";
 import { useState } from "react";
-import { CheckIcon } from "lucide-react";
+import { CheckIcon, ChevronRightIcon } from "lucide-react";
 
 import styles from "../home-tasks/tasks.module.css";
 
@@ -34,8 +34,8 @@ export function PpcCertificateMockup() {
         </li>
       </ol>
       <div style={{ display: "flex", gap: 8, marginTop: 10 }}>
-        <button type="button" className={styles.action} data-primary="">Add the Doctrinal path</button>
-        <button type="button" className={styles.action}>Switch to it instead</button>
+        <button type="button" className={styles.button} data-primary="">Add the Doctrinal path</button>
+        <button type="button" className={styles.button}>Switch to it instead</button>
       </div>
     </section> : null}
 
@@ -48,7 +48,7 @@ export function PpcCertificateMockup() {
             <span className={styles.num} aria-hidden="true">{complete ? <CheckIcon className="size-3" strokeWidth={3} /> : row.level}</span>
             <span className={styles.copy}><b>PPC Level {row.level} · {row.name}</b>
               <span className={complete ? styles.ok : undefined}>{complete ? `All ${row.total} teachings and assessments done` : `${done[index]} of ${row.total} teachings · with their assessments`}</span></span>
-            {complete ? null : <button type="button" className={styles.action}>{done[index] ? "Continue" : "Start"}</button>}
+            {complete ? null : <button type="button" className={styles.action} aria-label={done[index] ? "Continue" : "Start"}><ChevronRightIcon aria-hidden="true" /></button>}
           </li>;
         })}
       </ol>
@@ -57,8 +57,8 @@ export function PpcCertificateMockup() {
     <section className={styles.section} aria-labelledby="also-heading">
       <div className={styles.sectionHead}><h2 id="also-heading">Also needed</h2></div>
       <ol className={styles.list}>
-        <li className={styles.task}><span className={styles.copy}><b>Group reviews</b><span className={styles.need}>2 of 3 attended · 1 make-up pending</span></span><button type="button" className={styles.action}>View</button></li>
-        <li className={styles.task}><span className={styles.copy}><b>Prayer Watch</b><span className={styles.need}>71% this month · 80% needed</span></span><button type="button" className={styles.action}>Report</button></li>
+        <li className={styles.task}><span className={styles.copy}><b>Group reviews</b><span className={styles.need}>2 of 3 attended · 1 make-up pending</span></span><button type="button" className={styles.action} aria-label="View"><ChevronRightIcon aria-hidden="true" /></button></li>
+        <li className={styles.task}><span className={styles.copy}><b>Prayer Watch</b><span className={styles.need}>71% this month · 80% needed</span></span><button type="button" className={styles.action} aria-label="Report"><ChevronRightIcon aria-hidden="true" /></button></li>
       </ol>
       <p className={styles.note}>The certificate is only about the PPC levels. Podcast listening and the Library are for your growth and don’t count towards it.</p>
     </section>

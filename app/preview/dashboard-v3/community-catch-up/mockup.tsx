@@ -50,7 +50,7 @@ export function CommunityCatchUpMockup() {
         {items.map((item, index) => <li key={item.key} className={styles.task} data-done={item.done ? "" : undefined}>
           <span className={styles.num} aria-hidden="true">{item.done ? <CheckIcon className="size-3" strokeWidth={3} /> : index + 1}</span>
           <span className={styles.copy}><b>{item.title}</b>{item.line}</span>
-          <button type="button" className={styles.action} data-primary={!item.done && index === 0 ? "" : undefined} onClick={() => item.key === "groups" && busy ? setReminded(true) : undefined}>{item.action}{item.done || index === 0 ? null : <ChevronRightIcon aria-hidden="true" />}</button>
+          <button type="button" className={styles.action} aria-label={`${item.action}: ${item.title}`} onClick={() => item.key === "groups" && busy ? setReminded(true) : undefined}><ChevronRightIcon aria-hidden="true" /></button>
         </li>)}
       </ol>
       <p className={styles.note}>The same list as You Home: what needs your attention first, one row each.</p>
@@ -59,9 +59,9 @@ export function CommunityCatchUpMockup() {
     <section className={styles.section} aria-labelledby="people-heading">
       <div className={styles.sectionHead}><h2 id="people-heading">Your people</h2></div>
       <ol className={styles.list}>
-        <li className={styles.task}><span className={styles.copy}><b>Who looks after you</b><span>Ada Okafor leads your group</span></span><button type="button" className={styles.action}>Message<ChevronRightIcon aria-hidden="true" /></button></li>
-        {role === "leader" ? <li className={styles.task}><span className={styles.copy}><b>The groups you look after</b><span>2 groups · 8 people</span></span><button type="button" className={styles.action}>Open<ChevronRightIcon aria-hidden="true" /></button></li> : null}
-        <li className={styles.task}><span className={styles.copy}><b>Other groups you’re part of</b><span>Yaba location · Young adults</span></span><button type="button" className={styles.action}>Open<ChevronRightIcon aria-hidden="true" /></button></li>
+        <li className={styles.task}><span className={styles.copy}><b>Who looks after you</b><span>Ada Okafor leads your group</span></span><button type="button" className={styles.action} aria-label="Message"><ChevronRightIcon aria-hidden="true" /></button></li>
+        {role === "leader" ? <li className={styles.task}><span className={styles.copy}><b>The groups you look after</b><span>2 groups · 8 people</span></span><button type="button" className={styles.action} aria-label="Open"><ChevronRightIcon aria-hidden="true" /></button></li> : null}
+        <li className={styles.task}><span className={styles.copy}><b>Other groups you’re part of</b><span>Yaba location · Young adults</span></span><button type="button" className={styles.action} aria-label="Open"><ChevronRightIcon aria-hidden="true" /></button></li>
       </ol>
     </section>
   </div>;
