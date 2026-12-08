@@ -1,6 +1,6 @@
 "use client";
 import { useState } from "react";
-import { AwardIcon, CheckIcon } from "lucide-react";
+import { CheckIcon } from "lucide-react";
 
 import styles from "../home-tasks/tasks.module.css";
 
@@ -30,7 +30,6 @@ export function PpcCertificateMockup() {
     {path === "podcast" ? <section className={styles.section}>
       <ol className={styles.list}>
         <li className={styles.task}>
-          <span className={styles.chip} style={{ background: "#fde9d7", color: "#8a4b14" }} aria-hidden="true"><AwardIcon className="size-[18px]" /></span>
           <span className={styles.copy}><b>Podcasts don’t count towards it</b><span>Keep your podcast and take the PPC levels alongside it, a teaching a day</span></span>
         </li>
       </ol>
