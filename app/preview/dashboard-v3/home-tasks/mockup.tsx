@@ -58,7 +58,7 @@ export function HomeTasksMockup() {
             <span className={styles.num} aria-hidden="true">{isDone ? <CheckIcon className="size-3" strokeWidth={3} /> : TASKS.indexOf(task) + 1}</span>
             <span className={styles.copy}><b>{task.title}</b>
               <span className={isDone ? styles.ok : undefined}>{isDone ? (task.key === "ministry" ? ministryNote : task.done) : task.todo}</span></span>
-            <button type="button" className={styles.action} aria-label={`${isDone ? "Edit" : task.action}: ${task.title}`} onClick={() => report(task)}><ChevronRightIcon aria-hidden="true" /></button>
+            <button type="button" className={styles.action} data-primary={!isDone && task.key === "teaching" ? "" : undefined} onClick={() => report(task)}>{isDone ? "Edit" : task.action}{!isDone && task.key !== "teaching" ? <ChevronRightIcon aria-hidden="true" /> : null}</button>
           </li>;
         })}
         {/* Optional, so outside the count, but in the same list (user, 9 December 2026). */}
@@ -66,7 +66,7 @@ export function HomeTasksMockup() {
         <li className={styles.task} data-done={assignment ? "" : undefined}>
           <span className={styles.num} aria-hidden="true">{assignment ? <CheckIcon className="size-3" strokeWidth={3} /> : null}</span>
           <span className={styles.copy}><b>Natural assignment</b><span className={assignment ? styles.ok : undefined}>{assignment ? "Reported" : "Your work or studies today"}</span></span>
-          <button type="button" className={styles.action} aria-label={`${assignment ? "Edit" : "Report"}: Natural assignment`} onClick={() => setAssignment(true)}><ChevronRightIcon aria-hidden="true" /></button>
+          <button type="button" className={styles.action} onClick={() => setAssignment(true)}>{assignment ? "Edit" : <>Report<ChevronRightIcon aria-hidden="true" /></>}</button>
         </li>
       </ol>
       <p className={styles.note}>Reporting a task here files it in My reports, so there’s nothing to report twice.</p>
