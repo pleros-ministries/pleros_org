@@ -360,7 +360,7 @@ export function DailyReportSections({ today, days, selected, activities, edits =
         detail={assignment.goals ? `${assignment.goals === 1 ? "1 goal" : `${assignment.goals} goals`} · ${assignment.done} of ${assignment.todos} to-dos done` : "Your goals, to-dos and deadlines for the day"} />
     </section> : null}
 
-    {writable ? <p className={styles.meta}>You can report for today and the past 7 days. It sends itself once every part is answered. We’ll remind you at 8 pm if anything’s missing.</p> : null}
+    {writable ? <p className={styles.meta}>You can report up to 7 days back.</p> : null}
 
     {writable && enabled && submitted ? <p className={styles.sent}><CheckIcon className="size-4" strokeWidth={2.5} aria-hidden="true" />Sent to your oversight for {dayWord}. Anything you add or change goes with it.</p> : null}
 

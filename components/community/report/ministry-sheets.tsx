@@ -161,7 +161,7 @@ export function EvangelismSheet({ dateKey, contacts: initialContacts, initial, o
           <input className={styles.input} inputMode="numeric" value={crowd} onChange={event => setCrowd(event.target.value.replace(/\D/g, "").slice(0, 6))} />
           <span className={styles.hint}>For a crowd, a post or a status. A rough number is fine.</span></label>
         : <button type="button" className={styles.quiet} style={{ justifySelf: "start" }} onClick={() => setCrowdOpen(true)}>Shared with a crowd or online? Add a rough number</button>}
-      {edit?.note ? <NoteField value={note} onChange={setNote} /> : <p className={styles.hint}>No phone number? Just the name is fine.</p>}
+      {edit?.note ? <NoteField value={note} onChange={setNote} /> : null}
       {people.error ? <p role="alert" className={styles.error}>{people.error}</p> : null}
     </>}
   </ReportSheet>;

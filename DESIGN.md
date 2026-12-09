@@ -151,7 +151,7 @@ Related: `CLAUDE.md` (how to work here), `docs/handover/2026-10-20-full-handover
 2. A heading block (`styles.heading`: `h1` plus a `styles.sub` line of facts such as "2 groups you lead · 11 people in all"). Tabbed areas put the segmented tabs right under it.
 3. Sections, each with a `styles.sectionTitle` (`h2` on the left, a quiet link or count on the right), then a `styles.panel` holding a `styles.list` of `styles.row`s.
 4. Empty states sit in the panel (`styles.panel styles.empty`) as one plain sentence saying what will appear and how ("No one in this group yet. Invite people from the group's page.").
-5. A note at the bottom (`styles.note`) explains the screen's rule in one or two lines. Privacy notes start with a small lock icon.
+5. A note at the bottom (`styles.note`) only when it says something the screen can't: a privacy line or a real rule, in one short sentence. Never a how-to ("Tap a group to…", "Everything saves as you go"); cut talk across the app (user, 9 December 2026). Privacy notes start with a small lock icon.
 
 Most of these classes come from `components/community/discipleship/discipleship-group.module.css`, which is the shared dashboard vocabulary. Reuse it rather than writing new row and panel CSS.
 

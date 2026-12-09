@@ -67,7 +67,7 @@ export function CertificationReadiness({ data }: { data: CertificationFacts; nam
         </li>
       </ol>
       {data.meetsRequirements && !data.certificateAvailable ? <div style={{ marginTop: 12 }}><ClaimCertificateButton /></div> : null}
-      <p className={rows.note}>The certificate is only about the PPC levels. Podcast listening and the Library are for your growth and don’t count towards it.</p>
+      <p className={rows.note}>Podcasts and the Library don’t count towards it.</p>
     </section>
   </section>;
 }

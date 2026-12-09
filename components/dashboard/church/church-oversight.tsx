@@ -23,7 +23,7 @@ function Remind({ subjectId, day }: { subjectId: string; day: string }) {
 }
 
 /** Church reports (Paper: Pleros-oversight), in the Oversight style. Status only: no notes, contacts or report text. */
-export function ChurchOversight({ rows, day, dayLabel, scope, remindersEnabled, header, note = "Only people in your assigned scope. You see whether each category was reported, never the report text." }: { rows: OversightRow[]; day: string; dayLabel: string; scope: string; remindersEnabled: boolean;
+export function ChurchOversight({ rows, day, dayLabel, scope, remindersEnabled, header, note = "You see whether each part was reported, never what was written." }: { rows: OversightRow[]; day: string; dayLabel: string; scope: string; remindersEnabled: boolean;
   /** Inside Oversight: its shared header replaces this page's own heading. */
   header?: React.ReactNode; note?: string }) {
   const needs = rows.filter(row => Object.values(row.statuses).includes("missing"));

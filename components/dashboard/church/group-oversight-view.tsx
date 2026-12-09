@@ -274,7 +274,6 @@ export function OversightStructure({ data, updates, groupId = null }: { data: Gr
       </div>
     </> : null}
     {!own.length && !under.length && !other.length ? <p className={`${styles.panel} ${styles.empty}`}>No groups yet.</p> : null}
-    <p className={styles.note}>Tap a group to see its members, and a leader to see their groups. People’s own reports are on Reports.</p>
     {!who && data.role === "pastor" ? <Link href={`${OVERSIGHT_PATH}/branches`} className={`${styles.quiet} -mt-1 ml-0.5`}>Branch setup</Link> : null}
   </div>;
 }
@@ -305,7 +304,6 @@ function OversightGroup({ data, group, under }: { data: GroupOversightData; grou
       <div className={styles.sectionTitle}><h2>Groups its members lead</h2><span className={styles.rowMeta}>{plural(below.length, "group")}</span></div>
       <LeadersOfGroups groups={below} offset={1} />
     </> : null}
-    <p className={styles.note}>A member opens their report. A group they lead opens in place, the same way.</p>
   </div>;
 }
 
@@ -318,7 +316,6 @@ export function OversightOtherGroups({ data }: { data: GroupOversightData }) {
     <div className={styles.heading}><div><h1>{otherGroupsTitle(data)}</h1><p className={styles.sub}>{plural(other.length, "group")} · {plural(people, "person")} · by leader</p></div></div>
     {other.length ? <GroupList groups={other} mode="structure" day={data.day} remind={false} tab={OVERSIGHT_PATH} />
       : <p className={`${styles.panel} ${styles.empty}`}>No other groups yet. Groups appear here once their leaders invite people.</p>}
-    <p className={styles.note}>Open a group to see its members. “Their groups” shows the groups that person leads.</p>
   </div>;
 }
 
@@ -383,7 +380,6 @@ export function OversightReports({ data, updates, days, today, remind }: { data:
         </Link>
       </div>
     </> : null}
-    <p className={styles.note}>Tap someone for their full report. “Their groups” shows the reports of the people that person leads.</p>
   </div>;
 }
 
@@ -397,7 +393,6 @@ export function OversightOtherReports({ data, days, today }: { data: GroupOversi
     <DayChips path={OTHER_REPORTS_PATH} days={days} today={today} data={data} />
     {other.length ? <GroupList key={data.day} groups={other} mode="reports" day={data.day} remind={false} tab={`${OVERSIGHT_PATH}/reports`} />
       : <p className={`${styles.panel} ${styles.empty}`}>No other groups yet. Groups appear here once their leaders invite people.</p>}
-    <p className={styles.note}>Open a group for each member’s report.</p>
   </div>;
 }
 
@@ -447,7 +442,7 @@ export function OversightUpdates({ data, updates: initial }: { data: GroupOversi
         </span>
       </div></li>;
     })}</ul></div> : <p className={`${styles.panel} ${styles.empty}`}>{view === "todo" ? "You’re all caught up." : "Nothing ticked off yet."}</p>}
-    <p className={styles.note}>Only the people you lead: anything further down is for their leader. Oldest first; tap Done when you’ve dealt with one. Someone still quiet or behind a week later comes back.</p>
+    <p className={styles.note}>Only the people you lead. Tap Done when you’ve dealt with one.</p>
   </div>;
 }
 
@@ -477,6 +472,6 @@ export function GroupQuestionsWaiting({ data }: { data: GroupOversightData }) {
         {row.messageUserId ? <MessageButton userId={row.messageUserId} /> : null}
       </li>)}
     </ul></div> : <p className={`${styles.panel} ${styles.empty}`}>Every question has been answered within 3 days.</p>}
-    <p className={styles.note}><LockIcon className="mr-1 inline size-3 -translate-y-px" strokeWidth={2.2} aria-hidden />You see who has questions waiting and for how long, never the questions or answers. Only their group leader reads them.</p>
+    <p className={styles.note}><LockIcon className="mr-1 inline size-3 -translate-y-px" strokeWidth={2.2} aria-hidden />You see how long questions wait, never the questions.</p>
   </div>;
 }

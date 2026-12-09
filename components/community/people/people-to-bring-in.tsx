@@ -29,6 +29,5 @@ export function PeopleToBringInPanel({ people, id }: { people: PeopleToBringIn; 
             </Link></li> : null}
           </ul>
         </div>
-        <p className={peopleStyles.note} style={{ marginTop: 10 }}>Contacts are people you’ve met; enrollees signed up with your link. Invite either into a group you lead.</p>
       </section>;
 }

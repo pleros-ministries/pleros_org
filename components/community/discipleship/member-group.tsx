@@ -72,7 +72,7 @@ export function MemberGroupView({ joined, discipler, ownEpisodeQuestions, discus
         <div className={styles.sectionTitle}><h2>Your questions about teachings</h2></div>
         <div className={`${styles.panel} ${styles.tools}`}><OwnEpisodeQuestionList questions={ownEpisodeQuestions} leaderFirstName={lead} preview={false} /></div>
       </> : null}
-      <p className={styles.note}><LockIcon className="mr-1 inline size-3 -translate-y-px" strokeWidth={2.2} aria-hidden />Only {lead} reads your answers. Other members never see them.</p>
+      <p className={styles.note}><LockIcon className="mr-1 inline size-3 -translate-y-px" strokeWidth={2.2} aria-hidden />Only {lead} reads your answers.</p>
     </> : null}
 
     {tab === "discussion" ? <>

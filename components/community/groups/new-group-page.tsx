@@ -75,6 +75,6 @@ export function NewGroupPage({ ledCount, colourway, block, preview = false }: {
         <li><b>3</b><span>You look after them<small>Their daily reports show in Oversight once they join.</small></span></li>
       </ol>
     </div>
-    <p className={`${styles.note} flex gap-1.5`}><LockIcon className="mt-[2px] size-3 flex-none" strokeWidth={2} aria-hidden />Groups are invite-only. Each person is in one group, so joining yours moves them from any other.</p>
+    <p className={`${styles.note} flex gap-1.5`}><LockIcon className="mt-[2px] size-3 flex-none" strokeWidth={2} aria-hidden />Groups are invite-only.</p>
   </div>;
 }
