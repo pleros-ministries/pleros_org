@@ -64,7 +64,6 @@ export function HomeTasksMockup() {
           <button type="button" className={styles.action} onClick={() => setAssignment(true)}>{assignment ? "Edit" : <>Report<ChevronRightIcon aria-hidden="true" /></>}</button>
         </li>
       </ol>
-      <p className={styles.note}>Reporting a task here files it in My reports, so there’s nothing to report twice.</p>
     </section>
 
     <p className={styles.optional} style={{ marginTop: 28 }}>Below this, as now: Invite someone to Pleros, then the month’s leaderboard. “Check in with your community” is gone; it lives in Community.</p>

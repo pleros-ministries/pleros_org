@@ -75,7 +75,8 @@ test("people who report get ministry, meetings and the optional assignment, and 
   expect(html).toContain(">Optional<");
   expect(html).toContain('href="/dashboard/community/report/assignment?day=2026-10-16"');
   expect(html).toContain('href="/dashboard/sogp/month"');
-  expect(html).toContain("Reporting a task here files it in My reports");
+  // No note under the list (user, 9 December 2026).
+  expect(html).not.toContain("Reporting a task here files it in My reports");
 });
 
 test("Home previews this month’s board for everyone, with you after the top three", () => {
