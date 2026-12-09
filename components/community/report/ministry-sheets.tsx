@@ -1,7 +1,7 @@
 "use client";
 
 import { useRouter } from "next/navigation";
-import { useRef, useState, useTransition } from "react";
+import { useEffect, useRef, useState, useTransition } from "react";
 import { CheckIcon, PlusIcon, XIcon } from "lucide-react";
 
 import { createPrivateContactAction, saveUnifiedMinistryAction } from "@/app/(site)/dashboard/community/_actions/reporting-v3-actions";
@@ -49,9 +49,16 @@ function NameBox({ value, contacts, taken, label, onChange, onPick }: {
 }
 
 /** Rows, saved people and the save itself, shared by both sheets. */
-function usePeopleRows(initialContacts: MinistryContact[], edit: MinistryEdit | undefined, startRows: () => Row[], onPreviewSave?: PreviewSave) {
+function usePeopleRows(initialContacts: MinistryContact[], edit: MinistryEdit | undefined, startRows: () => Row[], onPreviewSave?: PreviewSave, onReport?: MinistryReport) {
   const router = useRouter();
   const [contacts, setContacts] = useState(() => withSaved(initialContacts, edit?.contacts));
+  // The sheet opens at once; saved people that arrive afterwards join the suggestions.
+  useEffect(() => {
+    setContacts(current => {
+      const fresh = initialContacts.filter(contact => !current.some(known => known.key === contact.key));
+      return fresh.length ? [...current, ...fresh] : current;
+    });
+  }, [initialContacts]);
   const [rows, setRows] = useState<Row[]>(startRows);
   const [pending, start] = useTransition();
   const [error, setError] = useState<string | null>(null);
@@ -77,6 +84,35 @@ function usePeopleRows(initialContacts: MinistryContact[], edit: MinistryEdit | 
           const payload = build(plans.map(plan => plan.kind === "saved" ? plan.key : `new:${plan.index}`));
           if (typeof payload === "string") { setError(payload); return; }
           onPreviewSave(payload); done(); return;
+        }
+        // Optimistic on Home (user, 9 December 2026): once the entries pass, the sheet closes and
+        // the task shows as done; the save runs behind it and rolls back with a message.
+        if (onReport) {
+          const check = build(plans.map(plan => plan.kind === "saved" ? plan.key : `new:${plan.index}`));
+          if (typeof check === "string") { setError(check); return; }
+          onReport({ state: "saving" });
+          done();
+          const fail = (message: string) => onReport({ state: "failed", error: message });
+          void (async () => {
+            try {
+              const keys: string[] = [];
+              for (const plan of plans) {
+                if (plan.kind === "saved") { keys.push(plan.key); continue; }
+                const row = rows[plan.index];
+                const result = await createPrivateContactAction({ name: plan.name, phone: plan.phone, requestKey: row.requestKey });
+                if (!result.ok) { fail(`${plan.name}: ${result.error}`); return; }
+                keys.push(result.value.key);
+              }
+              const payload = build(keys);
+              if (typeof payload === "string") { fail(payload); return; }
+              requestKey.current ??= crypto.randomUUID();
+              const result = await saveUnifiedMinistryAction({ ...payload, requestKey: requestKey.current });
+              if (!result.ok) { fail(result.error); return; }
+              onReport({ state: "saved" });
+              router.refresh();
+            } catch { fail("Couldn’t save your report. Check your connection and try again."); }
+          })();
+          return;
         }
         const keys: string[] = [];
         for (const plan of plans) {
@@ -105,6 +141,9 @@ function usePeopleRows(initialContacts: MinistryContact[], edit: MinistryEdit | 
 /** Under /preview the sheet hands back what it would save, and nothing is sent. */
 export type PreviewSave = (payload: Record<string, unknown>) => void;
 
+/** How an optimistic save stands, for a page that shows the report at once. */
+export type MinistryReport = (report: { state: "saving" | "saved" } | { state: "failed"; error: string }) => void;
+
 /** Older reports carry people whose names weren't given; an edit keeps that count. */
 const othersIn = (edit?: MinistryEdit) => edit ? Math.max(0, edit.peopleCount - edit.contacts.length) : 0;
 
@@ -115,16 +154,16 @@ function NoteField({ value, onChange }: { value: string; onChange: (value: strin
 
 // ─── Evangelism: a name and a phone number ────────────────────────────────
 
-export function EvangelismSheet({ dateKey, contacts: initialContacts, initial, onClose, onPreviewSave }: {
+export function EvangelismSheet({ dateKey, contacts: initialContacts, initial, onClose, onPreviewSave, onReport }: {
   dateKey: string; contacts: MinistryContact[];
   /** A saved evangelism report to edit, filled in. */
-  initial?: MinistryEdit; onClose: () => void; onPreviewSave?: PreviewSave;
+  initial?: MinistryEdit; onClose: () => void; onPreviewSave?: PreviewSave; onReport?: MinistryReport;
 }) {
   const edit = initial?.kind === "outreach" ? initial : undefined;
   // Three rows to begin with (Pastor, 6 December 2026); empty rows are ignored.
   const people = usePeopleRows(initialContacts, edit, () => edit?.contacts.length
     ? edit.contacts.map(contact => ({ ...newRow([]), name: contact.name, phone: contact.phone ?? "", savedKey: contact.key }))
-    : [newRow([]), newRow([]), newRow([])], onPreviewSave);
+    : [newRow([]), newRow([]), newRow([])], onPreviewSave, onReport);
   const [crowd, setCrowd] = useState(() => othersIn(edit) ? String(othersIn(edit)) : "");
   const [crowdOpen, setCrowdOpen] = useState(othersIn(edit) > 0);
   const [note, setNote] = useState(edit?.note ?? "");
@@ -169,15 +208,15 @@ export function EvangelismSheet({ dateKey, contacts: initialContacts, initial, o
 
 // ─── Discipleship: a name and what you did ────────────────────────────────
 
-export function DiscipleshipSheet({ dateKey, contacts: initialContacts, initial, onClose, onPreviewSave }: {
+export function DiscipleshipSheet({ dateKey, contacts: initialContacts, initial, onClose, onPreviewSave, onReport }: {
   dateKey: string; contacts: MinistryContact[];
   /** A saved discipleship report to edit, filled in. */
-  initial?: MinistryEdit; onClose: () => void; onPreviewSave?: PreviewSave;
+  initial?: MinistryEdit; onClose: () => void; onPreviewSave?: PreviewSave; onReport?: MinistryReport;
 }) {
   const edit = initial?.kind === "follow_up" ? initial : undefined;
   const people = usePeopleRows(initialContacts, edit, () => edit?.contacts.length
     ? edit.contacts.map(contact => ({ ...newRow(edit.actions), name: contact.name, savedKey: contact.key }))
-    : [newRow(), newRow(), newRow()], onPreviewSave);
+    : [newRow(), newRow(), newRow()], onPreviewSave, onReport);
   const [note, setNote] = useState(edit?.note ?? "");
   const others = othersIn(edit);
 

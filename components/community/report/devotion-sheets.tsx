@@ -41,15 +41,18 @@ function useSheetSave() {
 }
 
 /** Choose (or change) a chapter-a-day plan (Pastor: two, three or five a day, or another number). */
-export function BiblePlanSheet({ dateKey, plan, onClose, onSaved }: {
-  dateKey: string; plan: BibleDay["plan"]; onClose: () => void; onSaved?: () => void;
+export function BiblePlanSheet({ dateKey, plan, from, onClose, onSaved }: {
+  dateKey: string; plan: BibleDay["plan"];
+  /** Where today's reading starts: "Where are you now?" opens there, not where the plan began. */
+  from?: { book: string; chapter: number } | null;
+  onClose: () => void; onSaved?: () => void;
 }) {
   const { pending, error, save } = useSheetSave();
   const preset = (n: number | undefined) => n !== undefined && (BIBLE_PLAN_CHOICES as readonly number[]).includes(n);
   const [perDay, setPerDay] = useState(plan?.chaptersPerDay ?? 1);
   const [other, setOther] = useState(plan ? !preset(plan.chaptersPerDay) : false);
-  const [book, setBook] = useState(plan?.startBook ?? "Matthew");
-  const [chapter, setChapter] = useState(String(plan?.startChapter ?? 1));
+  const [book, setBook] = useState(from?.book ?? plan?.startBook ?? "Matthew");
+  const [chapter, setChapter] = useState(String(from?.chapter ?? plan?.startChapter ?? 1));
   const found = getBibleBook(book);
   const start = Number(chapter);
   const validStart = found && Number.isInteger(start) && start >= 1 && start <= found.chapters;

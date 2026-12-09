@@ -1,15 +1,18 @@
 "use client";
 
 import Link from "next/link";
-import { useState } from "react";
+import { useEffect, useState } from "react";
+import { useRouter } from "next/navigation";
 import { CheckIcon, ChevronRightIcon } from "lucide-react";
 
+import { listOwnVenuesAction, saveMeetingAction, saveNoReasonAction } from "@/app/(site)/dashboard/community/_actions/report-answer-actions";
 import { listSavedReportContactsAction } from "@/app/(site)/dashboard/community/_actions/reporting-v3-actions";
-import { DiscipleshipSheet, EvangelismSheet } from "@/components/community/report/ministry-sheets";
+import { MeetingSheet, ReasonSheet, type MeetingDraft } from "@/components/community/report/answer-sheets";
+import { DiscipleshipSheet, EvangelismSheet, type MinistryReport } from "@/components/community/report/ministry-sheets";
 import { ReportSheet, sheetStyles } from "@/components/community/report/report-sheet";
-import { useDayReportSheet } from "@/components/dashboard/month/day-report-sheet";
+import { useDayReportSheet, type DayReportState } from "@/components/dashboard/month/day-report-sheet";
 import type { DashboardHomeData } from "@/lib/dashboard/home";
-import { homeTasks, orderTasks, tasksLead, tasksTitle, type HomeTask } from "@/lib/dashboard/home-tasks";
+import { homeTasks, orderTasks, tasksLead, tasksTitle, type HomeTask, type HomeTaskKey } from "@/lib/dashboard/home-tasks";
 import type { MinistryContact } from "@/lib/community/reporting-v3";
 import styles from "./home-tasks.module.css";
 
@@ -22,32 +25,81 @@ export function TasksHeading({ name, done, total }: { name?: string; done: numbe
   </div>;
 }
 
+/** A report saved from a sheet, shown before the server confirms it. */
+type Shown = { state: "saving" | "saved"; detail: string } | { state: "cleared" };
+const DONE_DETAIL: Partial<Record<HomeTaskKey, string>> = { bible: "Read", meetings: "Reported", ministry: "Reported", prayer: "Reported" };
+
 /**
  * Today's tasks on You Home (Pastor, 6 December 2026): numbered, what's left
- * first, finished ones settling at the foot with a tick. Prayer Watch, Bible
- * reading and ministry report in place, in the same sheets as My reports, so
- * doing it here is the report.
+ * first, finished ones settling at the foot with a tick. Every report happens
+ * in place, in the same sheets as My reports, so doing it here is the report.
+ * Sheets open at once and a save shows straight away (user, 9 December 2026):
+ * the task ticks, the save runs behind it, and a failure rolls back with a message.
  */
 export function HomeTasks({ data, name }: { data: DashboardHomeData; name?: string }) {
+  const router = useRouter();
   const month = data.sogp?.month ?? null;
-  const tasks = homeTasks({ day: data.day, card: data.card, today: data.sogp?.today, month, reports: data.tasks?.reports, assignment: data.tasks?.assignment, minutesNow: data.tasks?.minutesNow ?? 0 });
-  const order = orderTasks(tasks);
-  const reporting = useDayReportSheet(month?.devotion);
-  const [ministry, setMinistry] = useState<null | "choose" | "evangelism" | "discipleship">(null);
-  const [contacts, setContacts] = useState<MinistryContact[] | null>(null);
+  const [shown, setShown] = useState<Partial<Record<HomeTaskKey, Shown>>>({});
   const [error, setError] = useState<string | null>(null);
-
-  async function openMinistry() {
-    setError(null);
-    setMinistry("choose");
-    // Saved people load once, while the choice is on screen.
-    if (contacts) return;
-    const result = await listSavedReportContactsAction().catch(() => null);
-    setContacts(result?.ok ? result.value : []);
+  // Fresh data from the server takes over from what was shown; saves still running stay.
+  const [seen, setSeen] = useState(data);
+  if (seen !== data) {
+    setSeen(data);
+    setShown(current => Object.fromEntries(Object.entries(current).filter(([, value]) => value?.state === "saving")));
   }
+
+  const report = (key: HomeTaskKey, state: "saving" | "saved" | "cleared" | "failed", message?: string) => {
+    if (state === "failed") {
+      setShown(current => { const next = { ...current }; delete next[key]; return next; });
+      setError(message ?? "Couldn’t save that. Check your connection and try again.");
+      return;
+    }
+    if (state === "saving") setError(null);
+    setShown(current => ({ ...current, [key]: state === "cleared" ? { state } : { state, detail: DONE_DETAIL[key] ?? "Reported" } }));
+  };
+  const onDayReport = (update: DayReportState) => report(update.kind, update.state, update.state === "failed" ? update.error : undefined);
+  const onMinistry: MinistryReport = update => report("ministry", update.state, update.state === "failed" ? update.error : undefined);
+
+  const tasks = homeTasks({ day: data.day, card: data.card, today: data.sogp?.today, month, reports: data.tasks?.reports, assignment: data.tasks?.assignment, minutesNow: data.tasks?.minutesNow ?? 0 })
+    .map(task => {
+      const local = shown[task.key];
+      if (!local) return task;
+      if (local.state === "cleared") return task.done ? { ...task, done: false } : task;
+      return { ...task, done: true, detail: local.detail };
+    });
+  const order = orderTasks(tasks);
+  const reporting = useDayReportSheet(month?.devotion, onDayReport);
+  const [open, setOpen] = useState<null | "ministry" | "evangelism" | "discipleship" | "meetings" | "meeting" | "noMeeting">(null);
+  const [contacts, setContacts] = useState<MinistryContact[]>([]);
+  const [venues, setVenues] = useState<string[]>([]);
+
+  // Saved people and places load while Home is idle, so the sheets never wait for them.
+  useEffect(() => {
+    if (!data.tasks?.reports) return;
+    let live = true;
+    const idle = window.requestIdleCallback ?? ((callback: () => void) => window.setTimeout(callback, 400));
+    const cancel = window.cancelIdleCallback ?? window.clearTimeout;
+    const handle = idle(() => {
+      void listSavedReportContactsAction().then(result => { if (live && result.ok) setContacts(result.value); }).catch(() => undefined);
+      void listOwnVenuesAction().then(list => { if (live) setVenues(list); }).catch(() => undefined);
+    });
+    return () => { live = false; cancel(handle); };
+  }, [data.tasks?.reports]);
+
+  // Meetings and a "no meeting" reason save the same way: shown at once, confirmed behind.
+  const saveMeetings = (action: () => Promise<{ ok: boolean; error?: string }>) => {
+    report("meetings", "saving");
+    void action().catch(() => ({ ok: false, error: undefined })).then(result => {
+      if (result.ok) { report("meetings", "saved"); router.refresh(); }
+      else report("meetings", "failed", result.error ?? "Couldn’t save your meeting. Check your connection and try again.");
+    });
+  };
+
   const act = (task: HomeTask) => {
     if (task.action.kind !== "sheet") return;
-    if (task.action.sheet === "ministry") void openMinistry();
+    setError(null);
+    if (task.action.sheet === "ministry") setOpen("ministry");
+    else if (task.action.sheet === "meetings") setOpen(task.done ? "meeting" : "meetings");
     else void reporting.start(task.action.sheet, data.day);
   };
 
@@ -66,6 +118,11 @@ export function HomeTasks({ data, name }: { data: DashboardHomeData; name?: stri
     </li>;
   };
 
+  const choice = (title: string, hint: string, onClick: () => void) => <button type="button" className={sheetStyles.disclosure} onClick={onClick}>
+    <span className={sheetStyles.lineCopy}><span className={sheetStyles.lineTitle}>{title}</span><span className={sheetStyles.hint}>{hint}</span></span><ChevronRightIcon className="size-4" aria-hidden="true" />
+  </button>;
+  const close = () => setOpen(null);
+
   return <>
     <TasksHeading name={name} done={order.done} total={order.total} />
     <section className={styles.section} aria-labelledby="home-today-heading" data-tour="home-today">
@@ -80,13 +137,23 @@ export function HomeTasks({ data, name }: { data: DashboardHomeData; name?: stri
       {reporting.error || error ? <p role="alert" className={styles.error}>{reporting.error ?? error}</p> : null}
     </section>
     {reporting.sheet}
-    {ministry === "choose" ? <ReportSheet title="Ministry" subtitle="What did you do today?" onClose={() => setMinistry(null)}>
+    {open === "ministry" ? <ReportSheet title="Ministry" subtitle="What did you do today?" onClose={close}>
       {() => <div className={styles.choices}>
-        <button type="button" className={sheetStyles.disclosure} disabled={!contacts} onClick={() => setMinistry("evangelism")}><span className={sheetStyles.lineCopy}><span className={sheetStyles.lineTitle}>Evangelism</span><span className={sheetStyles.hint}>A name and a phone number</span></span><ChevronRightIcon className="size-4" aria-hidden="true" /></button>
-        <button type="button" className={sheetStyles.disclosure} disabled={!contacts} onClick={() => setMinistry("discipleship")}><span className={sheetStyles.lineCopy}><span className={sheetStyles.lineTitle}>Discipleship</span><span className={sheetStyles.hint}>A name and what you did</span></span><ChevronRightIcon className="size-4" aria-hidden="true" /></button>
+        {choice("Evangelism", "A name and a phone number", () => setOpen("evangelism"))}
+        {choice("Discipleship", "A name and what you did", () => setOpen("discipleship"))}
       </div>}
     </ReportSheet> : null}
-    {ministry === "evangelism" ? <EvangelismSheet dateKey={data.day} contacts={contacts ?? []} onClose={() => setMinistry(null)} /> : null}
-    {ministry === "discipleship" ? <DiscipleshipSheet dateKey={data.day} contacts={contacts ?? []} onClose={() => setMinistry(null)} /> : null}
+    {open === "evangelism" ? <EvangelismSheet dateKey={data.day} contacts={contacts} onClose={close} onReport={onMinistry} /> : null}
+    {open === "discipleship" ? <DiscipleshipSheet dateKey={data.day} contacts={contacts} onClose={close} onReport={onMinistry} /> : null}
+    {open === "meetings" ? <ReportSheet title="Meetings" subtitle="Did you attend a meeting today?" onClose={close}>
+      {() => <div className={styles.choices}>
+        {choice("Add a meeting", "A service, teaching or prayer meeting", () => setOpen("meeting"))}
+        {choice("No meeting today", "A short reason", () => setOpen("noMeeting"))}
+      </div>}
+    </ReportSheet> : null}
+    {open === "meeting" ? <MeetingSheet venues={venues} ministry={null} onClose={close}
+      onSave={(draft: MeetingDraft) => saveMeetings(() => saveMeetingAction({ dateKey: data.day, meeting: draft.meeting }))} /> : null}
+    {open === "noMeeting" ? <ReasonSheet part="meetings" onClose={close} onYes={() => setOpen("meeting")}
+      onSave={reason => saveMeetings(() => saveNoReasonAction({ dateKey: data.day, part: "meetings", reason }))} /> : null}
   </>;
 }
