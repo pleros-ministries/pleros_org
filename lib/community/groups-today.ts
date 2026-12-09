@@ -1,7 +1,8 @@
 import { fullNameOf } from "@/lib/community/visibility";
 
 /** The bits of a person in your oversight that "Your groups today" needs. */
-export type GroupsTodayPerson = { userId: string; name: string; groupName: string | null; reportedToday: boolean; silentDays: number };
+/** `depth` 1 is someone in a group you lead; deeper is further down your oversight tree. */
+export type GroupsTodayPerson = { userId: string; name: string; groupName: string | null; reportedToday: boolean; silentDays: number; depth?: number };
 
 export type GroupsToday = {
   /** Up to three who have reported, for the names and avatars. */

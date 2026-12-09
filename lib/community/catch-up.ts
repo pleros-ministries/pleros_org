@@ -1,14 +1,13 @@
 /**
  * Community Home as what to catch up on (Pastor, 6 December 2026): reports
- * first for the priority they carry, then the feed, the inbox and, for anyone
- * who leads, their groups. Pure, shared by the page and its tests.
+ * first for the priority they carry, then for anyone who leads their groups,
+ * then the feed and the inbox (user, 9 December 2026). Pure, shared by the page and its tests.
  */
 import type { HomeReport } from "@/lib/dashboard/home";
 import type { GroupsToday } from "./groups-today";
 
 export type CatchUpItem = { key: "reports" | "feed" | "inbox" | "groups"; title: string; detail: string; tone?: "need" | "ok" | "new"; done: boolean; waiting: boolean; href: string; label: string };
 
-const listed = (names: string[]) => names.length < 2 ? names.join("") : `${names.slice(0, -1).join(", ")} and ${names.at(-1)}`;
 const reportIn = (row: HomeReport) => row.status === "Confirmed" || row.status === "Reported" || row.status === "Nil declared";
 
 export function catchUpItems({ day, reports, feed, unread, groups }: {
@@ -16,11 +15,20 @@ export function catchUpItems({ day, reports, feed, unread, groups }: {
 }): CatchUpItem[] {
   const items: CatchUpItem[] = [];
   if (reports) {
-    const missing = reports.filter(row => !reportIn(row)).map(row => row.title);
-    items.push({ key: "reports", title: "Your reports", done: !missing.length, waiting: missing.length > 0,
-      detail: missing.length ? `${listed(missing)} still to fill in` : "All in for today", tone: missing.length ? "need" : "ok",
-      href: `/dashboard/community/report?day=${encodeURIComponent(day)}`, label: missing.length ? "Report" : "View" });
+    const missing = reports.filter(row => !reportIn(row)).length;
+    items.push({ key: "reports", title: "Your reports", done: !missing, waiting: missing > 0,
+      detail: missing ? `${missing} pending ${missing === 1 ? "report" : "reports"}` : "All in for today", tone: missing ? "need" : "ok",
+      href: `/dashboard/community/report?day=${encodeURIComponent(day)}`, label: missing ? "Report" : "View" });
   }
+  if (groups) {
+    // A count; names only when one or two are left (user, 9 December 2026).
+    const left = groups.othersCount;
+    const names = groups.others.map(person => person.name);
+    items.push({ key: "groups", title: "Your groups", done: left === 0, waiting: left > 0,
+      detail: !left ? `All ${groups.total} reported today` : left <= 2 && names.length === left ? `Not yet: ${names.join(" and ")}` : `${left} of ${groups.total} yet to report today`,
+      tone: left ? "need" : "ok", href: "/dashboard/community/oversight/reports", label: left ? "Check" : "See all" });
+  }
+  // Feed and inbox come last (user, 9 December 2026).
   if (feed) {
     const parts = [feed.posts ? `${feed.posts} new ${feed.posts === 1 ? "post" : "posts"}` : null, feed.comments ? `${feed.comments} new ${feed.comments === 1 ? "comment" : "comments"} on your posts` : null].filter(Boolean);
     items.push({ key: "feed", title: "Feed", done: false, waiting: parts.length > 0, detail: parts.length ? parts.join(" · ") : "Nothing new. Share something with your community",
@@ -29,13 +37,6 @@ export function catchUpItems({ day, reports, feed, unread, groups }: {
   if (unread != null) {
     items.push({ key: "inbox", title: "Inbox", done: false, waiting: unread > 0, detail: unread ? `${unread} ${unread === 1 ? "conversation" : "conversations"} with new messages` : "No new messages. Chat with someone",
       tone: unread ? "new" : undefined, href: "/dashboard/community/messages", label: unread ? "Reply" : "New chat" });
-  }
-  if (groups) {
-    const more = groups.othersCount - groups.others.length;
-    const names = groups.others.map(person => person.name);
-    items.push({ key: "groups", title: "Your groups", done: groups.othersCount === 0, waiting: groups.othersCount > 0,
-      detail: groups.othersCount ? `Not yet: ${listed(more > 0 ? [...names, `${more} more`] : names)}` : `All ${groups.total} reported today`,
-      tone: groups.othersCount ? "need" : "ok", href: "/dashboard/community/oversight/reports", label: groups.othersCount ? "Check" : "See all" });
   }
   return items;
 }

@@ -42,7 +42,8 @@ export default async function CommunityRoute() {
     countRecentFeedActivity(ctx).catch(() => null),
     countUnreadConversations(ctx.userId).catch(() => null),
   ]);
-  const groupsSummary = summariseGroupsToday(groupPeople);
+  // Only the people in the groups you lead (user, 9 December 2026), not everyone further down your tree.
+  const groupsSummary = summariseGroupsToday(groupPeople.filter(person => (person.depth ?? 1) === 1));
   if (!data) redirect("/sogp/enrol");
   const catchUp = catchUpItems({ day: lagosToday(), reports: reports?.rows ?? null, feed, unread, groups: groupsSummary });
   return <CommunityHomeV3 data={data} catchUp={catchUp} firstName={session.user.name?.trim() ? firstNameOf(session.user.name) : null} people={{ contacts, enrollees: enrollees ? { total: enrollees.length, free: enrollees.filter(row => !row.group).length } : null }} />;
