@@ -372,10 +372,9 @@ export function normaliseActivityInput(input: {
         platform = known.key;
       }
     }
-    if (mode !== "online") {
-      if (!place) return fail("Enter where you were.");
-      location = place;
-    }
+    // The simple evangelism sheet asks only for names (Pastor, 6 December
+    // 2026), so where you were is optional.
+    if (mode !== "online") location = place || null;
   } else if (config.asksLocation) {
     location = place || null;
   }
