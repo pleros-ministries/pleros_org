@@ -88,24 +88,24 @@ export function PodcastSeriesGallery({
           >
             <div className="grid min-h-[10.5rem] content-between gap-5 bg-[var(--color-brand-sky-soft)] px-5 py-5 md:min-h-[11.5rem] md:px-6">
               <div className="flex items-start">
-                <span className="rounded-full bg-white px-2 py-0.5 font-[var(--font-be-vietnam-pro)] text-[0.58rem] font-semibold uppercase tracking-[0.1em] text-[var(--color-brand-blue)] shadow-[inset_0_0_0_1px_rgba(6,16,86,0.08)]">
+                <span className="rounded-full bg-white px-2 py-0.5 font-(family-name:--font-be-vietnam-pro) text-[0.58rem] font-semibold uppercase tracking-[0.1em] text-[var(--color-brand-blue)] shadow-[inset_0_0_0_1px_rgba(6,16,86,0.08)]">
                   Series {index + 1}
                 </span>
               </div>
 
-              <h3 className="font-[var(--font-sen)] text-[1.45rem] font-semibold leading-[0.98] tracking-[-0.045em] text-[var(--color-brand-blue)] md:text-[1.6rem]">
+              <h3 className="font-(family-name:--font-sen) text-[1.45rem] font-semibold leading-[0.98] tracking-[-0.045em] text-[var(--color-brand-blue)] md:text-[1.6rem]">
                 {item.title}
               </h3>
             </div>
 
             <div className="grid gap-4 px-5 py-4 md:px-6 md:py-5">
               {item.description ? (
-                <p className="font-[var(--font-sans)] text-[0.95rem] leading-[1.45] tracking-[-0.02em] text-[var(--color-text-muted)]">
+                <p className="font-(family-name:--font-sans) text-[0.95rem] leading-[1.45] tracking-[-0.02em] text-[var(--color-text-muted)]">
                   {item.description}
                 </p>
               ) : null}
 
-              <span className="inline-flex w-fit items-center gap-0.5 font-[var(--font-be-vietnam-pro)] text-[0.66rem] font-semibold uppercase tracking-[0.065em] text-[var(--color-brand-blue)]">
+              <span className="inline-flex w-fit items-center gap-0.5 font-(family-name:--font-be-vietnam-pro) text-[0.66rem] font-semibold uppercase tracking-[0.065em] text-[var(--color-brand-blue)]">
                 See episodes
               </span>
             </div>
@@ -119,10 +119,10 @@ export function PodcastSeriesGallery({
           className="site-font-theme grid max-h-[85vh] w-[min(100%-1.5rem,38rem)] grid-rows-[auto_auto_minmax(0,1fr)] gap-5 overflow-hidden rounded-[1rem] border-[rgba(6,16,86,0.12)] bg-white p-5 text-[var(--color-text)] shadow-[0_24px_64px_rgba(6,16,86,0.18)] sm:p-6"
         >
           <DialogHeader className="gap-2">
-            <DialogTitle className="font-[var(--font-sen)] text-[1.55rem] font-semibold leading-[0.98] tracking-[-0.045em] text-[var(--color-brand-blue)] md:text-[1.9rem]">
+            <DialogTitle className="font-(family-name:--font-sen) text-[1.55rem] font-semibold leading-[0.98] tracking-[-0.045em] text-[var(--color-brand-blue)] md:text-[1.9rem]">
               {selected?.title ?? ""}
             </DialogTitle>
-            <DialogDescription className="font-[var(--font-sans)] text-[1rem] leading-[1.45] tracking-[-0.02em] text-[var(--color-text-muted)]">
+            <DialogDescription className="font-(family-name:--font-sans) text-[1rem] leading-[1.45] tracking-[-0.02em] text-[var(--color-text-muted)]">
               {selected?.description ?? ""}
             </DialogDescription>
           </DialogHeader>
@@ -145,7 +145,7 @@ export function PodcastSeriesGallery({
                     className="size-6"
                   />
                 </span>
-                <span className="font-[var(--font-be-vietnam-pro)] text-[0.72rem] font-medium text-[var(--color-text-strong)]">
+                <span className="font-(family-name:--font-be-vietnam-pro) text-[0.72rem] font-medium text-[var(--color-text-strong)]">
                   {platform.label}
                 </span>
               </a>
@@ -155,7 +155,7 @@ export function PodcastSeriesGallery({
               href={podLinkHref}
               target="_blank"
               rel="noreferrer"
-              className="group inline-flex items-center gap-0.5 self-end pb-1 font-[var(--font-be-vietnam-pro)] text-[0.68rem] font-semibold uppercase tracking-[0.08em] text-[var(--color-brand-blue)] no-underline transition-colors duration-150 hover:text-[var(--color-brand-blue-hover)]"
+              className="group inline-flex items-center gap-0.5 self-end pb-1 font-(family-name:--font-be-vietnam-pro) text-[0.68rem] font-semibold uppercase tracking-[0.08em] text-[var(--color-brand-blue)] no-underline transition-colors duration-150 hover:text-[var(--color-brand-blue-hover)]"
             >
               MORE PLATFORMS
             </a>
@@ -163,7 +163,7 @@ export function PodcastSeriesGallery({
 
           {selected && selected.episodes.length ? (
             <div className="grid min-h-0 gap-2">
-              <p className="font-[var(--font-be-vietnam-pro)] text-[0.66rem] font-semibold uppercase tracking-[0.1em] text-[var(--color-text-muted)]">
+              <p className="font-(family-name:--font-be-vietnam-pro) text-[0.66rem] font-semibold uppercase tracking-[0.1em] text-[var(--color-text-muted)]">
                 Episodes ({selected.episodes.length})
               </p>
 
@@ -177,17 +177,17 @@ export function PodcastSeriesGallery({
                       <div key={ep.guid} className="grid gap-2 px-4 py-3.5">
                         <div className="grid grid-cols-[minmax(0,1fr)_auto] items-center gap-3">
                           <div className="grid gap-0.5">
-                            <p className="font-[var(--font-sen)] text-[0.9rem] font-semibold leading-[1.2] tracking-[-0.02em] text-[var(--color-brand-indigo)]">
+                            <p className="font-(family-name:--font-sen) text-[0.9rem] font-semibold leading-[1.2] tracking-[-0.02em] text-[var(--color-brand-indigo)]">
                               {partNumber ? `Part ${partNumber}` : ep.title}
                             </p>
                             <div className="flex flex-wrap items-center gap-x-2.5 gap-y-1">
                               {ep.isoDate ? (
-                                <span className="font-[var(--font-be-vietnam-pro)] text-[0.72rem] text-[var(--color-text-muted)]">
+                                <span className="font-(family-name:--font-be-vietnam-pro) text-[0.72rem] text-[var(--color-text-muted)]">
                                   {formatDate(ep.isoDate)}
                                 </span>
                               ) : null}
                               {ep.duration ? (
-                                <span className="flex items-center gap-1 font-[var(--font-be-vietnam-pro)] text-[0.72rem] text-[var(--color-text-muted)]">
+                                <span className="flex items-center gap-1 font-(family-name:--font-be-vietnam-pro) text-[0.72rem] text-[var(--color-text-muted)]">
                                   <ClockIcon className="size-3 shrink-0" />
                                   {formatDuration(ep.duration)}
                                 </span>

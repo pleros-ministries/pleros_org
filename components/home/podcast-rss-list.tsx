@@ -61,7 +61,7 @@ export function PodcastRssList({ episodes }: Props) {
 
   if (!episodes.length) {
     return (
-      <p className="font-[var(--font-sans)] text-[0.9rem] text-[var(--color-text-muted)]">
+      <p className="font-(family-name:--font-sans) text-[0.9rem] text-[var(--color-text-muted)]">
         No episodes found.
       </p>
     );
@@ -100,7 +100,7 @@ export function PodcastRssList({ episodes }: Props) {
 
       {/* Result count */}
       {searchQuery.trim() ? (
-        <p className="font-[var(--font-be-vietnam-pro)] text-[0.78rem] text-[var(--color-text-muted)]">
+        <p className="font-(family-name:--font-be-vietnam-pro) text-[0.78rem] text-[var(--color-text-muted)]">
           {filteredEpisodes.length === 0
             ? "No episodes match your search."
             : `${filteredEpisodes.length} episode${filteredEpisodes.length === 1 ? "" : "s"} found`}
@@ -120,21 +120,21 @@ export function PodcastRssList({ episodes }: Props) {
                   {/* Episode info */}
                   <div className="grid gap-1">
                     {ep.episodeNumber ? (
-                      <p className="font-[var(--font-be-vietnam-pro)] text-[0.68rem] font-bold uppercase tracking-[0.18em] text-[var(--color-brand-blue)] opacity-50">
+                      <p className="font-(family-name:--font-be-vietnam-pro) text-[0.68rem] font-bold uppercase tracking-[0.18em] text-[var(--color-brand-blue)] opacity-50">
                         Ep. {ep.episodeNumber}
                       </p>
                     ) : null}
-                    <h3 className="font-[var(--font-sen)] text-[0.95rem] font-semibold leading-[1.18] tracking-[-0.025em] text-[var(--color-brand-indigo)] md:text-[1.05rem]">
+                    <h3 className="font-(family-name:--font-sen) text-[0.95rem] font-semibold leading-[1.18] tracking-[-0.025em] text-[var(--color-brand-indigo)] md:text-[1.05rem]">
                       {ep.title}
                     </h3>
                     <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
                       {ep.isoDate ? (
-                        <span className="font-[var(--font-be-vietnam-pro)] text-[0.78rem] text-[var(--color-text-muted)]">
+                        <span className="font-(family-name:--font-be-vietnam-pro) text-[0.78rem] text-[var(--color-text-muted)]">
                           {formatDate(ep.isoDate)}
                         </span>
                       ) : null}
                       {ep.duration ? (
-                        <span className="flex items-center gap-1 font-[var(--font-be-vietnam-pro)] text-[0.78rem] text-[var(--color-text-muted)]">
+                        <span className="flex items-center gap-1 font-(family-name:--font-be-vietnam-pro) text-[0.78rem] text-[var(--color-text-muted)]">
                           <ClockIcon className="size-3 shrink-0" />
                           {formatDuration(ep.duration)}
                         </span>
@@ -214,7 +214,7 @@ export function PodcastRssList({ episodes }: Props) {
             <ChevronLeftIcon className="size-4 stroke-[2]" />
           </button>
 
-          <span className="font-[var(--font-be-vietnam-pro)] text-[0.78rem] text-[var(--color-text-muted)]">
+          <span className="font-(family-name:--font-be-vietnam-pro) text-[0.78rem] text-[var(--color-text-muted)]">
             Page {currentPage} of {totalPages}
           </span>
 

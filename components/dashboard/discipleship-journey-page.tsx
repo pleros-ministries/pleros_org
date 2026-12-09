@@ -36,10 +36,10 @@ function DiscipleshipJourneySeriesGrid({
             />
             <div className="absolute inset-0 bg-gradient-to-t from-[rgba(0,15,100,0.78)] via-[rgba(0,15,100,0.16)] to-transparent" />
             <div className="absolute inset-x-0 bottom-0 grid gap-1.5 p-4 text-white sm:p-5">
-              <h2 className="font-[var(--font-sen)] text-[1rem] font-semibold leading-[1.02] tracking-[-0.03em] sm:text-[1.2rem]">
+              <h2 className="font-(family-name:--font-sen) text-[1rem] font-semibold leading-[1.02] tracking-[-0.03em] sm:text-[1.2rem]">
                 {card.title}
               </h2>
-              <p className="font-[var(--font-be-vietnam-pro)] text-[0.72rem] font-medium leading-[1.15] tracking-[-0.02em] text-white/86 sm:text-[0.82rem]">
+              <p className="font-(family-name:--font-be-vietnam-pro) text-[0.72rem] font-medium leading-[1.15] tracking-[-0.02em] text-white/86 sm:text-[0.82rem]">
                 {card.videoCount} videos
               </p>
             </div>
@@ -63,7 +63,7 @@ export function DiscipleshipJourneyPage({
           <h1 className="site-hero-heading max-w-[16ch] text-[clamp(2.4rem,6.2vw,3.45rem)] text-[var(--color-brand-blue)]">
             Your Discipleship Journey
           </h1>
-          <p className="font-[var(--font-be-vietnam-pro)] max-w-[34ch] text-[0.95rem] leading-[1.42] tracking-[-0.02em] text-[var(--color-text-muted)]">
+          <p className="font-(family-name:--font-be-vietnam-pro) max-w-[34ch] text-[0.95rem] leading-[1.42] tracking-[-0.02em] text-[var(--color-text-muted)]">
             Watch every teaching in one place.
           </p>
         </div>

@@ -118,16 +118,16 @@ export function SogpSetupForm({
           <span className="grid size-11 place-items-center rounded-full bg-[var(--color-brand-sky)] text-[var(--color-brand-blue)]">
             <MailCheck className="size-5" aria-hidden="true" />
           </span>
-          <h1 className="font-[var(--font-sen)] text-2xl font-semibold tracking-[-0.04em] text-[var(--color-text-strong)]">
+          <h1 className="font-(family-name:--font-sen) text-2xl font-semibold tracking-[-0.04em] text-[var(--color-text-strong)]">
             Verify your email
           </h1>
-          <p className="font-[var(--font-be-vietnam-pro)] [font-size:0.875rem] leading-[1.55] text-[var(--color-text-muted)]">
+          <p className="font-(family-name:--font-be-vietnam-pro) [font-size:0.875rem] leading-[1.55] text-[var(--color-text-muted)]">
             Enter the six-digit code sent to {maskedEmail}.
           </p>
         </div>
 
         <div className="grid gap-2">
-          <label htmlFor="sogp-verification-code" className="font-[var(--font-be-vietnam-pro)] [font-size:0.8125rem] font-medium text-[var(--color-text-strong)]">
+          <label htmlFor="sogp-verification-code" className="font-(family-name:--font-be-vietnam-pro) [font-size:0.8125rem] font-medium text-[var(--color-text-strong)]">
             Verification code
           </label>
           <Input
@@ -169,10 +169,10 @@ export function SogpSetupForm({
         <span className="grid size-11 place-items-center rounded-full bg-[var(--color-brand-sky)] text-[var(--color-brand-blue)]">
           <ShieldCheck className="size-5" aria-hidden="true" />
         </span>
-        <h1 className="font-[var(--font-sen)] text-2xl font-semibold tracking-[-0.04em] text-[var(--color-text-strong)]">
+        <h1 className="font-(family-name:--font-sen) text-2xl font-semibold tracking-[-0.04em] text-[var(--color-text-strong)]">
           Create your password
         </h1>
-        <p className="font-[var(--font-be-vietnam-pro)] [font-size:0.875rem] leading-[1.55] text-[var(--color-text-muted)]">
+        <p className="font-(family-name:--font-be-vietnam-pro) [font-size:0.875rem] leading-[1.55] text-[var(--color-text-muted)]">
           Use this password whenever you return to your SOGP dashboard.
         </p>
       </div>

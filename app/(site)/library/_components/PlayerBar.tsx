@@ -38,7 +38,7 @@ export function PlayerBar() {
     <div
       role="region"
       aria-label="Audio player"
-      className="fixed bottom-0 left-0 right-0 z-[200] flex w-full max-w-[100vw] flex-col overflow-hidden border-t border-[#e8e8ee] bg-white font-[var(--font-be-vietnam-pro)] transition-transform duration-[350ms] [cubic-bezier(0.34,1.4,0.64,1)] [transition-timing-function:cubic-bezier(0.34,1.4,0.64,1)]"
+      className="fixed bottom-0 left-0 right-0 z-[200] flex w-full max-w-[100vw] flex-col overflow-hidden border-t border-[#e8e8ee] bg-white font-(family-name:--font-be-vietnam-pro) transition-transform duration-[350ms] [cubic-bezier(0.34,1.4,0.64,1)] [transition-timing-function:cubic-bezier(0.34,1.4,0.64,1)]"
       style={{
         boxShadow: "0 -8px 32px rgba(0,0,0,0.08)",
         transform: isVisible ? "translateY(0)" : "translateY(100%)",
@@ -75,7 +75,7 @@ export function PlayerBar() {
             />
           </div>
           <div className="min-w-0">
-            <p className="truncate font-[var(--font-sen)] text-[13px] font-[700] text-[#0d1b5e]">
+            <p className="truncate font-(family-name:--font-sen) text-[13px] font-[700] text-[#0d1b5e]">
               {currentTrack?.title ?? ""}
             </p>
             <p className="truncate text-[11px] font-[500] text-[#8888a0]">

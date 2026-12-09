@@ -75,7 +75,7 @@ export function HomepageSogpDrawer({
           <div className="relative bg-[var(--color-brand-sky-soft)] px-6 pb-7 pt-5 md:px-8 md:pb-8 md:pt-6">
             <SheetHeader className="relative gap-4 border-none pb-0 pr-0">
               <div className="flex items-start justify-between gap-4">
-                <div className="inline-flex w-fit items-center gap-2 rounded-full border border-[rgba(5,20,128,0.12)] bg-white/70 px-3 py-1.5 font-[var(--font-be-vietnam-pro)] text-[0.7rem] font-semibold tracking-[0.08em] text-[var(--color-brand-blue)] uppercase">
+                <div className="inline-flex w-fit items-center gap-2 rounded-full border border-[rgba(5,20,128,0.12)] bg-white/70 px-3 py-1.5 font-(family-name:--font-be-vietnam-pro) text-[0.7rem] font-semibold tracking-[0.08em] text-[var(--color-brand-blue)] uppercase">
                   <BookOpen className="size-3.5" strokeWidth={2} aria-hidden="true" />
                   School of God&apos;s Purpose
                 </div>
@@ -94,10 +94,10 @@ export function HomepageSogpDrawer({
               </div>
 
               <div className="grid gap-3">
-                <SheetTitle className="font-[var(--font-sen)] text-[1.9rem] font-semibold leading-[0.98] tracking-[-0.045em] text-[var(--color-brand-blue)] md:text-[2.2rem]">
+                <SheetTitle className="font-(family-name:--font-sen) text-[1.9rem] font-semibold leading-[0.98] tracking-[-0.045em] text-[var(--color-brand-blue)] md:text-[2.2rem]">
                   {headline}
                 </SheetTitle>
-                {/* <SheetDescription className="max-w-[36ch] font-[var(--font-be-vietnam-pro)] text-[0.95rem] leading-[1.55] text-[rgba(6,16,86,0.76)]">
+                {/* <SheetDescription className="max-w-[36ch] font-(family-name:--font-be-vietnam-pro) text-[0.95rem] leading-[1.55] text-[rgba(6,16,86,0.76)]">
                   {question}
                 </SheetDescription> */}
               </div>
@@ -105,7 +105,7 @@ export function HomepageSogpDrawer({
           </div>
 
           <div className="grid gap-5 px-6 pb-7 pt-6 md:px-8 md:pb-8 md:pt-7">
-            <p className="max-w-[42ch] font-[var(--font-be-vietnam-pro)] text-[0.95rem] leading-[1.6] text-[var(--color-text-muted)]">
+            <p className="max-w-[42ch] font-(family-name:--font-be-vietnam-pro) text-[0.95rem] leading-[1.6] text-[var(--color-text-muted)]">
               {question}
               <br></br>
               {body}

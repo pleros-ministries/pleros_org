@@ -100,14 +100,14 @@ function StructureSection({ enrolHref }: { enrolHref: string }) {
                   aria-hidden="true"
                 />
                 <div>
-                  <p className="font-[var(--font-sen)] text-lg font-semibold tracking-[-0.035em] text-[var(--color-brand-blue)]">
+                  <p className="font-(family-name:--font-sen) text-lg font-semibold tracking-[-0.035em] text-[var(--color-brand-blue)]">
                     {item.label}
                   </p>
-                  <p className="font-[var(--font-be-vietnam-pro)] text-[0.68rem] font-semibold uppercase tracking-[0.08em] text-[var(--color-text-muted)]">
+                  <p className="font-(family-name:--font-be-vietnam-pro) text-[0.68rem] font-semibold uppercase tracking-[0.08em] text-[var(--color-text-muted)]">
                     {item.meta}
                   </p>
                 </div>
-                <p className="font-[var(--font-be-vietnam-pro)] text-sm leading-[1.5] text-[var(--color-text-strong)]">
+                <p className="font-(family-name:--font-be-vietnam-pro) text-sm leading-[1.5] text-[var(--color-text-strong)]">
                   {item.detail}
                 </p>
               </div>
@@ -148,10 +148,10 @@ function ToolsSection({ enrolHref }: { enrolHref: string }) {
               </div>
             </div>
             <div className="grid gap-2 border-t border-white/14 p-6 md:p-8">
-              <h3 className="font-[var(--font-sen)] text-2xl font-semibold tracking-[-0.04em]">
+              <h3 className="font-(family-name:--font-sen) text-2xl font-semibold tracking-[-0.04em]">
                 {content.tools.items[0].title}
               </h3>
-              <p className="font-[var(--font-be-vietnam-pro)] text-sm leading-[1.55] text-white/76">
+              <p className="font-(family-name:--font-be-vietnam-pro) text-sm leading-[1.55] text-white/76">
                 {content.tools.items[0].description}
               </p>
             </div>
@@ -168,7 +168,7 @@ function ToolsSection({ enrolHref }: { enrolHref: string }) {
               />
               <div className="absolute inset-5 grid content-between rounded-[0.75rem] border border-white/70 bg-white/88 p-4 shadow-[0_18px_45px_rgba(5,20,128,0.14)] backdrop-blur-sm">
                 <div className="flex items-center justify-between gap-3 border-b border-[var(--color-line)] pb-3">
-                  <span className="font-[var(--font-sen)] text-sm font-semibold text-[var(--color-brand-blue)]">
+                  <span className="font-(family-name:--font-sen) text-sm font-semibold text-[var(--color-brand-blue)]">
                     School of God’s Purpose
                   </span>
                   <span className="text-[0.62rem] font-semibold uppercase tracking-[0.08em] text-[var(--color-text-muted)]">
@@ -195,10 +195,10 @@ function ToolsSection({ enrolHref }: { enrolHref: string }) {
               </div>
             </div>
             <div className="grid gap-2 p-6 md:p-8">
-              <h3 className="font-[var(--font-sen)] text-2xl font-semibold tracking-[-0.04em] text-[var(--color-brand-blue)]">
+              <h3 className="font-(family-name:--font-sen) text-2xl font-semibold tracking-[-0.04em] text-[var(--color-brand-blue)]">
                 {content.tools.items[1].title}
               </h3>
-              <p className="font-[var(--font-be-vietnam-pro)] text-sm leading-[1.55] text-[var(--color-text-muted)]">
+              <p className="font-(family-name:--font-be-vietnam-pro) text-sm leading-[1.55] text-[var(--color-text-muted)]">
                 {content.tools.items[1].description}
               </p>
             </div>
@@ -235,7 +235,7 @@ export function SogpLandingPage({ enrolHref, referrerFirstName = null }: { enrol
                   {schoolName}
                 </span>
               </h1>
-              <p className="max-w-[42rem] font-[var(--font-be-vietnam-pro)] text-[1rem] leading-[1.6] tracking-[-0.02em] text-[var(--color-text-muted)] md:text-[1.15rem]">
+              <p className="max-w-[42rem] font-(family-name:--font-be-vietnam-pro) text-[1rem] leading-[1.6] tracking-[-0.02em] text-[var(--color-text-muted)] md:text-[1.15rem]">
                 {content.hero.description}
               </p>
               <SectionCta label={content.ctas.hero} href={enrolHref} />
@@ -255,10 +255,10 @@ export function SogpLandingPage({ enrolHref, referrerFirstName = null }: { enrol
                   key={question}
                   className="grid grid-cols-[2.5rem_1fr] gap-3 border-b border-[rgba(5,20,128,0.16)] pb-4 pt-5 md:min-h-36 md:gap-5 md:py-5 md:odd:pr-8 md:even:border-l md:even:pl-8"
                 >
-                  <span className="font-[var(--font-sen)] text-sm font-semibold tabular-nums text-[var(--color-brand-blue)]">
+                  <span className="font-(family-name:--font-sen) text-sm font-semibold tabular-nums text-[var(--color-brand-blue)]">
                     {String(index + 1).padStart(2, "0")}
                   </span>
-                  <p className="font-[var(--font-sen)] text-[1.18rem] font-semibold leading-[1.28] tracking-[-0.035em] text-[var(--color-text-strong)] md:text-[1.35rem]">
+                  <p className="font-(family-name:--font-sen) text-[1.18rem] font-semibold leading-[1.28] tracking-[-0.035em] text-[var(--color-text-strong)] md:text-[1.35rem]">
                     {question}
                   </p>
                 </li>
@@ -309,7 +309,7 @@ export function SogpLandingPage({ enrolHref, referrerFirstName = null }: { enrol
               </div>
             </div>
             <div className="grid content-start gap-4">
-              <p className="font-[var(--font-sen)] text-xl font-semibold tracking-[-0.035em] text-[var(--color-brand-blue)]">
+              <p className="font-(family-name:--font-sen) text-xl font-semibold tracking-[-0.035em] text-[var(--color-brand-blue)]">
                 {content.definition.outcomesIntro}
               </p>
               <ul className="divide-y divide-[var(--color-line)] border-y border-[var(--color-line)]">
@@ -318,7 +318,7 @@ export function SogpLandingPage({ enrolHref, referrerFirstName = null }: { enrol
                     <span className="mt-0.5 grid size-5 place-items-center rounded-full bg-[var(--color-brand-lime)]">
                       <Check className="size-3 text-[var(--color-brand-blue)]" aria-hidden="true" />
                     </span>
-                    <span className="font-[var(--font-be-vietnam-pro)] text-[0.95rem] leading-[1.55] text-[var(--color-text-strong)]">
+                    <span className="font-(family-name:--font-be-vietnam-pro) text-[0.95rem] leading-[1.55] text-[var(--color-text-strong)]">
                       {outcome}
                     </span>
                   </li>
@@ -340,10 +340,10 @@ export function SogpLandingPage({ enrolHref, referrerFirstName = null }: { enrol
                   key={audience}
                   className="grid grid-cols-[2.25rem_1fr] gap-3 border-b border-[var(--color-line)] py-4"
                 >
-                  <span className="font-[var(--font-sen)] text-sm font-semibold text-[var(--color-brand-blue)]">
+                  <span className="font-(family-name:--font-sen) text-sm font-semibold text-[var(--color-brand-blue)]">
                     {String(index + 1).padStart(2, "0")}
                   </span>
-                  <span className="font-[var(--font-be-vietnam-pro)] text-[0.94rem] leading-[1.55] text-[var(--color-text-strong)]">
+                  <span className="font-(family-name:--font-be-vietnam-pro) text-[0.94rem] leading-[1.55] text-[var(--color-text-strong)]">
                     {audience}
                   </span>
                 </li>
@@ -367,8 +367,8 @@ export function SogpLandingPage({ enrolHref, referrerFirstName = null }: { enrol
                   key={paragraph}
                   className={
                     index === 1
-                      ? "border-l-4 border-[var(--color-brand-lime)] bg-white p-5 font-[var(--font-be-vietnam-pro)] text-[0.98rem] font-medium leading-[1.62] text-[var(--color-text-strong)]"
-                      : "font-[var(--font-be-vietnam-pro)] text-[0.98rem] leading-[1.62] text-[var(--color-text-muted)]"
+                      ? "border-l-4 border-[var(--color-brand-lime)] bg-white p-5 font-(family-name:--font-be-vietnam-pro) text-[0.98rem] font-medium leading-[1.62] text-[var(--color-text-strong)]"
+                      : "font-(family-name:--font-be-vietnam-pro) text-[0.98rem] leading-[1.62] text-[var(--color-text-muted)]"
                   }
                 >
                   {paragraph}
@@ -438,7 +438,7 @@ export function SogpLandingPage({ enrolHref, referrerFirstName = null }: { enrol
                   const [lead, ...rest] = item.split(": ");
                   const detail = rest.join(": ");
                   return (
-                    <li key={item} className="py-4 font-[var(--font-be-vietnam-pro)] text-[0.95rem] leading-[1.55] text-[var(--color-text-muted)]">
+                    <li key={item} className="py-4 font-(family-name:--font-be-vietnam-pro) text-[0.95rem] leading-[1.55] text-[var(--color-text-muted)]">
                       <span className="font-semibold text-[var(--color-text-strong)]">
                         {lead}
                         {detail ? ":" : null}
@@ -471,10 +471,10 @@ export function SogpLandingPage({ enrolHref, referrerFirstName = null }: { enrol
                     value={`faq-${index + 1}`}
                     className="rounded-[var(--radius-md)] bg-white shadow-[var(--shadow-sm)]"
                   >
-                    <AccordionTrigger className="min-h-14 py-4 font-[var(--font-be-vietnam-pro)] text-[0.96rem] font-semibold leading-[1.4] md:text-[1.03rem]">
+                    <AccordionTrigger className="min-h-14 py-4 font-(family-name:--font-be-vietnam-pro) text-[0.96rem] font-semibold leading-[1.4] md:text-[1.03rem]">
                       {faq.question}
                     </AccordionTrigger>
-                    <AccordionContent className="font-[var(--font-be-vietnam-pro)] text-[0.92rem] leading-[1.6] md:text-[0.97rem]">
+                    <AccordionContent className="font-(family-name:--font-be-vietnam-pro) text-[0.92rem] leading-[1.6] md:text-[0.97rem]">
                       <p>{faq.answer}</p>
                     </AccordionContent>
                   </AccordionItem>

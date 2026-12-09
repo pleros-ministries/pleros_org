@@ -123,7 +123,7 @@ export function SetupSteps({
         <Link href={continueHref} className={SETUP_PRIMARY_BUTTON}>
           {continueLabel}
         </Link>
-        <p className={`font-[var(--font-be-vietnam-pro)] ${SETUP_NOTE}`}>
+        <p className={`font-(family-name:--font-be-vietnam-pro) ${SETUP_NOTE}`}>
           Change these any time in Profile.
         </p>
       </div>

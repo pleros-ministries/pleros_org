@@ -105,7 +105,7 @@ function CurriculumRail({ data }: { data: DashboardPayload }) {
     <aside className="hidden rounded-[var(--radius-md)] border border-[var(--color-line)] bg-white lg:block">
       <div className="flex items-center gap-2 border-b border-[var(--color-line)] px-4 py-4">
         <BookOpen className="size-4 text-[var(--color-brand-blue)]" />
-        <h2 className="font-[var(--font-sen)] text-sm font-semibold text-[var(--color-text-strong)]">Curriculum</h2>
+        <h2 className="font-(family-name:--font-sen) text-sm font-semibold text-[var(--color-text-strong)]">Curriculum</h2>
       </div>
       <div className="max-h-[42rem] overflow-y-auto p-2">
         {[1, 2, 3, 4].map((week) => {
@@ -114,7 +114,7 @@ function CurriculumRail({ data }: { data: DashboardPayload }) {
           );
           return (
             <div key={week} className="border-b border-[var(--color-line)] py-3 last:border-0">
-              <p className="px-2 pb-2 font-[var(--font-be-vietnam-pro)] text-[0.68rem] font-semibold uppercase tracking-[0.12em] text-[var(--color-text-muted)]">Week {week}</p>
+              <p className="px-2 pb-2 font-(family-name:--font-be-vietnam-pro) text-[0.68rem] font-semibold uppercase tracking-[0.12em] text-[var(--color-text-muted)]">Week {week}</p>
               <div className="grid gap-1">
                 {tracks.length ? tracks.map((track) => {
                   const unlocked = track.accessible;
@@ -122,10 +122,10 @@ function CurriculumRail({ data }: { data: DashboardPayload }) {
                   return (
                     <Link key={track.id} href={unlocked ? `/dashboard/sogp/course/day/${track.dayNumber}` : "#"} aria-disabled={!unlocked} className={`grid grid-cols-[1.5rem_1fr] items-start gap-2 rounded-[0.45rem] px-2 py-2.5 transition-colors ${unlocked ? "hover:bg-[var(--color-brand-sky)]" : "pointer-events-none opacity-48"}`}>
                       <Icon className="mt-0.5 size-3.5 text-[var(--color-brand-blue)]" />
-                      <span className="font-[var(--font-be-vietnam-pro)] text-xs leading-[1.35] text-[var(--color-text-strong)]">Day {track.dayNumber} · {track.lesson.title}</span>
+                      <span className="font-(family-name:--font-be-vietnam-pro) text-xs leading-[1.35] text-[var(--color-text-strong)]">Day {track.dayNumber} · {track.lesson.title}</span>
                     </Link>
                   );
-                }) : <p className="px-2 py-2 font-[var(--font-be-vietnam-pro)] text-xs text-[var(--color-text-muted)]">Tracks being prepared</p>}
+                }) : <p className="px-2 py-2 font-(family-name:--font-be-vietnam-pro) text-xs text-[var(--color-text-muted)]">Tracks being prepared</p>}
               </div>
             </div>
           );
@@ -155,7 +155,7 @@ function PreparingDashboard({ data }: { data: DashboardPayload }) {
     const content = (
       <>
         <span className="text-[0.62rem] font-semibold uppercase tracking-[0.1em] text-[var(--color-brand-blue)]">{resource.type}</span>
-        <span className="font-[var(--font-sen)] text-lg font-semibold leading-[1.08] tracking-[-0.04em] text-[var(--color-text-strong)]">{resource.title}</span>
+        <span className="font-(family-name:--font-sen) text-lg font-semibold leading-[1.08] tracking-[-0.04em] text-[var(--color-text-strong)]">{resource.title}</span>
         {resource.description ? <span className="text-xs leading-[1.5] text-[var(--color-text-muted)]">{resource.description}</span> : null}
         <span className="inline-flex items-center gap-1 text-xs font-semibold text-[var(--color-brand-blue)]">Open resource <ArrowRight className="size-3.5" /></span>
       </>
@@ -171,17 +171,17 @@ function PreparingDashboard({ data }: { data: DashboardPayload }) {
   return (
     <div className="grid gap-5">
       <section className="grid min-h-64 content-between overflow-hidden rounded-[var(--radius-md)] bg-[var(--color-brand-blue)] p-6 text-white md:p-8">
-        <div className="flex items-center gap-2 font-[var(--font-be-vietnam-pro)] text-xs font-semibold uppercase tracking-[0.12em] text-[var(--color-brand-lime)]"><Clock3 className="size-4" /> Preparation phase</div>
+        <div className="flex items-center gap-2 font-(family-name:--font-be-vietnam-pro) text-xs font-semibold uppercase tracking-[0.12em] text-[var(--color-brand-lime)]"><Clock3 className="size-4" /> Preparation phase</div>
         <div className="grid gap-4">
-          <h2 className="font-[var(--font-sen)] text-[clamp(2rem,5vw,3.6rem)] font-semibold leading-[0.95] tracking-[-0.06em]">{days > 0 ? `${days} days until your cohort begins` : "Your cohort is about to begin"}</h2>
-          <p className="max-w-[36rem] font-[var(--font-be-vietnam-pro)] text-sm leading-[1.55] text-white/78">Use this preparation window to explore Pleros, connect with the community, and build a steady learning rhythm.</p>
+          <h2 className="font-(family-name:--font-sen) text-[clamp(2rem,5vw,3.6rem)] font-semibold leading-[0.95] tracking-[-0.06em]">{days > 0 ? `${days} days until your cohort begins` : "Your cohort is about to begin"}</h2>
+          <p className="max-w-[36rem] font-(family-name:--font-be-vietnam-pro) text-sm leading-[1.55] text-white/78">Use this preparation window to explore Pleros, connect with the community, and build a steady learning rhythm.</p>
         </div>
       </section>
       {preparation.today ? (
         <section className="grid gap-4">
           <div className="grid gap-2">
             <p className="text-xs font-semibold uppercase tracking-[0.12em] text-[var(--color-brand-blue)]">Today’s preparation</p>
-            <h2 className="font-[var(--font-sen)] text-2xl font-semibold tracking-[-0.045em] text-[var(--color-text-strong)]">{preparation.today.countdownLabel}</h2>
+            <h2 className="font-(family-name:--font-sen) text-2xl font-semibold tracking-[-0.045em] text-[var(--color-text-strong)]">{preparation.today.countdownLabel}</h2>
             <p className="max-w-[44rem] text-sm leading-[1.6] text-[var(--color-text-muted)]">{preparation.today.introduction}</p>
             <SharePreparationDay
               dateKey={preparation.today.publishDate}
@@ -199,14 +199,14 @@ function PreparingDashboard({ data }: { data: DashboardPayload }) {
       ) : (
         <section className="rounded-[var(--radius-md)] border border-[var(--color-line)] bg-white p-6">
           <p className="text-xs font-semibold uppercase tracking-[0.12em] text-[var(--color-brand-blue)]">Today’s preparation</p>
-          <h2 className="mt-3 font-[var(--font-sen)] text-2xl font-semibold tracking-[-0.045em] text-[var(--color-text-strong)]">Your material for today is being prepared</h2>
+          <h2 className="mt-3 font-(family-name:--font-sen) text-2xl font-semibold tracking-[-0.045em] text-[var(--color-text-strong)]">Your material for today is being prepared</h2>
           <p className="mt-2 text-sm leading-[1.55] text-[var(--color-text-muted)]">Check back shortly. You can still revisit every previously published preparation day below.</p>
         </section>
       )}
 
       {preparation.previous.length ? (
         <section className="grid gap-3">
-          <h2 className="font-[var(--font-sen)] text-xl font-semibold tracking-[-0.04em] text-[var(--color-text-strong)]">Previous preparation days</h2>
+          <h2 className="font-(family-name:--font-sen) text-xl font-semibold tracking-[-0.04em] text-[var(--color-text-strong)]">Previous preparation days</h2>
           <div className="divide-y divide-[var(--color-line)] border-y border-[var(--color-line)]">
             {preparation.previous.map((day) => (
               <details key={day.id} className="group py-4">
@@ -244,30 +244,30 @@ function ActiveDashboard({ data }: { data: DashboardPayload }) {
     <div className="grid gap-5">
       <section className="grid min-h-64 content-between rounded-[var(--radius-md)] border border-[var(--color-line)] bg-white p-6 shadow-[var(--shadow-sm)] md:p-8">
         <div className="flex items-center justify-between gap-4">
-          <p className="font-[var(--font-be-vietnam-pro)] text-xs font-semibold uppercase tracking-[0.12em] text-[var(--color-brand-blue)]">Continue learning</p>
-          <span className="font-[var(--font-be-vietnam-pro)] text-sm font-semibold text-[var(--color-brand-blue)]">{percent}%</span>
+          <p className="font-(family-name:--font-be-vietnam-pro) text-xs font-semibold uppercase tracking-[0.12em] text-[var(--color-brand-blue)]">Continue learning</p>
+          <span className="font-(family-name:--font-be-vietnam-pro) text-sm font-semibold text-[var(--color-brand-blue)]">{percent}%</span>
         </div>
         {nextTrack ? (
           <div className="grid gap-5 md:grid-cols-[1fr_auto] md:items-end">
             <div className="grid gap-2">
-              <span className="font-[var(--font-be-vietnam-pro)] text-xs text-[var(--color-text-muted)]">Day {nextTrack.dayNumber} · Week {nextTrack.weekNumber}</span>
-              <h2 className="font-[var(--font-sen)] text-[clamp(2rem,4vw,3.2rem)] font-semibold leading-[0.98] tracking-[-0.06em] text-[var(--color-text-strong)]">{nextTrack.lesson.title}</h2>
+              <span className="font-(family-name:--font-be-vietnam-pro) text-xs text-[var(--color-text-muted)]">Day {nextTrack.dayNumber} · Week {nextTrack.weekNumber}</span>
+              <h2 className="font-(family-name:--font-sen) text-[clamp(2rem,4vw,3.2rem)] font-semibold leading-[0.98] tracking-[-0.06em] text-[var(--color-text-strong)]">{nextTrack.lesson.title}</h2>
             </div>
             <Link href={`/dashboard/sogp/course/day/${nextTrack.dayNumber}`} className="site-button-text inline-flex min-h-11 items-center justify-center gap-2 rounded-full bg-[var(--color-brand-blue)] px-5 text-sm font-semibold text-white">Continue lesson <ArrowRight className="size-4" /></Link>
           </div>
         ) : (
-          <div className="grid gap-2"><h2 className="font-[var(--font-sen)] text-3xl font-semibold tracking-[-0.05em] text-[var(--color-text-strong)]">Your next track will appear here</h2><p className="text-sm text-[var(--color-text-muted)]">The SOGP team is finalising your course structure.</p></div>
+          <div className="grid gap-2"><h2 className="font-(family-name:--font-sen) text-3xl font-semibold tracking-[-0.05em] text-[var(--color-text-strong)]">Your next track will appear here</h2><p className="text-sm text-[var(--color-text-muted)]">The SOGP team is finalising your course structure.</p></div>
         )}
         <div className="h-2 overflow-hidden rounded-full bg-[var(--color-surface-muted)]"><div className="h-full rounded-full bg-[var(--color-brand-blue)]" style={{ width: `${percent}%` }} /></div>
       </section>
 
       <section className="grid gap-4 md:grid-cols-2">
         <div className="rounded-[var(--radius-md)] border border-[var(--color-line)] bg-white p-5">
-          <div className="flex items-center gap-2"><CalendarDays className="size-4 text-[var(--color-brand-blue)]" /><h3 className="font-[var(--font-sen)] text-lg font-semibold text-[var(--color-text-strong)]">Next live class</h3></div>
-          {nextClass ? <div className="mt-6 grid gap-3"><p className="font-[var(--font-be-vietnam-pro)] text-sm font-semibold text-[var(--color-text-strong)]">{nextClass.title}</p><p className="font-[var(--font-be-vietnam-pro)] text-xs text-[var(--color-text-muted)]">{formatDate(nextClass.startsAt)}</p>{nextClass.youtubeLiveUrl ? <a href={nextClass.youtubeLiveUrl} target="_blank" rel="noreferrer" className="mt-2 inline-flex min-h-10 w-fit items-center gap-2 rounded-full border border-[var(--color-brand-blue)] px-4 text-xs font-semibold text-[var(--color-brand-blue)]">Watch on YouTube <ExternalLink className="size-3.5" /></a> : null}</div> : <p className="mt-6 font-[var(--font-be-vietnam-pro)] text-sm text-[var(--color-text-muted)]">Schedule coming soon.</p>}
+          <div className="flex items-center gap-2"><CalendarDays className="size-4 text-[var(--color-brand-blue)]" /><h3 className="font-(family-name:--font-sen) text-lg font-semibold text-[var(--color-text-strong)]">Next live class</h3></div>
+          {nextClass ? <div className="mt-6 grid gap-3"><p className="font-(family-name:--font-be-vietnam-pro) text-sm font-semibold text-[var(--color-text-strong)]">{nextClass.title}</p><p className="font-(family-name:--font-be-vietnam-pro) text-xs text-[var(--color-text-muted)]">{formatDate(nextClass.startsAt)}</p>{nextClass.youtubeLiveUrl ? <a href={nextClass.youtubeLiveUrl} target="_blank" rel="noreferrer" className="mt-2 inline-flex min-h-10 w-fit items-center gap-2 rounded-full border border-[var(--color-brand-blue)] px-4 text-xs font-semibold text-[var(--color-brand-blue)]">Watch on YouTube <ExternalLink className="size-3.5" /></a> : null}</div> : <p className="mt-6 font-(family-name:--font-be-vietnam-pro) text-sm text-[var(--color-text-muted)]">Schedule coming soon.</p>}
         </div>
         <div className="rounded-[var(--radius-md)] border border-[var(--color-line)] bg-white p-5">
-          <div className="flex items-center gap-2"><Radio className="size-4 text-[var(--color-brand-blue)]" /><h3 className="font-[var(--font-sen)] text-lg font-semibold text-[var(--color-text-strong)]">Week progress</h3></div>
+          <div className="flex items-center gap-2"><Radio className="size-4 text-[var(--color-brand-blue)]" /><h3 className="font-(family-name:--font-sen) text-lg font-semibold text-[var(--color-text-strong)]">Week progress</h3></div>
           <div className="mt-6 grid grid-cols-4 gap-3">{[1,2,3,4].map((week) => { const weekTracks=data.tracks.filter((track)=>track.isRequired&&track.weekNumber===week); const done=weekTracks.filter((track)=>track.completed).length; const value=weekTracks.length?Math.round(done/weekTracks.length*100):0; return <div key={week} className="grid justify-items-center gap-2"><div className={`grid size-10 place-items-center rounded-full border-2 ${value===100?"border-[var(--color-brand-lime)] bg-[var(--color-brand-lime)]":"border-[var(--color-line-strong)]"}`}><span className="text-xs font-semibold">{week}</span></div><span className="text-[0.65rem] text-[var(--color-text-muted)]">{value}%</span></div>;})}</div>
         </div>
       </section>
@@ -286,12 +286,12 @@ function ContextRail({ data }: { data: DashboardPayload }) {
     <aside className="grid content-start gap-4">
       <section className="rounded-[var(--radius-md)] border border-[var(--color-line)] bg-white p-5">
         <MessageCircleMore className="size-7 text-[#229ED9]" />
-        <h2 className="mt-5 font-[var(--font-sen)] text-lg font-semibold tracking-[-0.04em] text-[var(--color-text-strong)]">Telegram community</h2>
-        <p className="mt-2 font-[var(--font-be-vietnam-pro)] text-xs leading-[1.5] text-[var(--color-text-muted)]">Ask questions by text or voice note and learn with your cohort.</p>
+        <h2 className="mt-5 font-(family-name:--font-sen) text-lg font-semibold tracking-[-0.04em] text-[var(--color-text-strong)]">Telegram community</h2>
+        <p className="mt-2 font-(family-name:--font-be-vietnam-pro) text-xs leading-[1.5] text-[var(--color-text-muted)]">Ask questions by text or voice note and learn with your cohort.</p>
         {telegramUrl ? <a href={telegramUrl} target="_blank" rel="noreferrer" className="mt-5 inline-flex min-h-10 w-full items-center justify-center gap-2 rounded-full bg-[var(--color-brand-blue)] px-4 text-xs font-semibold text-white">Open community <ExternalLink className="size-3.5" /></a> : <p className="mt-5 text-xs font-medium text-amber-700">Community link coming soon.</p>}
       </section>
       <section className="rounded-[var(--radius-md)] border border-[var(--color-line)] bg-white p-5">
-        <h2 className="font-[var(--font-sen)] text-lg font-semibold tracking-[-0.04em] text-[var(--color-text-strong)]">Assessment readiness</h2>
+        <h2 className="font-(family-name:--font-sen) text-lg font-semibold tracking-[-0.04em] text-[var(--color-text-strong)]">Assessment readiness</h2>
         <div className="mt-5 grid gap-4">{[
           ["Required tracks", `${completed}/${trackCompletion.requiredTotal || 24}`, !eligibility.unmet.includes("tracks")],
           ["Prayer Watch", `${eligibility.prayerPercent}%`, !eligibility.unmet.includes("prayer_watch")],
@@ -331,7 +331,7 @@ function FormationProgress({ data }: { data: DashboardPayload }) {
       <div className="flex items-end justify-between gap-3">
         <div>
           <p className="text-xs font-semibold uppercase tracking-[0.12em] text-[var(--color-brand-blue)]">Mandatory formation</p>
-          <h2 className="mt-1 font-[var(--font-sen)] text-xl font-semibold tracking-[-0.045em] text-[var(--color-text-strong)]">Keep your daily spiritual rhythm</h2>
+          <h2 className="mt-1 font-(family-name:--font-sen) text-xl font-semibold tracking-[-0.045em] text-[var(--color-text-strong)]">Keep your daily spiritual rhythm</h2>
         </div>
       </div>
       <div className="grid gap-3 md:grid-cols-2">
@@ -339,9 +339,9 @@ function FormationProgress({ data }: { data: DashboardPayload }) {
           <Link key={title} href={href} className="group grid min-h-48 content-between rounded-[var(--radius-md)] border border-[var(--color-line)] bg-white p-5 transition-transform duration-150 hover:-translate-y-px">
             <div className="flex items-start justify-between gap-3">
               <span className="grid size-10 place-items-center rounded-full bg-[var(--color-brand-sky)]"><Icon className="size-5 text-[var(--color-brand-blue)]" /></span>
-              <div className="text-right"><strong className="font-[var(--font-sen)] text-xl text-[var(--color-brand-blue)]">{value}</strong><p className="text-[0.65rem] text-[var(--color-text-muted)]">{hint}</p></div>
+              <div className="text-right"><strong className="font-(family-name:--font-sen) text-xl text-[var(--color-brand-blue)]">{value}</strong><p className="text-[0.65rem] text-[var(--color-text-muted)]">{hint}</p></div>
             </div>
-            <div className="grid gap-2"><h3 className="font-[var(--font-sen)] text-lg font-semibold tracking-[-0.04em] text-[var(--color-text-strong)]">{title}</h3><p className="text-xs leading-[1.5] text-[var(--color-text-muted)]">{description}</p><span className="inline-flex items-center gap-1 text-xs font-semibold text-[var(--color-brand-blue)]">Log progress <ArrowRight className="size-3.5" /></span></div>
+            <div className="grid gap-2"><h3 className="font-(family-name:--font-sen) text-lg font-semibold tracking-[-0.04em] text-[var(--color-text-strong)]">{title}</h3><p className="text-xs leading-[1.5] text-[var(--color-text-muted)]">{description}</p><span className="inline-flex items-center gap-1 text-xs font-semibold text-[var(--color-brand-blue)]">Log progress <ArrowRight className="size-3.5" /></span></div>
           </Link>
         ))}
       </div>
@@ -359,7 +359,7 @@ export function SogpDashboard() {
     <section className="site-font-theme min-h-screen bg-[var(--color-surface)] pb-16">
       <header className="border-b border-[var(--color-line)] bg-white">
         <div className="site-shell-page sogp-shell-page flex min-h-28 items-end justify-between gap-4 pb-6 pt-8">
-          <div className="grid gap-1"><p className="font-[var(--font-be-vietnam-pro)] text-xs font-semibold uppercase tracking-[0.12em] text-[var(--color-brand-blue)]">School of God&apos;s Purpose</p><h1 className="font-[var(--font-sen)] text-[clamp(2rem,4vw,3.1rem)] font-semibold tracking-[-0.06em] text-[var(--color-text-strong)]">Welcome, {firstName(data.enrollment.name)}</h1></div>
+          <div className="grid gap-1"><p className="font-(family-name:--font-be-vietnam-pro) text-xs font-semibold uppercase tracking-[0.12em] text-[var(--color-brand-blue)]">School of God&apos;s Purpose</p><h1 className="font-(family-name:--font-sen) text-[clamp(2rem,4vw,3.1rem)] font-semibold tracking-[-0.06em] text-[var(--color-text-strong)]">Welcome, {firstName(data.enrollment.name)}</h1></div>
           <Link href="/dashboard" className="hidden text-xs font-semibold text-[var(--color-text-muted)] hover:text-[var(--color-brand-blue)] sm:inline">Pleros dashboard</Link>
         </div>
       </header>

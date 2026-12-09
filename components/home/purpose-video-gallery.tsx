@@ -52,7 +52,7 @@ function PurposeVideoCard({
       </div>
 
       <div className="grid gap-1.5 text-left">
-        <h2 className="font-[var(--font-sen)] text-[1.125rem] font-semibold leading-[1.02] tracking-[-0.03em] text-[var(--color-brand-indigo)] md:text-[1.35rem]">
+        <h2 className="font-(family-name:--font-sen) text-[1.125rem] font-semibold leading-[1.02] tracking-[-0.03em] text-[var(--color-brand-indigo)] md:text-[1.35rem]">
           {title}
         </h2>
         {/* Subtitle hidden for now — restore when copy is finalized.
@@ -108,7 +108,7 @@ export function PurposeVideoGallery({
         >
           <DialogHeader className="gap-0 border-none pb-0 pr-0">
             <div className="flex items-start justify-between gap-4">
-              <DialogTitle className="font-[var(--font-sen)] text-[1.15rem] font-semibold leading-[1.02] tracking-[-0.03em] text-[var(--color-brand-indigo)] sm:text-[1.35rem]">
+              <DialogTitle className="font-(family-name:--font-sen) text-[1.15rem] font-semibold leading-[1.02] tracking-[-0.03em] text-[var(--color-brand-indigo)] sm:text-[1.35rem]">
                 {selectedVideo?.title ?? ""}
               </DialogTitle>
 

@@ -40,14 +40,14 @@ export function SogpEnrollmentPage({
               <div className="flex items-center justify-between gap-4">
                 <Link
                   href="/sogp"
-                  className="inline-flex w-fit items-center gap-1 font-[var(--font-be-vietnam-pro)] text-xs font-medium text-[var(--color-text-muted)] transition-colors hover:text-[var(--color-brand-blue)] focus-visible:text-[var(--color-brand-blue)] focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[var(--color-brand-blue)]"
+                  className="inline-flex w-fit items-center gap-1 font-(family-name:--font-be-vietnam-pro) text-xs font-medium text-[var(--color-text-muted)] transition-colors hover:text-[var(--color-brand-blue)] focus-visible:text-[var(--color-brand-blue)] focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[var(--color-brand-blue)]"
                 >
                   <ArrowLeft className="size-3.5" aria-hidden="true" />
                   Back
                 </Link>
                 <Link
                   href="/login?returnTo=/dashboard/sogp"
-                  className="font-[var(--font-be-vietnam-pro)] text-xs font-medium text-[var(--color-brand-blue)] underline underline-offset-4 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[var(--color-brand-blue)]"
+                  className="font-(family-name:--font-be-vietnam-pro) text-xs font-medium text-[var(--color-brand-blue)] underline underline-offset-4 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[var(--color-brand-blue)]"
                 >
                   Already enrolled? Log in
                 </Link>
@@ -65,10 +65,10 @@ export function SogpEnrollmentPage({
                         <Icon className="size-4" aria-hidden="true" />
                       </span>
                       <span className="grid gap-0.5">
-                        <span className="font-[var(--font-be-vietnam-pro)] [font-size:0.875rem] font-medium leading-tight text-[var(--color-text-strong)]">
+                        <span className="font-(family-name:--font-be-vietnam-pro) [font-size:0.875rem] font-medium leading-tight text-[var(--color-text-strong)]">
                           {label}
                         </span>
-                        <span className="font-[var(--font-be-vietnam-pro)] [font-size:0.75rem] leading-[1.35] text-[var(--color-text-muted)]">
+                        <span className="font-(family-name:--font-be-vietnam-pro) [font-size:0.75rem] leading-[1.35] text-[var(--color-text-muted)]">
                           {meta}
                         </span>
                       </span>

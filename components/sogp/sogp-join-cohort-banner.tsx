@@ -58,10 +58,10 @@ export function SogpJoinCohortBanner({
   return (
     <section className="mb-4 flex flex-wrap items-center justify-between gap-3 rounded-[var(--radius-md)] border border-[var(--color-line)] bg-[var(--color-brand-sky-soft)] p-4">
       <div className="grid gap-0.5">
-        <h2 className="font-[var(--font-sen)] text-sm font-semibold text-[var(--color-text-strong)]">
+        <h2 className="font-(family-name:--font-sen) text-sm font-semibold text-[var(--color-text-strong)]">
           Your next cohort is open
         </h2>
-        <p className="font-[var(--font-be-vietnam-pro)] [font-size:0.8125rem] leading-[1.45] text-[var(--color-text-muted)]">
+        <p className="font-(family-name:--font-be-vietnam-pro) [font-size:0.8125rem] leading-[1.45] text-[var(--color-text-muted)]">
           {cohort.title} starts {formatCohortStart(cohort.startsAt)}.
         </p>
       </div>

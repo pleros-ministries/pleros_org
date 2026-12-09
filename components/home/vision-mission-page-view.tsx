@@ -56,7 +56,7 @@ export function VisionMissionPageView() {
                       className="mt-1 size-[1.125rem] shrink-0 text-[var(--color-brand-blue)]"
                       aria-hidden
                     />
-                    <p className="font-[var(--font-sen)] text-[1.55rem] font-semibold leading-[1.1] tracking-[-0.04em] text-[var(--color-brand-blue)] md:text-[1.75rem]">
+                    <p className="font-(family-name:--font-sen) text-[1.55rem] font-semibold leading-[1.1] tracking-[-0.04em] text-[var(--color-brand-blue)] md:text-[1.75rem]">
                       {line}
                     </p>
                   </li>
@@ -70,7 +70,7 @@ export function VisionMissionPageView() {
                 className={`${statement.surfaceClassName} rounded-[1rem] px-6 py-6 md:px-8 md:py-7`}
               >
                 <div className="grid gap-3 md:grid-cols-[10.5rem_minmax(0,1fr)] md:items-start md:gap-x-10">
-                  <h2 className="font-[var(--font-sen)] text-[1.75rem] font-semibold leading-[1.05] tracking-[-0.04em] text-[var(--color-brand-blue)] md:pt-0.5 md:text-[2rem]">
+                  <h2 className="font-(family-name:--font-sen) text-[1.75rem] font-semibold leading-[1.05] tracking-[-0.04em] text-[var(--color-brand-blue)] md:pt-0.5 md:text-[2rem]">
                     {statement.title}
                   </h2>
                   <p className="text-left text-[0.9375rem] leading-[1.45] tracking-[-0.02em] text-[var(--color-brand-blue)] md:border-l md:border-[rgba(1,21,133,0.14)] md:pl-8 md:text-[1.0625rem] md:leading-[1.5]">

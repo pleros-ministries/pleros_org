@@ -131,7 +131,7 @@ export function PaystackDonateForm() {
   if (status === "success") {
     return (
       <div className="grid gap-1">
-        <p className="font-[var(--font-sen)] text-[1.125rem] leading-[0.95] tracking-[-0.04em] text-[var(--color-brand-indigo)]">
+        <p className="font-(family-name:--font-sen) text-[1.125rem] leading-[0.95] tracking-[-0.04em] text-[var(--color-brand-indigo)]">
           {partnerPayOnlineCopy.successTitle}
         </p>
         <p className="text-[0.9375rem] text-[var(--color-text-muted)]">

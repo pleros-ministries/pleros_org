@@ -207,7 +207,7 @@ export function HomepageGiftDrawer({
               </div>
 
               <div className="grid gap-2">
-                <SheetTitle className="font-[var(--font-sen)] text-[1.9rem] font-semibold leading-[0.92] tracking-[-0.05em] text-[var(--color-brand-blue)]">
+                <SheetTitle className="font-(family-name:--font-sen) text-[1.9rem] font-semibold leading-[0.92] tracking-[-0.05em] text-[var(--color-brand-blue)]">
                   {headline}
                 </SheetTitle>
                 <p className="site-section-intro max-w-[32ch] text-[rgba(6,16,86,0.72)] md:max-w-[38ch]">

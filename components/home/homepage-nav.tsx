@@ -128,7 +128,7 @@ export function HomepageNav({ showSignOut = false }: { showSignOut?: boolean }) 
                     <Link
                       href="/login"
                       onClick={() => setOpen(false)}
-                      className="inline-flex min-h-11 w-full items-center justify-center rounded-full bg-white px-5 font-[var(--font-be-vietnam-pro)] [font-size:0.8125rem] font-medium text-[var(--color-brand-blue)]"
+                      className="inline-flex min-h-11 w-full items-center justify-center rounded-full bg-white px-5 font-(family-name:--font-be-vietnam-pro) [font-size:0.8125rem] font-medium text-[var(--color-brand-blue)]"
                     >
                       Log in
                     </Link>

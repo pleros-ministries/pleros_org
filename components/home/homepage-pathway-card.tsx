@@ -36,7 +36,7 @@ export function HomepagePathwayCard({
           {headerPrompt ? (
             <span
               className={cn(
-                "max-w-full px-2 py-1.5 text-center font-[var(--font-sen)] text-[0.58rem] font-bold uppercase leading-[1.08] tracking-[0.03em] text-[var(--color-brand-blue)] sm:text-[0.62rem]",
+                "max-w-full px-2 py-1.5 text-center font-(family-name:--font-sen) text-[0.58rem] font-bold uppercase leading-[1.08] tracking-[0.03em] text-[var(--color-brand-blue)] sm:text-[0.62rem]",
                 headerPromptHighlightClassName,
               )}
             >
