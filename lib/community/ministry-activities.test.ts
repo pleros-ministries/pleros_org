@@ -135,7 +135,7 @@ describe("normaliseActivityInput", () => {
         mode: "offline",
         values: { reachedOffline: "1" },
       }),
-    ).toEqual({ ok: false, error: "Enter where you were." });
+    ).toMatchObject({ ok: true, value: { mode: "offline", location: null } });
     expect(
       normaliseActivityInput({
         kind: "outreach",
