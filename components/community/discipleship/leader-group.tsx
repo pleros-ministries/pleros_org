@@ -143,7 +143,6 @@ export function LeaderGroupView({ data, episodeQuestions, pendingInvites = [], c
           </li>)}
         </ul>
       </div>
-      <p className={styles.note}>Sorted by who needs you first. Tap someone for their week, check-ins, prayer and your follow-ups.</p>
     </> : paused ? null : <>
       <div className={styles.sectionTitle}><h2>Invite someone</h2></div>
       <InvitePanel group={group} leaderFirstName={data.viewer.firstName} empty addByName={addByName} />
@@ -215,7 +214,7 @@ function PendingInvites({ invites, onWithdrawn, onRestored }: { invites: Pending
       </li>)}
     </ul></div>
     {error ? <p role="alert" className={styles.error}>{error}</p> : null}
-    <p className={styles.note}>People you invite by name wait here until they accept. Anyone with your group link joins without an invite, so they don’t show.</p>
+    <p className={styles.note}>People you invite wait here until they accept.</p>
   </>;
 }
 

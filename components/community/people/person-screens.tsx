@@ -151,7 +151,7 @@ export function EnrolleeDetail({ enrollee, followUps }: { enrollee: OwnEnrollee;
 
     <HandOver enrollmentId={enrollee.enrollmentId} firstName={enrollee.firstName} />
 
-    <p className={styles.note}><LockIcon className="mr-1 inline size-3 -translate-y-px" strokeWidth={2.2} aria-hidden />Their phone number and your follow-ups are only for you, as the person looking after them. Progress and answers show once they join one of your groups.</p>
+    <p className={styles.note}><LockIcon className="mr-1 inline size-3 -translate-y-px" strokeWidth={2.2} aria-hidden />Their phone number and your follow-ups are private to you.</p>
   </div>;
 }
 
@@ -218,7 +218,7 @@ export function InvitePerson({ person, groups, leaderFirstName, initialGroupId }
           void recordContactInviteAction({ privateContactId: person.privateContactId, groupId });
         }}>Copy invitation message</button>}
     </div>
-    <p className={styles.note}>{person.kind === "enrollee" ? `${first} joins only after accepting in Pleros.` : `${first} has no Pleros account yet, so the invite goes by WhatsApp. They join only after enrolling and accepting.`}</p>
+    <p className={styles.note}>{person.kind === "enrollee" ? `${first} joins after accepting.` : `${first} isn’t on Pleros yet, so the invite goes by WhatsApp.`}</p>
   </div>;
 }
 
@@ -294,6 +294,6 @@ export function ContactDetail({ contact, followUps }: { contact: ContactDetailDa
       { key: "saved", icon: <UserPlusIcon className={iconClass} strokeWidth={2.2} />, title: "Contact saved", meta: `${longDay.format(saved)}, ${clock.format(saved)}`, at: contact.createdAt },
     ]} />
 
-    <p className={styles.note}><LockIcon className="mr-1 inline size-3 -translate-y-px" strokeWidth={2.2} aria-hidden />Private to you. Saving a contact never creates an account or a group membership.</p>
+    <p className={styles.note}><LockIcon className="mr-1 inline size-3 -translate-y-px" strokeWidth={2.2} aria-hidden />Private to you.</p>
   </div>;
 }

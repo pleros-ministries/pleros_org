@@ -152,7 +152,6 @@ export function AppointBranchPastor({ place, supervisorId }: { place: ChurchPlac
       <div className={styles.kv}><span>Role</span><b>Branch pastor</b></div>
       <div className={styles.kv}><span>Scope</span><b>{place.branch.name} only</b></div>
     </div>
-    <p className={styles.note}>Sees reports from everyone placed in this branch, alongside their own groups.</p>
     <Problem error={error} />
     <div className={forms.footer}>
       <button type="button" className={`${styles.btn} ${forms.action}`} data-primary="" disabled={pending || !chosen.length} onClick={save}>{pending ? "Saving…" : "Appoint branch pastor"}<CheckIcon className="size-4" strokeWidth={2.2} aria-hidden="true" /></button>

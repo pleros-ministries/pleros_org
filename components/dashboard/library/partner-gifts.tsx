@@ -58,7 +58,7 @@ export function ReportGiving({ preview = false, loginHref }: { preview?: boolean
           : <button type="button" className={styles.compact} onClick={open}>{reported ? "Report another" : "Report giving"}</button>}
       </div>
     </div>
-    <p className={styles.note}><LockIcon className="mr-1 inline size-3 align-[-1px]" aria-hidden="true" />Only Pleros admins see what you report.{loginHref ? null : " Online gifts are recorded for you."}</p>
+    <p className={styles.note}><LockIcon className="mr-1 inline size-3 align-[-1px]" aria-hidden="true" />Only Pleros admins see what you report.</p>
 
     {draft ? <GivingSheet initial={draft} error={error} onSend={send} onClose={() => { setDraft(null); setError(null); }} /> : null}
   </>;

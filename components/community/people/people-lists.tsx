@@ -69,7 +69,7 @@ export function SavedContactsList({ contacts, readOnly, invites = {} }: {
         </li>)}
       </ul>
     </div> : <p className={`${styles.panel} ${styles.empty}`}>{query || filter !== "all" ? "No contacts match." : "No saved contacts yet. Add the people you meet in ministry."}</p>}
-    <p className={styles.note}><LockIcon className="mr-1 inline size-3 -translate-y-px" strokeWidth={2.2} aria-hidden />Contacts never become group members on their own. They join only after enrolling and accepting your invite.</p>
+    <p className={styles.note}><LockIcon className="mr-1 inline size-3 -translate-y-px" strokeWidth={2.2} aria-hidden />Contacts join only after enrolling and accepting your invite.</p>
   </div>;
 }
 
@@ -170,7 +170,6 @@ export function EnrolleesList({ rows, referralUrl, contacts = {} }: {
     {notice ? <p role="status" className={`${styles.panel} m-0 px-3.5 py-2.5 text-[13px]`}>{notice}</p> : null}
     {visible.length ? <>{list("This week", recent)}{list("Earlier", earlier)}</>
       : <p className={`${styles.panel} ${styles.empty}`}>{needle ? "No one matches your search." : rows.length ? "Everyone you follow up is in a group. Find them under their group." : "When someone joins with your code or link, they’ll appear here."}</p>}
-    <p className={styles.note}>Invite picks one of your discipleship groups. They join after accepting in Pleros.</p>
     {selecting && selected.size ? <div className="sticky bottom-[calc(60px+env(safe-area-inset-bottom))] z-20 grid gap-3 rounded-[14px] border border-[var(--dashboard-panel-edge,#e2e5ea)] bg-white p-3 shadow-[0_-6px_20px_rgb(5_20_128/8%)] lg:bottom-4">
       {handing ? <HandoverPicker bare enrollmentIds={[...selected]} who={who} onDone={({ moved, skipped }) => { stopSelecting(); setNotice(`Handed ${moved === 1 ? "1 person" : `${moved} people`} over.${skipped ? ` ${skipped} could not be moved; they may already have moved.` : ""}`); router.refresh(); }} />
         : <div className="flex items-center justify-between gap-3"><span className="text-[13.5px] font-medium">{selected.size} selected</span><button type="button" className={styles.btn} data-primary onClick={() => setHanding(true)}><ArrowRightLeftIcon className="size-3.5" strokeWidth={2.2} />Hand over</button></div>}

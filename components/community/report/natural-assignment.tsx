@@ -146,7 +146,6 @@ export function NaturalAssignment({ initial, dateLabel, writable, initialStage }
     </div> : null}
     {writable && stage === "review" && day.goals.length ? <button type="button" className={styles.btn} data-primary="" disabled={pending} onClick={submitOutcomes}>{pending ? "Saving…" : "Save end of day"}</button> : null}
     {notice ? <p className="text-[13px] leading-5 text-[var(--color-community-green-ink)]" role="status">{notice}</p> : null}
-    <p className={styles.note}>{stage === "plan" && writable ? "Everything saves as you go. " : ""}This report is optional and separate from your daily report. Your leader sees it beside your daily report.</p>
   </div>;
 }
 

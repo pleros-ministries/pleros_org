@@ -180,7 +180,7 @@ export function MonthlyLeaderboard({ data, saveHidden, saveAlias }: {
         <span className={styles.value}>+{rule.points}</span>
       </li>)}</ul>
     </div>
-    <p className={group.note}>The board starts afresh on the 1st of each month. A day can be recorded up to {LATE_RECORD_DAYS} days late.</p>
+    <p className={group.note}>A day can be recorded up to {LATE_RECORD_DAYS} days late.</p>
 
     <div className={group.sectionTitle}><h2>How you appear</h2></div>
     <div className={group.panel}>
