@@ -106,15 +106,13 @@ export function BibleTodaySheet({ dateKey, day, onClose, onChangePlan, onOptimis
         {/* Edit plan sits on the card that names the plan (user, 2 December 2026). It swaps straight to the
             plan sheet: closing first ran its exit timer, which then shut the plan sheet too. */}
         <button type="button" className={styles.editPlan} onClick={onChangePlan}><PencilIcon className="size-3.5" aria-hidden="true" />Edit plan</button>
-        <span>{logged ? "Logged for this day" : `Today on your plan · ${plan.chaptersPerDay} a day`}</span>
+        <span>{logged ? "Logged for this day" : chapters(plan.chaptersPerDay) + " a day"}</span>
         <h3>{logged ? `${chapters(logged.chapters)}, now at ${logged.book} ${logged.chapter}` : reading.label}</h3>
-        <p>Day {plan.day} · {chapters(plan.readSince)} read since you started</p>
       </div>
       {logged ? null : <button type="button" className={styles.primary} disabled={pending} onClick={() => log(undefined, close)}><CheckIcon className="size-4" aria-hidden="true" />I read {reading.label}</button>}
       <div className={styles.field}>
         <span className={styles.label}>{logged ? "Change the amount" : "Read a different amount?"} <em>Optional</em></span>
         <Stepper label="Chapters read" value={count} min={1} max={BIBLE_DAY_MAX} onChange={setCount} unit={["chapter", "chapters"]} detail={label} />
-        <p className={styles.hint}>Your next reading starts after {end.book} {end.chapter}.</p>
       </div>
       {/* A reading logged by mistake comes off (user, 2 December 2026). */}
       {logged ? <button type="button" className={`${styles.quiet} justify-self-start`} disabled={pending} onClick={() => save(() => removeBibleReadingLogAction({ date: dateKey }).then(result => result.error ? { ok: false as const, error: result.error } : { ok: true as const }), close)}>Remove this reading</button> : null}
