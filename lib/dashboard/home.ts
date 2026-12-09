@@ -106,11 +106,15 @@ export function homeSogpToday(days: JourneyDay[], todayKey: string, podcast?: Ho
     href: today?.review ? reviewDay.recordingUrl ?? reviewDay.liveUrl : null,
     complete: reviewDay.complete,
   } : null;
-  // After the cohort, the first teaching day not yet listened to and assessed.
-  const behind = after && podcast === undefined ? days.find(day => day.track?.accessible && !(day.track.audioListened && day.track.assessmentComplete))?.track ?? null : null;
+  // After the cohort, catching up: the first teaching not yet listened to, then the first whose
+  // assessment is unfinished. A teaching picked for its assessment isn't done until that is, so a
+  // teaching heard on an earlier day never shows as today's done task (user, 9 December 2026).
+  const open = after && podcast === undefined ? days.flatMap(day => day.track?.accessible ? [day.track] : []) : [];
+  const behind = open.find(item => !item.audioListened) ?? open.find(item => !item.assessmentComplete) ?? null;
   const track = podcast === undefined ? (after ? behind : today?.track?.accessible ? today.track : null) : null;
+  const heard = track ? track.audioListened && (!after || track.assessmentComplete) : false;
   const teaching = podcast ? { title: podcast.title, href: podcast.href, done: podcast.done, dayNumber: null, podcast: true, questionGuid: null }
-    : track ? { title: track.title, href: `/dashboard/sogp/course/day/${track.dayNumber}`, done: track.audioListened, dayNumber: track.dayNumber, podcast: false, questionGuid: `sogp-lesson-${track.lessonId}` }
+    : track ? { title: track.title, href: `/dashboard/sogp/course/day/${track.dayNumber}`, done: heard, dayNumber: track.dayNumber, podcast: false, questionGuid: `sogp-lesson-${track.lessonId}` }
     : null;
   const assessment = track ? { complete: track.assessmentComplete, href: `/dashboard/sogp/course/day/${track.dayNumber}` } : null;
   const prayerWatch = { complete: today ? today.prayerWatchComplete || morningPrayed : morningPrayed };

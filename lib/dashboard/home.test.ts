@@ -34,3 +34,16 @@ test("after the cohort's last day, Today keeps Prayer Watch and the first teachi
   expect([before.done, before.total]).toEqual([0, 1]);
   expect(homeSogpToday(days, "2026-10-09").teaching).toMatchObject({ dayNumber: 2, title: "Teaching 2" });
 });
+
+test("catching up, a teaching heard earlier with its assessment unfinished never shows as done today", () => {
+  const day = (dateKey: string, dayNumber: number, heard: boolean, assessed: boolean) => ({
+    dateKey, kind: "weekday" as const, state: "missed" as const, prayerWatchComplete: false, review: null,
+    track: { lessonId: dayNumber, dayNumber, title: `Teaching ${dayNumber}`, assessmentComplete: assessed, quizPassed: assessed, audioListened: heard, accessible: true },
+  });
+  // Day 1 heard but not assessed, day 2 not heard yet: today's teaching is day 2, not "done" day 1.
+  const days = [day("2026-09-14", 1, true, false), day("2026-09-15", 2, false, false)];
+  expect(homeSogpToday(days, "2026-12-09").teaching).toMatchObject({ dayNumber: 2, done: false });
+  // Everything heard: the first unfinished assessment, still not done.
+  const heard = [day("2026-09-14", 1, true, false), day("2026-09-15", 2, true, true)];
+  expect(homeSogpToday(heard, "2026-12-09").teaching).toMatchObject({ dayNumber: 1, done: false });
+});
