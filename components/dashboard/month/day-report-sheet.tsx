@@ -1,6 +1,6 @@
 "use client";
 
-import { useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 
 import { getDayDevotionAction } from "@/app/_actions/day-devotion-actions";
 import { BibleFreeSheet, BiblePlanSheet, BibleTodaySheet, PrayerWatchSheet } from "@/components/community/report/devotion-sheets";
@@ -12,7 +12,7 @@ export type DayReportKind = "prayer" | "bible";
  * Report Prayer Watch or Bible reading from Home without leaving it (user,
  * 2 December 2026): the same sheets My reports uses. Today's data comes with
  * Home and another day's loads as soon as it's tapped, so a sheet opens at once.
- * Each sheet saves on its own and refreshes Home.
+ * Each sheet saves on its own and refreshes Home; a reopened sheet never waits.
  */
 export function useDayReportSheet(initial: Record<string, DayDevotion> = {}) {
   const cache = useRef<Record<string, DayDevotion>>({ ...initial });
@@ -43,8 +43,17 @@ export function useDayReportSheet(initial: Record<string, DayDevotion> = {}) {
     setOpen({ kind, dateKey, data });
   }
 
-  // A saved sheet refreshes Home; the next open reads the day again.
-  const close = () => { if (open) delete cache.current[open.dateKey]; setOpen(null); };
+  // Home's fresh data for a day (after a save refreshes it) replaces what's held.
+  useEffect(() => { Object.assign(cache.current, initial); }, [initial]);
+  // Closing keeps the day so the next tap opens at once, and re-reads it quietly
+  // behind the scenes in case the sheet just saved something.
+  const close = () => {
+    if (open) {
+      const dateKey = open.dateKey;
+      void getDayDevotionAction(dateKey).catch(() => null).then(data => { if (data) cache.current[dateKey] = data; });
+    }
+    setOpen(null);
+  };
   let sheet = null;
   if (open?.kind === "prayer") {
     sheet = <PrayerWatchSheet dateKey={open.dateKey} attended={open.data.prayerWatch} times={open.data.prayerTimes} onClose={close} />;
