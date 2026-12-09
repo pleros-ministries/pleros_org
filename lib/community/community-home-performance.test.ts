@@ -51,7 +51,8 @@ describe("Community home performance contract", () => {
       path.join(process.cwd(), "components/community/community-home-v3.tsx"),
       "utf8",
     );
-    expect(source).toContain("how` : \"How\"} is your day in God’s purpose going?</h1>");
+    // What to catch up on, numbered (Pastor, 6 December 2026).
+    expect(source).toContain("<CatchUpList items={catchUp} firstName={firstName} />");
     expect(source).not.toContain("Your people.");
   });
 });

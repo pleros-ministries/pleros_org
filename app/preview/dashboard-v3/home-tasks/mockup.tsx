@@ -4,6 +4,7 @@ import { CheckIcon, ChevronRightIcon } from "lucide-react";
 
 import { ReportSheet, sheetStyles } from "@/components/community/report/report-sheet";
 import { DiscipleshipSheet, EvangelismSheet } from "@/components/community/report/ministry-sheets";
+import { tasksLead, tasksTitle } from "@/lib/dashboard/home-tasks";
 import styles from "./tasks.module.css";
 
 type Key = "teaching" | "prayer" | "bible" | "ministry" | "meetings";
@@ -19,12 +20,6 @@ const TASKS: Task[] = [
 
 const STATES = { fresh: [] as Key[], partway: ["teaching", "prayer"] as Key[], done: TASKS.map(task => task.key) };
 
-/** The title says how far today has got, in God's purpose (Pastor, 6 December 2026). */
-function lead(done: number, total: number) {
-  if (!done) return "Your tasks in God’s purpose today. Let’s get started";
-  if (done === total) return "Everything is in for today. Well done";
-  return `${total - done} to go. Keep going`;
-}
 
 export function HomeTasksMockup() {
   const [state, setState] = useState<keyof typeof STATES>("partway");
@@ -44,8 +39,8 @@ export function HomeTasksMockup() {
         <button key={key} type="button" aria-pressed={state === key} onClick={() => pick(key)}>{label}</button>)}
     </div>
 
-    <h1 className={styles.title}>Welcome, Tolu<span><span className={styles.count}>{count} of {TASKS.length}</span> tasks done today</span></h1>
-    <p className={styles.lead}>{lead(count, TASKS.length)}</p>
+    <h1 className={styles.title}>Welcome, Tolu<span>{tasksTitle(count, TASKS.length)}</span></h1>
+    <p className={styles.lead}>{tasksLead(count, TASKS.length)}</p>
     <div className={styles.track} aria-hidden="true">{TASKS.map((task, index) => <i key={task.key} data-on={index < count ? "" : undefined} />)}</div>
 
     <section className={styles.section} aria-labelledby="tasks-heading">

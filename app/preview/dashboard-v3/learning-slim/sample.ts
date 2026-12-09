@@ -36,8 +36,9 @@ export const SAMPLE_HUB: LearningHubData = {
 };
 
 export const SAMPLE_FACTS: CertificationFacts = {
-  pathLabel: "Traditional path", podcast: false, learningDone: 9, learningTotal: 24, learningPass: false,
-  learningLabel: "Required assessments complete", resumeHref: "#",
+  pathLabel: "Doctrinal path", podcast: false, learningDone: 9, learningTotal: 50, learningPass: false,
+  levels: [{ level: 1, title: "Foundations", done: 5, total: 5 }, { level: 2, title: "Doctrinal summaries", done: 4, total: 11 }, { level: 3, title: "Foundational teachings", done: 0, total: 34 }],
+  learningLabel: "PPC teachings with their assessments", resumeHref: "#",
   reviews: { attended: 1, missed: 0, madeUp: 0, outstandingMakeups: 0, owed: 1, outstanding: 0, reviewPass: true },
   prayer: { present: 6, total: 9, percent: 64, required: 80, pass: false },
   meetsRequirements: false, certificateAvailable: false,

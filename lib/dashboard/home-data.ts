@@ -16,6 +16,9 @@ import { previewMonthlyLeaderboard } from "@/lib/leaderboard/monthly";
 import { cohortWeekLabel, homeSogpToday, type DashboardHomeData, type HomeSogp } from "./home";
 import { getMonthCalendarData } from "./month-data";
 import { doctrinalOrder, doctrinalPicks } from "@/lib/sogp/doctrinal-order";
+import { getTodayReports } from "./today-reports";
+import { getNaturalAssignmentSummary } from "@/lib/db/queries/natural-assignment";
+import { lagosMinutes } from "./home-tasks";
 
 /** Authenticated, read-only projection. No fixture identity or invented playback position. */
 export async function getDashboardHomeData(viewer: NonNullable<Awaited<ReturnType<typeof getDashboardViewer>>>): Promise<DashboardHomeData> {
@@ -26,6 +29,9 @@ export async function getDashboardHomeData(viewer: NonNullable<Awaited<ReturnTyp
   // Prayer Watch and Bible data, and the podcast catalogue the card and month both use.
   const devotionRead = enrolled ? readDayDevotion(userId, day, { plan: Boolean(viewer.capabilities.reporting) }).catch(() => null) : Promise.resolve(null);
   const catalogueRead = enrolled ? getLearningCatalogue().catch(() => []) : Promise.resolve([]);
+  // Today's tasks (Pastor, 6 December 2026): ministry, meetings and the natural assignment, for people who report.
+  const reportsRead = viewer.capabilities.reporting ? getTodayReports(userId) : Promise.resolve(null);
+  const assignmentRead = viewer.capabilities.reporting ? getNaturalAssignmentSummary(userId, day).catch(() => undefined) : Promise.resolve(undefined);
   const [course, state, journey, leaderboard, group, invite] = await Promise.all([
     viewer.capabilities.sogpEnrolled ? getSogpDashboardData(userId) : Promise.resolve(null),
     viewer.capabilities.sogpEnrolled ? getOwnSogpLearning(userId) : Promise.resolve(null),
@@ -95,7 +101,7 @@ export async function getDashboardHomeData(viewer: NonNullable<Awaited<ReturnTyp
   }
   // The shared month (Pastor, 25 November 2026); unreadable, Home shows Today without it.
   // Today's Prayer Watch and Bible data come with Home, so their report sheets open at once.
-  const [month, devotion] = await Promise.all([monthRead, devotionRead]);
+  const [month, devotion, reports, assignment] = await Promise.all([monthRead, devotionRead, reportsRead, assignmentRead]);
   const todayDevotion = month ? devotion : null;
   const sogp: HomeSogp | null = journey ? {
     cohortTitle: journey.cohort.title,
@@ -111,6 +117,7 @@ export async function getDashboardHomeData(viewer: NonNullable<Awaited<ReturnTyp
   } : null;
   return {
     day, card, sogp,
+    tasks: { reports: reports?.rows ?? null, assignment: assignment ? { goals: assignment.goals } : null, minutesNow: lagosMinutes() },
     leaderboard: leaderboard ? previewMonthlyLeaderboard(leaderboard) : null,
     learning: podcast ? {
       title: waiting ? `Day ${waiting.dayNumber} is waiting for you` : "Your current plan is complete",

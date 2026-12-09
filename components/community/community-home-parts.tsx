@@ -13,50 +13,6 @@ import { ActionMenu } from "./action-menu";
 import { GroupCard, leadColourways } from "./community-home-cards";
 import styles from "./community-home-v3.module.css";
 import discipleStyles from "./discipleship/discipleship-group.module.css";
-import { Initials } from "./discipleship/shared";
-import { Remind } from "@/components/dashboard/church/remind-button";
-import { sentLine, type GroupsToday } from "@/lib/community/groups-today";
-
-/**
- * Your groups today (user, 2 December 2026): who in your groups has sent
- * today's report, then a few of the others to check on, with every group
- * report a tap away under them, never the whole list.
- */
-export function GroupsTodaySection({ summary, day, remind }: { summary: GroupsToday; day: string; remind: boolean }) {
-  const ago = (days: number) => days > 1 ? `Not reported for ${days} days` : "Not reported yet";
-  return <section className={styles.block} aria-labelledby="community-groups-today">
-    <div className={styles.blockHeading}><h2 id="community-groups-today">Your groups today</h2></div>
-    {/* One card (user, 2 December 2026): who sent theirs, a few to check on, then every report. */}
-    <div className={`${discipleStyles.panel} ${styles.raised}`}>
-      <div className={discipleStyles.row}>
-        {summary.sent.length ? <span className="flex shrink-0 -space-x-2">{summary.sent.map(name => <Initials key={name} name={name} />)}</span> : null}
-        <span className={discipleStyles.rowCopy}>
-          <span className={discipleStyles.rowTitle} style={{ whiteSpace: "normal" }}>{sentLine(summary)}</span>
-          <span className={discipleStyles.rowMeta}>{summary.sentCount} of {summary.total} reported today</span>
-        </span>
-      </div>
-      {summary.others.length ? <>
-        <p className={styles.cardLabel}>Check on the others</p>
-        <ul className={discipleStyles.list}>
-          {summary.others.map(person => <li key={person.userId}>
-            <div className={discipleStyles.row}>
-              <Initials name={person.name} />
-              <span className={discipleStyles.rowCopy}>
-                <span className={discipleStyles.rowTitle}>{person.name}</span>
-                <span className={discipleStyles.rowMeta}><span style={{ color: "#a15c12" }}>{ago(person.silentDays)}</span>{person.groupName ? ` · ${person.groupName}` : ""}</span>
-              </span>
-              {remind ? <Remind userId={person.userId} day={day} /> : null}
-            </div>
-          </li>)}
-        </ul>
-      </> : null}
-      <Link href="/dashboard/community/oversight/reports" className={styles.cardFooter}>
-        <span>See all group reports{summary.othersCount > summary.others.length ? ` · ${summary.othersCount} still to report` : ""}</span>
-        <DashboardIcon name="right" size={16} />
-      </Link>
-    </div>
-  </section>;
-}
 
 /**
  * A group you lead, with a ··· menu beside it (Pastor, 22 October): rename,

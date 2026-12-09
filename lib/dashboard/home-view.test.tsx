@@ -3,9 +3,9 @@ import { expect, test, vi } from "vitest";
 
 vi.mock("next/navigation", () => ({ useRouter: () => ({ refresh: vi.fn() }) }));
 vi.mock("@/components/dashboard/month/day-report-sheet", () => ({ useDayReportSheet: () => ({ start: vi.fn(), loading: null, error: null, sheet: null }) }));
+vi.mock("@/app/(site)/dashboard/community/_actions/reporting-v3-actions", () => ({ listSavedReportContactsAction: vi.fn(), createPrivateContactAction: vi.fn(), saveUnifiedMinistryAction: vi.fn() }));
 
-import { DashboardHomeView, homeHeading } from "@/components/dashboard/v3/home-view";
-import { ReportsToday } from "@/components/dashboard/v3/reports-today";
+import { DashboardHomeView } from "@/components/dashboard/v3/home-view";
 import type { DashboardHomeData } from "./home";
 
 const data: DashboardHomeData = {
@@ -33,46 +33,15 @@ const data: DashboardHomeData = {
   },
 };
 
-test("the You home leads with My learning; reports live on Community Home", () => {
+test("the You home opens on today's tasks, with the teaching as the first", () => {
   const html = renderToStaticMarkup(<DashboardHomeView name="Ada" data={data} />);
 
-  expect(html).toContain("My learning");
-  expect(html).not.toContain("reported");
-  // Podcast, Welcome Pack, Pre-SOGP and Partner each have a You tab now.
-  expect(html).not.toContain("More from Pleros");
-  expect(html).not.toContain("My support");
-  expect(html).not.toContain("Today’s two episodes");
-});
-
-test("the learning destination uses the approved background with dynamic progress and one resume link", () => {
-  const html = renderToStaticMarkup(<DashboardHomeView name="Ada" data={data} />);
-
-  expect(html).toContain("my-learning-background-v5.webp");
-  // No "My learning" label: the card opens on its level and pace (Pastor, 2 December 2026).
-  expect(html).not.toContain("Open My learning");
-  expect(html).toContain("30 min a day · Podcast path");
+  expect(html).toContain("Welcome, Ada<span>You have 1 task pending today</span>");
+  expect(html).toContain(">Today’s tasks</h2>");
   expect(html).toContain('href="/dashboard/sogp/listen?day=4"');
-  // Days belong to the month now (Pastor, 25 November 2026): the card names the series and today's parts.
-  expect(html).toContain("The Reality of God’s Purpose");
-  expect(html).toContain("Parts 7 and 8 today");
-  expect(html).not.toContain("Day 4 is waiting");
-  expect(html).toContain('aria-valuenow="1"');
-  expect(html).toContain('aria-valuemax="2"');
-});
-
-test("the reports row is date-pinned and keeps the approved category summary", () => {
-  const html = renderToStaticMarkup(<ReportsToday day="2026-10-16" rows={[
-    { category: "devotional", title: "Devotional", description: "2 activities logged", status: "Not confirmed", tone: "amber" },
-    { category: "ministry", title: "Ministry", description: "No activity logged", status: "Not reported", tone: "neutral" },
-    { category: "meetings", title: "Meetings", description: "No activity declared", status: "Nil declared", tone: "lilac" },
-  ]} />);
-
-  expect(html).toContain('href="/dashboard/community/report?day=2026-10-16"');
-  expect(html).toContain("Friday 16 October");
-  expect(html).toContain("1 of 3 reported");
-  expect(html).toContain("Not confirmed");
-  expect(html).toContain("Not reported");
-  expect(html).toContain("Nil declared");
+  // The blue card and Check in with your community left Home (Pastor, 6 December 2026).
+  expect(html).not.toContain("my-learning-background-v5.webp");
+  expect(html).not.toContain("Check in with your community");
 });
 
 const sogp: NonNullable<DashboardHomeData["sogp"]> = {
@@ -92,36 +61,21 @@ const sogp: NonNullable<DashboardHomeData["sogp"]> = {
   group: { kind: "member", groupName: "SOGP Discipleship Group", leaderFirstName: "Tolu" },
 };
 
-test("the SOGP sections bring the old dashboard's day, checklist, progress and tiles onto the home", () => {
-  const html = renderToStaticMarkup(<DashboardHomeView name="Ada" data={{ ...data, sogp, leaderboard: { month: "October", top: [], me: null, total: 0, points: 0 } }} />);
+test("people who report get ministry, meetings and the optional assignment, and nil counts as done", () => {
+  const html = renderToStaticMarkup(<DashboardHomeView name="Ada" data={{ ...data, sogp, tasks: { minutesNow: 600, assignment: { goals: 0 }, reports: [
+    { category: "devotional", title: "Devotion", description: "", status: "Not reported", tone: "neutral" },
+    { category: "ministry", title: "Ministry", description: "", status: "Nil declared", tone: "lilac" },
+    { category: "meetings", title: "Meetings", description: "", status: "Not reported", tone: "neutral" },
+  ] } }} />);
 
-  expect(html).not.toContain("Week 2 of 4");
-  expect(html).toContain("Welcome, Ada<span class=\"block [text-wrap:balance]\">Continue with today’s listening</span>");
-  expect(html).toContain("Friday 16 October");
-  // Prayer Watch shows in today's pending list, not its own section (Pastor, 2 December 2026).
-  expect(html).not.toContain(">Have you prayed today?</h2>");
-  expect(html).toContain(">Check in with your community</h2>");
-  expect(html).not.toContain("Your Welcome Pack");
-  expect(html).not.toContain("5:30 am Prayer Watch");
-  // Today is the shared month and the ticks (Pastor, 25 November 2026); podcast learners have no assessment.
-  expect(html).toContain("15 days left");
-  expect(html).toContain("See all of October");
-  expect(html).toContain("Thursday 15 October: learnt, Prayer Watch 2 times, Bible read");
-  expect(html).not.toContain("Day 5 of");
-  // Today opens on what is still to do (user, 2 December 2026).
-  expect(html).toContain("Catch up on your pending tasks for the day");
-  expect(html).not.toContain("Assessment");
-  // The Share card left Home (Pastor, 2 December); sharing stays in the player.
-  expect(html).not.toContain("Share what you learnt");
-  // Your progress left Home (Pastor, 2 December); the SOGP page keeps the counts.
-  expect(html).not.toContain("Your progress");
-  // Before anyone has points this month, the board is a quiet row.
-  expect(html).toContain('href="/dashboard/leaderboard"');
-  expect(html).toContain("See who’s growing this month");
-  expect(html).toContain("Tolu&#x27;s group");
-  // Partner moved to its own You tab; Grow together is rows with buttons.
-  expect(html).not.toContain('href="/partner"');
-  expect(html).toContain(">Share link<");
+  // Prayer Watch (1 recorded) and ministry (nil) are done; teaching, Bible and meetings are left.
+  expect(html).toContain("You have 3 tasks pending today");
+  expect(html).toContain("2 of 5 done. Keep going");
+  expect(html).toContain("Nothing to report today");
+  expect(html).toContain(">Optional<");
+  expect(html).toContain('href="/dashboard/community/report/assignment?day=2026-10-16"');
+  expect(html).toContain('href="/dashboard/sogp/month"');
+  expect(html).toContain("Reporting a task here files it in My reports");
 });
 
 test("Home previews this month’s board for everyone, with you after the top three", () => {
@@ -140,41 +94,8 @@ test("Home previews this month’s board for everyone, with you after the top th
   expect(html).toContain(">You<");
 });
 
-test("the learning card uses the current track's level art and falls back to the staircase", () => {
-  const level3 = renderToStaticMarkup(<DashboardHomeView data={{ ...data, card: { kind: "traditional", title: "The Walk of Faith", href: "#", completed: 15, total: 24, level: 3 } }} />);
-  const podcast = renderToStaticMarkup(<DashboardHomeView data={data} />);
-
-  expect(level3).toContain("my-learning-level-3.webp");
-  expect(podcast).toContain("my-learning-background-v5.webp");
-});
-
-test("Home's learning card follows Learning once SOGP is finished, after it, and when withdrawn", () => {
-  const render = (card: DashboardHomeData["card"]) => renderToStaticMarkup(<DashboardHomeView data={{ ...data, card }} />);
-
-  const finished = render({ kind: "finished", tracks: 60, certificate: true });
-  expect(finished).toContain("You’ve finished every level");
-  expect(finished).toContain("60 tracks · certificate ready");
-  expect(finished).toContain('href="/dashboard/sogp/path"');
-  expect(finished).not.toContain("Resume learning");
-
-  // A finished plan offers another path too (user, 2 December 2026).
-  const plan = render({ kind: "finished", tracks: 60, certificate: false, plan: { listened: 30, unit: "episode" } });
-  expect(plan).toContain("You’ve finished your plan");
-  expect(plan).toContain("30 episodes listened");
-  expect(plan).toContain('href="/dashboard/sogp/path"');
-
-  const ended = render({ kind: "traditional", title: "Knowing God", href: "/dashboard/sogp/course/day/12", completed: 11, total: 60, ended: true });
-  expect(ended).toContain("11 of 60 tracks done · cohort ended");
-  expect(ended).not.toContain("Traditional SOGP");
-  expect(ended).toContain("Resume learning");
-
-  // One welcoming title, no greeting or cohort line (Pastor, 2 December 2026).
-  expect(homeHeading({ kind: "traditional", title: "x", href: "#", completed: 1, total: 24 }, "Ada")).toEqual({ welcome: "Welcome, Ada", line: "Continue with today’s teaching" });
-  expect(homeHeading({ kind: "traditional", title: "x", href: "#", completed: 0, total: 24 }, "Ada")).toEqual({ welcome: "Welcome, Ada", line: "Start today’s teaching" });
-  expect(homeHeading({ kind: "start", href: "#" }, "Ada")).toEqual({ welcome: "Welcome, Ada", line: "Let’s get you started" });
-  expect(homeHeading({ kind: "withdrawn", title: "x" })).toEqual({ welcome: "Welcome", line: null });
-
-  const withdrawn = render({ kind: "withdrawn", title: "Your SOGP journey" });
-  expect(withdrawn).toContain("Your enrolment is withdrawn");
-  expect(withdrawn).not.toContain("Resume learning");
+test("a learner without a path is asked to choose one first", () => {
+  const html = renderToStaticMarkup(<DashboardHomeView data={{ ...data, card: { kind: "start", href: "/dashboard/sogp/path" } }} />);
+  expect(html).toContain("Choose your SOGP path");
+  expect(html).toContain('href="/dashboard/sogp/path"');
 });
