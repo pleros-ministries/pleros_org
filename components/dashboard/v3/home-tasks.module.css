@@ -2,7 +2,7 @@
 .heading { margin: 0; }
 .title { margin: 0; font-family: var(--font-dashboard-heading), "Sen", sans-serif; font-size: 21px; line-height: 28px; font-weight: 500; letter-spacing: var(--dashboard-tracking-heading, -0.02em); text-wrap: balance; }
 .title > span { display: block; }
-.lead { margin: 6px 0 0; font-size: 13.5px; line-height: 21px; color: var(--color-text-muted); }
+.lead { margin: 2px 0 0; font-size: 13.5px; line-height: 21px; color: var(--color-text-muted); }
 .count { font-variant-numeric: tabular-nums; }
 /* A thin segmented track, one piece per task (Anything, Joi on Mobbin). */
 .track { display: grid; grid-auto-flow: column; grid-auto-columns: 1fr; gap: 4px; margin-top: 14px; }
