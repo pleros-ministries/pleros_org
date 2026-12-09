@@ -78,7 +78,6 @@ export function HomeTasks({ data, name }: { data: DashboardHomeData; name?: stri
         {order.optional.length ? <><li aria-hidden="true"><p className={styles.group}>Optional</p></li>{order.optional.map(row)}</> : null}
       </ol>
       {reporting.error || error ? <p role="alert" className={styles.error}>{reporting.error ?? error}</p> : null}
-      {data.tasks?.reports ? <p className={styles.note}>Reporting a task here files it in My reports, so there’s nothing to report twice.</p> : null}
     </section>
     {reporting.sheet}
     {ministry === "choose" ? <ReportSheet title="Ministry" subtitle="What did you do today?" onClose={() => setMinistry(null)}>
