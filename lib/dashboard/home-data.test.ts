@@ -13,6 +13,7 @@ vi.mock("@/lib/db/queries/sogp-certification-facts", () => ({ getOwnCertificatio
 vi.mock("@/lib/db/queries/monthly-leaderboard", () => ({ getMonthlyLeaderboard: reads.leaderboard }));
 vi.mock("@/lib/db/queries/sogp-discipleship", () => ({ getHomeDiscipleshipSummary: reads.group }));
 vi.mock("@/lib/sogp/daily-date", () => ({ lagosToday: () => "2026-10-13" }));
+vi.mock("@/lib/db/queries/natural-assignment", () => ({ getNaturalAssignmentSummary: async () => ({ goals: 0, todos: 0, done: 0 }) }));
 vi.mock("@/lib/db/queries/notification-preferences", () => ({ getReminderPreferences: async () => ({ remindersSavedAt: new Date("2026-10-01T00:00:00Z") }) }));
 import { buildMonthlyLeaderboard, monthWindow } from "@/lib/leaderboard/monthly";
 import { getDashboardHomeData } from "./home-data";
@@ -52,9 +53,9 @@ test("the You home resumes the selected podcast path without awarding traditiona
 test("home reads are self-scoped, use the existing access rules, and expose a narrow DTO", async () => {
   const data = await getDashboardHomeData(viewer());
   expect(reads.course).toHaveBeenCalledWith("own-user");
-  // Reports moved to Community Home (Pastor, 2 December 2026): Home no longer reads them.
-  expect(reads.activities).not.toHaveBeenCalled();
-  expect(reads.declarations).not.toHaveBeenCalled();
+  // Today's tasks read the viewer's own reports (Pastor, 6 December 2026), counted, never their notes.
+  expect(reads.activities).toHaveBeenCalledWith("own-user", "2026-10-13");
+  expect(reads.declarations).toHaveBeenCalledWith("own-user", "2026-10-13");
   expect(reads.context).not.toHaveBeenCalled();
   expect(reads.support).not.toHaveBeenCalled();
   expect(data.learning).toMatchObject({ title: "Next lesson", href: "/dashboard/sogp/course/day/3", completed: 1, total: 3 });

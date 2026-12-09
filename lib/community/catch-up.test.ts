@@ -1,0 +1,35 @@
+import { describe, expect, it } from "vitest";
+import { catchUpItems, catchUpLead, catchUpTitle } from "./catch-up";
+
+const row = (category: "devotional" | "ministry" | "meetings", title: string, status: string) => ({ category, title, description: "", status, tone: "neutral" as const });
+
+describe("catchUpItems", () => {
+  it("puts reports first, names what's missing, and counts what's waiting", () => {
+    const items = catchUpItems({ day: "2026-12-09",
+      reports: [row("devotional", "Devotion", "Confirmed"), row("ministry", "Ministry", "Not reported"), row("meetings", "Meetings", "Not reported")],
+      feed: { posts: 6, comments: 1 }, unread: 0,
+      groups: { sent: [], sentCount: 5, total: 9, others: [{ userId: "a", name: "Grace Eze", groupName: null, silentDays: 2 }, { userId: "b", name: "Funmi Ojo", groupName: null, silentDays: 1 }, { userId: "c", name: "Samuel Adeleke", groupName: null, silentDays: 1 }], othersCount: 4 } });
+    expect(items.map(item => item.key)).toEqual(["reports", "feed", "inbox", "groups"]);
+    expect(items[0]).toMatchObject({ detail: "Ministry and Meetings still to fill in", waiting: true, href: "/dashboard/community/report?day=2026-12-09" });
+    expect(items[1].detail).toBe("6 new posts · 1 new comment on your posts");
+    expect(items[2]).toMatchObject({ waiting: false, detail: "No new messages. Chat with someone" });
+    expect(items[3].detail).toBe("Not yet: Grace Eze, Funmi Ojo, Samuel Adeleke and 1 more");
+    expect(items.filter(item => item.waiting).length).toBe(3);
+  });
+  it("leaves out what the person doesn't have, and nil counts as in", () => {
+    const items = catchUpItems({ day: "2026-12-09", reports: [row("ministry", "Ministry", "Nil declared")], feed: null, unread: 2, groups: null });
+    expect(items.map(item => item.key)).toEqual(["reports", "inbox"]);
+    expect(items[0]).toMatchObject({ done: true, detail: "All in for today" });
+    expect(items[1].detail).toBe("2 conversations with new messages");
+  });
+});
+
+describe("catchUpTitle and catchUpLead", () => {
+  it("talks to the person", () => {
+    expect(catchUpTitle("Tolu", 3)).toBe("Tolu, here’s what to catch up on");
+    expect(catchUpTitle("Tolu", 0)).toBe("Tolu, you’re all caught up");
+    expect(catchUpTitle(null, 0)).toBe("You’re all caught up");
+    expect(catchUpTitle(null, 1)).toBe("Here’s what to catch up on");
+    expect(catchUpLead(1)).toBe("1 thing needs you across your communities");
+  });
+});

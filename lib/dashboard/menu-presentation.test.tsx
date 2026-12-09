@@ -44,9 +44,9 @@ test("the isolated baseline does not preserve the retired destination dump",()=>
   expect(styles).not.toContain(".retained");
   expect(styles).not.toContain(".essentials");
 });
-test("the live dashboard keeps current learning on the blue card treatment",()=>{
+test("the live dashboard opens on today's tasks (Pastor, 6 December 2026)",()=>{
   const source = fs.readFileSync(path.join(process.cwd(), "components/dashboard/v3/home-view.tsx"), "utf8");
-  expect(source).toContain("styles.homeLearningCard");
+  expect(source).toContain("<HomeTasks");
   expect(source).not.toContain("<article className={styles.whiteCard}");
 });
 test("the You and Community homes use the raised-card canvas treatment",()=>{

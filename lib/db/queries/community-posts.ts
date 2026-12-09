@@ -1224,3 +1224,28 @@ export async function getPostForBroadcast(postId: number) {
     .limit(1);
   return row ?? null;
 }
+
+/**
+ * The feed's last day for Community Home's catch-up (Pastor, 6 December 2026):
+ * posts others published in the viewer's feed, and comments others left on the
+ * viewer's own posts. Counts only.
+ */
+export async function countRecentFeedActivity(ctx: CommunityContext, since = new Date(Date.now() - 86_400_000)): Promise<{ posts: number; comments: number }> {
+  const [posts, comments] = await Promise.all([
+    db.select({ n: sql<number>`count(*)::int` }).from(schema.communityPosts).where(and(
+      eq(schema.communityPosts.status, "published"),
+      viewerScopeFilter(ctx),
+      gte(schema.communityPosts.publishedAt, since),
+      sql`${schema.communityPosts.authorId} <> ${ctx.userId}`,
+    )),
+    db.select({ n: sql<number>`count(*)::int` }).from(schema.communityPostComments)
+      .innerJoin(schema.communityPosts, eq(schema.communityPosts.id, schema.communityPostComments.postId))
+      .where(and(
+        eq(schema.communityPosts.authorId, ctx.userId),
+        eq(schema.communityPostComments.status, "visible"),
+        gte(schema.communityPostComments.createdAt, since),
+        sql`${schema.communityPostComments.authorId} <> ${ctx.userId}`,
+      )),
+  ]);
+  return { posts: posts[0]?.n ?? 0, comments: comments[0]?.n ?? 0 };
+}

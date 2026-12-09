@@ -6,6 +6,7 @@ import { getSogpDashboardData } from "./sogp";
 import { getOwnSogpLearning } from "./sogp-learning";
 import { getActiveSogpJourney } from "./sogp-journey";
 import { learningResume } from "@/lib/sogp/learning-view";
+import { SOGP_LEVELS } from "@/lib/sogp/curriculum";
 
 /** Facts only. Neither a new eligibility formula nor a certificate issuer. */
 export async function getOwnCertificationFacts(userId:string,loadedState?:Awaited<ReturnType<typeof getOwnSogpLearning>>) {
@@ -36,11 +37,15 @@ export async function getOwnCertificationFacts(userId:string,loadedState?:Awaite
   for (const row of missed) if (makeups.some(makeup=>makeup.reviewId===row.reviewId&&makeup.enrollmentId===row.enrollmentId)) satisfied.add(`${row.reviewId}:${row.enrollmentId}`);
   const outstanding=owedReviews.filter(review=>!memberships.some(m=>m.groupId===review.groupId&&satisfied.has(`${review.id}:${m.enrollmentId}`)));
   const podcast=state?.path!==undefined&&state.path!=="traditional";
-  const listened=new Set(state?.progress.listenedEpisodeGuids??[]);
-  const planGuids=[...new Set([...(state?.plan?.episodeGuids??[]),...(state?.plan?.historyEpisodeGuids??[])])];
-  // Traditional completion is assessment-based (required tracks), never derived from podcast listens.
-  const learningDone=podcast?planGuids.filter(guid=>listened.has(guid)).length:(journey?.progress.coreCompleted??0);
-  const learningTotal=podcast?planGuids.length:(journey?.progress.coreTotal??0);
+  // The certificate is only about the PPC levels (Pastor, 6 December 2026): every teaching of
+  // Levels 1 to 3 with its assessment, on any path. Podcast listening never counts towards it.
+  const published=dashboard.tracks.filter(track=>track.lesson.status==="published");
+  const levels=SOGP_LEVELS.map(level=>{
+    const tracks=published.filter(track=>track.curriculumLevel===level.level);
+    return {level:level.level,title:level.title,done:tracks.filter(track=>track.completed).length,total:tracks.length};
+  }).filter(level=>level.total>0);
+  const learningDone=levels.reduce((sum,level)=>sum+level.done,0);
+  const learningTotal=levels.reduce((sum,level)=>sum+level.total,0);
   const learningPass=learningTotal>0&&learningDone>=learningTotal;
   const reviewPass=owedReviews.length>0&&outstanding.length===0;
   const prayerPresent=journey?.progress.prayerCompleted??0;
@@ -51,8 +56,8 @@ export async function getOwnCertificationFacts(userId:string,loadedState?:Awaite
   const next=learningResume(state);
   return {
     pathLabel:podcast?state?.path==="podcast_two"?"Two podcasts a day":"One podcast a day":"Doctrinal path",
-    podcast,learningDone,learningTotal,learningPass,
-    learningLabel:podcast?"Episodes listened in your saved plan":"Required assessments complete",
+    podcast,levels,learningDone,learningTotal,learningPass,
+    learningLabel:"PPC teachings with their assessments",
     resumeHref:podcast?next?`/dashboard/sogp/listen?day=${next.dayNumber}`:"/dashboard/sogp/plan":"/dashboard/sogp/traditional",
     reviews:{attended,missed:missed.length,madeUp,outstandingMakeups:missed.length-madeUp,owed:owedReviews.length,outstanding:outstanding.length,reviewPass},
     prayer:{present:prayerPresent,total:prayerTotal,percent:prayerPercent,required:prayerRequired,pass:prayerPass},
