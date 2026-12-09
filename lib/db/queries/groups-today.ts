@@ -45,6 +45,7 @@ export async function getGroupsToday(userId: string): Promise<GroupsTodayPerson[
       groupName: groupName.get(nearest.get(id)!.groupId) ?? null,
       reportedToday: history[0]!,
       silentDays: silent === -1 ? days.length : silent,
+      depth: nearest.get(id)!.depth,
     };
   });
 }
