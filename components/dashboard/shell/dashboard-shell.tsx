@@ -56,6 +56,7 @@ function scopeDocumentTypography() {
 
 const COLLAPSED_KEY = "pleros-sidebar-collapsed";
 const REMEMBERED_KEY = "pleros-area-positions";
+const REMEMBER_AFTER_MS = 1200;
 /** The sidebar fold: 240ms on the drawer curve, closing 256px down to the 72px rail. */
 const SIDEBAR_MS = 240;
 const SIDEBAR_EASE = "cubic-bezier(0.32, 0.72, 0, 1)";
@@ -225,16 +226,20 @@ export function DashboardShell({ viewer, sections, children, notificationControl
   }, []);
   useEffect(() => {
     const href = window.location.pathname + window.location.search;
-    remembered.current[routedArea] = href;
-    try { window.sessionStorage.setItem(REMEMBERED_KEY, JSON.stringify(remembered.current)); } catch { /* storage blocked */ }
+    // Remember the page only once it has settled: a missing page swaps the whole frame for the
+    // 404 screen, which unmounts the shell and cancels this, so a tab never leads back to it.
+    const settle = window.setTimeout(() => {
+      remembered.current[routedArea] = href;
+      try { window.sessionStorage.setItem(REMEMBERED_KEY, JSON.stringify(remembered.current)); } catch { /* storage blocked */ }
+    }, REMEMBER_AFTER_MS);
     // Warm the other area's remembered page once the browser is idle, so a swipe lands on it ready.
     const other: DashboardArea = routedArea === "you" ? "community" : "you";
     const target = dashboardAreaHref(other, sections, remembered.current[other]);
-    if (!target) return;
+    if (!target) return () => window.clearTimeout(settle);
     const idle = window.requestIdleCallback ?? ((callback: () => void) => window.setTimeout(callback, 600));
     const cancel = window.cancelIdleCallback ?? window.clearTimeout;
     const handle = idle(() => router.prefetch(target));
-    return () => cancel(handle);
+    return () => { window.clearTimeout(settle); cancel(handle); };
     // sections only changes identity on refresh; the remembered targets are what matter.
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [pathname, routedArea, router]);

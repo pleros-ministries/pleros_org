@@ -103,14 +103,14 @@ export function LearnerLoginForm({
   return (
     <div className="grid gap-6">
       <div className="grid gap-2">
-        <h1 className="font-[var(--font-sen)] text-2xl font-semibold tracking-[-0.04em] text-[var(--color-text-strong)]">Welcome back</h1>
-        <p className="font-[var(--font-be-vietnam-pro)] [font-size:0.875rem] leading-[1.55] text-[var(--color-text-muted)]">Log in to continue your SOGP journey.</p>
+        <h1 className="font-(family-name:--font-sen) text-2xl font-medium tracking-[-0.04em] text-[var(--color-text-strong)]">Welcome back</h1>
+        <p className="font-(family-name:--font-be-vietnam-pro) [font-size:0.875rem] leading-[1.55] text-[var(--color-text-muted)]">Log in to continue your SOGP journey.</p>
       </div>
 
       {alreadyEnrolledNotice ? (
         <p
           role="status"
-          className="rounded-[var(--radius-sm)] border border-[var(--color-line)] bg-[var(--color-brand-sky-soft)] px-4 py-2.5 font-[var(--font-be-vietnam-pro)] [font-size:0.8125rem] leading-[1.5] text-[var(--color-brand-blue)]"
+          className="rounded-[var(--radius-sm)] border border-[var(--color-line)] bg-[var(--color-brand-sky-soft)] px-4 py-2.5 font-(family-name:--font-be-vietnam-pro) [font-size:0.8125rem] leading-[1.5] text-[var(--color-brand-blue)]"
         >
           Looks like you already have a SOGP account for this email — sign in below.
         </p>
@@ -163,9 +163,9 @@ export function LearnerLoginForm({
       )}
 
       <div className="grid gap-3 border-t border-[var(--color-line)] pt-5">
-        <p className="font-[var(--font-sen)] text-base font-semibold text-[var(--color-text-strong)]">New to SOGP?</p>
+        <p className="font-(family-name:--font-sen) text-base font-medium text-[var(--color-text-strong)]">New to SOGP?</p>
         <p className="[font-size:0.8125rem] leading-[1.55] text-[var(--color-text-muted)]">Enrol to create your account and access your dashboard.</p>
-        <Link href="/signup" className="site-button-text inline-flex min-h-11 items-center justify-center rounded-full border border-[var(--color-brand-blue)] px-5 [font-size:0.8125rem] font-semibold text-[var(--color-brand-blue)]">Enrol for SOGP</Link>
+        <Link href="/signup" className="site-button-text inline-flex min-h-11 items-center justify-center rounded-full border border-[var(--color-brand-blue)] px-5 [font-size:0.8125rem] font-medium text-[var(--color-brand-blue)]">Enrol for SOGP</Link>
       </div>
     </div>
   );

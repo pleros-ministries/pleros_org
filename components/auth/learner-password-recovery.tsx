@@ -78,7 +78,7 @@ export function LearnerPasswordRecovery({
   if (success) {
     return (
       <div className="grid gap-4 text-center">
-        <h1 className="font-[var(--font-sen)] text-2xl font-semibold tracking-[-0.04em] text-[var(--color-text-strong)]">Password updated</h1>
+        <h1 className="font-(family-name:--font-sen) text-2xl font-medium tracking-[-0.04em] text-[var(--color-text-strong)]">Password updated</h1>
         <p className="[font-size:0.875rem] leading-[1.55] text-[var(--color-text-muted)]">You can now log in with your new password.</p>
         <Link href="/login" className="site-button-text inline-flex min-h-12 items-center justify-center rounded-full bg-[var(--color-brand-blue)] px-6 [font-size:0.875rem] font-medium text-white">Continue to login</Link>
       </div>
@@ -88,7 +88,7 @@ export function LearnerPasswordRecovery({
   return (
     <form className="grid gap-5" noValidate onSubmit={mode === "request" ? requestCode : resetPassword}>
       <div className="grid gap-2">
-        <h1 className="font-[var(--font-sen)] text-2xl font-semibold tracking-[-0.04em] text-[var(--color-text-strong)]">{mode === "request" ? "Create or reset your password" : "Set your password"}</h1>
+        <h1 className="font-(family-name:--font-sen) text-2xl font-medium tracking-[-0.04em] text-[var(--color-text-strong)]">{mode === "request" ? "Create or reset your password" : "Set your password"}</h1>
         <p className="[font-size:0.875rem] leading-[1.55] text-[var(--color-text-muted)]">{mode === "request" ? "Enter your enrolled email and we’ll send a verification code." : "Enter the code from your email and choose a password."}</p>
       </div>
       <label htmlFor="recovery-email" className="grid gap-2 [font-size:0.8125rem] font-medium text-[var(--color-text-strong)]">
