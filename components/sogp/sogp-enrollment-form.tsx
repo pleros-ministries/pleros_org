@@ -88,7 +88,7 @@ async function submitEnrollment(body: Record<string, unknown>) {
 
 function FieldError({ id, error }: { id: string; error?: string }) {
   return error ? (
-    <p id={id} className="font-[var(--font-be-vietnam-pro)] [font-size:0.75rem] text-[var(--destructive)]">
+    <p id={id} className="font-(family-name:--font-be-vietnam-pro) [font-size:0.75rem] text-[var(--destructive)]">
       {error}
     </p>
   ) : null;
@@ -119,7 +119,7 @@ function ReferralSourceFields({
 }) {
   return (
     <div className="grid gap-2">
-      <label htmlFor="referralSource" className="font-[var(--font-be-vietnam-pro)] [font-size:0.8125rem] font-medium text-[var(--color-text-strong)]">How did you hear about us?<RequiredMark /></label>
+      <label htmlFor="referralSource" className="font-(family-name:--font-be-vietnam-pro) [font-size:0.8125rem] font-medium text-[var(--color-text-strong)]">How did you hear about us?<RequiredMark /></label>
       {/* A native <select> so the field still works on older mobile browsers,
           where a JS-rendered popup can leave the visitor with no way to pick. */}
       <div className="relative">
@@ -143,7 +143,7 @@ function ReferralSourceFields({
       <FieldError id="referral-source-error" error={sourceError} />
       {source === "other" ? (
         <div className="grid gap-2 pt-1">
-          <label htmlFor="referralSourceOther" className="font-[var(--font-be-vietnam-pro)] [font-size:0.8125rem] font-medium text-[var(--color-text-strong)]">
+          <label htmlFor="referralSourceOther" className="font-(family-name:--font-be-vietnam-pro) [font-size:0.8125rem] font-medium text-[var(--color-text-strong)]">
             Tell us how you heard about us<RequiredMark />
           </label>
           <Input
@@ -278,7 +278,7 @@ export function SogpEnrollmentForm({
     <form className="grid gap-5" noValidate onSubmit={handleSubmit}>
       <div className="grid gap-4 sm:grid-cols-2">
         <div className="grid gap-2">
-          <label htmlFor="firstName" className="font-[var(--font-be-vietnam-pro)] [font-size:0.8125rem] font-medium text-[var(--color-text-strong)]">First name<RequiredMark /></label>
+          <label htmlFor="firstName" className="font-(family-name:--font-be-vietnam-pro) [font-size:0.8125rem] font-medium text-[var(--color-text-strong)]">First name<RequiredMark /></label>
           <Input
             id="firstName"
             name="firstName"
@@ -293,7 +293,7 @@ export function SogpEnrollmentForm({
           <FieldError id="first-name-error" error={firstNameError} />
         </div>
         <div className="grid gap-2">
-          <label htmlFor="lastName" className="font-[var(--font-be-vietnam-pro)] [font-size:0.8125rem] font-medium text-[var(--color-text-strong)]">Surname/Last name<RequiredMark /></label>
+          <label htmlFor="lastName" className="font-(family-name:--font-be-vietnam-pro) [font-size:0.8125rem] font-medium text-[var(--color-text-strong)]">Surname/Last name<RequiredMark /></label>
           <Input
             id="lastName"
             name="lastName"
@@ -309,7 +309,7 @@ export function SogpEnrollmentForm({
         </div>
       </div>
       <div className="grid gap-2">
-        <label htmlFor="email" className="font-[var(--font-be-vietnam-pro)] [font-size:0.8125rem] font-medium text-[var(--color-text-strong)]">Email address<RequiredMark /></label>
+        <label htmlFor="email" className="font-(family-name:--font-be-vietnam-pro) [font-size:0.8125rem] font-medium text-[var(--color-text-strong)]">Email address<RequiredMark /></label>
         <Input
           id="email"
           name="email"
@@ -325,7 +325,7 @@ export function SogpEnrollmentForm({
         <FieldError id="email-error" error={emailError} />
       </div>
       <div className="grid gap-2">
-        <label htmlFor="phone" className="font-[var(--font-be-vietnam-pro)] [font-size:0.8125rem] font-medium text-[var(--color-text-strong)]">Phone number<RequiredMark /></label>
+        <label htmlFor="phone" className="font-(family-name:--font-be-vietnam-pro) [font-size:0.8125rem] font-medium text-[var(--color-text-strong)]">Phone number<RequiredMark /></label>
         <PhoneField
           defaultCountryCode={defaultCountryCode}
           invalid={Boolean(phoneError)}
@@ -339,11 +339,11 @@ export function SogpEnrollmentForm({
             clearServerError("phone");
           }}
         />
-        <p id="phone-help" className="font-[var(--font-be-vietnam-pro)] [font-size:0.75rem] leading-[1.45] text-[var(--color-text-muted)]">Use the number linked to your WhatsApp account.</p>
+        <p id="phone-help" className="font-(family-name:--font-be-vietnam-pro) [font-size:0.75rem] leading-[1.45] text-[var(--color-text-muted)]">Use the number linked to your WhatsApp account.</p>
         <FieldError id="phone-error" error={phoneError} />
       </div>
       <div className="grid gap-2">
-        <label htmlFor="country" className="font-[var(--font-be-vietnam-pro)] [font-size:0.8125rem] font-medium text-[var(--color-text-strong)]">Country of residence<RequiredMark /></label>
+        <label htmlFor="country" className="font-(family-name:--font-be-vietnam-pro) [font-size:0.8125rem] font-medium text-[var(--color-text-strong)]">Country of residence<RequiredMark /></label>
         <CountryCombobox
           defaultCountryCode={defaultCountryCode}
           invalid={Boolean(countryError)}
@@ -362,7 +362,7 @@ export function SogpEnrollmentForm({
       </div>
       <div className="grid gap-4 sm:grid-cols-2">
         <div className="grid gap-2">
-          <label htmlFor="region" className="font-[var(--font-be-vietnam-pro)] [font-size:0.8125rem] font-medium text-[var(--color-text-strong)]">State/Province/Region of residence<RequiredMark /></label>
+          <label htmlFor="region" className="font-(family-name:--font-be-vietnam-pro) [font-size:0.8125rem] font-medium text-[var(--color-text-strong)]">State/Province/Region of residence<RequiredMark /></label>
           {values.countryCode === "NG" ? (
             <div className="relative">
               <select
@@ -399,7 +399,7 @@ export function SogpEnrollmentForm({
           <FieldError id="region-error" error={regionError} />
         </div>
         <div className="grid gap-2">
-          <label htmlFor="birthYear" className="font-[var(--font-be-vietnam-pro)] [font-size:0.8125rem] font-medium text-[var(--color-text-strong)]">Year of birth<RequiredMark /></label>
+          <label htmlFor="birthYear" className="font-(family-name:--font-be-vietnam-pro) [font-size:0.8125rem] font-medium text-[var(--color-text-strong)]">Year of birth<RequiredMark /></label>
           <div className="relative">
             <select
               id="birthYear"
@@ -441,7 +441,7 @@ export function SogpEnrollmentForm({
       />
       {arrivedWithLink ? null : (
         <div className="grid gap-2">
-          <label htmlFor="referralCode" className="font-[var(--font-be-vietnam-pro)] [font-size:0.8125rem] font-medium text-[var(--color-text-strong)]">
+          <label htmlFor="referralCode" className="font-(family-name:--font-be-vietnam-pro) [font-size:0.8125rem] font-medium text-[var(--color-text-strong)]">
             Referral code
           </label>
           <Input
@@ -455,7 +455,7 @@ export function SogpEnrollmentForm({
             aria-describedby="referral-code-help"
             placeholder="Optional"
           />
-          <p id="referral-code-help" className="font-[var(--font-be-vietnam-pro)] [font-size:0.75rem] text-[var(--color-text-muted)]">
+          <p id="referral-code-help" className="font-(family-name:--font-be-vietnam-pro) [font-size:0.75rem] text-[var(--color-text-muted)]">
             If someone gave you their code, they’ll follow up with you.
           </p>
         </div>
@@ -465,7 +465,7 @@ export function SogpEnrollmentForm({
         aria-invalid={Boolean(whatsappConsentError)}
         aria-describedby={whatsappConsentError ? "whatsapp-consent-error" : undefined}
       >
-        <legend className="font-[var(--font-be-vietnam-pro)] [font-size:0.8125rem] font-medium leading-[1.45] text-[var(--color-text-strong)]">
+        <legend className="font-(family-name:--font-be-vietnam-pro) [font-size:0.8125rem] font-medium leading-[1.45] text-[var(--color-text-strong)]">
           Would you like to receive SOGP updates via WhatsApp?<RequiredMark />
         </legend>
         <div className="grid grid-cols-2 gap-3">
@@ -494,7 +494,7 @@ export function SogpEnrollmentForm({
         <FieldError id="whatsapp-consent-error" error={whatsappConsentError} />
       </fieldset>
       {formError ? (
-        <div role="alert" className="rounded-[var(--radius-sm)] border border-red-200 bg-red-50 px-4 py-2.5 font-[var(--font-be-vietnam-pro)] [font-size:0.75rem] leading-[1.5] text-red-800">{formError}</div>
+        <div role="alert" className="rounded-[var(--radius-sm)] border border-red-200 bg-red-50 px-4 py-2.5 font-(family-name:--font-be-vietnam-pro) [font-size:0.75rem] leading-[1.5] text-red-800">{formError}</div>
       ) : null}
       <Button type="submit" size="lg" disabled={mutation.isPending} className="mt-3 min-h-12 w-full rounded-full bg-[var(--color-brand-blue)] [font-size:0.875rem] text-white">
         {mutation.isPending ? <LoaderCircle className="size-4 animate-spin" /> : null}
@@ -507,7 +507,7 @@ export function SogpEnrollmentForm({
       >
         Already enrolled? Log in
       </Link>
-      <p className="font-[var(--font-be-vietnam-pro)] [font-size:0.75rem] leading-[1.5] text-[var(--color-text-muted)]">
+      <p className="font-(family-name:--font-be-vietnam-pro) [font-size:0.75rem] leading-[1.5] text-[var(--color-text-muted)]">
         Your information is kept private and used only to support your SOGP experience. We will not sell your personal information.
       </p>
     </form>

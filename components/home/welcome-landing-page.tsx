@@ -81,7 +81,7 @@ export function WelcomeLandingPage({
                 </h1>
               </div>
 
-              <div className="grid max-w-[41rem] gap-3 font-[var(--font-be-vietnam-pro)] text-[1rem] leading-[1.42] tracking-[-0.025em] text-[var(--color-text-muted)] md:text-[1.2rem]">
+              <div className="grid max-w-[41rem] gap-3 font-(family-name:--font-be-vietnam-pro) text-[1rem] leading-[1.42] tracking-[-0.025em] text-[var(--color-text-muted)] md:text-[1.2rem]">
                 <p>
                   Simple, clear, direct, and precise answers to the question of
                   purpose and why you exist.
@@ -122,7 +122,7 @@ export function WelcomeLandingPage({
         <section className={`bg-[var(--color-brand-sky)] py-14 md:py-20 ${welcomePagePadding}`}>
           <div className="mx-auto grid max-w-[72rem] gap-8 lg:grid-cols-[minmax(0,0.75fr)_minmax(0,1fr)] lg:gap-12">
             <div className="grid content-start gap-4">
-              <p className="font-[var(--font-be-vietnam-pro)] text-[0.6875rem] font-semibold uppercase tracking-[0.22em] text-[var(--color-brand-blue)]">
+              <p className="font-(family-name:--font-be-vietnam-pro) text-[0.6875rem] font-semibold uppercase tracking-[0.22em] text-[var(--color-brand-blue)]">
                 Your greatest burden
               </p>
               <h2 className="site-section-heading max-w-[12ch] text-[2.45rem] text-[var(--color-brand-blue)] md:text-[3.6rem]">
@@ -140,7 +140,7 @@ export function WelcomeLandingPage({
                   key={point}
                   className="border border-[rgba(6,16,86,0.1)] bg-white px-5 py-5 shadow-[0_16px_38px_rgba(6,16,86,0.08)]"
                 >
-                  <p className="font-[var(--font-be-vietnam-pro)] text-[1rem] leading-[1.45] tracking-[-0.02em] text-[var(--color-text-muted)]">
+                  <p className="font-(family-name:--font-be-vietnam-pro) text-[1rem] leading-[1.45] tracking-[-0.02em] text-[var(--color-text-muted)]">
                     {point}
                   </p>
                 </div>
@@ -152,7 +152,7 @@ export function WelcomeLandingPage({
         <section className={`bg-[var(--color-brand-blue)] py-14 text-white md:py-20 ${welcomePagePadding}`}>
           <div className="mx-auto grid max-w-[72rem] gap-8 lg:grid-cols-[minmax(0,0.9fr)_minmax(0,1.1fr)] lg:items-start lg:gap-12">
             <div className="grid gap-4">
-              <p className="font-[var(--font-be-vietnam-pro)] text-[0.6875rem] font-semibold uppercase tracking-[0.22em] text-[var(--color-brand-lime)]">
+              <p className="font-(family-name:--font-be-vietnam-pro) text-[0.6875rem] font-semibold uppercase tracking-[0.22em] text-[var(--color-brand-lime)]">
                 Not a guess
               </p>
               <h2 className="site-section-heading text-white lg:max-w-[12ch]">
@@ -166,10 +166,10 @@ export function WelcomeLandingPage({
                   key={point}
                   className="grid grid-cols-[2.25rem_minmax(0,1fr)] gap-4 border border-[#3955ff]/65 bg-[#10229f] px-4 py-5 shadow-[inset_0_1px_0_rgba(255,255,255,0.12)]"
                 >
-                  <div className="flex size-9 items-center justify-center rounded-full bg-[var(--color-brand-lime)] font-[var(--font-sen)] text-[0.95rem] font-semibold text-[var(--color-brand-blue)]">
+                  <div className="flex size-9 items-center justify-center rounded-full bg-[var(--color-brand-lime)] font-(family-name:--font-sen) text-[0.95rem] font-semibold text-[var(--color-brand-blue)]">
                     {index + 1}
                   </div>
-                  <p className="font-[var(--font-be-vietnam-pro)] text-[1rem] leading-[1.45] tracking-[-0.02em] text-white/88">
+                  <p className="font-(family-name:--font-be-vietnam-pro) text-[1rem] leading-[1.45] tracking-[-0.02em] text-white/88">
                     {point}
                   </p>
                 </div>
@@ -181,13 +181,13 @@ export function WelcomeLandingPage({
         <section className={`bg-white py-14 md:py-20 ${welcomePagePadding}`}>
           <div className="mx-auto grid max-w-[72rem] gap-8 lg:grid-cols-[minmax(0,1fr)_minmax(18rem,26rem)] lg:items-center lg:gap-12">
             <div className="grid gap-5">
-              <p className="font-[var(--font-be-vietnam-pro)] text-[0.6875rem] font-semibold uppercase tracking-[0.22em] text-[var(--color-brand-blue)]">
+              <p className="font-(family-name:--font-be-vietnam-pro) text-[0.6875rem] font-semibold uppercase tracking-[0.22em] text-[var(--color-brand-blue)]">
                 Absolutely free
               </p>
               <h2 className="site-section-heading max-w-[12ch] text-[var(--color-brand-blue)]">
                 You need the answer now
               </h2>
-              <div className="grid max-w-[40rem] gap-3 font-[var(--font-be-vietnam-pro)] text-[1rem] leading-[1.45] tracking-[-0.02em] text-[var(--color-text-muted)]">
+              <div className="grid max-w-[40rem] gap-3 font-(family-name:--font-be-vietnam-pro) text-[1rem] leading-[1.45] tracking-[-0.02em] text-[var(--color-text-muted)]">
                 <p>
                   The matters discussed and answered in this book are so
                   important that we cannot afford to put a price on it.
@@ -202,19 +202,19 @@ export function WelcomeLandingPage({
             <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-1">
               <div className="grid gap-2 bg-[var(--color-surface-muted)] px-5 py-5">
                 <BookOpenIcon className="size-5 text-[var(--color-brand-blue)]" />
-                <p className="font-[var(--font-sen)] text-[1.35rem] leading-none tracking-[-0.04em] text-[var(--color-brand-blue)]">
+                <p className="font-(family-name:--font-sen) text-[1.35rem] leading-none tracking-[-0.04em] text-[var(--color-brand-blue)]">
                   25-30 minutes
                 </p>
-                <p className="font-[var(--font-be-vietnam-pro)] text-[0.9rem] leading-[1.35] text-[var(--color-text-muted)]">
+                <p className="font-(family-name:--font-be-vietnam-pro) text-[0.9rem] leading-[1.35] text-[var(--color-text-muted)]">
                   A slow-paced read for careful thought.
                 </p>
               </div>
               <div className="grid gap-2 bg-[var(--color-brand-sky-soft)] px-5 py-5">
                 <HeadphonesIcon className="size-5 text-[var(--color-brand-blue)]" />
-                <p className="font-[var(--font-sen)] text-[1.35rem] leading-none tracking-[-0.04em] text-[var(--color-brand-blue)]">
+                <p className="font-(family-name:--font-sen) text-[1.35rem] leading-none tracking-[-0.04em] text-[var(--color-brand-blue)]">
                   45 minutes
                 </p>
-                <p className="font-[var(--font-be-vietnam-pro)] text-[0.9rem] leading-[1.35] text-[var(--color-text-muted)]">
+                <p className="font-(family-name:--font-be-vietnam-pro) text-[0.9rem] leading-[1.35] text-[var(--color-text-muted)]">
                   Also available in audio format.
                 </p>
               </div>
@@ -225,7 +225,7 @@ export function WelcomeLandingPage({
         <section className={`bg-[var(--color-surface-muted)] py-14 md:py-20 ${welcomePagePadding}`}>
           <div className="mx-auto grid max-w-[72rem] gap-8 lg:grid-cols-[minmax(0,0.95fr)_minmax(0,1.05fr)] lg:items-center lg:gap-12">
             <div className="grid gap-4">
-              <p className="font-[var(--font-be-vietnam-pro)] text-[0.6875rem] font-semibold uppercase tracking-[0.22em] text-[var(--color-brand-blue)]">
+              <p className="font-(family-name:--font-be-vietnam-pro) text-[0.6875rem] font-semibold uppercase tracking-[0.22em] text-[var(--color-brand-blue)]">
                 Two more gifts
               </p>
               <h2 className="site-section-heading max-w-[13ch] text-[var(--color-brand-blue)]">
@@ -237,7 +237,7 @@ export function WelcomeLandingPage({
               <div className="flex size-11 items-center justify-center rounded-full bg-[var(--color-brand-lime)] text-[var(--color-brand-blue)]">
                 <GiftIcon className="size-5" />
               </div>
-              <div className="grid gap-3 font-[var(--font-be-vietnam-pro)] text-[1rem] leading-[1.45] tracking-[-0.02em] text-[var(--color-text-muted)]">
+              <div className="grid gap-3 font-(family-name:--font-be-vietnam-pro) text-[1rem] leading-[1.45] tracking-[-0.02em] text-[var(--color-text-muted)]">
                 <p>
                   Aside from getting this book for free, we have two other
                   special gifts for you.

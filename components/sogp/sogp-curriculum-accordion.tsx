@@ -76,10 +76,10 @@ export function SogpCurriculumAccordion({
               className="group flex min-h-20 w-full cursor-pointer items-center justify-between gap-4 py-4 text-left outline-none focus-visible:ring-2 focus-visible:ring-[var(--color-brand-blue)] focus-visible:ring-offset-2"
             >
               <span className="grid gap-1">
-                <span className="font-[var(--font-sen)] text-[1.35rem] font-semibold tracking-[-0.04em] text-[var(--color-brand-blue)]">
+                <span className="font-(family-name:--font-sen) text-[1.35rem] font-semibold tracking-[-0.04em] text-[var(--color-brand-blue)]">
                   {level.label}
                 </span>
-                <span className="font-[var(--font-be-vietnam-pro)] text-xs text-[var(--color-text-muted)]">
+                <span className="font-(family-name:--font-be-vietnam-pro) text-xs text-[var(--color-text-muted)]">
                   {level.description}
                 </span>
               </span>
@@ -99,10 +99,10 @@ export function SogpCurriculumAccordion({
                   key={`${level.value}-${track.title}`}
                   className="grid min-h-20 grid-cols-[2.5rem_1fr] gap-3 border-b border-[var(--color-line)] py-4 last:border-b-0 md:gap-5 md:odd:pr-8 md:even:border-l md:even:pl-8 md:[&:nth-last-child(2):nth-child(odd)]:border-b-0"
                 >
-                  <span className="font-[var(--font-sen)] text-sm font-semibold tabular-nums text-[var(--color-brand-blue)]">
+                  <span className="font-(family-name:--font-sen) text-sm font-semibold tabular-nums text-[var(--color-brand-blue)]">
                     {String(track.number).padStart(2, "0")}
                   </span>
-                  <h3 className="font-[var(--font-sen)] text-[1rem] font-semibold leading-[1.25] tracking-[-0.03em] text-[var(--color-text-strong)] md:text-[1.08rem]">
+                  <h3 className="font-(family-name:--font-sen) text-[1rem] font-semibold leading-[1.25] tracking-[-0.03em] text-[var(--color-text-strong)] md:text-[1.08rem]">
                     {track.title}
                   </h3>
                 </li>

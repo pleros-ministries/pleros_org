@@ -64,7 +64,7 @@ function QuestionsSeriesCard({
       </div>
 
       <div className="grid gap-2 text-left">
-        <h2 className="font-[var(--font-sen)] text-[1.275rem] font-semibold leading-[1] tracking-[-0.028em] text-[var(--color-brand-indigo)]">
+        <h2 className="font-(family-name:--font-sen) text-[1.275rem] font-semibold leading-[1] tracking-[-0.028em] text-[var(--color-brand-indigo)]">
           {title}
         </h2>
         <p className="max-w-[17rem] text-[0.75rem] leading-[1.2] tracking-[-0.02em] text-[var(--color-text-muted)] md:max-w-none md:text-[0.875rem]">

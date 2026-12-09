@@ -13,7 +13,7 @@ export function SchoolOfPurposePage({ existingEntry }: SchoolOfPurposePageProps)
       <div className="container-pleros grid max-w-[36rem] gap-8">
         <Link
           href="/dashboard"
-          className="inline-flex w-fit items-center gap-1 font-[var(--font-be-vietnam-pro)] text-[0.8125rem] font-medium text-[var(--color-text-muted)] transition-colors hover:text-[var(--color-brand-blue)]"
+          className="inline-flex w-fit items-center gap-1 font-(family-name:--font-be-vietnam-pro) text-[0.8125rem] font-medium text-[var(--color-text-muted)] transition-colors hover:text-[var(--color-brand-blue)]"
         >
           <ChevronLeftIcon className="size-4" />
           Back to dashboard
@@ -23,7 +23,7 @@ export function SchoolOfPurposePage({ existingEntry }: SchoolOfPurposePageProps)
           <h1 className="site-hero-heading max-w-[13ch] text-[clamp(2.4rem,6.2vw,3.45rem)] text-[var(--color-brand-blue)]">
             School of God&apos;s Purpose
           </h1>
-          <p className="font-[var(--font-be-vietnam-pro)] max-w-[34ch] text-[0.95rem] leading-[1.42] tracking-[-0.02em] text-[var(--color-text-muted)]">
+          <p className="font-(family-name:--font-be-vietnam-pro) max-w-[34ch] text-[0.95rem] leading-[1.42] tracking-[-0.02em] text-[var(--color-text-muted)]">
             A weekly live teaching series helping you fulfil God&apos;s purpose.
           </p>
         </div>
@@ -33,7 +33,7 @@ export function SchoolOfPurposePage({ existingEntry }: SchoolOfPurposePageProps)
             <h2 className="site-section-heading text-[1.3rem] text-[var(--color-brand-blue)]">
               Join the waitlist
             </h2>
-            <p className="font-[var(--font-be-vietnam-pro)] text-[0.86rem] leading-[1.35] tracking-[-0.02em] text-[var(--color-text-muted)]">
+            <p className="font-(family-name:--font-be-vietnam-pro) text-[0.86rem] leading-[1.35] tracking-[-0.02em] text-[var(--color-text-muted)]">
               Share your name and WhatsApp number and we&apos;ll let you know
               when we launch.
             </p>

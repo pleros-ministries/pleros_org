@@ -23,7 +23,7 @@ function SignOutSubmitButton() {
       type="submit"
       disabled={pending}
       aria-busy={pending}
-      className="inline-flex min-h-9 cursor-pointer items-center justify-center gap-1.5 rounded-full border border-white/28 bg-white/8 px-3 font-[var(--font-be-vietnam-pro)] [font-size:0.75rem] font-medium text-white transition-[background-color,border-color,opacity] duration-150 hover:border-white/45 hover:bg-white/14 disabled:cursor-wait disabled:opacity-65"
+      className="inline-flex min-h-9 cursor-pointer items-center justify-center gap-1.5 rounded-full border border-white/28 bg-white/8 px-3 font-(family-name:--font-be-vietnam-pro) [font-size:0.75rem] font-medium text-white transition-[background-color,border-color,opacity] duration-150 hover:border-white/45 hover:bg-white/14 disabled:cursor-wait disabled:opacity-65"
     >
       {pending ? (
         <LoaderCircle className="size-4 animate-spin" aria-hidden="true" />

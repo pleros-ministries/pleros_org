@@ -146,7 +146,7 @@ export async function PodcastPageView() {
                       className="size-6"
                     />
                   </span>
-                  <span className="font-[var(--font-be-vietnam-pro)] text-[0.8rem] font-medium text-[var(--color-text-strong)]">
+                  <span className="font-(family-name:--font-be-vietnam-pro) text-[0.8rem] font-medium text-[var(--color-text-strong)]">
                     {label}
                   </span>
                 </Link>
@@ -156,7 +156,7 @@ export async function PodcastPageView() {
                 href={homePodcastUrl}
                 target="_blank"
                 rel="noreferrer"
-                className="group flex items-center gap-0.5 self-center font-[var(--font-be-vietnam-pro)] text-[0.78rem] font-semibold uppercase tracking-[0.08em] text-[var(--color-brand-blue)] no-underline"
+                className="group flex items-center gap-0.5 self-center font-(family-name:--font-be-vietnam-pro) text-[0.78rem] font-semibold uppercase tracking-[0.08em] text-[var(--color-brand-blue)] no-underline"
               >
                 MORE PLATFORMS
               </Link>
@@ -240,7 +240,7 @@ export async function PodcastPageView() {
                   className="gap-4 rounded-[1.25rem] border-[rgba(6,16,86,0.1)] bg-white p-5 shadow-[0_12px_30px_rgba(6,16,86,0.06)]"
                 >
                   <CardHeader className="gap-2 px-0 py-0">
-                    <CardTitle className="font-[var(--font-sen)] text-[1.45rem] font-bold leading-[1] tracking-[-0.045em] text-[var(--color-brand-indigo)]">
+                    <CardTitle className="font-(family-name:--font-sen) text-[1.45rem] font-bold leading-[1] tracking-[-0.045em] text-[var(--color-brand-indigo)]">
                       {item.title}
                     </CardTitle>
                   </CardHeader>
@@ -273,7 +273,7 @@ export async function PodcastPageView() {
                 className="gap-3 rounded-[1.25rem] border-0 px-5 pb-5 pt-7 shadow-[0_14px_32px_rgba(15,23,40,0.06)]"
               >
                 <CardHeader className="gap-3 px-0 py-0">
-                  <CardTitle className="font-[var(--font-sen)] text-[1.5rem] font-bold leading-[1] tracking-[-0.045em] text-[var(--color-text-strong)]">
+                  <CardTitle className="font-(family-name:--font-sen) text-[1.5rem] font-bold leading-[1] tracking-[-0.045em] text-[var(--color-text-strong)]">
                     {step.title}
                   </CardTitle>
                 </CardHeader>
@@ -286,7 +286,7 @@ export async function PodcastPageView() {
                   <div className="flex">
                     <Link
                       href={step.href}
-                      className="group inline-flex w-fit items-center gap-0.5 rounded-sm font-[var(--font-be-vietnam-pro)] text-[0.72rem] font-semibold uppercase tracking-[0.08em] text-[var(--color-brand-blue)] outline-none transition-colors duration-150 hover:text-[var(--color-brand-blue-hover)] focus-visible:ring-4 focus-visible:ring-[var(--color-focus)]"
+                      className="group inline-flex w-fit items-center gap-0.5 rounded-sm font-(family-name:--font-be-vietnam-pro) text-[0.72rem] font-semibold uppercase tracking-[0.08em] text-[var(--color-brand-blue)] outline-none transition-colors duration-150 hover:text-[var(--color-brand-blue-hover)] focus-visible:ring-4 focus-visible:ring-[var(--color-focus)]"
                     >
                       {step.ctaLabel}
                     </Link>

@@ -59,7 +59,7 @@ function DiscipleshipVideoCard({
       </div>
 
       <div className="grid gap-1.5 text-left">
-        <h3 className="font-[var(--font-sen)] text-[1.125rem] font-semibold leading-[1.02] tracking-[-0.03em] text-[var(--color-brand-indigo)] md:text-[1.4rem]">
+        <h3 className="font-(family-name:--font-sen) text-[1.125rem] font-semibold leading-[1.02] tracking-[-0.03em] text-[var(--color-brand-indigo)] md:text-[1.4rem]">
           {title}
         </h3>
       </div>
@@ -131,7 +131,7 @@ export function DiscipleshipJourneyGallery({
         >
           <DialogHeader className="gap-0 border-none pb-0 pr-0">
             <div className="flex items-start justify-between gap-4">
-              <DialogTitle className="font-[var(--font-sen)] text-[1.15rem] font-semibold leading-[1.02] tracking-[-0.03em] text-[var(--color-brand-indigo)] sm:text-[1.35rem]">
+              <DialogTitle className="font-(family-name:--font-sen) text-[1.15rem] font-semibold leading-[1.02] tracking-[-0.03em] text-[var(--color-brand-indigo)] sm:text-[1.35rem]">
                 {selectedVideo?.title ?? ""}
               </DialogTitle>
 

@@ -36,7 +36,7 @@ Related: `CLAUDE.md` (how to work here), `docs/handover/2026-10-20-full-handover
 ### Typography
 
 - **Sen** for headings, **Be Vietnam Pro** for body, labels, controls and status.
-- **Setting a font in Tailwind 4:** write `font-(family-name:--font-sen)`. `font-[var(--font-sen)]` is read as a font weight and silently leaves the text in the body font (found on the login page, 9 December 2026; about 30 public-site files still use it).
+- **Setting a font in Tailwind 4:** write `font-(family-name:--font-sen)`. `font-[var(--font-sen)]` is read as a font weight and silently leaves the text in the body font (found on the login page and fixed everywhere, 9 December 2026).
 - **Suisse Int'l** is committed under `app/fonts/suisse-intl/` but isn't the dashboard face.
 - **No bold.** Font weight tops out at **500** (medium). Bare `<strong>` and `<b>` render 500 on the dashboard through a zero-specificity rule in `dashboard-shell.module.css`. The only 600 is the active You/Community dot and a few legacy PDF styles.
 

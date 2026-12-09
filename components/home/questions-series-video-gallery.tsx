@@ -45,7 +45,7 @@ function QuestionsSeriesComingSoon({ series }: { series: QuestionsSeriesPage }) 
             <p className="text-[0.6875rem] font-semibold uppercase tracking-[0.22em] text-[var(--color-brand-indigo)]">
               Coming soon
             </p>
-            <h2 className="font-[var(--font-sen)] text-[1.55rem] font-semibold leading-[1.05] tracking-[-0.04em] text-[var(--color-brand-indigo)] md:text-[1.85rem]">
+            <h2 className="font-(family-name:--font-sen) text-[1.55rem] font-semibold leading-[1.05] tracking-[-0.04em] text-[var(--color-brand-indigo)] md:text-[1.85rem]">
               Teachings are on the way
             </h2>
             <p className="mx-auto max-w-[24rem] text-[0.9375rem] leading-[1.45] tracking-[-0.02em] text-[var(--color-text-strong)] md:text-[1rem]">
@@ -121,7 +121,7 @@ function QuestionsVideoCard({
       </div>
 
       <div className="grid gap-1.5 text-left">
-        <h2 className="font-[var(--font-sen)] text-[1.125rem] font-semibold leading-[1.02] tracking-[-0.03em] text-[var(--color-brand-indigo)] md:text-[1.4rem]">
+        <h2 className="font-(family-name:--font-sen) text-[1.125rem] font-semibold leading-[1.02] tracking-[-0.03em] text-[var(--color-brand-indigo)] md:text-[1.4rem]">
           {title}
         </h2>
         {/* Subtitle hidden for now — restore when copy is finalized.
@@ -184,7 +184,7 @@ export function QuestionsSeriesVideoGallery({
         >
           <DialogHeader className="gap-0 border-none pb-0 pr-0">
             <div className="flex items-start justify-between gap-4">
-              <DialogTitle className="font-[var(--font-sen)] text-[1.15rem] font-semibold leading-[1.02] tracking-[-0.03em] text-[var(--color-brand-indigo)] sm:text-[1.35rem]">
+              <DialogTitle className="font-(family-name:--font-sen) text-[1.15rem] font-semibold leading-[1.02] tracking-[-0.03em] text-[var(--color-brand-indigo)] sm:text-[1.35rem]">
                 {selectedVideo?.title ?? ""}
               </DialogTitle>
 

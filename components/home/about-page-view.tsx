@@ -107,7 +107,7 @@ export function AboutPageView() {
                     className="mt-1 size-[1.125rem] shrink-0 text-[var(--color-brand-blue)]"
                     aria-hidden
                   />
-                  <p className="font-[var(--font-sen)] text-[1.55rem] font-semibold leading-[1.1] tracking-[-0.04em] text-[var(--color-brand-blue)] md:text-[1.75rem]">
+                  <p className="font-(family-name:--font-sen) text-[1.55rem] font-semibold leading-[1.1] tracking-[-0.04em] text-[var(--color-brand-blue)] md:text-[1.75rem]">
                     {line}
                   </p>
                 </li>

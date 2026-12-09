@@ -137,7 +137,7 @@ export function DashboardChurchMinistryStrip({ resolveHref }: { resolveHref: (hr
 
       <div className="relative mx-auto grid max-w-[36rem] justify-items-start gap-6 sm:gap-7">
         <div className="grid max-w-[28rem] gap-3">
-          <p className="font-[var(--font-be-vietnam-pro)] text-[0.6875rem] font-semibold tracking-[0.22em] text-[var(--color-brand-blue)] uppercase">
+          <p className="font-(family-name:--font-be-vietnam-pro) text-[0.6875rem] font-semibold tracking-[0.22em] text-[var(--color-brand-blue)] uppercase">
             Our church ministry
           </p>
           <div className="grid gap-3">
@@ -147,7 +147,7 @@ export function DashboardChurchMinistryStrip({ resolveHref }: { resolveHref: (hr
             >
               Fellowship with Fullness of Christ Church
             </h2>
-            <p className="font-[var(--font-be-vietnam-pro)] max-w-[28rem] text-[0.9375rem] leading-[1.42] tracking-[-0.02em] text-[var(--color-text-strong)] sm:text-[1.05rem]">
+            <p className="font-(family-name:--font-be-vietnam-pro) max-w-[28rem] text-[0.9375rem] leading-[1.42] tracking-[-0.02em] text-[var(--color-text-strong)] sm:text-[1.05rem]">
               Grow with believers committed to God&apos;s Word, prayer, and the
               fulfilment of His purpose.
             </p>

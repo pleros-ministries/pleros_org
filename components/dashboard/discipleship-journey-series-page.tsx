@@ -19,7 +19,7 @@ export function DiscipleshipJourneySeriesPage({
           <h1 className="site-hero-heading max-w-[16ch] text-[clamp(2.2rem,5.6vw,3.2rem)] text-[var(--color-brand-blue)]">
             {section.title}
           </h1>
-          <p className="font-[var(--font-be-vietnam-pro)] max-w-[34ch] text-[0.95rem] leading-[1.42] tracking-[-0.02em] text-[var(--color-text-muted)]">
+          <p className="font-(family-name:--font-be-vietnam-pro) max-w-[34ch] text-[0.95rem] leading-[1.42] tracking-[-0.02em] text-[var(--color-text-muted)]">
             Watch the teachings in this series from top to bottom.
           </p>
         </div>

@@ -16,7 +16,7 @@ const navItems = [House, GraduationCap, Users, User] as const;
 function StatusBar() {
   return (
     <div className="flex items-center justify-between px-4 pb-1 pt-2.5 text-[#07133f]">
-      <span className="font-[var(--font-be-vietnam-pro)] text-[0.5rem] font-semibold tracking-tight">
+      <span className="font-(family-name:--font-be-vietnam-pro) text-[0.5rem] font-semibold tracking-tight">
         9:41
       </span>
       <span className="flex items-center gap-1">
@@ -52,13 +52,13 @@ export function SogpHeroPhone() {
             <StatusBar />
 
             <div className="bg-white px-4 pb-3.5 pt-3">
-              <p className="font-[var(--font-be-vietnam-pro)] text-[0.45rem] font-semibold uppercase tracking-[0.16em] text-[var(--color-brand-blue)]">
+              <p className="font-(family-name:--font-be-vietnam-pro) text-[0.45rem] font-semibold uppercase tracking-[0.16em] text-[var(--color-brand-blue)]">
                 School of God&apos;s Purpose
               </p>
-              <p className="mt-1.5 font-[var(--font-sen)] text-[1.15rem] font-semibold leading-none tracking-[-0.05em] text-[var(--color-text-strong)]">
+              <p className="mt-1.5 font-(family-name:--font-sen) text-[1.15rem] font-semibold leading-none tracking-[-0.05em] text-[var(--color-text-strong)]">
                 Your journey
               </p>
-              <div className="mt-3 flex items-baseline justify-between font-[var(--font-be-vietnam-pro)] text-[0.48rem] font-semibold">
+              <div className="mt-3 flex items-baseline justify-between font-(family-name:--font-be-vietnam-pro) text-[0.48rem] font-semibold">
                 <span className="text-[var(--color-text-muted)]">
                   Day 08 of 24
                 </span>
@@ -71,17 +71,17 @@ export function SogpHeroPhone() {
 
             <div className="grid flex-1 content-start gap-2 px-3 py-3">
               <div className="rounded-[0.85rem] bg-[var(--color-brand-blue)] p-3 text-white">
-                <div className="flex items-center gap-1.5 font-[var(--font-be-vietnam-pro)] text-[0.42rem] font-semibold uppercase tracking-[0.14em] text-[var(--color-brand-lime)]">
+                <div className="flex items-center gap-1.5 font-(family-name:--font-be-vietnam-pro) text-[0.42rem] font-semibold uppercase tracking-[0.14em] text-[var(--color-brand-lime)]">
                   <BookOpen className="size-2.5" /> Today&apos;s track
                 </div>
-                <p className="mt-1.5 font-[var(--font-sen)] text-[0.8rem] font-semibold leading-[1.15] tracking-[-0.02em]">
+                <p className="mt-1.5 font-(family-name:--font-sen) text-[0.8rem] font-semibold leading-[1.15] tracking-[-0.02em]">
                   The Word of Truth
                 </p>
                 <div className="mt-2.5 flex items-center gap-1.5">
                   <span className="grid size-[1.15rem] place-items-center rounded-full bg-white text-[var(--color-brand-blue)]">
                     <Play className="size-2 fill-current" />
                   </span>
-                  <span className="font-[var(--font-be-vietnam-pro)] text-[0.44rem] text-white/70">
+                  <span className="font-(family-name:--font-be-vietnam-pro) text-[0.44rem] text-white/70">
                     Track 08 · 18 min
                   </span>
                 </div>
@@ -89,18 +89,18 @@ export function SogpHeroPhone() {
 
               <div className="grid grid-cols-2 gap-2">
                 <div className="rounded-[0.7rem] border border-[var(--color-line)] bg-white p-2.5">
-                  <p className="font-[var(--font-be-vietnam-pro)] text-[0.44rem] text-[var(--color-text-muted)]">
+                  <p className="font-(family-name:--font-be-vietnam-pro) text-[0.44rem] text-[var(--color-text-muted)]">
                     Streak
                   </p>
-                  <p className="mt-0.5 font-[var(--font-sen)] text-[0.72rem] font-semibold text-[var(--color-brand-blue)]">
+                  <p className="mt-0.5 font-(family-name:--font-sen) text-[0.72rem] font-semibold text-[var(--color-brand-blue)]">
                     6 days
                   </p>
                 </div>
                 <div className="rounded-[0.7rem] border border-[var(--color-line)] bg-white p-2.5">
-                  <p className="font-[var(--font-be-vietnam-pro)] text-[0.44rem] text-[var(--color-text-muted)]">
+                  <p className="font-(family-name:--font-be-vietnam-pro) text-[0.44rem] text-[var(--color-text-muted)]">
                     Formation
                   </p>
-                  <p className="mt-0.5 font-[var(--font-sen)] text-[0.72rem] font-semibold text-[var(--color-brand-blue)]">
+                  <p className="mt-0.5 font-(family-name:--font-sen) text-[0.72rem] font-semibold text-[var(--color-brand-blue)]">
                     On track
                   </p>
                 </div>
@@ -126,10 +126,10 @@ export function SogpHeroPhone() {
                     <Icon className="size-2.5 text-[var(--color-brand-blue)]" />
                   </span>
                   <span className="min-w-0">
-                    <p className="font-[var(--font-be-vietnam-pro)] text-[0.52rem] font-semibold leading-tight text-[var(--color-text-strong)]">
+                    <p className="font-(family-name:--font-be-vietnam-pro) text-[0.52rem] font-semibold leading-tight text-[var(--color-text-strong)]">
                       {title}
                     </p>
-                    <p className="font-[var(--font-be-vietnam-pro)] text-[0.44rem] leading-tight text-[var(--color-text-muted)]">
+                    <p className="font-(family-name:--font-be-vietnam-pro) text-[0.44rem] leading-tight text-[var(--color-text-muted)]">
                       {meta}
                     </p>
                   </span>
@@ -161,10 +161,10 @@ export function SogpHeroPhone() {
           <span className="grid size-6 place-items-center rounded-full bg-[var(--color-brand-sky)]">
             <MessageCircleMore className="size-3.5 text-[var(--color-brand-blue)]" />
           </span>
-          <p className="mt-2 font-[var(--font-be-vietnam-pro)] text-[0.55rem] text-[var(--color-text-muted)]">
+          <p className="mt-2 font-(family-name:--font-be-vietnam-pro) text-[0.55rem] text-[var(--color-text-muted)]">
             Telegram community
           </p>
-          <p className="mt-0.5 font-[var(--font-sen)] text-[0.7rem] font-semibold leading-[1.15] tracking-[-0.02em] text-[var(--color-text-strong)]">
+          <p className="mt-0.5 font-(family-name:--font-sen) text-[0.7rem] font-semibold leading-[1.15] tracking-[-0.02em] text-[var(--color-text-strong)]">
             Updates and cohort connection
           </p>
         </div>
@@ -173,10 +173,10 @@ export function SogpHeroPhone() {
           <span className="grid size-6 place-items-center rounded-full bg-[var(--color-brand-sky)]">
             <Headphones className="size-3.5 text-[var(--color-brand-blue)]" />
           </span>
-          <p className="mt-2 font-[var(--font-be-vietnam-pro)] text-[0.55rem] text-[var(--color-text-muted)]">
+          <p className="mt-2 font-(family-name:--font-be-vietnam-pro) text-[0.55rem] text-[var(--color-text-muted)]">
             Daily formation
           </p>
-          <p className="mt-0.5 font-[var(--font-sen)] text-[0.7rem] font-semibold leading-[1.15] tracking-[-0.02em] text-[var(--color-text-strong)]">
+          <p className="mt-0.5 font-(family-name:--font-sen) text-[0.7rem] font-semibold leading-[1.15] tracking-[-0.02em] text-[var(--color-text-strong)]">
             Prayer Watch and teaching
           </p>
         </div>

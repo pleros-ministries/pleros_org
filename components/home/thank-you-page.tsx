@@ -199,7 +199,7 @@ export function ThankYouPage({ name }: ThankYouPageProps) {
                           sizes="(min-width: 768px) 16vw, 42vw"
                           className="h-auto w-full shadow-[0_16px_34px_rgba(0,0,0,0.18)]"
                         />
-                        <figcaption className="font-[var(--font-be-vietnam-pro)] text-[0.75rem] font-normal leading-[1.25] tracking-[-0.02em] text-white">
+                        <figcaption className="font-(family-name:--font-be-vietnam-pro) text-[0.75rem] font-normal leading-[1.25] tracking-[-0.02em] text-white">
                           {gift.title}
                         </figcaption>
                       </figure>

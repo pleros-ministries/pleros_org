@@ -46,10 +46,10 @@ export function SchoolOfPurposeWaitlistForm({
       <div className="flex items-start gap-3 rounded-[1.25rem] bg-[var(--color-brand-sky)] px-4 py-4">
         <CheckCircle2Icon className="mt-0.5 size-5 shrink-0 text-[var(--color-brand-blue)]" />
         <div className="grid gap-1">
-          <p className="font-[var(--font-be-vietnam-pro)] text-[0.9rem] font-semibold text-[var(--color-brand-blue)]">
+          <p className="font-(family-name:--font-be-vietnam-pro) text-[0.9rem] font-semibold text-[var(--color-brand-blue)]">
             You&apos;re on the waitlist
           </p>
-          <p className="font-[var(--font-be-vietnam-pro)] text-[0.86rem] leading-[1.35] tracking-[-0.02em] text-[var(--color-brand-blue)]">
+          <p className="font-(family-name:--font-be-vietnam-pro) text-[0.86rem] leading-[1.35] tracking-[-0.02em] text-[var(--color-brand-blue)]">
             We&apos;ll reach out on WhatsApp with details as soon as the next
             cohort opens up.
           </p>

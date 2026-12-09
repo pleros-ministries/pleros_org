@@ -56,10 +56,10 @@ export default async function DiscipleshipInvitePage({
 function InvalidInvite() {
   return (
     <div className="grid gap-3">
-      <h1 className="font-[var(--font-sen)] text-2xl font-semibold tracking-[-0.04em] text-[var(--color-text-strong)]">
+      <h1 className="font-(family-name:--font-sen) text-2xl font-semibold tracking-[-0.04em] text-[var(--color-text-strong)]">
         This invite link isn&apos;t valid
       </h1>
-      <p className="font-[var(--font-be-vietnam-pro)] [font-size:0.875rem] leading-[1.55] text-[var(--color-text-muted)]">
+      <p className="font-(family-name:--font-be-vietnam-pro) [font-size:0.875rem] leading-[1.55] text-[var(--color-text-muted)]">
         Ask the person who shared it for a fresh link, or explore SOGP on your own.
       </p>
       <Link
@@ -90,13 +90,13 @@ async function InviteBody({
         <p className="[font-size:0.75rem] font-semibold uppercase tracking-[0.14em] text-[var(--color-brand-blue)]">
           SOGP discipleship
         </p>
-        <h1 className="font-[var(--font-sen)] text-2xl font-semibold tracking-[-0.04em] text-[var(--color-text-strong)]">
+        <h1 className="font-(family-name:--font-sen) text-2xl font-semibold tracking-[-0.04em] text-[var(--color-text-strong)]">
           {name} has invited you to their discipleship group
         </h1>
         <p className="[font-size:0.8125rem] font-medium text-[var(--color-text-strong)]">
           {invite.groupName}
         </p>
-        <p className="font-[var(--font-be-vietnam-pro)] [font-size:0.875rem] leading-[1.55] text-[var(--color-text-muted)]">
+        <p className="font-(family-name:--font-be-vietnam-pro) [font-size:0.875rem] leading-[1.55] text-[var(--color-text-muted)]">
           Walk through the School of God&apos;s Purpose together. {name} will encourage you,
           check in with you, and help you keep going.
         </p>

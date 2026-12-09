@@ -33,7 +33,7 @@ export function ContactPageView() {
                 {contactPageLeadLines.map((line) => (
                   <h2
                     key={line}
-                    className="font-[var(--font-sen)] text-[2.1rem] font-semibold leading-[1.02] tracking-[-0.05em] md:text-[2.9rem]"
+                    className="font-(family-name:--font-sen) text-[2.1rem] font-semibold leading-[1.02] tracking-[-0.05em] md:text-[2.9rem]"
                   >
                     {line}
                   </h2>

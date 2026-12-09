@@ -102,7 +102,7 @@ function TeachingRow({
             )}
           </button>
           <span
-            className={`font-[var(--font-sen)] text-[13px] font-[600] leading-[1.2] ${isActive ? "text-white" : "text-[#111118]"
+            className={`font-(family-name:--font-sen) text-[13px] font-[600] leading-[1.2] ${isActive ? "text-white" : "text-[#111118]"
               }`}
           >
             {teaching.title}
@@ -232,11 +232,11 @@ export function LibraryTable({ teachings, initialSeries, compact = false }: Prop
     <>
       <LibrarySidebar teachings={teachings} sortMode={sortMode} setSortMode={setSortMode} />
 
-      <div className="min-w-0 flex-1 pb-32 font-[var(--font-be-vietnam-pro)]">
+      <div className="min-w-0 flex-1 pb-32 font-(family-name:--font-be-vietnam-pro)">
         {/* ── Page header ── */}
         <div className={compact ? "border-b border-[#e8e8ee] bg-white px-4 pb-4 pt-4 md:px-9" : "border-b border-[#e8e8ee] bg-white px-5 pb-5 pt-8 md:px-9 md:pt-9"}>
           {compact ? (
-            <h1 className="m-0 font-[var(--font-dashboard-heading,var(--font-sen))] text-[21px] font-medium leading-[28px] text-[var(--color-text-strong)]">Teachings Library</h1>
+            <h1 className="m-0 font-[family-name:var(--font-dashboard-heading,var(--font-sen))] text-[21px] font-medium leading-[28px] text-[var(--color-text-strong)]">Teachings Library</h1>
           ) : (
             <>
               <h1 className="site-hero-heading text-[2rem] text-[var(--color-brand-indigo)] sm:text-[2.4rem] md:text-[2.8rem] xl:text-[3.2rem]">
@@ -320,7 +320,7 @@ export function LibraryTable({ teachings, initialSeries, compact = false }: Prop
                 ].map(({ label, cls }, i) => (
                   <th
                     key={i}
-                    className={`bg-[#f9f9fb] py-3.5 font-[var(--font-sen)] text-[10px] font-[700] uppercase tracking-[1.5px] text-[#8888a0] ${cls}`}
+                    className={`bg-[#f9f9fb] py-3.5 font-(family-name:--font-sen) text-[10px] font-[700] uppercase tracking-[1.5px] text-[#8888a0] ${cls}`}
                   >
                     {label}
                   </th>
@@ -341,7 +341,7 @@ export function LibraryTable({ teachings, initialSeries, compact = false }: Prop
                     <tr className="border-b border-[#e8e8ee] border-t-2 border-t-[#d4d4de]">
                       <td
                         colSpan={5}
-                        className={compact ? "bg-[#f9f9fb] px-3 py-2.5 text-[12.5px] font-medium text-[var(--color-text-strong)]" : "bg-[#f9f9fb] px-3 py-2.5 font-[var(--font-sen)] text-[10px] font-[800] uppercase tracking-[2px] text-[#0d1b5e]"}
+                        className={compact ? "bg-[#f9f9fb] px-3 py-2.5 text-[12.5px] font-medium text-[var(--color-text-strong)]" : "bg-[#f9f9fb] px-3 py-2.5 font-(family-name:--font-sen) text-[10px] font-[800] uppercase tracking-[2px] text-[#0d1b5e]"}
                       >
                         {getSeriesEmoji(series)} {series}
                         <span className="ml-2 rounded-full bg-[#e8e8ee] px-1.5 py-[1px] text-[10px] font-[600] normal-case tracking-normal text-[#8888a0]">

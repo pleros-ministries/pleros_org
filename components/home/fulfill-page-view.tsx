@@ -74,7 +74,7 @@ export function FulfillPageView() {
                       <div className="flex size-[3rem] shrink-0 items-center justify-center rounded-full bg-[var(--fulfil-accent)] text-[0.95rem] font-semibold tracking-[0.08em] text-white">
                         {item.step}
                       </div>
-                      <CardTitle className="font-[var(--font-sen)] text-[1.45rem] font-semibold leading-[1] tracking-[-0.045em] text-[var(--color-text-strong)]">
+                      <CardTitle className="font-(family-name:--font-sen) text-[1.45rem] font-semibold leading-[1] tracking-[-0.045em] text-[var(--color-text-strong)]">
                         {item.title}
                       </CardTitle>
                     </div>
@@ -116,7 +116,7 @@ export function FulfillPageView() {
                       {level.level}
                     </Badge>
                     <div className="grid gap-2">
-                      <CardTitle className="font-[var(--font-sen)] text-[1.55rem] font-semibold leading-[1] tracking-[-0.045em] text-[var(--color-text-strong)]">
+                      <CardTitle className="font-(family-name:--font-sen) text-[1.55rem] font-semibold leading-[1] tracking-[-0.045em] text-[var(--color-text-strong)]">
                         {level.title}
                       </CardTitle>
                       <CardDescription className="text-[0.98rem] leading-[1.5] tracking-[-0.02em] text-[var(--color-text-muted)]">
@@ -151,7 +151,7 @@ export function FulfillPageView() {
                   className="gap-4 rounded-[1.25rem] border-[rgba(6,16,86,0.1)] bg-white p-5 shadow-[0_12px_30px_rgba(6,16,86,0.06)]"
                 >
                   <CardHeader className="gap-2 px-0 py-0">
-                  <CardTitle className="font-[var(--font-sen)] text-[1.42rem] font-semibold leading-[1] tracking-[-0.04em] text-[var(--color-brand-indigo)]">
+                  <CardTitle className="font-(family-name:--font-sen) text-[1.42rem] font-semibold leading-[1] tracking-[-0.04em] text-[var(--color-brand-indigo)]">
                     {item.title}
                   </CardTitle>
                 </CardHeader>
