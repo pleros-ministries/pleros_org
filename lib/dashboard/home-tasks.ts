@@ -7,7 +7,7 @@ import type { HomeLearningCard, HomeMonth, HomeReport, HomeToday } from "./home"
 
 export type HomeTaskKey = "teaching" | "prayer" | "bible" | "ministry" | "meetings" | "assignment";
 /** How a task is reported: in place on Home, or on a page. */
-export type HomeTaskAction = { kind: "link"; href: string; label: string } | { kind: "sheet"; sheet: "prayer" | "bible" | "ministry"; label: string };
+export type HomeTaskAction = { kind: "link"; href: string; label: string } | { kind: "sheet"; sheet: "prayer" | "bible" | "ministry" | "meetings"; label: string };
 export type HomeTask = { key: HomeTaskKey; title: string; detail: string; done: boolean; optional?: boolean; action: HomeTaskAction };
 
 export type HomeTasksInput = {
@@ -72,7 +72,8 @@ export function homeTasks({ day, card, today, month, reports, assignment, minute
       action: { kind: "sheet", sheet: "ministry", label: reportDone(ministry) ? "Add" : "Report" } });
     tasks.push({ key: "meetings", title: "Meetings", done: reportDone(meetings),
       detail: meetings?.status === "Nil declared" ? "No meeting today" : reportDone(meetings) ? "Reported" : "A service or meeting you attended",
-      action: { kind: "link", href: myReports, label: reportDone(meetings) ? "Edit" : "Report" } });
+      // In place, like ministry (user, 9 December 2026): never a trip to My reports.
+      action: { kind: "sheet", sheet: "meetings", label: reportDone(meetings) ? "Add" : "Report" } });
     // Optional, so it never counts towards the day.
     if (assignment) {
       const set = assignment.goals > 0;

@@ -364,7 +364,7 @@ export function DailyReportSections({ today, days, selected, activities, edits =
 
     {writable && enabled && submitted ? <p className={styles.sent}><CheckIcon className="size-4" strokeWidth={2.5} aria-hidden="true" />Sent to your oversight for {dayWord}. Anything you add or change goes with it.</p> : null}
 
-    {popup === "biblePlan" ? <BiblePlanSheet dateKey={selected} plan={plan} onClose={close} /> : null}
+    {popup === "biblePlan" ? <BiblePlanSheet dateKey={selected} plan={plan} from={reading?.start} onClose={close} /> : null}
     {popup === "bibleToday" ? plan && reading && bibleDay
       ? <BibleTodaySheet dateKey={selected} day={{ ...bibleDay, plan, reading }} onClose={close} onChangePlan={() => open("biblePlan")} onOptimistic={optimisticSave} />
       : <BibleFreeSheet dateKey={selected} initial={bibleLogged} onClose={close} /> : null}

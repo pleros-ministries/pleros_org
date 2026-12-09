@@ -4,6 +4,7 @@ import { expect, test, vi } from "vitest";
 vi.mock("next/navigation", () => ({ useRouter: () => ({ refresh: vi.fn() }) }));
 vi.mock("@/components/dashboard/month/day-report-sheet", () => ({ useDayReportSheet: () => ({ start: vi.fn(), loading: null, error: null, sheet: null }) }));
 vi.mock("@/app/(site)/dashboard/community/_actions/reporting-v3-actions", () => ({ listSavedReportContactsAction: vi.fn(), createPrivateContactAction: vi.fn(), saveUnifiedMinistryAction: vi.fn() }));
+vi.mock("@/app/(site)/dashboard/community/_actions/report-answer-actions", () => ({ listOwnVenuesAction: vi.fn(), saveMeetingAction: vi.fn(), saveNoReasonAction: vi.fn(), updateMeetingAction: vi.fn(), clearNoReasonAction: vi.fn() }));
 
 import { DashboardHomeView } from "@/components/dashboard/v3/home-view";
 import type { DashboardHomeData } from "./home";
