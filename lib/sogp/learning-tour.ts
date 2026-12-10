@@ -49,7 +49,7 @@ export function tourSteps(path: TourPath | null, mode: TourMode | null, names: T
     body: leader ? `You joined ${leader}’s group. ${leader} leads your group and will walk with you. First, let’s set up how you’ll learn. It takes about a minute.` : "Let’s set up how you’ll learn. It takes about a minute, and you can change it later." };
   const common: TourStep[] = [
     welcome,
-    { id: "start", route: "home", kind: "spot", target: "home-learning", advance: "tap-nav", title: "Start here", body: "Your first task is choosing a path.", tap: "Tap Choose" },
+    { id: "start", route: "home", kind: "spot", target: "home-learning", advance: "tap-nav", title: "Start here", body: "Your first task is choosing a path.", tap: "Tap Choose a path" },
     { id: "paths", route: "choose", kind: "spot", target: "paths", advance: "next", title: "Two ways through SOGP", body: "The doctrinal path is a teaching a day, with a quiz and a written response. Podcast is shorter episodes." },
     { id: "pick", route: "choose", kind: "spot", target: "paths", advance: "tap", title: "Pick the one that fits your days", body: "Each one shows where it leads before you commit.", tap: "Tap a path" },
   ];
@@ -58,7 +58,7 @@ export function tourSteps(path: TourPath | null, mode: TourMode | null, names: T
     { id: "card", route: "learning", kind: "spot", target: "learning-card", advance: "next", title: path === "sogp" ? "Today’s teaching is here" : path === "podcast" ? "Your first episode is ready" : "Your first teaching is ready", body: path === "sogp" ? "Each day, open the next track from this card. Missed a day? It waits for you." : "Each day, listen from this card. Missed a day? It waits for you." },
     { id: "your-path", route: "learning", kind: "spot", target: "your-path", advance: "next", title: "The rest of the month", body: "What’s next, day by day, to the month’s end. Your path and certificate are just below." },
     ...(leader ? [{ id: "leader", route: "learning" as const, kind: "spot" as const, target: "leader-banner", advance: "next" as const, optional: true, title: `${leader} looks after you`, body: `Keep ${leader} as your leader, or ask for someone else. Either way, nothing else changes.` }] : []),
-    { id: "home-day", route: "home", kind: "spot", target: "home-today", advance: "next", optional: true, title: "Your day, on Home", body: "Today’s tasks, numbered. Report each one here as you go." },
+    { id: "home-day", route: "home", kind: "spot", target: "home-today", advance: "next", optional: true, title: "Your day, on Home", body: "Each part of your day has a card. Tap one when you’ve done it." },
     { id: "done", route: "home", kind: "sheet", advance: "next", title: "You’re all set", body: path === "sogp" ? "Start today’s teaching whenever you’re ready. You can replay this tour from Profile." : path === "podcast" ? "Your first episode is waiting. You can replay this tour from Profile." : "Your first teaching is waiting. Add more from the Library any time. You can replay this tour from Profile." },
   ];
   const picker = (noun: string, unit: string): TourStep[] => [
