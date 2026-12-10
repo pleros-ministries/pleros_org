@@ -18,7 +18,7 @@ export function catchUpItems({ day, reports, feed, unread, groups }: {
     const missing = reports.filter(row => !reportIn(row)).length;
     items.push({ key: "reports", title: "Your reports", done: !missing, waiting: missing > 0,
       detail: missing ? `${missing} pending ${missing === 1 ? "report" : "reports"}` : "All in for today", tone: missing ? "need" : "ok",
-      href: `/dashboard/community/report?day=${encodeURIComponent(day)}`, label: missing ? "Report" : "View" });
+      href: `/dashboard/community/report?day=${encodeURIComponent(day)}`, label: missing ? "Fill them in" : "View" });
   }
   if (groups) {
     // A count; names only when one or two are left (user, 9 December 2026).
@@ -26,17 +26,17 @@ export function catchUpItems({ day, reports, feed, unread, groups }: {
     const names = groups.others.map(person => person.name);
     items.push({ key: "groups", title: "Your groups", done: left === 0, waiting: left > 0,
       detail: !left ? `All ${groups.total} reported today` : left <= 2 && names.length === left ? `Not yet: ${names.join(" and ")}` : `${left} of ${groups.total} yet to report today`,
-      tone: left ? "need" : "ok", href: "/dashboard/community/oversight/reports", label: left ? "Check" : "See all" });
+      tone: left ? "need" : "ok", href: "/dashboard/community/oversight/reports", label: left ? "See who" : "See all" });
   }
   // Feed and inbox come last (user, 9 December 2026).
   if (feed) {
     const parts = [feed.posts ? `${feed.posts} new ${feed.posts === 1 ? "post" : "posts"}` : null, feed.comments ? `${feed.comments} new ${feed.comments === 1 ? "comment" : "comments"} on your posts` : null].filter(Boolean);
-    items.push({ key: "feed", title: "Feed", done: false, waiting: parts.length > 0, detail: parts.length ? parts.join(" · ") : "Nothing new. Share something with your community",
-      tone: parts.length ? "new" : undefined, href: "/dashboard/community/feed", label: parts.length ? "Open" : "Post" });
+    items.push({ key: "feed", title: "Feed", done: false, waiting: parts.length > 0, detail: parts.length ? parts.join(" · ") : "Nothing new today",
+      tone: parts.length ? "new" : undefined, href: "/dashboard/community/feed", label: parts.length ? "Read them" : "Share something" });
   }
   if (unread != null) {
-    items.push({ key: "inbox", title: "Inbox", done: false, waiting: unread > 0, detail: unread ? `${unread} ${unread === 1 ? "conversation" : "conversations"} with new messages` : "No new messages. Chat with someone",
-      tone: unread ? "new" : undefined, href: "/dashboard/community/messages", label: unread ? "Reply" : "New chat" });
+    items.push({ key: "inbox", title: "Inbox", done: false, waiting: unread > 0, detail: unread ? `${unread} ${unread === 1 ? "conversation" : "conversations"} with new messages` : "No new messages",
+      tone: unread ? "new" : undefined, href: "/dashboard/community/messages", label: unread ? "Reply" : "Start a chat" });
   }
   return items;
 }
