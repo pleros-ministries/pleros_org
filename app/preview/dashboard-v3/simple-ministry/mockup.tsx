@@ -43,7 +43,7 @@ export function SimpleMinistryMockup() {
       <ul>
         <li>Evangelism is a name and a phone number, and the phone is optional. Three rows to start, add more as you need.</li>
         <li>Discipleship is a name and what you did. “What you did” opens once you write a name, with “Checked up on” ticked, so a name alone is enough.</li>
-        <li>Typing a name offers the people you’ve already saved.</li>
+        <li>Typing a name offers the people you’ve reported before, saved or not.</li>
         <li>Gone: broadcast or one-to-one, how, where, platform, saved, filled and healed, and the others-you-didn’t-name counter. A crowd or post is one optional number.</li>
       </ul>
     </div>
