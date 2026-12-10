@@ -31,6 +31,11 @@ export function ReportSheet({ title, subtitle, back, onBack, onClose, footer, ch
     setClosing(true);
     window.setTimeout(onClose, EXIT_MS);
   }, [onClose]);
+  // Parents pass a fresh onClose on every render, so `close` changes too. The effect below
+  // must run once, on open: re-running it moved focus from the field being typed in to the
+  // sheet whenever the page behind re-rendered (user, 10 December 2026). Escape reads the latest.
+  const closeRef = useRef(close);
+  useEffect(() => { closeRef.current = close; }, [close]);
 
   useEffect(() => {
     const opener = document.activeElement as HTMLElement | null;
@@ -39,11 +44,11 @@ export function ReportSheet({ title, subtitle, back, onBack, onClose, footer, ch
     document.body.style.overflow = "hidden";
     const onKey = (event: KeyboardEvent) => {
       // A contact dialog opened from inside the sheet handles its own Escape.
-      if (event.key === "Escape" && !document.querySelector("dialog[open]")) close();
+      if (event.key === "Escape" && !document.querySelector("dialog[open]")) closeRef.current();
     };
     document.addEventListener("keydown", onKey);
     return () => { document.removeEventListener("keydown", onKey); document.body.style.overflow = overflow; opener?.focus?.(); };
-  }, [close]);
+  }, []);
 
   return <div className={styles.shade} data-closing={closing || undefined} role="presentation" onClick={event => { if (event.target === event.currentTarget) close(); }}>
     <div ref={sheet} className={styles.sheet} role="dialog" aria-modal="true" aria-labelledby={titleId} tabIndex={-1}>
