@@ -1,10 +1,12 @@
 """Cut a snug square around each artwork's object, anchored to its bottom-right, and
 sample the field colour, so a card can place the object at a fixed size in its corner."""
+import os
 import sys
 import numpy as np
 from PIL import Image, ImageFilter
 
-OUT = "/Users/letroot/code/fcc/pleros_org/public/assets/dashboard/learning-cards"
+# OUT_DIR sends another family's tiles elsewhere (Home's cards: public/assets/dashboard/home-cards).
+OUT = os.environ.get("OUT_DIR", "/Users/letroot/code/fcc/pleros_org/public/assets/dashboard/learning-cards")
 SOURCES = dict(arg.split("=") for arg in sys.argv[1:])  # key=file.png
 
 for key, path in SOURCES.items():
