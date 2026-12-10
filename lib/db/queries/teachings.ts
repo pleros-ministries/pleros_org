@@ -1,4 +1,4 @@
-import { asc, desc, eq, min, sql } from "drizzle-orm";
+import { asc, desc, eq } from "drizzle-orm";
 
 import { db } from "../index";
 import { teachings } from "../schema";
@@ -11,13 +11,6 @@ export async function getAllTeachings(): Promise<Teaching[]> {
 }
 
 /** Each series with its number of teachings, in library order, for the dashboard Library. */
-export async function getTeachingSeriesCounts(): Promise<Array<{ series: string; count: number }>> {
-  return db.select({ series: teachings.series, count: sql<number>`count(*)::int` })
-    .from(teachings)
-    .groupBy(teachings.series)
-    .orderBy(min(teachings.sn));
-}
-
 export async function getTeachingById(id: number): Promise<Teaching | undefined> {
   const rows = await db.select().from(teachings).where(eq(teachings.id, id));
   return rows[0];

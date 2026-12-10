@@ -41,6 +41,7 @@ function areaChildren(sections: DashboardNavSection[]): Record<DashboardArea, Ch
     you: [
       child("overview", "Home", "/dashboard", { exact: true }),
       ...learning,
+      child("library", "Library", "/dashboard/library"),
       child("partner", "Partner", "/dashboard/partner"),
       ...(community ? [] : pick([["report", "My reports"], ["contacts", "Saved contacts"]])),
     ],
