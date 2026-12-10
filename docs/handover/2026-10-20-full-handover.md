@@ -208,7 +208,7 @@ All dashboard art was generated with the **OpenAI Codex CLI's image generation**
 | `2-group-cards-wide.md` | Five group card artworks (3:2) |
 | `3-group-cards-square.md` | Compact square phone cuts of those five |
 | `4-group-icons.md` | 40px app-icon cuts of the six group artworks (the leading art has a lilac and a slate version) |
-| `8-home-cards.md` | Five square Home card artworks for the `/preview/dashboard-v3/home-soul` mockup (10 December 2026), made with `agy -p` (its image-generator subagent) rather than Codex. It left the files in `~/.gemini/antigravity-cli/brain/<conversation>/`; cut with `OUT_DIR=public/assets/dashboard/home-cards python3 scripts/cut-learning-card-tiles.py key=file` |
+| `8-home-cards.md` | Five square Home card artworks for the `/preview/dashboard-v3/home-soul` mockup (10 December 2026), made with `agy -p` (its image-generator subagent) rather than Codex. It left the files in `~/.gemini/antigravity-cli/brain/<conversation>/`; cut with `scripts/cut-home-card-tiles.py`, which flattens the field so no seam shows. Pass the approved tiles as style references and ask for matte felt, chunky one-hue objects on a slab; the first try came out as realistic plasticine and was rejected |
 
 **Method:**
 

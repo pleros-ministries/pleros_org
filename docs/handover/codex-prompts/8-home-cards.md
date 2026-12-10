@@ -1,17 +1,22 @@
-Generate exactly five images with your image generation subagent (one call per image), then copy each generated file into the current working directory with these exact names: home-prayer.png, home-bible.png, home-ministry.png, home-meetings.png, home-assignment.png. Do nothing else: do not touch any other file. When done, print the five file paths.
+Generate exactly five images with your image generation subagent (one call per image), and as soon as EACH one arrives copy it into the current working directory with these exact names: v2-prayer.png, v2-bible.png, v2-ministry.png, v2-meetings.png, v2-assignment.png. Do nothing else: do not touch any other file, do not make second versions. When done, print the five file paths.
 
-Look first at the images already in this directory: approved-sogp.png, approved-pre-sogp.png and approved-library.png are approved cards of this set, and ref-v5.png is the style reference. Pass them to the image generator as style references if it accepts reference images. Match them exactly: the SAME strong, clearly visible fine paper grain across the whole image, at least as grainy as ref-v5 (never smooth or flat vector); soft 2.5D clay / paper-cut look, gentle rounded edges, light from the upper left, soft contact shadows; one small WARM gold glow accent in the object.
+The four images already in this directory (approved-sogp.png, approved-welcome.png, approved-library.png, approved-pre-sogp.png) are approved illustrations of this exact set. Pass all four to the image generator as style references for every image. The new images must look like they were made by the same hand on the same day. Study what makes them a set:
+- MATTE felt / sugar-paper material with a dry, fibrous, visibly grainy surface. Never glossy, never plasticine, never photographic, no realistic materials (no real glass, wicker, leather, bread crust, metal).
+- Chunky, simplified, toy-like forms with fat rounded edges and very little detail, like a soft 3D app icon. Each object is built from a few big simple shapes.
+- Nearly MONOCHROME: the object is the same hue as the field, only a few steps deeper and more saturated. The single other colour is one small warm gold glow.
+- The object sits on a soft rounded square slab of the same hue, like the gem, the cassettes and the compass.
+- A flat, evenly coloured, fairly saturated pastel field with the same paper grain; very soft, short contact shadow; light from the upper left; no floor line, no vignette, no grey.
 
-Format for all five: square 1:1, full-bleed. ONE compact object sitting in the lower-right quarter, fully visible (not cropped), about 42% of the width, with plain textured field all around it and nothing else in the image. The field is a LIGHT pastel behind dark text; the object uses mid and deeper tones of the same hue.
+Format for all five: square 1:1, full-bleed. ONE compact object on its slab in the lower-right quarter, fully visible, about 45% of the width, plain grainy field everywhere else, nothing else in the image.
 
-1 — home-prayer.png — a daily prayer watch. Field: soft pale periwinkle blue (#E6ECFD to #D9E2FA). Object: a rounded hourglass on a small low base, the sand inside glowing warm gold. Object in mid and deep periwinkle-indigo (#7F93E0, #3443A8).
+1 — v2-prayer.png. Field: periwinkle blue (#C9D6FB). Object: a chunky solid hourglass, two fat rounded bulbs of felt between two thick round caps, with a small oval window cut in each bulb glowing warm gold; no glass, no visible sand grains. Object and slab in deeper periwinkle (#8C9FEA, #5568CE).
 
-2 — home-bible.png — daily scripture reading. Field: soft pale butter cream (#FBF1D6 to #F5E6BE), warm, never green. Object: a small rounded clay oil lamp of the ancient kind (a low bowl with a spout and a little handle), a single calm warm gold flame at the spout. Object in mid and deep ochre-honey (#D9A84E, #8E6420).
+2 — v2-bible.png. Field: warm butter yellow (#F6DFA0), never green. Object: a chunky rounded lantern (a fat dome top, a squat body with one arched opening, a ring handle), the opening glowing warm gold. Object and slab in deeper honey-ochre (#E3B860, #C08E32).
 
-3 — home-ministry.png — serving and reaching people. Field: soft pale peach (#FCE7D8 to #F7D8C2). Object: a rounded woven basket holding a few round bread loaves, a warm gold glow among the loaves. Object in mid and deep terracotta-clay (#DE8F63, #A4552F).
+3 — v2-ministry.png. Field: soft peach-apricot (#F9CDB0). Object: a fat rounded round-bellied basket with a thick braided rim made of a few big soft coils, holding three plain smooth rounded domes (simple loaves, no crust detail), a small warm gold glow between them. Everything in deeper apricot-terracotta (#EE9A6E, #CF7448).
 
-4 — home-meetings.png — gathering together. Field: soft pale rose (#F8E0E4 to #F2CFD6). Object: three small rounded stools gathered close around a low round table with a small glowing warm gold lamp on it. Object in mid and deep rose-berry (#D98397, #7A2E45).
+4 — v2-meetings.png. Field: soft rose pink (#F6C6D0). Object: three fat rounded stools gathered close around a low round table with a small glowing warm gold dome lamp on it, all on one slab. Everything in deeper rose (#E48DA2, #C2607C).
 
-5 — home-assignment.png — daily work or studies. Field: soft pale cool slate-lilac grey (#E9EAF3 to #DCDEEC). Object: a rounded soft satchel bag with a flap and a short handle, its clasp glowing warm gold. Object in mid and deep slate blue (#8089B5, #454C7A).
+5 — v2-assignment.png. Field: soft lavender-slate blue (#CFD3F0). Object: a chunky rounded satchel bag with a fat flap and a thick short handle, its square clasp glowing warm gold. Object and slab in deeper slate-indigo (#8E97D6, #5F68B4).
 
 Constraints: absolutely no text, letters, numbers, logos, UI, people, faces, hands, crosses, Bibles, books, plants, stars, sparkles or watermark. Never light or mint green. Calm, premium, adult; not childish.

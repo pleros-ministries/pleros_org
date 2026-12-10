@@ -13,14 +13,14 @@ type CardKey = Exclude<Key, "teaching"> | "assignment";
 type Card = { key: CardKey; title: string; ask: string; done: string; action: string; field: string; ink: string };
 
 const DEVOTION: Card[] = [
-  { key: "prayer", title: "Prayer Watch", ask: "Next watch at 12:30 pm", done: "Morning watch kept", action: "I’ve prayed", field: "#e0e7f3", ink: "#2331ae" },
-  { key: "bible", title: "Bible reading", ask: "Romans 5–6 · 2 chapters", done: "Romans 5–6 read", action: "I’ve read it", field: "#f4e6c8", ink: "#6b4a10" },
+  { key: "prayer", title: "Prayer Watch", ask: "Next watch at 12:30 pm", done: "Morning watch kept", action: "I’ve prayed", field: "#c7d5ed", ink: "#2331ae" },
+  { key: "bible", title: "Bible reading", ask: "Romans 5–6 · 2 chapters", done: "Romans 5–6 read", action: "I’ve read it", field: "#e8cd9a", ink: "#5c3f0c" },
 ];
 const SERVICE: Card[] = [
-  { key: "ministry", title: "Ministry", ask: "Who did you reach or disciple?", done: "2 people reached", action: "Share it", field: "#f6dfca", ink: "#8a4322" },
-  { key: "meetings", title: "Meetings", ask: "A service or meeting today", done: "Sunday service", action: "I was there", field: "#f3d8d6", ink: "#7a2e45" },
+  { key: "ministry", title: "Ministry", ask: "Who did you reach or disciple?", done: "2 people reached", action: "Share it", field: "#f1ceb3", ink: "#8a4322" },
+  { key: "meetings", title: "Meetings", ask: "A service or meeting today", done: "Sunday service", action: "I was there", field: "#edc8c6", ink: "#7a2e45" },
 ];
-const ASSIGNMENT: Card = { key: "assignment", title: "Natural assignment", ask: "Your work or studies today", done: "Added for today", action: "Add it", field: "#e2e2e8", ink: "#3b4270" };
+const ASSIGNMENT: Card = { key: "assignment", title: "Natural assignment", ask: "Your work or studies today", done: "Added for today", action: "Add it", field: "#cbd1e6", ink: "#3b4270" };
 
 const COUNTED: Key[] = ["teaching", "prayer", "bible", "ministry", "meetings"];
 const STATES = { fresh: [] as Key[], partway: ["teaching", "prayer"] as Key[], done: COUNTED };
