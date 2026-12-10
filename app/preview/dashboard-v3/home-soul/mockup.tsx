@@ -40,12 +40,11 @@ export function HomeSoulMockup() {
     return <button key={item.key} type="button" className={styles.card} data-done={isDone ? "" : undefined} data-wide={wide ? "" : undefined}
       style={{ "--field": item.field, "--ink": item.ink, ...art(item.key) } as CSSProperties} onClick={() => toggle(item.key)}
       aria-label={isDone ? `${item.title}: ${item.done}. Edit` : `${item.title}: ${item.action}`}>
-      <span className={styles.art} aria-hidden="true" />
       <span className={styles.top}>
         <span className={styles.name}>{item.title}{isDone ? <i className={styles.tick} aria-hidden="true"><CheckIcon strokeWidth={3} /></i> : null}</span>
         <span className={styles.ask}>{isDone ? item.done : item.ask}</span>
       </span>
-      <span className={styles.act}>{isDone ? "Edit" : item.action}</span>
+      <span className={styles.foot}><span className={styles.act}>{isDone ? "Edit" : item.action}</span><span className={styles.art} aria-hidden="true" /></span>
     </button>;
   };
 

@@ -124,12 +124,11 @@ export function HomeTasks({ data, name }: { data: DashboardHomeData; name?: stri
     const look = CARD_LOOK[task.key];
     const style = { "--field": look.field, "--ink": look.ink, "--art-1x": `url("/assets/dashboard/home-cards/${task.key}-tile-192.webp")`, "--art-2x": `url("/assets/dashboard/home-cards/${task.key}-tile-384.webp")` } as CSSProperties;
     const inner = <>
-      <span className={cards.art} aria-hidden="true" />
       <span className={cards.top}>
         <span className={cards.name}>{task.title}{task.done ? <i className={cards.tick} aria-hidden="true"><CheckIcon strokeWidth={3} /></i> : null}</span>
         <span className={cards.ask}>{task.detail}</span>
       </span>
-      <span className={cards.act}>{busy ? "Opening…" : label}</span>
+      <span className={cards.foot}><span className={cards.act}>{busy ? "Opening…" : label}</span><span className={cards.art} aria-hidden="true" /></span>
     </>;
     const shared = { className: cards.card, style, "data-done": task.done ? "" : undefined, "data-wide": wide ? "" : undefined, "aria-label": `${task.title}: ${task.detail}. ${label}` };
     return task.action.kind === "link"

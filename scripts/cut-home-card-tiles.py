@@ -28,8 +28,8 @@ for arg in sys.argv[1:]:
         coef, *_ = np.linalg.lstsq(A, blur[..., c][sel], rcond=None)
         flat[..., c] = a[..., c] - (coef[0] * xx + coef[1] * yy + coef[2]) + field[c]
     out = Image.fromarray(np.clip(flat, 0, 255).astype(np.uint8))
-    size = int(max(x1 - x0, y1 - y0) * 1.3)  # field on the top and left to feather into
-    right, bottom = min(w, x1 + 24), min(h, y1 + 28)
+    size = int(max(x1 - x0, y1 - y0) * 1.16)  # a little field on the top and left to feather into
+    right, bottom = min(w, x1 + 10), min(h, y1 + 12)
     tile = out.crop((max(0, right - size), max(0, bottom - size), right, bottom))
     for px in (192, 384):
         tile.resize((px, px), Image.LANCZOS).save(f"{OUT}/{key}-tile-{px}.webp", quality=86)
