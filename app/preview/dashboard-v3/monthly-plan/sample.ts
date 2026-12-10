@@ -22,7 +22,7 @@ const key = (month: string, day: number) => `${month}-${String(day).padStart(2, 
 function sample(todayKey: string, activity: MonthActivity, listened: number): MonthCalendarData {
   const month = monthWindow(todayKey);
   const built = buildMonthPlan({ monthKey: month.key, todayKey, activity, plan: PLAN.slice(listened) });
-  return { ...built, month, todayKey, path: "podcast_one", podcast: true, morningPrayedToday: false, perDay: 1, itemsLeft: PLAN.length - listened };
+  return { ...built, month, todayKey, path: "podcast_one", podcast: true, morningPrayedToday: false, perDay: 1, itemsLeft: PLAN.length - listened, past: false, prevKey: null, nextKey: null };
 }
 
 /** November, seen on the 25th: 18 days learnt so far. */

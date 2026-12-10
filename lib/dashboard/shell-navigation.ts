@@ -75,6 +75,8 @@ const DASHBOARD_FOCUS: Array<[RegExp, (match: RegExpMatchArray) => DashboardFocu
   [/^\/dashboard\/(community|sogp)\/enrollees$/, () => ({ title: "My enrollees", back: GROUPS })],
   [/^\/dashboard\/community\/invitations\/\d+\/sent$/, () => ({ title: "Invitation", back: { href: "/dashboard/community/enrollees", label: "Back to My enrollees" } })],
   [/^\/dashboard\/sogp\/invitations\/\d+$/, () => ({ title: "Group invitation", back: COMMUNITY })],
+  [/^\/dashboard\/sogp\/history\/level\/(\d)$/, m => ({ title: `Level ${m[1]}`, back: { href: "/dashboard/sogp/history", label: "Back to your history" } })],
+  [/^\/dashboard\/sogp\/history\/level\/(\d)$/, m => ({ title: `Level ${m[1]}`, back: { href: "/dashboard/sogp/history", label: "Back to your history" } })],
   [/^\/dashboard\/sogp\/(month|path|plan|listen|follow-up|readiness|referrals|certificate|traditional|history)$/, m => ({
     title: ({ month: "This month", history: "Your history", path: "Change SOGP path", plan: "Edit full plan", listen: "Today’s listening", "follow-up": "Your follow-up person", readiness: "Certification", referrals: "Invite someone", certificate: "Certificate", traditional: "Calendar and assessments" } as Record<string, string>)[m[1]],
     back: MY_SOGP,

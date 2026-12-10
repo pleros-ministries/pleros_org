@@ -24,7 +24,34 @@ export type MonthCalendarData = MonthPlan & {
   perDay: number;
   /** Planned items left in your path, today's included. */
   itemsLeft: number;
+  /** A month before this one: what you did, with no plan laid over it. */
+  past: boolean;
+  /** The months either side you can step to ("2026-10"), or null at either end. */
+  prevKey: string | null;
+  nextKey: string | null;
 };
+
+const MONTH_KEY = /^\d{4}-(0[1-9]|1[0-2])$/;
+const shiftMonth = (key: string, by: number) => {
+  const [year, month] = key.split("-").map(Number);
+  const date = new Date(Date.UTC(year!, month! - 1 + by, 1));
+  return `${date.getUTCFullYear()}-${String(date.getUTCMonth() + 1).padStart(2, "0")}`;
+};
+const lastDay = (key: string) => {
+  const [year, month] = key.split("-").map(Number);
+  return `${key}-${String(new Date(Date.UTC(year!, month!, 0)).getUTCDate()).padStart(2, "0")}`;
+};
+
+/**
+ * The month to show (user, 10 December 2026: step back to earlier months): a
+ * "2026-10" from the address when it falls between the month you started and
+ * this one, otherwise this month.
+ */
+export function pickMonth(requested: string | undefined, todayKey: string, firstKey: string | null): string {
+  const current = todayKey.slice(0, 7);
+  if (!requested || !MONTH_KEY.test(requested) || requested > current) return current;
+  return firstKey && requested < firstKey ? current : requested;
+}
 
 type Catalogue = Map<string, { title: string; series?: string }>;
 const PART = /^(.*?)\s*\((Part\s+\d+)\)\s*$/i;
@@ -48,12 +75,16 @@ function planDayItem(guids: readonly string[], catalogue: Catalogue, href: strin
  * did each day so far, and their path's next days laid out from today to the
  * month's end. Progress stays individual; only the calendar is shared.
  */
-export async function getMonthCalendarData(userId: string, { state, course }: { state: SogpLearningState | null; course: SogpDashboardData | null }): Promise<MonthCalendarData> {
+export async function getMonthCalendarData(userId: string, { state, course, monthKey }: { state: SogpLearningState | null; course: SogpDashboardData | null; monthKey?: string }): Promise<MonthCalendarData> {
   const todayKey = lagosToday();
-  const month = monthWindow(todayKey);
+  const firstKey = firstMonthKey(course);
+  const shown = pickMonth(monthKey, todayKey, firstKey);
+  const past = shown < todayKey.slice(0, 7);
+  // A past month is seen from its last day: every day in it has happened.
+  const month = monthWindow(past ? lastDay(shown) : todayKey);
   const plan = isPlanPath(state?.path) ? state?.plan ?? null : null;
   const [rows, catalogue] = await Promise.all([
-    getMonthActivityRows(userId, month.startKey, todayKey),
+    getMonthActivityRows(userId, month.startKey, past ? lastDay(shown) : todayKey),
     getLearningCatalogue().then(list => new Map(list.map(row => [row.guid, row])) as Catalogue).catch(() => new Map() as Catalogue),
   ]);
 
@@ -70,7 +101,9 @@ export async function getMonthCalendarData(userId: string, { state, course }: { 
   // Your path's unfinished days, in order: plan days on Podcast and
   // Personalised, the tracks still to finish on the Doctrinal path.
   let items: MonthItem[] = [];
-  if (plan) {
+  if (past) {
+    // Nothing is laid over a month that's over.
+  } else if (plan) {
     const read = readPodcastPlan(plan, { listenedEpisodeGuids: new Set(state!.progress.listenedEpisodeGuids), playbackPositionSeconds: new Map() });
     items = read.days.filter(day => !day.complete).map(day => planDayItem(day.episodes.filter(episode => !episode.listened).map(episode => episode.episodeGuid), catalogue, `/dashboard/sogp/listen?day=${day.dayNumber}`));
   } else if (state?.path === "traditional" || (!state?.revision && course?.tracks.some(track => track.completed))) {
@@ -90,7 +123,16 @@ export async function getMonthCalendarData(userId: string, { state, course }: { 
     morningPrayedToday: rows.morningPrayer.includes(todayKey),
     perDay: plan?.episodesPerDay ?? 1,
     itemsLeft: items.length,
+    past,
+    prevKey: firstKey && shiftMonth(shown, -1) >= firstKey ? shiftMonth(shown, -1) : null,
+    nextKey: past ? shiftMonth(shown, 1) : null,
   };
+}
+
+/** The month your SOGP began: the cohort's start. */
+function firstMonthKey(course: SogpDashboardData | null): string | null {
+  const starts = course?.cohort?.startsAt;
+  return starts ? new Date(starts).toISOString().slice(0, 7) : null;
 }
 
 const dayMonth = new Intl.DateTimeFormat("en-GB", { day: "numeric", month: "long", timeZone: "UTC" });

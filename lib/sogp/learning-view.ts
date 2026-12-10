@@ -24,10 +24,11 @@ export type LearningViewData = {
 export function learningWriteNotice(data: LearningViewData) {
   return data.writeBlockReason === "withdrawn" ? "This enrolment is withdrawn. Your history remains available, but learning settings cannot be changed." : "New learning settings are not enabled here yet. Your existing learning remains available.";
 }
+/** An old dated link (`/dashboard/sogp?date=…`) opens that month (user, 10 December 2026). */
 export function traditionalDateHref(date: string | undefined) {
   if (!date || !/^\d{4}-\d{2}-\d{2}$/.test(date)) return null;
   const parsed = new Date(`${date}T00:00:00.000Z`);
-  return Number.isFinite(parsed.getTime()) && parsed.toISOString().slice(0,10) === date ? `/dashboard/sogp/traditional?date=${date}` : null;
+  return Number.isFinite(parsed.getTime()) && parsed.toISOString().slice(0,10) === date ? `/dashboard/sogp/month?month=${date.slice(0, 7)}` : null;
 }
 const normaliseTitle = (title: string) => title.replace(/[’‘]/g,"'").trim().toLowerCase();
 export function podcastSuggestion(episodes: { guid: string; title: string }[], pace: PodcastPace): string[] {
