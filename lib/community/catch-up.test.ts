@@ -13,7 +13,9 @@ describe("catchUpItems", () => {
     expect(items[0]).toMatchObject({ detail: "2 pending reports", waiting: true, href: "/dashboard/community/report?day=2026-12-09" });
     expect(items[1].detail).toBe("4 of 9 yet to report today");
     expect(items[2].detail).toBe("6 new posts · 1 new comment on your posts");
-    expect(items[3]).toMatchObject({ waiting: false, detail: "No new messages. Chat with someone" });
+    expect(items[3]).toMatchObject({ waiting: false, detail: "No new messages", label: "Start a chat" });
+    // The buttons answer in the person's words (Pastor, 10 December 2026).
+    expect(items.map(item => item.label)).toEqual(["Fill them in", "See who", "Read them", "Start a chat"]);
     expect(items.filter(item => item.waiting).length).toBe(3);
   });
   it("leaves out what the person doesn't have, and nil counts as in", () => {
