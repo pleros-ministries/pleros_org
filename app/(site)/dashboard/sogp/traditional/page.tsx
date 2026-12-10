@@ -1,14 +1,9 @@
 import { redirect } from "next/navigation";
-import { getAppSession } from "@/lib/app-session";
-import { getSogpEnrollmentsWithCohortByUserId } from "@/lib/db/queries/sogp";
-import { SogpDashboardBoundary } from "@/components/sogp/sogp-dashboard-boundary";
 
-// Reads the session on every request (Cache Components).
-export const instant = false;
-export default async function TraditionalSogpPage() {
-  const session = await getAppSession();
-  if (!session) redirect("/login?returnTo=/dashboard/sogp/traditional");
-  const rows = await getSogpEnrollmentsWithCohortByUserId(session.user.id);
-  if (!rows.length) redirect("/sogp/enrol");
-  return <SogpDashboardBoundary />;
+/**
+ * The old Calendar and assessments address, still in people's saved links,
+ * opens History: what you completed, by level or by month (user, 10 December 2026).
+ */
+export default function TraditionalSogpPage() {
+  redirect("/dashboard/sogp/history");
 }

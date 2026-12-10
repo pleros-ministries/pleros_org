@@ -1,6 +1,6 @@
 import Link from "next/link";
 import type { CSSProperties, ReactNode } from "react";
-import { ArrowRightIcon, AwardIcon, ChevronRightIcon, RefreshCcwIcon, RouteIcon } from "lucide-react";
+import { ArrowRightIcon, AwardIcon, ChevronRightIcon, HistoryIcon, RefreshCcwIcon, RouteIcon } from "lucide-react";
 
 import groupStyles from "@/components/community/discipleship/discipleship-group.module.css";
 import type { LearningHubData } from "@/lib/dashboard/learning-hub";
@@ -34,8 +34,8 @@ function DateTile({ weekday, day, today }: { weekday: string; day: string; today
 
 /** How each path runs, in words, for Your path's first row. */
 /** A 36px tinted icon chip leading a Your path row (user, 2 December 2026), as the days lead with a date tile. */
-function RowIcon({ tone, children }: { tone: "blue" | "sand"; children: ReactNode }) {
-  const [bg, fg] = tone === "blue" ? ["#e4ebfd", "#2331ae"] : ["#f0dcb4", "#5a3d0c"];
+export function RowIcon({ tone, children }: { tone: "blue" | "sand" | "grey"; children: ReactNode }) {
+  const [bg, fg] = tone === "blue" ? ["#e4ebfd", "#2331ae"] : tone === "grey" ? ["#eceef2", "#3d4553"] : ["#f0dcb4", "#5a3d0c"];
   return <span className="grid size-9 shrink-0 place-items-center rounded-full [&>svg]:size-[17px]" style={{ background: bg, color: fg }} aria-hidden="true">{children}</span>;
 }
 
@@ -54,11 +54,13 @@ export function learningHeading(hub: Pick<LearningHubData, "state" | "path" | "d
   return { welcome: `You’re currently on ${where}`, line: `${started ? "Continue with" : "Start"} today’s ${listening ? "listening" : "teaching"}` };
 }
 
+export const HISTORY_LINE = "The teachings and episodes you finished";
+
 const PACE_LINE: Record<NonNullable<LearningHubData["path"]>, string> = { traditional: "A track a day, about an hour", podcast_one: "One episode a day, about 15 minutes", podcast_two: "Two episodes a day, about 30 minutes" };
 
 /**
  * Learning below the card (user, 27 November): the rest of the month in
- * words, then your path in two rows. No counts strips, no level list: the
+ * words, then your path, History and the certificate. No counts strips, no level list: the
  * certificate opens the readiness page.
  */
 function MonthAndPath({ hub }: { hub: LearningHubData }) {
@@ -87,6 +89,8 @@ function MonthAndPath({ hub }: { hub: LearningHubData }) {
     <div className={groupStyles.panel}><ul className={groupStyles.list}>
       {/* Opens where the path and pace are changed, with the same arrow as Certificate (user, 2 December 2026). */}
       <li>{row(PATH_NAMES[hub.path ?? "traditional"], PACE_LINE[hub.path ?? "traditional"], "/dashboard/sogp/path", undefined, <RowIcon tone="blue"><RouteIcon /></RowIcon>)}</li>
+      {/* What you completed, by level or by month (user, 10 December 2026). */}
+      <li>{row("History", HISTORY_LINE, "/dashboard/sogp/history", undefined, <RowIcon tone="grey"><HistoryIcon /></RowIcon>)}</li>
       <li>{row("Certificate", certificate, "/dashboard/sogp/readiness", undefined, <RowIcon tone="sand"><AwardIcon /></RowIcon>)}</li>
     </ul></div>
     {month.note ? <p className={groupStyles.note}>{month.note}</p> : null}

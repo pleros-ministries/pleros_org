@@ -10,11 +10,11 @@ export const instant = false;
 
 export const metadata: Metadata = { title: "Your history" };
 
-/** The learner's own SOGP history: tracks, quiz scores, responses and group reviews. */
-export default async function LearningHistoryPage() {
+/** What you completed in SOGP (user, 10 December 2026): by level and the podcast, or `?view=month`. */
+export default async function LearningHistoryPage({ searchParams }: { searchParams: Promise<{ view?: string }> }) {
   const session = await getAppSession();
   if (!session) redirect("/login?returnTo=/dashboard/sogp/history");
-  const history = await getOwnLearningHistory(session.user.id);
+  const [history, query] = await Promise.all([getOwnLearningHistory(session.user.id), searchParams]);
   if (!history) redirect("/sogp/enrol");
-  return <LearningHistoryView history={history} />;
+  return <LearningHistoryView history={history} view={query.view === "month" ? "month" : "sogp"} />;
 }
