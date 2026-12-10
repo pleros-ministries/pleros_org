@@ -14,11 +14,13 @@
 .card:focus-visible { outline: 2px solid var(--color-brand-blue); outline-offset: 3px; }
 .card[data-wide] { min-height: 112px; }
 
-.foot { display: flex; align-items: flex-end; gap: 4px; width: calc(100% + var(--pad)); margin: 0 calc(var(--pad) * -1) calc(var(--pad) * -1) 0; }
-/* 106px is the card's padding, the longest button ("I’ve prayed") and the gap; tiles are cut snug, so the object nearly fills this. */
-.art { position: relative; z-index: -1; flex: 1 1 0; min-width: 0; max-width: clamp(56px, calc(100cqi - 106px), 104px); margin-left: auto; aspect-ratio: 1; background-image: image-set(var(--art-1x) 1x, var(--art-2x) 2x); background-size: cover; background-position: right bottom;
-  -webkit-mask-image: linear-gradient(to right, transparent, #000 14%), linear-gradient(to bottom, transparent, #000 14%); -webkit-mask-composite: source-in;
-  mask-image: linear-gradient(to right, transparent, #000 14%), linear-gradient(to bottom, transparent, #000 14%); mask-composite: intersect; }
+.foot { display: flex; align-items: flex-end; gap: 2px; width: calc(100% + var(--pad)); margin: 0 calc(var(--pad) * -1) calc(var(--pad) * -1) 0; }
+/* 104px is the card's padding, the longest button ("I’ve prayed") and the gap. Tiles are cut tight on a flat
+   field, so the object fills this box and its slab bleeds into the card's corner. */
+.art { position: relative; z-index: -1; flex: 1 1 0; min-width: 0; max-width: clamp(56px, calc(100cqi - 104px), 104px); margin-left: auto; aspect-ratio: 1; background-image: image-set(var(--art-1x) 1x, var(--art-2x) 2x); background-size: cover; background-position: right bottom;
+  /* A short feather on the top and left takes the last trace of the tile's edge (the object's own shadow and glow). */
+  -webkit-mask-image: linear-gradient(to right, transparent, #000 12%), linear-gradient(to bottom, transparent, #000 12%); -webkit-mask-composite: source-in;
+  mask-image: linear-gradient(to right, transparent, #000 12%), linear-gradient(to bottom, transparent, #000 12%); mask-composite: intersect; }
 /* The wide card has room: its object sits in the corner, well clear of the short button on the left. */
 .card[data-wide] .art { position: absolute; right: 0; bottom: 0; width: 104px; max-width: none; margin: 0; }
 .card[data-wide] .ask { max-width: calc(100% - 104px); }
@@ -30,7 +32,7 @@
 .ask { font-size: 12.5px; line-height: 17px; opacity: .86; text-wrap: pretty; }
 
 /* The answer, in the person's own words, as a small white button on the field. */
-.act { flex: none; margin-bottom: var(--pad); display: inline-flex; align-items: center; height: 32px; padding: 0 11px; border-radius: 10px; background: white; color: var(--ink); font-size: 12.5px; font-weight: 500; white-space: nowrap; box-shadow: 0 1px 2px rgb(10 15 40 / 8%); }
+.act { flex: none; margin-bottom: var(--pad); display: inline-flex; align-items: center; height: 32px; padding: 0 10px; border-radius: 10px; background: white; color: var(--ink); font-size: 12.5px; font-weight: 500; white-space: nowrap; box-shadow: 0 1px 2px rgb(10 15 40 / 8%); }
 
 /* Done: one neutral tick in the top corner, the same on every card: a white disc like the
    buttons, never green and never the card's colour (user, 10 December 2026). */
