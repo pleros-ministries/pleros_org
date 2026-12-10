@@ -133,7 +133,7 @@ Related: `CLAUDE.md` (how to work here), `docs/handover/2026-10-20-full-handover
 - **Sidebar** (desktop): starts with a white Pleros logomark on a blue strip level with the top bar and collapses to a 72px icon rail (localStorage `pleros-sidebar-collapsed`). An area name opens the area; its chevron only folds or opens the list.
 - **Drawer:** tablet and phone get one drawer with the same contents as the sidebar.
 - **Grounded bottom bars** (phones and tablets), with a matching layout on desktop:
-  - **You:** Home · Learning · Partner · Profile. Library left the bar and the sidebar for now (user, 9 December 2026); its pages still open from links.
+  - **You:** Home · Learning · Library · Partner · Profile. Library holds the podcast and Advanced SOGP; the Teachings Library left the app (user, 10 December 2026).
   - **Community:** Home · Feed · Inbox · Reports, plus Oversight for leaders, the Pastor and branch pastors.
 - **Area memory:** each area remembers its last page (session storage `pleros-area-positions`), and the other area is prefetched when idle.
 - **Breadcrumbs** (`components/dashboard/shell/breadcrumbs.tsx`): deep pages get a breadcrumb bar under the top bar instead of a back-titled header.

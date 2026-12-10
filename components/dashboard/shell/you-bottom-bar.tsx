@@ -9,11 +9,12 @@ import {
   CircleUserRoundIcon,
   HeartHandshakeIcon,
   HouseIcon,
+  LibraryBigIcon,
   type LucideIcon,
 } from "lucide-react";
 
 type YouItem = {
-  key: "home" | "learning" | "partner" | "profile";
+  key: "home" | "learning" | "library" | "partner" | "profile";
   label: string;
   href: string;
   icon: LucideIcon;
@@ -25,7 +26,7 @@ type YouItem = {
  * Pages with their own bottom controls (lesson and listening screens, audio
  * players) keep the bottom of the screen to themselves.
  */
-const OWN_BOTTOM = /^\/dashboard\/(sogp\/course\/day\/|sogp\/listen|library\/teachings|welcomepack\/audiobook)/;
+const OWN_BOTTOM = /^\/dashboard\/(sogp\/course\/day\/|sogp\/listen|welcomepack\/audiobook)/;
 
 function isActive(pathname: string, item: YouItem) {
   if (item.href === "/dashboard") return pathname === "/dashboard";
@@ -33,24 +34,25 @@ function isActive(pathname: string, item: YouItem) {
 }
 
 /**
- * The You area's tabs: Home, Learning, Partner and Profile (Library left the
- * bar for now, user 9 December 2026). Grounded like Community's bar, on phones and tablets
+ * The You area's tabs (Pastor review, 18 October): Home, Learning, Library,
+ * Partner and Profile. Grounded like Community's bar, on phones and tablets
  * only; the desktop sidebar lists the same places.
  */
 export function YouBottomBar({ learningHref, current }: { learningHref: string; /** The demo's page, as its dashboard path. */ current?: string }) {
   const routed = usePathname();
   const pathname = current ?? routed ?? "/dashboard";
   // Every You tab is loaded in the background so switching between them is instant.
-  useIdlePrefetch(["/dashboard", learningHref, "/dashboard/partner", "/dashboard/profile"]);
+  useIdlePrefetch(["/dashboard", learningHref, "/dashboard/library", "/dashboard/partner", "/dashboard/profile"]);
   if (OWN_BOTTOM.test(pathname)) return null;
   const items: YouItem[] = [
     { key: "home", label: "Home", href: "/dashboard", icon: HouseIcon },
     // Welcome Pack starts the learning path; Prayer Watch is a daily habit inside Learning.
-    { key: "learning", label: "Learning", href: learningHref, icon: BookOpenIcon, also: ["/dashboard/sogp", "/dashboard/pre-sogp", "/dashboard/prayer-watch", "/dashboard/welcomepack", "/dashboard/discipleship-journey", "/dashboard/podcast"] },
+    { key: "learning", label: "Learning", href: learningHref, icon: BookOpenIcon, also: ["/dashboard/sogp", "/dashboard/pre-sogp", "/dashboard/prayer-watch", "/dashboard/welcomepack", "/dashboard/discipleship-journey"] },
+    { key: "library", label: "Library", href: "/dashboard/library", icon: LibraryBigIcon, also: ["/dashboard/podcast"] },
     { key: "partner", label: "Partner", href: "/dashboard/partner", icon: HeartHandshakeIcon },
     { key: "profile", label: "Profile", href: "/dashboard/profile", icon: CircleUserRoundIcon },
   ];
-  return <nav aria-label="You" className="sticky bottom-0 z-30 grid grid-cols-4 border-t border-(--color-line) bg-white px-1 pt-1 pb-[calc(0.125rem_+_env(safe-area-inset-bottom))] lg:hidden">
+  return <nav aria-label="You" className="sticky bottom-0 z-30 grid grid-cols-5 border-t border-(--color-line) bg-white px-1 pt-1 pb-[calc(0.125rem_+_env(safe-area-inset-bottom))] lg:hidden">
     {items.map(item => {
       const Icon = item.icon;
       const active = isActive(pathname, item);
