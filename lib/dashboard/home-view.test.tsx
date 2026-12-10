@@ -37,7 +37,8 @@ const data: DashboardHomeData = {
 test("the You home opens on the blue learning card, then the day's cards", () => {
   const html = renderToStaticMarkup(<DashboardHomeView name="Ada" data={data} />);
 
-  expect(html).toContain("Welcome, Ada<span>You have 1 task pending today</span>");
+  expect(html).toContain("Welcome, Ada<span>It’s another day in God’s purpose</span>");
+  expect(html).toContain("You have this task to complete today");
   expect(html).toContain(">Today’s teaching</h2>");
   expect(html).toContain("Listen now");
   expect(html).toContain('href="/dashboard/sogp/listen?day=4"');
@@ -72,7 +73,6 @@ test("people who report get ministry, meetings and the optional assignment, and 
   ] } }} />);
 
   // Prayer Watch (1 recorded) and ministry (nil) are done; teaching, Bible and meetings are left.
-  expect(html).toContain("You have 3 tasks pending today");
   expect(html).toContain("2 of 5 done. Keep going");
   expect(html).toContain("Nothing to report today");
   expect(html).toContain(">If you’d like</h2>");

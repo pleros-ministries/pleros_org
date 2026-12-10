@@ -115,17 +115,15 @@ export function orderTasks(tasks: HomeTask[]) {
   };
 }
 
-/** The title talks about what's left (user, 9 December 2026): "You have 5 tasks pending today". */
+/** Under the welcome (user, 10 December 2026): "It’s another day in God’s purpose", until the day is done. */
 export function tasksTitle(done: number, total: number) {
-  const left = total - done;
-  if (!left) return "You’re all done for today";
-  return `You have ${left} ${left === 1 ? "task" : "tasks"} pending today`;
+  return total && done === total ? "You’re all done for today" : "It’s another day in God’s purpose";
 }
 
-/** The line under the title follows how far the day has got. */
+/** The line under the title: what the day asks, then how far it has got. */
 export function tasksLead(done: number, total: number) {
   if (!total) return "";
-  if (!done) return "Your tasks in God’s purpose. Let’s get started";
+  if (!done) return total === 1 ? "You have this task to complete today" : "You have these tasks to complete today";
   if (done === total) return `All ${total} done. Well done`;
   return `${done} of ${total} done. Keep going`;
 }
