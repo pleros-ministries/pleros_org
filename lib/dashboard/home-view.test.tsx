@@ -34,14 +34,16 @@ const data: DashboardHomeData = {
   },
 };
 
-test("the You home opens on today's tasks, with the teaching as the first", () => {
+test("the You home opens on the blue learning card, then the day's cards", () => {
   const html = renderToStaticMarkup(<DashboardHomeView name="Ada" data={data} />);
 
   expect(html).toContain("Welcome, Ada<span>You have 1 task pending today</span>");
-  expect(html).toContain(">Today’s tasks</h2>");
+  expect(html).toContain(">Today’s teaching</h2>");
+  expect(html).toContain("Listen now");
   expect(html).toContain('href="/dashboard/sogp/listen?day=4"');
-  // The blue card and Check in with your community left Home (Pastor, 6 December 2026).
-  expect(html).not.toContain("my-learning-background-v5.webp");
+  // The blue card is back (Pastor, 10 December 2026); Check in with your community stays in Community.
+  expect(html).toContain("my-learning-background-v5.webp");
+  expect(html).not.toContain(">Report<");
   expect(html).not.toContain("Check in with your community");
 });
 
@@ -73,7 +75,9 @@ test("people who report get ministry, meetings and the optional assignment, and 
   expect(html).toContain("You have 3 tasks pending today");
   expect(html).toContain("2 of 5 done. Keep going");
   expect(html).toContain("Nothing to report today");
-  expect(html).toContain(">Optional<");
+  expect(html).toContain(">If you’d like</h2>");
+  expect(html).toContain("I was there");
+  expect(html).toContain("home-cards/meetings-tile-192.webp");
   expect(html).toContain('href="/dashboard/community/report/assignment?day=2026-10-16"');
   expect(html).toContain('href="/dashboard/sogp/month"');
   // No note under the list (user, 9 December 2026).

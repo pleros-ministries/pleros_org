@@ -5,7 +5,7 @@ import { ArrowRightIcon, CheckIcon } from "lucide-react";
 import hub from "@/components/sogp/learning/learning-hub.module.css";
 import { tasksLead, tasksTitle } from "@/lib/dashboard/home-tasks";
 import base from "../home-tasks/tasks.module.css";
-import styles from "./soul.module.css";
+import styles from "@/components/dashboard/v3/home-cards.module.css";
 
 type Key = "teaching" | "prayer" | "bible" | "ministry" | "meetings";
 type CardKey = Exclude<Key, "teaching"> | "assignment";
@@ -65,11 +65,11 @@ export function HomeSoulMockup() {
         <div className={`${hub.card} ${styles.hero}`} style={{ "--hub-art": `url("/assets/dashboard/learning-card/my-learning-background-v5.webp")`, "--hub-art-wide": `url("/assets/dashboard/learning-card/my-learning-background-v5-wide.webp")`, "--hub-field": "#2056d6", "--hub-ink": "#2056d6", "--hub-accent": "#d8ff65" } as CSSProperties}>
           <div className={hub.cardTop}><span>Level 1 · 1 hr a day</span></div>
           <div>
-            <h3 className={styles.heroTitle}>The Walk of Faith</h3>
+            <h2 data-dashboard-learning-title>The Walk of Faith</h2>
             <span className={hub.cardMeta}>{listened ? "Listened today · 6 of 24 tracks done" : "5 of 24 tracks done"}</span>
             <div className={hub.meterRow}><div className={hub.meter} aria-hidden="true"><i style={{ width: listened ? "25%" : "21%" }} /></div><span>{listened ? "25%" : "21%"}</span></div>
           </div>
-          <button type="button" className={`${hub.resume} ${styles.heroAction}`} onClick={() => toggle("teaching")}>
+          <button type="button" className={hub.resume} style={{ border: 0, fontFamily: "inherit", cursor: "pointer" }} onClick={() => toggle("teaching")}>
             {listened ? <><CheckIcon className="size-4" strokeWidth={2.5} aria-hidden="true" />Listen again</> : <>Listen now <ArrowRightIcon className="size-4" strokeWidth={2} aria-hidden="true" /></>}
           </button>
         </div>
