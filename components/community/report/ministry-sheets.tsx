@@ -30,7 +30,7 @@ const newRow = (did: DiscipleshipAction[] = ["checked_in"]): Row => ({ id: crypt
 const withSaved = (contacts: MinistryContact[], saved: MinistryContact[] = []) =>
   [...contacts, ...saved.filter(row => !contacts.some(contact => contact.key === row.key))];
 
-/** A name box that offers saved people as you type. */
+/** A name box that offers the people you've reported before as you type. */
 function NameBox({ value, contacts, taken, label, onChange, onPick }: {
   value: string; contacts: MinistryContact[]; taken: string[]; label: string;
   onChange: (value: string) => void; onPick: (contact: MinistryContact) => void;
@@ -42,7 +42,9 @@ function NameBox({ value, contacts, taken, label, onChange, onPick }: {
       onFocus={() => setFocused(true)} onBlur={() => setTimeout(() => setFocused(false), 150)} onChange={event => onChange(event.target.value)} />
     {matches.length ? <div className={own.suggest}>
       {matches.map(row => <button key={row.key} type="button" onMouseDown={event => event.preventDefault()} onClick={() => { onPick(row); setFocused(false); }}>
-        <span>{row.name}</span><span>Saved contact</span>
+        {/* Anyone you've reported before is offered (each name is kept when a report saves), so no
+            "Saved contact" label: it read as if only people you'd saved yourself appear (user, 10 December 2026). */}
+        <span>{row.name}</span>{row.phone ? <span>{row.phone}</span> : null}
       </button>)}
     </div> : null}
   </div>;
