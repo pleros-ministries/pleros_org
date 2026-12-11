@@ -1,27 +1,28 @@
 "use client";
-import { useState, type CSSProperties } from "react";
+import { useState } from "react";
 import { CheckIcon, ChevronRightIcon, ClipboardListIcon, InboxIcon, MessagesSquareIcon, NewspaperIcon, SparklesIcon, UsersIcon, type LucideIcon } from "lucide-react";
 
 import styles from "../home-rows/rows.module.css";
 import own from "./community.module.css";
 
-type Item = { key: string; title: string; line: string; need?: boolean; done: boolean; count?: number; bg: string; fg: string; icon: LucideIcon };
+type Item = { key: string; title: string; line: string; need?: boolean; done: boolean; count?: number; icon: LucideIcon };
 
 /**
  * Community Home in the same light rows as You Home (user, 11 December 2026): each place that needs
- * you is a white row with its own icon tile on the left (Tiimo), the words, and one round control on
- * the right, with a small count where something is new. All in fills with the soft tint and a tick.
+ * you is a white row with its own icon on a quiet tile, top-aligned on the left (Tiimo), the words, and one
+ * round control on the right, with a small count where something is new. No pastel tiles and no amber
+ * text (user, 11 December 2026): what needs you reads in dark text instead. All in fills with the soft tint and a tick.
  * Sample data only; no real names.
  */
 export function CommunityRowsMockup() {
   const [leader, setLeader] = useState(true);
   const [busy, setBusy] = useState(true);
   const items: Item[] = [
-    { key: "reports", title: "Your reports", done: !busy, need: busy, line: busy ? "Ministry and Meetings not reported yet" : "All in for today", bg: "#e4ebfd", fg: "#2331ae", icon: ClipboardListIcon },
-    ...(leader ? [{ key: "groups", title: "Your groups’ reports", done: !busy, need: busy, line: busy ? "3 of 8 yet to report today" : "All 8 reported today", count: busy ? 3 : undefined, bg: "#ece6fb", fg: "#463783", icon: UsersIcon }] : []),
-    ...(busy ? [{ key: "updates", title: "Updates from your groups", done: false, line: "2 in Thursday prayer group · 1 in Young adults", count: 3, bg: "#f0dcb4", fg: "#5a3d0c", icon: MessagesSquareIcon }] : []),
-    { key: "feed", title: "Feed", done: false, line: busy ? "6 new posts · 3 new comments on your posts" : "Nothing new today", count: busy ? 9 : undefined, bg: "#fde6dc", fg: "#8a4322", icon: NewspaperIcon },
-    { key: "inbox", title: "Inbox", done: false, line: busy ? "2 conversations with new messages" : "No new messages", count: busy ? 2 : undefined, bg: "#d4e8fc", fg: "#16406e", icon: InboxIcon },
+    { key: "reports", title: "Your reports", done: !busy, need: busy, line: busy ? "Ministry and Meetings not reported yet" : "All in for today", icon: ClipboardListIcon },
+    ...(leader ? [{ key: "groups", title: "Your groups’ reports", done: !busy, need: busy, line: busy ? "3 of 8 yet to report today" : "All 8 reported today", count: busy ? 3 : undefined, icon: UsersIcon }] : []),
+    ...(busy ? [{ key: "updates", title: "Updates from your groups", done: false, line: "2 in Thursday prayer group · 1 in Young adults", count: 3, icon: MessagesSquareIcon }] : []),
+    { key: "feed", title: "Feed", done: false, line: busy ? "6 new posts · 3 new comments on your posts" : "Nothing new today", count: busy ? 9 : undefined, icon: NewspaperIcon },
+    { key: "inbox", title: "Inbox", done: false, line: busy ? "2 conversations with new messages" : "No new messages", count: busy ? 2 : undefined, icon: InboxIcon },
   ];
   const waiting = items.filter(item => item.need || item.count).length;
 
@@ -44,7 +45,7 @@ export function CommunityRowsMockup() {
         const Icon = item.icon;
         return <li key={item.key} className={styles.row} data-done={item.done ? "" : undefined}>
           <div className={styles.main}>
-            <span className={own.tile} style={{ background: item.bg, color: item.fg } as CSSProperties} aria-hidden="true"><Icon strokeWidth={2} /></span>
+            <span className={own.tile} aria-hidden="true"><Icon strokeWidth={2} /></span>
             <span className={styles.words}><b>{item.title}</b><span className={item.need ? own.need : undefined}>{item.line}</span></span>
             {item.count ? <span className={own.badge} aria-label={`${item.count} new`}>{item.count}</span> : null}
             <a href="#" className={styles.control} data-kind={item.done ? "done" : "go"} aria-label={`Open ${item.title}`}><i>{item.done ? <CheckIcon strokeWidth={3} /> : <ChevronRightIcon strokeWidth={2.4} />}</i></a>
