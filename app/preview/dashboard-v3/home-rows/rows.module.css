@@ -32,7 +32,11 @@
 /* A row: the words, then one round control. White, rounded, a hairline shadow instead of an edge. */
 .row { display: grid; border-radius: 14px; background: white; box-shadow: 0 1px 2px rgb(15 23 40 / 5%), 0 0 0 1px rgb(15 23 40 / 5%); transition: background 220ms var(--ease-out); }
 .row[data-done] { background: #eef2fd; box-shadow: none; }
-.main { display: flex; align-items: center; gap: 12px; min-height: 62px; padding: 10px 10px 10px 16px; }
+.main { display: flex; align-items: center; gap: 12px; min-height: 62px; padding: 10px 10px 10px 12px; }
+/* Each task's icon tile, top-aligned with its title (Tiimo; user, 11 December 2026). */
+.tile { display: grid; flex: none; align-self: flex-start; place-items: center; width: 38px; height: 38px; margin-top: 2px; border-radius: 11px; }
+.tile svg { width: 18px; height: 18px; }
+.row[data-done] .tile { background: white !important; }
 .words { display: grid; flex: 1; gap: 1px; min-width: 0; padding: 0; border: 0; background: none; color: inherit; font: inherit; text-align: left; cursor: pointer; }
 .words b { font-size: 14.5px; line-height: 20px; font-weight: 500; }
 .words span { font-size: 12.5px; line-height: 18px; color: var(--color-text-muted); }
@@ -63,7 +67,7 @@
 .fold { display: grid; grid-template-rows: 0fr; transition: grid-template-rows 240ms var(--ease-out); }
 .fold[data-open] { grid-template-rows: 1fr; }
 .fold > div { min-height: 0; overflow: hidden; }
-.subs { display: grid; margin: 0 12px 0 16px; padding: 2px 0 8px; border-top: 1px solid rgb(15 23 40 / 7%); list-style: none; }
+.subs { display: grid; margin: 0 12px 0 62px; padding: 2px 0 8px; border-top: 1px solid rgb(15 23 40 / 7%); list-style: none; }
 .sub { display: flex; align-items: center; gap: 10px; min-height: 46px; }
 .sub > span { display: grid; flex: 1; min-width: 0; font-size: 13.5px; font-weight: 500; }
 .sub > span small { font-size: 11.5px; font-weight: 400; color: var(--color-text-muted); }

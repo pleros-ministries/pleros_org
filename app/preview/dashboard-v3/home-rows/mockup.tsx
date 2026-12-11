@@ -1,6 +1,6 @@
 "use client";
 import { useState, type CSSProperties, type ReactNode } from "react";
-import { BriefcaseIcon, CheckIcon, ChevronDownIcon, ChevronRightIcon, GraduationCapIcon, HandHeartIcon, HeartHandshakeIcon, PlayIcon, PlusIcon, Share2Icon, SparklesIcon, UsersIcon, type LucideIcon } from "lucide-react";
+import { BookOpenIcon, BriefcaseIcon, CheckIcon, ChevronDownIcon, ChevronRightIcon, DoorOpenIcon, GraduationCapIcon, HandHeartIcon, HeadphonesIcon, HeartHandshakeIcon, MegaphoneIcon, PenLineIcon, PlayIcon, PlusIcon, Share2Icon, SparklesIcon, UsersIcon, type LucideIcon } from "lucide-react";
 
 import styles from "./rows.module.css";
 
@@ -9,12 +9,20 @@ import styles from "./rows.module.css";
  * Sample data only; a tap shows what would open, nothing is saved.
  */
 type Family = { label: string; bg: string; fg: string; icon: LucideIcon };
+/** Crisp family colours, as Community Home's tiles (user, 11 December 2026): no muddy pastels, no orange. */
 const FAMILIES: Record<string, Family> = {
-  devotion: { label: "Devotion", bg: "#e4ebfd", fg: "#2331ae", icon: HandHeartIcon },
-  learning: { label: "Learning", bg: "#fbe3da", fg: "#a8432c", icon: GraduationCapIcon },
-  ministry: { label: "Ministry", bg: "#dcefe3", fg: "#1f6b45", icon: HeartHandshakeIcon },
-  fellowship: { label: "Fellowship", bg: "#f6d9de", fg: "#7a2e45", icon: UsersIcon },
-  optional: { label: "If you’d like", bg: "#f0dcb4", fg: "#5a3d0c", icon: BriefcaseIcon },
+  devotion: { label: "Devotion", bg: "#e9efff", fg: "#2f5be0", icon: HandHeartIcon },
+  learning: { label: "Learning", bg: "#efeaff", fg: "#6b4fd8", icon: GraduationCapIcon },
+  ministry: { label: "Ministry", bg: "#e2f3ea", fg: "#1f7a4d", icon: HeartHandshakeIcon },
+  fellowship: { label: "Fellowship", bg: "#fde8f1", fg: "#c23a7a", icon: UsersIcon },
+  optional: { label: "If you’d like", bg: "#fff1d6", fg: "#b86f00", icon: BriefcaseIcon },
+};
+/** Each task's own icon, on a tile in its family's colours, top-aligned with the title (Tiimo). */
+const TASK: Record<string, { family: string; icon: LucideIcon }> = {
+  prayer: { family: "devotion", icon: HandHeartIcon }, bible: { family: "devotion", icon: BookOpenIcon },
+  teaching: { family: "learning", icon: HeadphonesIcon }, assessment: { family: "learning", icon: PenLineIcon }, share: { family: "learning", icon: Share2Icon },
+  evangelism: { family: "ministry", icon: MegaphoneIcon }, discipleship: { family: "ministry", icon: UsersIcon },
+  meetings: { family: "fellowship", icon: DoorOpenIcon }, assignment: { family: "optional", icon: BriefcaseIcon },
 };
 const WATCHES = [{ id: "morning", label: "Morning", time: "5:30 am" }, { id: "afternoon", label: "Afternoon", time: "12:30 pm" }, { id: "evening", label: "Evening", time: "8:30 pm" }];
 const WEEK = [{ d: "Mon", n: 19, some: true }, { d: "Tue", n: 20, some: true }, { d: "Wed", n: 21, today: true }, { d: "Thu", n: 22 }, { d: "Fri", n: 23 }, { d: "Sat", n: 24 }, { d: "Sun", n: 25 }];
@@ -51,6 +59,7 @@ export function HomeRowsMockup() {
   const row = (key: string, title: string, line: string, isDone: boolean, right: ReactNode, opts: { onWords?: () => void; steps?: [number, number]; subs?: ReactNode } = {}) =>
     <li key={key} className={styles.row} data-done={isDone ? "" : undefined}>
       <div className={styles.main}>
+        {TASK[key] ? (() => { const look = FAMILIES[TASK[key]!.family]!; const Icon = TASK[key]!.icon; return <span className={styles.tile} style={{ background: look.bg, color: look.fg } as CSSProperties} aria-hidden="true"><Icon strokeWidth={2} /></span>; })() : null}
         <button type="button" className={styles.words} onClick={opts.onWords ?? (() => undefined)} disabled={!opts.onWords}>
           <b>{title}</b><span>{line}</span>
           {opts.steps ? <span className={styles.steps} style={{ "--share": `${(opts.steps[0] / opts.steps[1]) * 100}%` } as CSSProperties}><i />{opts.steps[0]}/{opts.steps[1]}</span> : null}
