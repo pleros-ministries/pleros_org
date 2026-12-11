@@ -1,6 +1,6 @@
 "use client";
 import { useState, type CSSProperties, type ReactNode } from "react";
-import { BookOpenIcon, BriefcaseIcon, CheckIcon, ChevronDownIcon, DoorOpenIcon, HandHeartIcon, HeadphonesIcon, MegaphoneIcon, PenLineIcon, Share2Icon, UsersIcon, type LucideIcon } from "lucide-react";
+import { BookOpenIcon, BriefcaseIcon, CheckIcon, ChevronDownIcon, GraduationCapIcon, HeartHandshakeIcon, DoorOpenIcon, HandHeartIcon, HeadphonesIcon, MegaphoneIcon, PenLineIcon, Share2Icon, UsersIcon, type LucideIcon } from "lucide-react";
 
 import base from "../home-tasks/tasks.module.css";
 import styles from "./boxes.module.css";
@@ -38,9 +38,9 @@ const TONES: Record<Key | "assignment", [string, string]> = {
   meetings: ["#f6d9de", "#7a2e45"], assignment: ["#f0dcb4", "#5a3d0c"],
 };
 /** Quiet labels over the list (Lovi); the numbers still run through in the day's order. */
-const FAMILIES: { label: string; keys: Key[] }[] = [
-  { label: "Devotion", keys: ["prayer", "bible"] }, { label: "Learning", keys: ["teaching", "assessment"] },
-  { label: "Ministry", keys: ["online", "evangelism", "discipleship"] }, { label: "Fellowship", keys: ["meetings"] },
+const FAMILIES: { label: string; keys: Key[]; icon: LucideIcon }[] = [
+  { label: "Devotion", keys: ["prayer", "bible"], icon: HandHeartIcon }, { label: "Learning", keys: ["teaching", "assessment"], icon: GraduationCapIcon },
+  { label: "Ministry", keys: ["online", "evangelism", "discipleship"], icon: HeartHandshakeIcon }, { label: "Fellowship", keys: ["meetings"], icon: UsersIcon },
 ];
 const FAMILY_OF = Object.fromEntries(FAMILIES.flatMap(family => family.keys.map(key => [key, family.label]))) as Record<Key, string>;
 const ORDER: Key[] = ["prayer", "bible", "teaching", "assessment", "online", "evangelism", "discipleship", "meetings"];
@@ -152,10 +152,10 @@ export function HomeBoxesMockup() {
         const kept = family.keys.length - left.length;
         // Headings in the dashboard's own section style, with how far the family has got on the right.
         return labels === "headings"
-          ? [<li key={family.label} aria-hidden="true" className={styles.familyHead}><span><i style={{ background: TONES[family.keys[0]!][1] }} />{family.label}</span><small>{kept} of {family.keys.length}</small></li>, ...left.map(key => boxes[key])]
+          ? [<li key={family.label} aria-hidden="true" className={styles.familyHead}><span><i style={{ background: TONES[family.keys[0]!][0], color: TONES[family.keys[0]!][1] }}><family.icon strokeWidth={2} /></i>{family.label}</span><small>{kept} of {family.keys.length}</small></li>, ...left.map(key => boxes[key])]
           : left.map(key => boxes[key]);
       })}
-      {!day.assignment ? (labels === "headings" ? [<li key="optional-label" aria-hidden="true" className={styles.familyHead}><span>If you’d like</span></li>, assignmentBox] : assignmentBox) : null}
+      {!day.assignment ? (labels === "headings" ? [<li key="optional-label" aria-hidden="true" className={styles.familyHead}><span><i style={{ background: TONES.assignment[0], color: TONES.assignment[1] }}><BriefcaseIcon strokeWidth={2} /></i>If you’d like</span></li>, assignmentBox] : assignmentBox) : null}
     </ol>
 
     {doneKeys.length || day.assignment ? <section className={styles.doneWrap} aria-label="Done">

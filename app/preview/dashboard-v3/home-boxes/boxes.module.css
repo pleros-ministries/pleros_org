@@ -30,8 +30,11 @@
 .familyHead:first-child { margin-top: 0; }
 .familyHead span { font-size: 13px; line-height: 20px; font-weight: 500; color: var(--color-text-strong); }
 .familyHead span { display: inline-flex; align-items: center; gap: 7px; }
-/* The same dot as the week strip's marks, so the family colours read as one system. */
-.familyHead span i { width: 7px; height: 7px; border-radius: 50%; }
+/* Each family's icon on a small tile in its colours (user, 11 December 2026); the tasks keep their numbers. */
+.familyHead span { gap: 8px; }
+.familyHead span i { display: grid; place-items: center; width: 24px; height: 24px; border-radius: 7px; }
+.familyHead span i svg { width: 14px; height: 14px; }
+.familyHead { align-items: center; }
 .familyHead small { font-size: 12px; color: var(--color-text-muted); font-variant-numeric: tabular-nums; }
 
 /* Finished tasks fold into Done at the foot (Tiimo); they keep their number. */
