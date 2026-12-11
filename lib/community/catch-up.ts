@@ -24,7 +24,7 @@ export function catchUpItems({ day, reports, feed, unread, groups }: {
     // A count; names only when one or two are left (user, 9 December 2026).
     const left = groups.othersCount;
     const names = groups.others.map(person => person.name);
-    items.push({ key: "groups", title: "Your groups", done: left === 0, waiting: left > 0,
+    items.push({ key: "groups", title: "Your groups’ reports", done: left === 0, waiting: left > 0,
       detail: !left ? `All ${groups.total} reported today` : left <= 2 && names.length === left ? `Not yet: ${names.join(" and ")}` : `${left} of ${groups.total} yet to report today`,
       tone: left ? "need" : "ok", href: "/dashboard/community/oversight/reports", label: left ? "See who" : "See all" });
   }

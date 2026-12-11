@@ -12,6 +12,8 @@ export async function getTodayReports(userId: string) {
     const [activities, devotional, declarations] = await Promise.all([listActivitiesForDay(userId, day), getDayActivity(userId, day), getOwnDailyDeclarations(userId, day)]);
     return {
       day,
+      // Evangelism and discipleship apart, for You Home (Pastor, 11 December 2026).
+      kinds: { evangelism: activities.filter(activity => activity.kind === "outreach").length, discipleship: activities.filter(activity => activity.kind === "follow_up").length },
       rows: homeReportRows({
         devotionalCount: activityLines(devotional).filter(line => line.detail !== null).length,
         ministryCount: activities.filter(activity => activity.kind === "outreach" || activity.kind === "follow_up").length,

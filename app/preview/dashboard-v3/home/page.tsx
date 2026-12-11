@@ -34,7 +34,10 @@ const sogp: DashboardHomeData["sogp"] = {
     const day = index + 1;
     const learnt = day >= 12 && day < 21 && day !== 15;
     return [dateKey, { dateKey, learning: day >= 12 ? { title: `Sample teaching ${day - 11}`, meta: `Level ${Math.ceil((day - 11) / 6)} · track ${day - 11}`, href: "#", done: learnt } : null, prayer: day < 21 && day % 3 ? 1 : day === 21 ? 1 : 0, bible: day < 21 && day % 2 === 0 }];
-  })) },
+  })),
+  // Today's Prayer Watch and Bible plan, so the watches and the reading tick in place (sample).
+  reportDays: ["2026-10-21", "2026-10-20", "2026-10-19"],
+  devotion: { "2026-10-21": { prayerWatch: ["morning"], prayerTimes: [], bibleDay: { plan: { day: 21, readSince: 0 } as never, reading: { label: "Romans 5–6", chapters: 2, start: { book: "Romans", chapter: 5 } }, logged: null } } } },
   invite: { code: "a1b2c3d4", url: "https://pleros.org/sogp?ref=a1b2c3d4", joined: 3 },
   group: { kind: "member", groupName: "SOGP Discipleship Group", leaderFirstName: "Ada" },
 };
@@ -48,10 +51,10 @@ const leaderboard: DashboardHomeData["leaderboard"] = { month: "October", total:
 /** Labelled sample data only. */
 export default async function HomePreview({ searchParams }: { searchParams: Promise<{ card?: string }> }) {
   const { card = "start" } = await searchParams;
-  const data: DashboardHomeData = { day: "2026-10-16", card: cards[card] ?? cards.start, sogp: card === "start" ? null : sogp, leaderboard,
+  const data: DashboardHomeData = { day: card === "start" ? "2026-10-16" : "2026-10-21", card: cards[card] ?? cards.start, sogp: card === "start" ? null : sogp, leaderboard,
     learning: { title: "", href: "#", action: "", completed: 0, total: 0, enrolled: card !== "start" },
     // Today's tasks for someone who reports (sample).
-    tasks: { minutesNow: 600, assignment: { goals: 0 }, reports: [
+    tasks: { minutesNow: 600, ministry: { evangelism: 1, discipleship: 0 }, assignment: { goals: 0 }, reports: [
       { category: "devotional", title: "Devotion", description: "", status: "Not reported", tone: "neutral" },
       { category: "ministry", title: "Ministry", description: "", status: "Not reported", tone: "neutral" },
       { category: "meetings", title: "Meetings", description: "", status: "Not reported", tone: "neutral" },

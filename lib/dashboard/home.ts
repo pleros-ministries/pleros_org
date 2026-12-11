@@ -70,7 +70,7 @@ export type DashboardHomeData = {
   sogp?: HomeSogp | null;
   leaderboard?: HomeLeaderboard | null;
   /** Today's tasks beyond SOGP (Pastor, 6 December 2026): report parts and the natural assignment, for people who report. */
-  tasks?: { reports: HomeReport[] | null; assignment: { goals: number } | null; minutesNow: number };
+  tasks?: { reports: HomeReport[] | null; ministry?: { evangelism: number; discipleship: number } | null; assignment: { goals: number } | null; minutesNow: number };
 };
 
 type JourneyDay = {

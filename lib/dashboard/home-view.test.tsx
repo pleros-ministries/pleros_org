@@ -4,6 +4,10 @@ import { expect, test, vi } from "vitest";
 vi.mock("next/navigation", () => ({ useRouter: () => ({ refresh: vi.fn() }) }));
 vi.mock("@/components/dashboard/month/day-report-sheet", () => ({ useDayReportSheet: () => ({ start: vi.fn(), loading: null, error: null, sheet: null }) }));
 vi.mock("@/app/(site)/dashboard/community/_actions/reporting-v3-actions", () => ({ listSavedReportContactsAction: vi.fn(), createPrivateContactAction: vi.fn(), saveUnifiedMinistryAction: vi.fn() }));
+vi.mock("@/app/(site)/dashboard/community/_actions/report-popup-actions", () => ({ logPlanReadingAction: vi.fn() }));
+vi.mock("@/app/_actions/prayer-watch-actions", () => ({ togglePrayerWatchAttendanceAction: vi.fn() }));
+vi.mock("@/components/sogp/share-learning-progress-dialog", () => ({ ShareLearningProgressDialog: () => null }));
+vi.mock("@/components/dashboard/month/month-calendar", () => ({ DayDetail: () => null }));
 vi.mock("@/app/(site)/dashboard/community/_actions/report-answer-actions", () => ({ listOwnVenuesAction: vi.fn(), saveMeetingAction: vi.fn(), saveNoReasonAction: vi.fn(), updateMeetingAction: vi.fn(), clearNoReasonAction: vi.fn() }));
 
 import { DashboardHomeView } from "@/components/dashboard/v3/home-view";
@@ -34,18 +38,17 @@ const data: DashboardHomeData = {
   },
 };
 
-test("the You home opens on the blue learning card, then the day's cards", () => {
+test("the You home opens on the day's tasks, each in its own box (Pastor, 11 December 2026)", () => {
   const html = renderToStaticMarkup(<DashboardHomeView name="Ada" data={data} />);
 
   expect(html).toContain("Welcome, Ada<span>It’s another day in God’s purpose</span>");
   expect(html).toContain("You have this task to complete today");
-  expect(html).toContain(">Today’s teaching</h2>");
-  expect(html).toContain("Listen now");
+  expect(html).toContain(">Hearing the word<");
   expect(html).toContain('href="/dashboard/sogp/listen?day=4"');
-  // The blue card is back (Pastor, 10 December 2026); Check in with your community stays in Community.
-  expect(html).toContain("my-learning-background-v5.webp");
+  // No cards, art or numbers (Pastor and user, 11 December 2026).
+  expect(html).not.toContain("my-learning-background-v5.webp");
+  expect(html).not.toContain("home-cards/");
   expect(html).not.toContain(">Report<");
-  expect(html).not.toContain("Check in with your community");
 });
 
 const sogp: NonNullable<DashboardHomeData["sogp"]> = {
@@ -65,21 +68,23 @@ const sogp: NonNullable<DashboardHomeData["sogp"]> = {
   group: { kind: "member", groupName: "SOGP Discipleship Group", leaderFirstName: "Tolu" },
 };
 
-test("people who report get ministry, meetings and the optional assignment, and nil counts as done", () => {
+test("people who report get evangelism, discipleship, meetings and the optional assignment, and nil counts as done", () => {
   const html = renderToStaticMarkup(<DashboardHomeView name="Ada" data={{ ...data, sogp, tasks: { minutesNow: 600, assignment: { goals: 0 }, reports: [
     { category: "devotional", title: "Devotion", description: "", status: "Not reported", tone: "neutral" },
     { category: "ministry", title: "Ministry", description: "", status: "Nil declared", tone: "lilac" },
     { category: "meetings", title: "Meetings", description: "", status: "Not reported", tone: "neutral" },
   ] } }} />);
 
-  // Prayer Watch (1 recorded) and ministry (nil) are done; teaching, Bible and meetings are left.
-  expect(html).toContain("2 of 5 done. Keep going");
+  // Prayer Watch (1 recorded) and both ministry tasks (nil) are done; Bible, teaching and meetings are left.
+  expect(html).toContain("3 of 6 done. Keep going");
   expect(html).toContain("Nothing to report today");
-  expect(html).toContain(">If you’d like</h2>");
+  expect(html).toContain("If you’d like</span>");
+  // Evangelism and discipleship are separate tasks (Pastor, 11 December 2026).
+  expect(html).toContain(">Evangelism<");
+  expect(html).toContain(">Discipleship<");
+  expect(html).toContain("Share what you learnt");
   expect(html).toContain("I was there");
-  expect(html).toContain("home-cards/meetings-tile-192.webp");
   expect(html).toContain('href="/dashboard/community/report/assignment?day=2026-10-16"');
-  expect(html).toContain('href="/dashboard/sogp/month"');
   // No note under the list (user, 9 December 2026).
   expect(html).not.toContain("Reporting a task here files it in My reports");
 });

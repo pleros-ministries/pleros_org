@@ -117,7 +117,7 @@ export async function getDashboardHomeData(viewer: NonNullable<Awaited<ReturnTyp
   } : null;
   return {
     day, card, sogp,
-    tasks: { reports: reports?.rows ?? null, assignment: assignment ? { goals: assignment.goals } : null, minutesNow: lagosMinutes() },
+    tasks: { reports: reports?.rows ?? null, ministry: reports?.kinds ?? null, assignment: assignment ? { goals: assignment.goals } : null, minutesNow: lagosMinutes() },
     leaderboard: leaderboard ? previewMonthlyLeaderboard(leaderboard) : null,
     learning: podcast ? {
       title: waiting ? `Day ${waiting.dayNumber} is waiting for you` : "Your current plan is complete",

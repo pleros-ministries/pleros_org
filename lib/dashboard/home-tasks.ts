@@ -1,16 +1,32 @@
 /**
- * You Home as the day's tasks in God's purpose (Pastor, 6 December 2026):
- * "you have 1 of 5 tasks done today", then each task with what's left first.
+ * You Home as the day's tasks in God's purpose (Pastor, 11 December 2026): each task in its own
+ * box under its family (Devotion, Learning, Ministry, Fellowship), ticked in place where it can be,
+ * finished ones folding into Done. No numbers and no circles (user, 11 December 2026).
  * Pure, so the page, the preview and the tests share it.
- * The actions answer in the person's own words ("I’ve prayed", "Share it"), never "Report"
- * (Pastor, 10 December 2026).
  */
-import type { DashboardHomeData, HomeLearningCard, HomeMonth, HomeReport, HomeToday } from "./home";
+import type { HomeLearningCard, HomeMonth, HomeReport, HomeToday } from "./home";
 
-export type HomeTaskKey = "teaching" | "prayer" | "bible" | "ministry" | "meetings" | "assignment";
-/** How a task is reported: in place on Home, or on a page. */
-export type HomeTaskAction = { kind: "link"; href: string; label: string } | { kind: "sheet"; sheet: "prayer" | "bible" | "ministry" | "meetings"; label: string };
-export type HomeTask = { key: HomeTaskKey; title: string; detail: string; done: boolean; optional?: boolean; action: HomeTaskAction };
+export type HomeFamily = "devotion" | "learning" | "ministry" | "fellowship";
+export type HomeTaskKey = "prayer" | "bible" | "teaching" | "assessment" | "share" | "evangelism" | "discipleship" | "meetings" | "assignment";
+/** How a task is done: on a page, in a sheet, or ticked right in its box. */
+export type HomeTaskAction =
+  | { kind: "link"; href: string; label: string }
+  | { kind: "sheet"; sheet: "prayer" | "bible" | "evangelism" | "discipleship" | "meetings" | "share"; label: string };
+export type HomeTask = {
+  key: HomeTaskKey;
+  /** null for Natural assignment, which sits apart under "If you’d like". */
+  family: HomeFamily | null;
+  title: string;
+  detail: string;
+  done: boolean;
+  /** Counts towards the day: everything but sharing and the assignment. */
+  counted: boolean;
+  action: HomeTaskAction;
+  /** Prayer Watch: the watches kept today, ticked in place when Home has today's data. */
+  watches?: string[];
+  /** Bible reading: today's planned reading, logged with one tap. */
+  reading?: string;
+};
 
 export type HomeTasksInput = {
   day: string;
@@ -19,99 +35,117 @@ export type HomeTasksInput = {
   month?: HomeMonth | null;
   /** Today's report parts, for people who report; null when they don't or it can't be read. */
   reports?: HomeReport[] | null;
+  /** Today's evangelism and discipleship entries, counted apart. */
+  ministry?: { evangelism: number; discipleship: number } | null;
   /** Today's natural assignment, for people who report. */
   assignment?: { goals: number } | null;
   /** Lagos minutes since midnight, for the next Prayer Watch. */
   minutesNow: number;
 };
 
+export const FAMILIES: { key: HomeFamily; label: string }[] = [
+  { key: "devotion", label: "Devotion" }, { key: "learning", label: "Learning" },
+  { key: "ministry", label: "Ministry" }, { key: "fellowship", label: "Fellowship" },
+];
+
 const WATCHES = [{ at: 5 * 60 + 30, label: "5:30 am" }, { at: 12 * 60 + 30, label: "12:30 pm" }, { at: 20 * 60 + 30, label: "8:30 pm" }];
 const reportDone = (row: HomeReport | undefined) => row?.status === "Reported" || row?.status === "Nil declared";
+const people = (count: number, verb: string) => `${count} ${count === 1 ? "person" : "people"} ${verb}`;
 
-export function homeTasks({ day, card, today, month, reports, assignment, minutesNow }: HomeTasksInput): HomeTask[] {
+export function homeTasks({ day, card, today, month, reports, ministry, assignment, minutesNow }: HomeTasksInput): HomeTask[] {
   const tasks: HomeTask[] = [];
   const myReports = `/dashboard/community/report?day=${encodeURIComponent(day)}`;
 
-  // Today's teaching, or choosing a path first; nothing once SOGP is finished or withdrawn.
-  if (card?.kind === "start") {
-    tasks.push({ key: "teaching", title: card.title ?? "Choose your SOGP path", detail: card.summary ?? "Pick a path you can keep up with", done: false, action: { kind: "link", href: card.href, label: card.action ?? "Choose a path" } });
-  } else if (today?.teaching) {
-    const podcast = card?.kind === "podcast";
-    const level = card?.kind === "traditional" && card.level ? `Level ${card.level} · ` : "";
-    tasks.push({ key: "teaching", title: "Today’s teaching", detail: today.teaching.done ? (podcast ? "Listened" : "Done") : `${level}${today.teaching.title}`, done: today.teaching.done,
-      action: { kind: "link", href: today.teaching.href, label: today.teaching.done ? "Listen again" : "Listen now" } });
-  } else if (card?.kind === "traditional" || card?.kind === "podcast") {
-    // No day from the journey: the learning card still knows today's teaching.
-    const done = card.kind === "podcast" && card.episodes.every(episode => episode.listened);
-    tasks.push({ key: "teaching", title: "Today’s teaching", done,
-      detail: done ? "Listened" : card.kind === "traditional" ? `${card.level ? `Level ${card.level} · ` : ""}${card.title}` : card.series,
-      action: { kind: "link", href: card.href, label: done ? "Listen again" : "Listen now" } });
+  // Devotion. Prayer Watch and Bible reading need somewhere to report them: Home's month, or My reports.
+  if (month || reports) {
+    const devotion = month?.devotion?.[day];
+    const todayDay = month?.days[day];
+    const kept = devotion?.prayerWatch ?? [];
+    const watches = devotion ? kept.length : todayDay?.prayer ?? 0;
+    const prayed = watches > 0 || Boolean(today?.prayerWatch.complete);
+    const next = WATCHES.find(watch => watch.at > minutesNow);
+    tasks.push({ key: "prayer", family: "devotion", title: "Prayer Watch", done: prayed, counted: true,
+      detail: prayed ? `${watches || 1} of 3 watches kept` : devotion ? "Tap each watch you kept" : next ? `Next watch at ${next.label}` : "Report any watch you kept today",
+      // Ticked in place when today's data came with Home (Pastor, 11 December 2026); otherwise My reports.
+      ...(devotion ? { watches: kept } : {}),
+      action: devotion ? { kind: "sheet", sheet: "prayer", label: "Another time" } : { kind: "link", href: myReports, label: prayed ? "Edit" : "I’ve prayed" } });
+
+    const read = Boolean(todayDay?.bible || devotion?.bibleDay.logged);
+    const reading = devotion?.bibleDay.plan ? devotion.bibleDay.reading : null;
+    tasks.push({ key: "bible", family: "devotion", title: "Bible reading", done: read, counted: true,
+      detail: read ? (devotion?.bibleDay.logged ? `Read, now at ${devotion.bibleDay.logged.book} ${devotion.bibleDay.logged.chapter}` : "Read today") : reading ? `${reading.label}${reading.chapters > 1 ? ` · ${reading.chapters} chapters` : ""}` : "Log what you read today",
+      ...(reading && !read ? { reading: reading.label } : {}),
+      action: devotion ? { kind: "sheet", sheet: "bible", label: read ? "Edit" : reading ? "I read something else" : "Log it" } : { kind: "link", href: myReports, label: read ? "Edit" : "I’ve read it" } });
   }
-  // Prayer Watch and Bible reading need somewhere to report them: Home's month, or My reports.
-  if (!month && !reports) return tasks;
 
-  // Prayer Watch and Bible reading open the same sheets as My reports, when Home has today's data.
-  const inSheet = Boolean(month?.devotion?.[day]);
-  const todayDay = month?.days[day];
-  const watches = todayDay?.prayer ?? 0;
-  const prayed = watches > 0 || Boolean(today?.prayerWatch.complete);
-  const next = WATCHES.find(watch => watch.at > minutesNow);
-  tasks.push({ key: "prayer", title: "Prayer Watch", done: prayed,
-    detail: prayed ? (watches > 1 ? `${watches} watches kept` : "Watch kept") : next ? `Next watch at ${next.label}` : "Report any watch you kept today",
-    action: inSheet ? { kind: "sheet", sheet: "prayer", label: prayed ? "Edit" : "I’ve prayed" } : { kind: "link", href: myReports, label: prayed ? "Edit" : "I’ve prayed" } });
+  // Learning: hearing the word, then what you learnt, then sharing it.
+  if (card?.kind === "start") {
+    tasks.push({ key: "teaching", family: "learning", title: card.title ?? "Choose your SOGP path", detail: card.summary ?? "Pick a path you can keep up with", done: false, counted: true, action: { kind: "link", href: card.href, label: card.action ?? "Choose a path" } });
+  } else {
+    let teaching: { title: string; href: string; done: boolean } | null = null;
+    if (today?.teaching) {
+      const level = card?.kind === "traditional" && card.level ? `Level ${card.level} · ` : "";
+      teaching = { title: `${level}${today.teaching.title}`, href: today.teaching.href, done: today.teaching.done };
+    } else if (card?.kind === "traditional" || card?.kind === "podcast") {
+      // No day from the journey: the learning card still knows today's teaching.
+      teaching = { title: card.kind === "traditional" ? `${card.level ? `Level ${card.level} · ` : ""}${card.title}` : card.series, href: card.href,
+        done: card.kind === "podcast" && card.episodes.every(episode => episode.listened) };
+    }
+    if (teaching) {
+      tasks.push({ key: "teaching", family: "learning", title: "Hearing the word", detail: teaching.done ? `Listened · ${teaching.title}` : teaching.title, done: teaching.done, counted: true,
+        action: { kind: "link", href: teaching.href, label: teaching.done ? "Listen again" : "Listen" } });
+      if (today?.assessment) {
+        tasks.push({ key: "assessment", family: "learning", title: "What did you learn today", done: today.assessment.complete, counted: true,
+          detail: today.assessment.complete ? "Answered" : "A few questions on today’s teaching", action: { kind: "link", href: today.assessment.href, label: today.assessment.complete ? "View" : "Answer" } });
+      }
+      // The card or short video from the lesson sidebar (Pastor, 11 December 2026). Nothing records a
+      // share, so it never counts towards the day.
+      tasks.push({ key: "share", family: "learning", title: "Share what you learnt", detail: "Turn one thing from today into a card or a short video", done: false, counted: false,
+        action: { kind: "sheet", sheet: "share", label: "Share it" } });
+    }
+  }
 
-  const read = Boolean(todayDay?.bible);
-  const reading = month?.devotion?.[day]?.bibleDay.reading;
-  tasks.push({ key: "bible", title: "Bible reading", done: read,
-    detail: read ? "Read today" : reading ? `${reading.label}${reading.chapters > 1 ? ` · ${reading.chapters} chapters` : ""}` : "Log what you read today",
-    action: inSheet ? { kind: "sheet", sheet: "bible", label: read ? "Edit" : "I’ve read it" } : { kind: "link", href: myReports, label: read ? "Edit" : "I’ve read it" } });
-
-  // Ministry and meetings are for people who report (Pastor: reporting here is the report).
+  // Ministry and fellowship are for people who report (Pastor: reporting here is the report).
   if (reports) {
-    const ministry = reports.find(row => row.category === "ministry"), meetings = reports.find(row => row.category === "meetings");
-    tasks.push({ key: "ministry", title: "Ministry", done: reportDone(ministry),
-      detail: ministry?.status === "Nil declared" ? "Nothing to report today" : reportDone(ministry) ? "Shared for today" : "Who did you reach or disciple?",
-      action: { kind: "sheet", sheet: "ministry", label: reportDone(ministry) ? "Add more" : "Share it" } });
-    tasks.push({ key: "meetings", title: "Meetings", done: reportDone(meetings),
-      detail: meetings?.status === "Nil declared" ? "No meeting today" : reportDone(meetings) ? "Added for today" : "A service or meeting today",
-      // In place, like ministry (user, 9 December 2026): never a trip to My reports.
+    const row = reports.find(item => item.category === "ministry"), meetings = reports.find(item => item.category === "meetings");
+    const nil = row?.status === "Nil declared";
+    // Evangelism and discipleship apart (Pastor, 11 December 2026); a nil ministry day settles both.
+    const evangelism = ministry?.evangelism ?? 0, discipleship = ministry?.discipleship ?? 0;
+    const either = !ministry && reportDone(row);
+    tasks.push({ key: "evangelism", family: "ministry", title: "Evangelism", done: nil || either || evangelism > 0, counted: true,
+      detail: nil ? "Nothing to report today" : evangelism ? people(evangelism, "reached") : either ? "Reported" : "Who did you share the gospel with?",
+      action: { kind: "sheet", sheet: "evangelism", label: evangelism ? "Add someone" : "Add people" } });
+    tasks.push({ key: "discipleship", family: "ministry", title: "Discipleship", done: nil || either || discipleship > 0, counted: true,
+      detail: nil ? "Nothing to report today" : discipleship ? people(discipleship, "followed up") : either ? "Reported" : "Who did you follow up today?",
+      action: { kind: "sheet", sheet: "discipleship", label: discipleship ? "Add someone" : "Add people" } });
+    tasks.push({ key: "meetings", family: "fellowship", title: "Meetings", done: reportDone(meetings), counted: true,
+      detail: meetings?.status === "Nil declared" ? "No meeting today" : reportDone(meetings) ? "Added for today" : "A service or meeting you attended",
       action: { kind: "sheet", sheet: "meetings", label: reportDone(meetings) ? "Add another" : "I was there" } });
-    // Optional, so it never counts towards the day.
     if (assignment) {
       const set = assignment.goals > 0;
-      tasks.push({ key: "assignment", title: "Natural assignment", optional: true, done: set, detail: set ? "Added for today" : "Your work or studies today",
+      tasks.push({ key: "assignment", family: null, title: "Natural assignment", done: set, counted: false, detail: set ? "Added for today" : "Your work or studies today",
         action: { kind: "link", href: `/dashboard/community/report/assignment?day=${encodeURIComponent(day)}`, label: set ? "Edit" : "Add it" } });
     }
   }
   return tasks;
 }
 
-/** What the blue card on Home says (Pastor, 10 December 2026): the same words as Learning's card. */
-export type HomeHero = { pill: string; title: string; meta: string; share: number | null; level: number };
-export function homeHero({ card, today, learning }: { card?: HomeLearningCard; today?: HomeToday | null; learning?: DashboardHomeData["learning"] }): HomeHero | null {
-  if (card?.kind === "start") return { pill: card.meta ?? "Not chosen yet", title: card.title ?? "Choose your SOGP path", meta: card.summary ?? "Pick a path you can keep up with", share: null, level: 1 };
-  if (card?.kind === "traditional") {
-    return { pill: [card.level ? `Level ${card.level}` : null, "1 hr a day"].filter(Boolean).join(" · "), title: today?.teaching?.title ?? card.title,
-      meta: `${card.completed} of ${card.total} tracks done`, share: card.total ? card.completed / card.total : null, level: card.level ?? 1 };
-  }
-  if (card?.kind === "podcast") {
-    const total = learning?.unit === "episodes" ? learning.total : 0;
-    return { pill: `Podcast · ${card.pace === 2 ? "30" : "15"} min a day`, title: today?.teaching?.title ?? card.series,
-      meta: total ? `${learning!.completed} of ${total} listened` : card.series, share: total ? learning!.completed / total : null, level: 1 };
-  }
-  return null;
-}
-
-/** What's left first, finished tasks after, each group in the day's order; optional tasks stay apart. */
-export function orderTasks(tasks: HomeTask[]) {
-  const counted = tasks.filter(task => !task.optional);
+/**
+ * What's left under each family, and what's done (Tiimo): a finished task folds into Done.
+ * Prayer Watch stays until all three watches are kept, so the rest can still be ticked.
+ */
+export function groupTasks(tasks: HomeTask[]) {
+  const folded = (task: HomeTask) => task.done && !(task.watches && task.watches.length < 3);
+  const counted = tasks.filter(task => task.counted);
   return {
-    counted: [...counted.filter(task => !task.done), ...counted.filter(task => task.done)],
-    optional: tasks.filter(task => task.optional),
+    families: FAMILIES.map(family => {
+      const mine = tasks.filter(task => task.family === family.key);
+      return { ...family, left: mine.filter(task => !folded(task)), done: mine.filter(task => task.counted && task.done).length, total: mine.filter(task => task.counted).length };
+    }).filter(family => family.left.length),
+    optional: tasks.filter(task => task.family === null && !folded(task)),
+    finished: tasks.filter(folded),
     done: counted.filter(task => task.done).length,
     total: counted.length,
-    /** Each task keeps its number in the day's order, wherever it sits. */
-    number: (task: HomeTask) => counted.indexOf(task) + 1,
   };
 }
 

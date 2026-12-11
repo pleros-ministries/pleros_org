@@ -51,7 +51,7 @@ function Line({ icon, title, detail, done, href, report, onReport, busy, tone, a
 }
 
 /** One day, opened from the calendar: what you did, or what's planned. */
-function DayDetail({ dateKey, state, day, podcast, reportDays, pendingToday = false, onReport, busy }: { dateKey: string; state: DayState; day: CalendarDay | undefined; podcast: boolean; reportDays?: string[] | null; pendingToday?: boolean; onReport?: (kind: DayReportKind, dateKey: string) => void; busy?: string | null }) {
+export function DayDetail({ dateKey, state, day, podcast, reportDays, pendingToday = false, onReport, busy }: { dateKey: string; state: DayState; day: CalendarDay | undefined; podcast: boolean; reportDays?: string[] | null; pendingToday?: boolean; onReport?: (kind: DayReportKind, dateKey: string) => void; busy?: string | null }) {
   // What's missing links to My reports for that day while it can still be reported, otherwise to the
   // Prayer Watch page, which records Prayer Watch and Bible reading for anyone (user, 2 December 2026).
   const inReports = reportDays?.includes(dateKey) ?? false;
