@@ -1,10 +1,11 @@
 "use client";
 import { useState, type ReactNode } from "react";
-import { CheckIcon } from "lucide-react";
+import { CheckIcon, ClipboardListIcon, InboxIcon, MessagesSquareIcon, NewspaperIcon, UsersIcon, type LucideIcon } from "lucide-react";
 
 import base from "../home-tasks/tasks.module.css";
 import styles from "../home-boxes/boxes.module.css";
 
+const ICONS: Record<string, LucideIcon> = { reports: ClipboardListIcon, groups: UsersIcon, updates: MessagesSquareIcon, feed: NewspaperIcon, inbox: InboxIcon };
 type Item = { key: string; title: string; line: ReactNode; need?: boolean; done: boolean; action: string; primary?: boolean };
 
 /**
@@ -15,6 +16,7 @@ type Item = { key: string; title: string; line: ReactNode; need?: boolean; done:
 export function CommunityBoxesMockup() {
   const [role, setRole] = useState<"leader" | "member">("leader");
   const [busy, setBusy] = useState(true);
+  const [marks, setMarks] = useState<"numbers" | "icons">("numbers");
   const leader = role === "leader";
 
   const items: Item[] = [
@@ -40,13 +42,17 @@ export function CommunityBoxesMockup() {
       <button type="button" aria-pressed={busy} onClick={() => setBusy(true)}>Busy day</button>
       <button type="button" aria-pressed={!busy} onClick={() => setBusy(false)}>All caught up</button>
     </div>
+    <div className={base.switch} role="group" aria-label="Mark each item with" style={{ marginTop: -12 }}>
+      <button type="button" aria-pressed={marks === "numbers"} onClick={() => setMarks("numbers")}>Numbers</button>
+      <button type="button" aria-pressed={marks === "icons"} onClick={() => setMarks("icons")}>Icons</button>
+    </div>
 
     <h1 className={base.title}>Welcome, Tolu<span>{busy ? "Here’s what to catch up on" : "You’re all caught up"}</span></h1>
     <p className={base.lead}>{busy ? `${waiting} things need you across your communities` : "Nothing waiting across your communities"}</p>
 
-    <ol className={styles.list} aria-label="What to catch up on">
+    <ol className={styles.list} data-icons={marks === "icons" ? "" : undefined} aria-label="What to catch up on">
       {items.map((item, index) => <li key={item.key} className={styles.box} data-done={item.done ? "" : undefined}>
-        <span className={styles.num} aria-hidden="true">{item.done ? <CheckIcon strokeWidth={3} /> : index + 1}</span>
+        <span className={styles.num} aria-hidden="true">{item.done ? <CheckIcon strokeWidth={3} /> : marks === "icons" ? (() => { const Icon = ICONS[item.key]!; return <Icon strokeWidth={1.9} />; })() : index + 1}</span>
         <span className={styles.copy}><b>{item.title}</b><span className={item.need ? styles.need : undefined}>{item.line}</span></span>
         <div className={styles.body}><a href="#" className={item.primary ? styles.primary : styles.secondary}>{item.action}</a></div>
       </li>)}

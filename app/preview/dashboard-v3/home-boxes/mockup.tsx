@@ -1,6 +1,6 @@
 "use client";
 import { useState, type ReactNode } from "react";
-import { CheckIcon, HeadphonesIcon } from "lucide-react";
+import { BookOpenIcon, BriefcaseIcon, CheckIcon, DoorOpenIcon, HandHeartIcon, HeadphonesIcon, MegaphoneIcon, PenLineIcon, Share2Icon, UsersIcon, type LucideIcon } from "lucide-react";
 
 import base from "../home-tasks/tasks.module.css";
 import styles from "./boxes.module.css";
@@ -29,12 +29,15 @@ const WEEK = [
 const TODAY = "2026-12-10";
 
 const done = (key: Key, day: Day) => key === "prayer" ? day.prayer.length > 0 : key === "online" ? day.online.length > 0 : key === "evangelism" ? day.evangelism > 0 : key === "discipleship" ? day.discipleship > 0 : key === "meetings" ? day.meetings !== "none" : day[key];
+const ICONS: Record<Key | "assignment", LucideIcon> = { prayer: HandHeartIcon, bible: BookOpenIcon, teaching: HeadphonesIcon, assessment: PenLineIcon, online: Share2Icon, evangelism: MegaphoneIcon, discipleship: UsersIcon, meetings: DoorOpenIcon, assignment: BriefcaseIcon };
 const ORDER: Key[] = ["prayer", "bible", "teaching", "assessment", "online", "evangelism", "discipleship", "meetings"];
 
 export function HomeBoxesMockup() {
   const [days, setDays] = useState(() => Object.fromEntries(WEEK.map(item => [item.key, item.day])) as Record<string, Day>);
   const [picked, setPicked] = useState(TODAY);
   const [range, setRange] = useState(false);
+  const [marks, setMarks] = useState<"numbers" | "icons">("numbers");
+  const mark = (key: Key | "assignment", index: number | null, isDone: boolean) => { const Icon = ICONS[key]; return isDone ? <CheckIcon strokeWidth={3} /> : marks === "icons" ? <Icon strokeWidth={1.9} /> : index === null ? null : index + 1; };
   const day = days[picked]!;
   const isToday = picked === TODAY;
   const set = (patch: Partial<Day>) => setDays(all => ({ ...all, [picked]: { ...all[picked]!, ...patch } }));
@@ -43,7 +46,7 @@ export function HomeBoxesMockup() {
   const pickedDay = WEEK.find(item => item.key === picked)!;
 
   const box = (key: Key, index: number, title: string, line: ReactNode, body?: ReactNode, full = false) => <li key={key} className={styles.box} data-done={done(key, day) ? "" : undefined}>
-    <span className={styles.num} aria-hidden="true">{done(key, day) ? <CheckIcon strokeWidth={3} /> : index + 1}</span>
+    <span className={styles.num} aria-hidden="true">{mark(key, index, done(key, day))}</span>
     <span className={styles.copy}><b>{title}</b><span>{line}</span></span>
     {body ? <div className={styles.body} data-full={full ? "" : undefined}>{body}</div> : null}
   </li>;
@@ -51,6 +54,10 @@ export function HomeBoxesMockup() {
     <button type="button" className={on ? styles.secondary : primary ? styles.primary : styles.secondary} aria-pressed={on} onClick={flip}>{on ? <><CheckIcon strokeWidth={2.6} aria-hidden="true" />{onLabel}</> : label}</button>;
 
   return <div className={base.page}>
+    <div className={base.switch} role="group" aria-label="Mark each task with">
+      <button type="button" aria-pressed={marks === "numbers"} onClick={() => setMarks("numbers")}>Numbers</button>
+      <button type="button" aria-pressed={marks === "icons"} onClick={() => setMarks("icons")}>Icons</button>
+    </div>
     <h1 className={base.title}>Welcome, Tolu<span>{isToday ? (count === ORDER.length ? "You’re all done for today" : "It’s another day in God’s purpose") : pickedDay.long}</span></h1>
     <p className={base.lead}>{isToday ? lead : `${count} of ${ORDER.length} done that day`}</p>
 
@@ -70,7 +77,7 @@ export function HomeBoxesMockup() {
 
     <div className={base.track} aria-hidden="true">{ORDER.map((key, index) => <i key={key} data-on={index < count ? "" : undefined} />)}</div>
 
-    <ol className={styles.list} aria-label={isToday ? "Today’s tasks" : `Tasks for ${pickedDay.long}`}>
+    <ol className={styles.list} data-icons={marks === "icons" ? "" : undefined} aria-label={isToday ? "Today’s tasks" : `Tasks for ${pickedDay.long}`}>
       {box("prayer", 0, "Prayer Watch", day.prayer.length ? `${day.prayer.length} of 3 watches kept` : "Tap each watch you kept",
         <div className={styles.watches}>{WATCHES.map(watch => {
           const on = day.prayer.includes(watch.key);
@@ -117,7 +124,7 @@ export function HomeBoxesMockup() {
 
       <li aria-hidden="true"><p className={styles.group}>If you’d like</p></li>
       <li className={styles.box} data-done={day.assignment ? "" : undefined}>
-        <span className={styles.num} aria-hidden="true">{day.assignment ? <CheckIcon strokeWidth={3} /> : null}</span>
+        <span className={styles.num} aria-hidden="true">{mark("assignment", null, day.assignment)}</span>
         <span className={styles.copy}><b>Natural assignment</b><span>{day.assignment ? "Added for today" : "Your work or studies today"}</span></span>
         <div className={styles.body}>{toggle(day.assignment, "Add it", "Added", () => set({ assignment: !day.assignment }), false)}</div>
       </li>
