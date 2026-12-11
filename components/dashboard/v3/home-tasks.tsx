@@ -281,7 +281,7 @@ export function HomeTasks({ data, name }: { data: DashboardHomeData; name?: stri
     const sheet = (kind: ControlKind) => ({ control: <Control kind={kind} label={task.action.label} disabled={busy} onClick={() => act(task)} />, onWords: () => act(task) });
     if (task.key === "prayer" && task.watches) {
       const open = Boolean(unfolded.prayer);
-      return { control: <Control kind="more" label={open ? "Hide the watches" : "Show the watches"} expanded={open} onClick={() => flip("prayer")} />, onWords: () => flip("prayer"), steps: [task.watches.length, 3],
+      return { control: <Control kind="more" label={open ? "Hide the watches" : "Show the watches"} expanded={open} onClick={() => flip("prayer")} />, onWords: () => flip("prayer"),
         subs: <>
           <Watches key={(month?.devotion?.[data.day]?.prayerWatch ?? []).join(",")} dateKey={data.day} kept={task.watches} onChange={setWatchesNow} onError={setError} />
           <li><button type="button" className={rows.subLink} disabled={busy} onClick={() => act(task)}>{busy ? "Opening…" : "Another time"}</button></li>

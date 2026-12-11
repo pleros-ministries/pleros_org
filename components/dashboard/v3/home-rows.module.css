@@ -69,17 +69,18 @@
 .sub .control { width: 36px; height: 36px; }
 .sub .control > i { width: 24px; height: 24px; }
 /* The three Prayer Watches side by side (user, 11 December 2026): each a soft cell, its tick over its name and time. */
-.watches { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; padding: 10px 0 4px; }
-.watch { display: grid; justify-items: center; gap: 1px; min-height: 76px; padding: 9px 4px 8px; border: 0; border-radius: 12px; background: rgb(15 23 40 / 4%); color: inherit; font: inherit; cursor: pointer; transition: background 180ms var(--ease-out); }
+.watches { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 5px; padding: 8px 0 2px; }
+.watch { display: grid; justify-items: center; padding: 7px 2px 6px; border: 0; border-radius: 10px; background: rgb(15 23 40 / 4%); color: inherit; font: inherit; cursor: pointer; transition: background 180ms var(--ease-out); }
 .row[data-done] .watch { background: rgb(255 255 255 / 70%); }
 .watch[aria-pressed="true"] { background: white; box-shadow: 0 0 0 1px rgb(32 86 214 / 18%); }
-.watch i { display: grid; place-items: center; box-sizing: border-box; width: 24px; height: 24px; margin-bottom: 5px; border: 1.5px solid #c3cad6; border-radius: 50%; color: white; transition: background 180ms var(--ease-out), border-color 180ms var(--ease-out), transform 180ms var(--ease-out); }
+.watch i { display: grid; place-items: center; box-sizing: border-box; width: 20px; height: 20px; margin-bottom: 3px; border: 1.5px solid #c3cad6; border-radius: 50%; color: white; transition: background 180ms var(--ease-out), border-color 180ms var(--ease-out), transform 180ms var(--ease-out); }
 .watch[aria-pressed="true"] i { border: 0; background: #2056d6; animation: pop 260ms var(--ease-out); }
-.watch i svg { width: 13px; height: 13px; }
+.watch i svg { width: 11px; height: 11px; }
 .watch:active i { transform: scale(.92); }
-.watch b { font-size: 13px; font-weight: 500; line-height: 18px; }
-.watch small { font-size: 11.5px; line-height: 16px; color: var(--color-text-muted); font-variant-numeric: tabular-nums; }
+.watch b { font-size: 12.5px; font-weight: 500; line-height: 16px; }
+.watch small { font-size: 11px; line-height: 14px; color: var(--color-text-muted); font-variant-numeric: tabular-nums; }
 .watch:focus-visible { outline: 2px solid #2056d6; outline-offset: 2px; }
+.watches + li .subLink { margin: 0; padding: 6px 0 2px; }
 .subLink { justify-self: start; margin: 2px 0 4px; padding: 6px 0; border: 0; background: none; color: #2056d6; font: inherit; font-size: 12.5px; font-weight: 500; cursor: pointer; }
 
 
