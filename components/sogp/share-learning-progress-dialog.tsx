@@ -29,6 +29,7 @@ import {
   type PreSogpShareIntentPlatform,
 } from "@/lib/sogp/share";
 
+import { beVietnamPro, sen } from "@/lib/fonts";
 import { RecordLearningProgressVideo } from "./record-learning-progress-video";
 import { ShareIntentButtons } from "./share-intent-buttons";
 
@@ -268,10 +269,12 @@ export function ShareLearningProgressDialog({
         if (!next) reset();
       }}
     >
-      <DialogContent className="max-h-[85vh] gap-2.5 overflow-y-auto">
+      {/* The dialog opens outside the dashboard shell, so it carries the dashboard's faces itself (user,
+          11 December 2026): Sen for the title, Be Vietnam Pro for the rest, weight 500 at most. */}
+      <DialogContent className="max-h-[85vh] gap-3 overflow-y-auto text-[14px] leading-[22px] tracking-[-0.006em]" style={beVietnamPro.style}>
         <DialogHeader>
-          <DialogTitle>Share your learning progress</DialogTitle>
-          <DialogDescription>
+          <DialogTitle className="text-[20px] font-medium leading-[26px] tracking-[-0.02em]" style={sen.style}>Share what you learnt</DialogTitle>
+          <DialogDescription className="text-[13.5px] leading-[21px]">
             {share
               ? share.kind === "video"
                 ? "Your video is ready — share it or download it."
@@ -284,15 +287,15 @@ export function ShareLearningProgressDialog({
 
         {!share ? (
           <div className="grid gap-3">
-            <div className="grid grid-cols-2 gap-2">
+            <div className="grid grid-cols-2 rounded-[10px] bg-[#eceef2] p-[3px]" role="group" aria-label="How to share">
               <button
                 type="button"
                 onClick={() => setMode("image")}
                 aria-pressed={mode === "image"}
-                className={`min-h-9 rounded-full px-3 text-xs font-semibold ${
+                className={`h-8 rounded-[8px] px-3 text-[13px] font-medium transition-colors ${
                   mode === "image"
-                    ? "bg-[var(--color-brand-blue)] text-white"
-                    : "border border-[var(--color-line-strong)] text-[var(--color-text-strong)]"
+                    ? "bg-white text-[var(--color-text-strong)] shadow-[0_1px_2px_rgb(15_23_40/0.1)]"
+                    : "text-[var(--color-text-muted)]"
                 }`}
               >
                 Write a reflection
@@ -301,10 +304,10 @@ export function ShareLearningProgressDialog({
                 type="button"
                 onClick={() => setMode("video")}
                 aria-pressed={mode === "video"}
-                className={`min-h-9 rounded-full px-3 text-xs font-semibold ${
+                className={`h-8 rounded-[8px] px-3 text-[13px] font-medium transition-colors ${
                   mode === "video"
-                    ? "bg-[var(--color-brand-blue)] text-white"
-                    : "border border-[var(--color-line-strong)] text-[var(--color-text-strong)]"
+                    ? "bg-white text-[var(--color-text-strong)] shadow-[0_1px_2px_rgb(15_23_40/0.1)]"
+                    : "text-[var(--color-text-muted)]"
                 }`}
               >
                 Record a video
@@ -328,7 +331,7 @@ export function ShareLearningProgressDialog({
             ) : (
               <>
                 <div className="grid gap-2">
-                  <span className="text-xs font-semibold text-[var(--color-text-muted)]">
+                  <span className="text-[12.5px] font-medium text-[var(--color-text-muted)]">
                     Choose a design
                   </span>
                   <div className="grid grid-cols-3 gap-2">
@@ -360,7 +363,7 @@ export function ShareLearningProgressDialog({
                             }}
                           />
                         </span>
-                        <span className="text-[0.65rem] font-semibold text-[var(--color-text-strong)]">
+                        <span className="text-[11.5px] font-medium text-[var(--color-text-strong)]">
                           {option.label}
                         </span>
                       </button>
@@ -373,7 +376,7 @@ export function ShareLearningProgressDialog({
                     onChange={(event) => setQuote(event.target.value)}
                     rows={3}
                     placeholder="Sum up today's lesson in one sentence…"
-                    className="w-full resize-y rounded-[var(--radius-sm)] border border-[var(--color-line-strong)] p-3 text-sm leading-[1.6] outline-none focus-visible:border-[var(--color-brand-blue)]"
+                    className="w-full resize-y rounded-[var(--radius-sm)] border border-[var(--color-line-strong)] p-3 text-[16px] leading-[1.5] outline-none placeholder:text-[14px] focus-visible:border-[var(--color-brand-blue)]"
                   />
                   <span
                     className={`justify-self-end text-xs ${quote.length > MAX_LEARNING_PROGRESS_CHARS ||
@@ -410,7 +413,7 @@ export function ShareLearningProgressDialog({
                         kind: "image",
                       });
                     }}
-                    className="inline-flex h-8 items-center justify-center gap-2 rounded-[10px] bg-[var(--color-brand-blue)] px-3.5 text-[13px] font-semibold text-white disabled:opacity-50"
+                    className="inline-flex h-8 items-center justify-center gap-2 rounded-[10px] bg-[var(--color-brand-blue)] px-3.5 text-[13px] font-medium text-white disabled:opacity-50"
                   >
                     {imageMutation.isPending ? (
                       <>
@@ -454,7 +457,7 @@ export function ShareLearningProgressDialog({
                 type="button"
                 disabled={share.kind === "video" ? !videoBlob : !imageBlob}
                 onClick={handleShare}
-                className="inline-flex h-8 items-center gap-2 rounded-[10px] bg-[var(--color-brand-blue)] px-3.5 text-[13px] font-semibold text-white disabled:opacity-50"
+                className="inline-flex h-8 items-center gap-2 rounded-[10px] bg-[var(--color-brand-blue)] px-3.5 text-[13px] font-medium text-white disabled:opacity-50"
               >
                 <Share2 className="size-3.5" />{" "}
                 {share.kind === "video" ? "Share video" : "Share image"}
@@ -466,7 +469,7 @@ export function ShareLearningProgressDialog({
                     ? `sogp-learning-progress.${videoMimeType.includes("mp4") ? "mp4" : "webm"}`
                     : "sogp-learning-progress.png"
                 }
-                className={`inline-flex min-h-10 items-center gap-2 rounded-full border border-[var(--color-brand-blue)] px-4 text-xs font-semibold text-[var(--color-brand-blue)] ${(share.kind === "video" ? videoUrl : imageUrl) ? "" : "pointer-events-none opacity-50"
+                className={`inline-flex h-9 items-center gap-2 rounded-[10px] border border-[var(--color-brand-blue)] px-3.5 text-[13px] font-medium text-[var(--color-brand-blue)] ${(share.kind === "video" ? videoUrl : imageUrl) ? "" : "pointer-events-none opacity-50"
                   }`}
               >
                 {share.kind === "video" ? "Download video" : "Download image"}
@@ -474,7 +477,7 @@ export function ShareLearningProgressDialog({
               <button
                 type="button"
                 onClick={reset}
-                className="inline-flex min-h-10 items-center gap-2 rounded-full border border-[var(--color-line-strong)] px-4 text-xs font-semibold text-[var(--color-text-strong)]"
+                className="inline-flex h-9 items-center gap-2 rounded-[10px] border border-[var(--color-line-strong)] px-3.5 text-[13px] font-medium text-[var(--color-text-strong)]"
               >
                 <RotateCcw className="size-3.5" />{" "}
                 {share.kind === "video" ? "Record a different one" : "Write a different one"}
@@ -482,7 +485,7 @@ export function ShareLearningProgressDialog({
             </div>
             {hrefs ? (
               <div className="grid gap-2 border-t border-[var(--color-line)] pt-4">
-                <p className="text-xs font-semibold text-[var(--color-text-muted)]">
+                <p className="text-xs font-medium text-[var(--color-text-muted)]">
                   Invite others to join SOGP with your link
                 </p>
                 <ShareIntentButtons

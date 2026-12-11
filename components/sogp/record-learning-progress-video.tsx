@@ -283,7 +283,7 @@ export function RecordLearningProgressVideo({
           </button>
         ) : null}
         {status === "recording" ? (
-          <div className="absolute right-3 top-3 inline-flex items-center gap-1.5 rounded-full bg-black/60 px-2.5 py-1 text-xs font-semibold text-white">
+          <div className="absolute right-3 top-3 inline-flex items-center gap-1.5 rounded-full bg-black/60 px-2.5 py-1 text-xs font-medium text-white">
             <span className="size-2 animate-pulse rounded-full bg-red-500" />
             {secondsLeft}s
           </div>
@@ -303,12 +303,12 @@ export function RecordLearningProgressVideo({
             <button
               type="button"
               onClick={stopRecording}
-              className="inline-flex min-h-9 items-center gap-2 rounded-full bg-red-600 px-5 text-sm font-semibold text-white"
+              className="inline-flex min-h-9 items-center gap-2 rounded-full bg-red-600 px-5 text-sm font-medium text-white"
             >
               <Square className="size-3.5 fill-current" /> Stop recording
             </button>
           ) : status === "recorded" ? (
-            <span className="text-xs font-semibold text-[var(--color-text-muted)]">
+            <span className="text-xs font-medium text-[var(--color-text-muted)]">
               Preparing your video…
             </span>
           ) : (
@@ -316,7 +316,7 @@ export function RecordLearningProgressVideo({
               type="button"
               disabled={status !== "ready"}
               onClick={startRecording}
-              className="inline-flex h-8 items-center gap-2 rounded-[10px] bg-[var(--color-brand-blue)] px-3.5 text-[13px] font-semibold text-white disabled:opacity-50"
+              className="inline-flex h-8 items-center gap-2 rounded-[10px] bg-[var(--color-brand-blue)] px-3.5 text-[13px] font-medium text-white disabled:opacity-50"
             >
               <Camera className="size-4" /> Start recording
             </button>
