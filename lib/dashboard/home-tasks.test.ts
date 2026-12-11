@@ -70,10 +70,10 @@ describe("tasksLead and lagosMinutes", () => {
     expect(tasksTitle(0, 5)).toBe("It’s another day in God’s purpose");
     expect(tasksTitle(4, 5)).toBe("It’s another day in God’s purpose");
     expect(tasksTitle(5, 5)).toBe("You’re all done for today");
-    expect(tasksLead(0, 5)).toBe("You have these tasks to complete today");
-    expect(tasksLead(0, 1)).toBe("You have this task to complete today");
-    expect(tasksLead(2, 5)).toBe("2 of 5 done. Keep going");
-    expect(tasksLead(5, 5)).toBe("All 5 done. Well done");
+    expect(tasksLead(0, 5)).toBe("You have these tasks to complete today · 0 of 5 done");
+    expect(tasksLead(0, 1)).toBe("You have this task to complete today · 0 of 1 done");
+    expect(tasksLead(2, 5)).toBe("You have these tasks to complete today · 2 of 5 done");
+    expect(tasksLead(5, 5)).toBe("All 5 of today’s tasks done. Well done");
     expect(lagosMinutes(new Date("2026-12-09T23:30:00Z"))).toBe(30);
   });
 });

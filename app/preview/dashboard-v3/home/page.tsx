@@ -37,7 +37,7 @@ const sogp: DashboardHomeData["sogp"] = {
   })),
   // Today's Prayer Watch and Bible plan, so the watches and the reading tick in place (sample).
   reportDays: ["2026-10-21", "2026-10-20", "2026-10-19"],
-  devotion: { "2026-10-21": { prayerWatch: ["morning"], prayerTimes: [], bibleDay: { plan: { day: 21, readSince: 0 } as never, reading: { label: "Romans 5–6", chapters: 2, start: { book: "Romans", chapter: 5 } }, logged: null } } } },
+  devotion: { "2026-10-21": { prayerWatch: ["morning"], prayerTimes: [], bibleDay: { plan: { chaptersPerDay: 2, startBook: "Romans", startChapter: 1, startedOn: "2026-10-19", day: 3, readSince: 4 }, reading: { label: "Romans 5–6", chapters: 2, start: { book: "Romans", chapter: 5 } }, logged: null } } } },
   invite: { code: "a1b2c3d4", url: "https://pleros.org/sogp?ref=a1b2c3d4", joined: 3 },
   group: { kind: "member", groupName: "SOGP Discipleship Group", leaderFirstName: "Ada" },
 };

@@ -42,7 +42,7 @@ test("the You home opens on the day's tasks, each in its own box (Pastor, 11 Dec
   const html = renderToStaticMarkup(<DashboardHomeView name="Ada" data={data} />);
 
   expect(html).toContain("Welcome, Ada<span>It’s another day in God’s purpose</span>");
-  expect(html).toContain("You have this task to complete today");
+  expect(html).toContain("You have this task to complete today · 0 of 1 done");
   expect(html).toContain(">Hearing the word<");
   expect(html).toContain('href="/dashboard/sogp/listen?day=4"');
   // No cards, art or numbers (Pastor and user, 11 December 2026).
@@ -76,9 +76,9 @@ test("people who report get evangelism, discipleship, meetings and the optional 
   ] } }} />);
 
   // Prayer Watch (1 recorded) and both ministry tasks (nil) are done; Bible, teaching and meetings are left.
-  expect(html).toContain("3 of 6 done. Keep going");
+  expect(html).toContain("You have these tasks to complete today · 3 of 6 done");
   expect(html).toContain("Nothing to report today");
-  expect(html).toContain("If you’d like</span>");
+  expect(html).toContain("If you’d like</li>");
   // Evangelism and discipleship are separate tasks (Pastor, 11 December 2026).
   expect(html).toContain(">Evangelism<");
   expect(html).toContain(">Discipleship<");
