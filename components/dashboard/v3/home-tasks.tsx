@@ -6,7 +6,7 @@ import { useRouter } from "next/navigation";
 import { BriefcaseIcon, CheckIcon, ChevronDownIcon, ChevronRightIcon, GraduationCapIcon, HandHeartIcon, HeadphonesIcon, HeartHandshakeIcon, UsersIcon, type LucideIcon } from "lucide-react";
 
 import { listOwnVenuesAction, saveMeetingAction, saveNoReasonAction } from "@/app/(site)/dashboard/community/_actions/report-answer-actions";
-import { logPlanReadingAction } from "@/app/(site)/dashboard/community/_actions/report-popup-actions";
+import { logPlanReadingAction, saveOnlineMinistryAction } from "@/app/(site)/dashboard/community/_actions/report-popup-actions";
 import { listSavedReportContactsAction } from "@/app/(site)/dashboard/community/_actions/reporting-v3-actions";
 import { togglePrayerWatchAttendanceAction } from "@/app/_actions/prayer-watch-actions";
 import { MeetingSheet, ReasonSheet, type MeetingDraft } from "@/components/community/report/answer-sheets";
@@ -19,6 +19,7 @@ import { SogpQueryProvider } from "@/components/sogp/sogp-query-provider";
 import type { DashboardHomeData, HomeMonth } from "@/lib/dashboard/home";
 import { groupTasks, homeTasks, tasksLead, tasksTitle, type HomeFamily, type HomeTask, type HomeTaskKey } from "@/lib/dashboard/home-tasks";
 import type { MinistryContact } from "@/lib/community/reporting-v3";
+import { ONLINE_PLATFORMS, onlineLine } from "@/lib/community/online-ministry";
 import boxes from "./home-boxes.module.css";
 import styles from "./home-tasks.module.css";
 
@@ -104,6 +105,37 @@ function Watches({ dateKey, kept, onChange, onError }: { dateKey: string; kept: 
   })}</div>;
 }
 
+/**
+ * Where the word was shared online today (Pastor, 11 December 2026): each place ticks as it's tapped
+ * and the day's set saves at once, rolled back with a message. Keyed by what the server holds.
+ */
+function OnlinePlaces({ dateKey, saved, onChange, onError }: { dateKey: string; saved: string[]; onChange: (platforms: string[]) => void; onError: (message: string) => void }) {
+  const router = useRouter();
+  const [on, setOn] = useState(() => new Set(saved));
+  const current = useRef(on);
+  const [, start] = useTransition();
+  const set = (next: Set<string>) => { current.current = next; setOn(next); onChange([...next]); };
+  function toggle(key: string) {
+    const was = current.current.has(key);
+    const next = new Set(current.current); if (was) next.delete(key); else next.add(key);
+    set(next);
+    start(async () => {
+      const result = await saveOnlineMinistryAction({ dateKey, platforms: [...current.current] }).catch(() => ({ ok: false as const, error: "That couldn’t be saved. Check your connection and try again." }));
+      if (!result.ok) {
+        const back = new Set(current.current); if (was) back.add(key); else back.delete(key);
+        set(back); onError(result.error); return;
+      }
+      router.refresh();
+    });
+  }
+  return <>{ONLINE_PLATFORMS.map(platform => {
+    const ticked = on.has(platform.key);
+    return <button key={platform.key} type="button" className={boxes.secondary} aria-pressed={ticked} onClick={() => toggle(platform.key)}>
+      {ticked ? <CheckIcon strokeWidth={2.6} aria-hidden="true" /> : null}{platform.label}
+    </button>;
+  })}</>;
+}
+
 /** A report saved from a sheet, shown before the server confirms it. */
 type Shown = { state: "saving" | "saved"; detail: string } | { state: "cleared" };
 const DONE_DETAIL: Partial<Record<HomeTaskKey, string>> = { bible: "Read today", meetings: "Added for today", evangelism: "Added for today", discipleship: "Added for today" };
@@ -119,6 +151,7 @@ export function HomeTasks({ data, name }: { data: DashboardHomeData; name?: stri
   const month = data.sogp?.month ?? null;
   const [shown, setShown] = useState<Partial<Record<HomeTaskKey, Shown>>>({});
   const [watchesNow, setWatchesNow] = useState<string[] | null>(null);
+  const [onlineNow, setOnlineNow] = useState<string[] | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [showDone, setShowDone] = useState(false);
   // The share dialog mounts the first time it opens, then stays so it can animate shut.
@@ -128,6 +161,7 @@ export function HomeTasks({ data, name }: { data: DashboardHomeData; name?: stri
   if (seen !== data) {
     setSeen(data);
     setWatchesNow(null);
+    setOnlineNow(null);
     setShown(current => Object.fromEntries(Object.entries(current).filter(([, value]) => value?.state === "saving")));
   }
 
@@ -143,12 +177,13 @@ export function HomeTasks({ data, name }: { data: DashboardHomeData; name?: stri
   const onDayReport = (update: DayReportState) => { if (update.dateKey === data.day) report(update.kind, update.state, update.state === "failed" ? update.error : undefined); };
   const onMinistry = (key: "evangelism" | "discipleship"): MinistryReport => update => report(key, update.state, update.state === "failed" ? update.error : undefined);
 
-  const tasks = homeTasks({ day: data.day, card: data.card, today: data.sogp?.today, month, reports: data.tasks?.reports, ministry: data.tasks?.ministry, assignment: data.tasks?.assignment, minutesNow: data.tasks?.minutesNow ?? 0 })
+  const tasks = homeTasks({ day: data.day, card: data.card, today: data.sogp?.today, month, reports: data.tasks?.reports, ministry: data.tasks?.ministry, online: data.tasks?.online, assignment: data.tasks?.assignment, minutesNow: data.tasks?.minutesNow ?? 0 })
     .map(task => {
       if (task.key === "prayer" && task.watches && watchesNow) {
         const count = watchesNow.length;
         return { ...task, watches: watchesNow, done: count > 0, detail: count ? `${count} of 3 watches kept` : "Tap each watch you kept" };
       }
+      if (task.key === "online" && onlineNow) return { ...task, platforms: onlineNow, done: onlineNow.length > 0, detail: onlineLine(onlineNow) ?? "Where did you share the word online today?" };
       const local = shown[task.key];
       if (!local) return task;
       if (local.state === "cleared") return task.done ? { ...task, done: false } : task;
@@ -195,6 +230,7 @@ export function HomeTasks({ data, name }: { data: DashboardHomeData; name?: stri
     if (task.action.kind !== "sheet") return;
     setError(null);
     const sheet = task.action.sheet;
+    if (sheet === "online") return;
     if (sheet === "prayer" || sheet === "bible") void reporting.start(sheet, data.day);
     else if (sheet === "meetings") setOpen(task.done ? "meeting" : "meetings");
     else { if (sheet === "share") setShareMounted(true); setOpen(sheet); }
@@ -207,6 +243,7 @@ export function HomeTasks({ data, name }: { data: DashboardHomeData; name?: stri
       <Watches key={(month?.devotion?.[data.day]?.prayerWatch ?? []).join(",")} dateKey={data.day} kept={task.watches} onChange={setWatchesNow} onError={setError} />
       {sheetButton(boxes.quiet)}
     </>;
+    if (task.key === "online" && task.platforms) return <OnlinePlaces key={(data.tasks?.online ?? []).join(",")} dateKey={data.day} saved={task.platforms} onChange={setOnlineNow} onError={setError} />;
     if (task.key === "bible" && task.reading) return <>
       <button type="button" className={boxes.secondary} onClick={readToday}>I’ve read it</button>
       {sheetButton(boxes.quiet)}

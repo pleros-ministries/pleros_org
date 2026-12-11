@@ -4,14 +4,15 @@
  * finished ones folding into Done. No numbers and no circles (user, 11 December 2026).
  * Pure, so the page, the preview and the tests share it.
  */
+import { onlineLine } from "@/lib/community/online-ministry";
 import type { HomeLearningCard, HomeMonth, HomeReport, HomeToday } from "./home";
 
 export type HomeFamily = "devotion" | "learning" | "ministry" | "fellowship";
-export type HomeTaskKey = "prayer" | "bible" | "teaching" | "assessment" | "share" | "evangelism" | "discipleship" | "meetings" | "assignment";
+export type HomeTaskKey = "prayer" | "bible" | "teaching" | "assessment" | "share" | "online" | "evangelism" | "discipleship" | "meetings" | "assignment";
 /** How a task is done: on a page, in a sheet, or ticked right in its box. */
 export type HomeTaskAction =
   | { kind: "link"; href: string; label: string }
-  | { kind: "sheet"; sheet: "prayer" | "bible" | "evangelism" | "discipleship" | "meetings" | "share"; label: string };
+  | { kind: "sheet"; sheet: "prayer" | "bible" | "online" | "evangelism" | "discipleship" | "meetings" | "share"; label: string };
 export type HomeTask = {
   key: HomeTaskKey;
   /** null for Natural assignment, which sits apart under "If you’d like". */
@@ -26,6 +27,8 @@ export type HomeTask = {
   watches?: string[];
   /** Bible reading: today's planned reading, logged with one tap. */
   reading?: string;
+  /** Online ministry: the places shared today, ticked in place. */
+  platforms?: string[];
 };
 
 export type HomeTasksInput = {
@@ -35,6 +38,8 @@ export type HomeTasksInput = {
   month?: HomeMonth | null;
   /** Today's report parts, for people who report; null when they don't or it can't be read. */
   reports?: HomeReport[] | null;
+  /** Where the word was shared online today; null when it can't be read. */
+  online?: string[] | null;
   /** Today's evangelism and discipleship entries, counted apart. */
   ministry?: { evangelism: number; discipleship: number } | null;
   /** Today's natural assignment, for people who report. */
@@ -52,7 +57,7 @@ const WATCHES = [{ at: 5 * 60 + 30, label: "5:30 am" }, { at: 12 * 60 + 30, labe
 const reportDone = (row: HomeReport | undefined) => row?.status === "Reported" || row?.status === "Nil declared";
 const people = (count: number, verb: string) => `${count} ${count === 1 ? "person" : "people"} ${verb}`;
 
-export function homeTasks({ day, card, today, month, reports, ministry, assignment, minutesNow }: HomeTasksInput): HomeTask[] {
+export function homeTasks({ day, card, today, month, reports, ministry, online, assignment, minutesNow }: HomeTasksInput): HomeTask[] {
   const tasks: HomeTask[] = [];
   const myReports = `/dashboard/community/report?day=${encodeURIComponent(day)}`;
 
@@ -112,6 +117,11 @@ export function homeTasks({ day, card, today, month, reports, ministry, assignme
     // Evangelism and discipleship apart (Pastor, 11 December 2026); a nil ministry day settles both.
     const evangelism = ministry?.evangelism ?? 0, discipleship = ministry?.discipleship ?? 0;
     const either = !ministry && reportDone(row);
+    // Online ministry first (Pastor, 11 December 2026): where the word was shared online, ticked in place.
+    if (online) {
+      tasks.push({ key: "online", family: "ministry", title: "Online ministry", done: online.length > 0, counted: true, platforms: online,
+        detail: onlineLine(online) ?? "Where did you share the word online today?", action: { kind: "sheet", sheet: "online", label: "Save" } });
+    }
     tasks.push({ key: "evangelism", family: "ministry", title: "Evangelism", done: nil || either || evangelism > 0, counted: true,
       detail: nil ? "Nothing to report today" : evangelism ? people(evangelism, "reached") : either ? "Reported" : "Who did you share the gospel with?",
       action: { kind: "sheet", sheet: "evangelism", label: evangelism ? "Add someone" : "Add people" } });

@@ -24,6 +24,7 @@ import { BibleFreeSheet, BiblePlanSheet, BibleTodaySheet, PrayerWatchSheet, Teac
 import { MeetingSheet, NoRow, ReasonSheet, YesNoRow, type MeetingDraft, type MeetingInitial } from "./answer-sheets";
 import { DiscipleshipSheet, EvangelismSheet } from "./ministry-sheets";
 import { useReportAction } from "./use-report-action";
+import { OnlineMinistryRow } from "./online-ministry-row";
 import styles from "./daily-report-sections.module.css";
 
 /** What a devotion save shows before the page refreshes; undefined fields fall back to the server's data. */
@@ -105,7 +106,7 @@ const MEETING_KIND_LABEL: Record<string, string> = { teaching_meeting: MEETING_L
  * Yes or No, and No needs a reason (Pastor, 21 October). The report sends
  * itself once every part is answered (user, 2 December 2026): no review step.
  */
-export function DailyReportSections({ today, days, selected, activities, edits = {}, pleros, devotion, declarations, meetingDetails, enabled, week = null, inline, contacts = [], noReasons = {}, meetingReports = [], venues = [], bibleDay, teaching = null, popupsReady = false, assignment, preview = false }: {
+export function DailyReportSections({ today, days, selected, activities, edits = {}, pleros, devotion, declarations, meetingDetails, enabled, week = null, inline, contacts = [], noReasons = {}, meetingReports = [], venues = [], bibleDay, teaching = null, popupsReady = false, assignment, online, preview = false }: {
   today: string; days: string[]; selected: string; activities: MemberActivity[]; pleros: ActivityLine[];
   /** Saved evangelism and discipleship reports that reopen in their pop-up, by activity id. */
   edits?: Record<number, MinistryEdit>;
@@ -131,6 +132,8 @@ export function DailyReportSections({ today, days, selected, activities, edits =
   teaching?: TeachingReport | null;
   /** Migration 0068 is applied: plans and Teaching notes can be saved. */
   popupsReady?: boolean;
+  /** Where the word was shared online this day (migration 0085); undefined hides the row. */
+  online?: string[];
   /** The day's natural assignment (migration 0073), for the Other reports card; undefined hides it. */
   assignment?: { goals: number; todos: number; done: number };
 }) {
@@ -316,6 +319,8 @@ export function DailyReportSections({ today, days, selected, activities, edits =
       {ministry.length ? <ul className={styles.saved}>{ministry.map(activity => <ActivityCard key={activity.id} activity={activity} today={today} canChange={writable && !preview} onEdit={inline && edits[activity.id] ? () => setEditing(edits[activity.id]) : undefined} />)}</ul> : null}
       {inline || !writable ? <>{partRow("evangelism")}{partRow("discipleship")}</>
         : <Row title="Log ministry" detail="Evangelism or discipleship" href={`${addHref}&category=ministry`} end={<AddLabel />} />}
+      {/* Online ministry, its own part (Pastor, 11 December 2026); it never changes the Ministry status. */}
+      {online && !preview ? <OnlineMinistryRow key={selected} dateKey={selected} saved={online} writable={writable} dayWord={dayWord} /> : null}
     </Card>
 
     <Card icon={<UsersRoundIcon className="size-4" strokeWidth={2} />} tone={["#f6d9de", "#7a2e45"]} title="Meetings"

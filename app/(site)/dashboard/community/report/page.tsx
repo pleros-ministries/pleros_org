@@ -24,6 +24,7 @@ import { ministryEdit, type MinistryEdit } from "@/lib/community/report-popups";
 import type { MemberActivity } from "@/lib/db/queries/ministry-activities";
 import { listPrayerOtherTimes } from "@/lib/db/queries/prayer-watch";
 import { getNaturalAssignmentSummary } from "@/lib/db/queries/natural-assignment";
+import { getOnlineMinistry } from "@/lib/db/queries/online-ministry";
 
 // Reads the session on every request (Cache Components).
 export const instant = false;
@@ -63,7 +64,7 @@ export default async function MinistryReportRoute({
   const inline = reportingV3Enabled() && days.includes(selected);
   const plerosRead = getDayActivity(ctx.userId, selected);
   const activitiesRead = listActivitiesForDay(ctx.userId, selected);
-  const [activities, edits, pleros, declarations, meetingDetails, sharedDetails, week, contacts, noReasons, meetingReports, venues, popupsReady, bibleDay, teaching, prayerTimes, assignment] = await Promise.all([
+  const [activities, edits, pleros, declarations, meetingDetails, sharedDetails, week, contacts, noReasons, meetingReports, venues, popupsReady, bibleDay, teaching, prayerTimes, assignment, online] = await Promise.all([
     activitiesRead,
     inline ? activitiesRead.then(list => loadMinistryEdits(ctx.userId, list)).catch((): Record<number, MinistryEdit> => ({})) : Promise.resolve<Record<number, MinistryEdit>>({}),
     plerosRead,
@@ -84,6 +85,8 @@ export default async function MinistryReportRoute({
     listPrayerOtherTimes(ctx.userId, selected).catch(() => [] as string[]),
     // Natural assignment under Other reports (migration 0073).
     getNaturalAssignmentSummary(ctx.userId, selected).catch(() => undefined),
+    // Online ministry (migration 0085); hidden if it can't be read.
+    getOnlineMinistry(ctx.userId, selected).catch(() => undefined),
   ]);
 
   return (
@@ -108,6 +111,7 @@ export default async function MinistryReportRoute({
       bibleDay={bibleDay}
       teaching={teaching}
       assignment={assignment}
+      online={online}
     />
   );
 }

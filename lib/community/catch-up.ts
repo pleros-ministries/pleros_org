@@ -6,12 +6,14 @@
 import type { HomeReport } from "@/lib/dashboard/home";
 import type { GroupsToday } from "./groups-today";
 
-export type CatchUpItem = { key: "reports" | "feed" | "inbox" | "groups"; title: string; detail: string; tone?: "need" | "ok" | "new"; done: boolean; waiting: boolean; href: string; label: string };
+export type CatchUpItem = { key: "reports" | "feed" | "inbox" | "groups" | "updates"; title: string; detail: string; tone?: "need" | "ok" | "new"; done: boolean; waiting: boolean; href: string; label: string };
 
 const reportIn = (row: HomeReport) => row.status === "Confirmed" || row.status === "Reported" || row.status === "Nil declared";
 
-export function catchUpItems({ day, reports, feed, unread, groups }: {
+export function catchUpItems({ day, reports, feed, unread, groups, updates = null }: {
   day: string; reports: HomeReport[] | null; feed: { posts: number; comments: number } | null; unread: number | null; groups: GroupsToday | null;
+  /** New posts in the groups you're in, from the last day; null hides the item. */
+  updates?: { total: number; groups: { name: string; posts: number }[] } | null;
 }): CatchUpItem[] {
   const items: CatchUpItem[] = [];
   if (reports) {
@@ -27,6 +29,13 @@ export function catchUpItems({ day, reports, feed, unread, groups }: {
     items.push({ key: "groups", title: "Your groups’ reports", done: left === 0, waiting: left > 0,
       detail: !left ? `All ${groups.total} reported today` : left <= 2 && names.length === left ? `Not yet: ${names.join(" and ")}` : `${left} of ${groups.total} yet to report today`,
       tone: left ? "need" : "ok", href: "/dashboard/community/oversight/reports", label: left ? "See who" : "See all" });
+  }
+  // Updates from your groups (Pastor, 11 December 2026), only for people in a group: the two busiest by name.
+  if (updates && updates.groups.length) {
+    const named = updates.groups.slice(0, 2).map(group => `${group.posts} in ${group.name}`);
+    const more = updates.groups.length > 2 ? ` · ${updates.groups.length - 2} more ${updates.groups.length === 3 ? "group" : "groups"}` : "";
+    items.push({ key: "updates", title: "Updates from your groups", done: false, waiting: true, detail: `${named.join(" · ")}${more}`, tone: "new",
+      href: "/dashboard/community/groups", label: "Read them" });
   }
   // Feed and inbox come last (user, 9 December 2026).
   if (feed) {

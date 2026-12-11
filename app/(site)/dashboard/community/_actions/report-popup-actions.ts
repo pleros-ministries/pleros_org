@@ -8,6 +8,7 @@ import { canAccessReporting } from "@/lib/community/reporting-access";
 import { listReportPodcastEpisodes, setReportPodcastEpisodes } from "@/lib/db/queries/podcast-progress";
 import { clearTeachingReport, logPlanReading, saveBiblePlan, saveTeachingReport } from "@/lib/db/queries/report-popups";
 import { writableReportDate } from "@/lib/db/queries/reporting-v3-store";
+import { setOnlineMinistry } from "@/lib/db/queries/online-ministry";
 
 /** Bible plan and Teaching writes from the report pop-ups; subject is always the signed-in member. */
 async function run<T>(fn: (userId: string) => Promise<T>) {
@@ -57,4 +58,9 @@ export async function listReportPodcastEpisodesAction() {
     if (error instanceof CommunityError) return { ok: false as const, error: error.message };
     throw error;
   }
+}
+
+/** Online ministry (Pastor, 11 December 2026): the places someone shared the word online on a day; none clears it. */
+export async function saveOnlineMinistryAction(input: { dateKey: string; platforms: string[] }) {
+  return run(userId => setOnlineMinistry(userId, writableReportDate(input.dateKey), input.platforms));
 }

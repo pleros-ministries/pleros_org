@@ -69,20 +69,22 @@ const sogp: NonNullable<DashboardHomeData["sogp"]> = {
 };
 
 test("people who report get evangelism, discipleship, meetings and the optional assignment, and nil counts as done", () => {
-  const html = renderToStaticMarkup(<DashboardHomeView name="Ada" data={{ ...data, sogp, tasks: { minutesNow: 600, assignment: { goals: 0 }, reports: [
+  const html = renderToStaticMarkup(<DashboardHomeView name="Ada" data={{ ...data, sogp, tasks: { minutesNow: 600, assignment: { goals: 0 }, online: [], reports: [
     { category: "devotional", title: "Devotion", description: "", status: "Not reported", tone: "neutral" },
     { category: "ministry", title: "Ministry", description: "", status: "Nil declared", tone: "lilac" },
     { category: "meetings", title: "Meetings", description: "", status: "Not reported", tone: "neutral" },
   ] } }} />);
 
   // Prayer Watch (1 recorded) and both ministry tasks (nil) are done; Bible, teaching and meetings are left.
-  expect(html).toContain("3 of 6 done. Keep going");
+  expect(html).toContain("3 of 7 done. Keep going");
   expect(html).toContain("Nothing to report today");
   expect(html).toContain("If you’d like</span>");
   // Evangelism and discipleship are separate tasks (Pastor, 11 December 2026).
   expect(html).toContain(">Evangelism<");
   expect(html).toContain(">Discipleship<");
   expect(html).toContain("Share what you learnt");
+  // Online ministry, its own task (Pastor, 11 December 2026).
+  expect(html).toContain(">Online ministry<");
   expect(html).toContain("I was there");
   expect(html).toContain('href="/dashboard/community/report/assignment?day=2026-10-16"');
   // No note under the list (user, 9 December 2026).

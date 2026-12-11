@@ -14,7 +14,7 @@ import { getTodayReports } from "@/lib/dashboard/today-reports";
 import { firstNameOf } from "@/lib/community/visibility";
 import { summariseGroupsToday } from "@/lib/community/groups-today";
 import { catchUpItems } from "@/lib/community/catch-up";
-import { countRecentFeedActivity } from "@/lib/db/queries/community-posts";
+import { countGroupUpdates, countRecentFeedActivity } from "@/lib/db/queries/community-posts";
 import { countUnreadConversations } from "@/lib/db/queries/community-messages";
 import { getGroupsToday } from "@/lib/db/queries/groups-today";
 import { lagosToday } from "@/lib/sogp/daily-date";
@@ -31,7 +31,7 @@ export default async function CommunityRoute() {
   if (!ctx || !canAccessCommunity(ctx)) redirect("/sogp/enrol");
 
   // Groups left the bottom bar, so Home also carries Saved contacts and My enrollees.
-  const [data, contacts, enrollees, reports, groupPeople, feed, unread] = await Promise.all([
+  const [data, contacts, enrollees, reports, groupPeople, feed, unread, updates] = await Promise.all([
     getCommunityHome(),
     reportingV3SchemaReady() ? listPrivateMinistryContacts(ctx.userId).then(rows => rows.length).catch(() => null) : Promise.resolve(null),
     ctx.enrollmentId != null ? listOwnEnrollees(ctx.userId).catch(() => null) : Promise.resolve(null),
@@ -41,11 +41,13 @@ export default async function CommunityRoute() {
     // The catch-up's feed and inbox counts (Pastor, 6 December 2026); each hides on its own if unreadable.
     countRecentFeedActivity(ctx).catch(() => null),
     countUnreadConversations(ctx.userId).catch(() => null),
+    // Updates from your groups (Pastor, 11 December 2026).
+    countGroupUpdates(ctx.userId).catch(() => null),
   ]);
   // Only the people in the groups you lead (user, 9 December 2026), not everyone further down your tree.
   const groupsSummary = summariseGroupsToday(groupPeople.filter(person => (person.depth ?? 1) === 1));
   if (!data) redirect("/sogp/enrol");
-  const catchUp = catchUpItems({ day: lagosToday(), reports: reports?.rows ?? null, feed, unread, groups: groupsSummary });
+  const catchUp = catchUpItems({ day: lagosToday(), reports: reports?.rows ?? null, feed, unread, groups: groupsSummary, updates });
   return <CommunityHomeV3 data={data} catchUp={catchUp} firstName={session.user.name?.trim() ? firstNameOf(session.user.name) : null} people={{ contacts, enrollees: enrollees ? { total: enrollees.length, free: enrollees.filter(row => !row.group).length } : null }} />;
 }
 

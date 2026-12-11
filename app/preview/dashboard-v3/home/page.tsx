@@ -54,7 +54,7 @@ export default async function HomePreview({ searchParams }: { searchParams: Prom
   const data: DashboardHomeData = { day: card === "start" ? "2026-10-16" : "2026-10-21", card: cards[card] ?? cards.start, sogp: card === "start" ? null : sogp, leaderboard,
     learning: { title: "", href: "#", action: "", completed: 0, total: 0, enrolled: card !== "start" },
     // Today's tasks for someone who reports (sample).
-    tasks: { minutesNow: 600, ministry: { evangelism: 1, discipleship: 0 }, assignment: { goals: 0 }, reports: [
+    tasks: { minutesNow: 600, ministry: { evangelism: 1, discipleship: 0 }, online: [], assignment: { goals: 0 }, reports: [
       { category: "devotional", title: "Devotion", description: "", status: "Not reported", tone: "neutral" },
       { category: "ministry", title: "Ministry", description: "", status: "Not reported", tone: "neutral" },
       { category: "meetings", title: "Meetings", description: "", status: "Not reported", tone: "neutral" },
