@@ -10,9 +10,9 @@ describe("catchUpItems", () => {
       feed: { posts: 6, comments: 1 }, unread: 0,
       groups: { sent: [], sentCount: 5, total: 9, others: [{ userId: "a", name: "Grace Eze", groupName: null, silentDays: 2 }, { userId: "b", name: "Funmi Ojo", groupName: null, silentDays: 1 }, { userId: "c", name: "Samuel Adeleke", groupName: null, silentDays: 1 }], othersCount: 4 } });
     expect(items.map(item => item.key)).toEqual(["reports", "groups", "feed", "inbox"]);
-    expect(items[0]).toMatchObject({ detail: "2 pending reports", waiting: true, href: "/dashboard/community/report?day=2026-12-09" });
-    expect(items[1].detail).toBe("4 of 9 yet to report today");
-    expect(items[2].detail).toBe("6 new posts · 1 new comment on your posts");
+    expect(items[0]).toMatchObject({ flag: "2 to fill in", detail: "Ministry and Meetings", waiting: true, href: "/dashboard/community/report?day=2026-12-09" });
+    expect(items[1]).toMatchObject({ flag: "4 yet to report", detail: "5 of 9 reported today" });
+    expect(items[2]).toMatchObject({ detail: "6 new posts · 1 new comment on your posts", count: 7 });
     expect(items[3]).toMatchObject({ waiting: false, detail: "No new messages", label: "Start a chat" });
     // The buttons answer in the person's words (Pastor, 10 December 2026).
     expect(items.map(item => item.label)).toEqual(["Fill them in", "See who", "Read them", "Start a chat"]);
@@ -26,7 +26,7 @@ describe("catchUpItems", () => {
     // One or two left: their names.
     const few = catchUpItems({ day: "2026-12-09", reports: null, feed: null, unread: null,
       groups: { sent: [], sentCount: 6, total: 8, others: [{ userId: "a", name: "Grace Eze", groupName: null, silentDays: 1 }, { userId: "b", name: "Funmi Ojo", groupName: null, silentDays: 1 }], othersCount: 2 } });
-    expect(few[0].detail).toBe("Not yet: Grace Eze and Funmi Ojo");
+    expect(few[0]).toMatchObject({ flag: "2 yet to report", detail: "Grace Eze and Funmi Ojo" });
   });
 });
 

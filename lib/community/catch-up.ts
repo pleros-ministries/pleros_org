@@ -6,7 +6,8 @@
 import type { HomeReport } from "@/lib/dashboard/home";
 import type { GroupsToday } from "./groups-today";
 
-export type CatchUpItem = { key: "reports" | "feed" | "inbox" | "groups" | "updates"; title: string; detail: string; tone?: "need" | "ok" | "new"; done: boolean; waiting: boolean; href: string; label: string };
+/** `flag` is the waiting part, shown as a soft amber chip ahead of `detail` (user, 11 December 2026); `count` is what's new. */
+export type CatchUpItem = { key: "reports" | "feed" | "inbox" | "groups" | "updates"; title: string; detail: string; flag?: string; count?: number; tone?: "need" | "ok" | "new"; done: boolean; waiting: boolean; href: string; label: string };
 
 const reportIn = (row: HomeReport) => row.status === "Confirmed" || row.status === "Reported" || row.status === "Nil declared";
 
@@ -17,9 +18,11 @@ export function catchUpItems({ day, reports, feed, unread, groups, updates = nul
 }): CatchUpItem[] {
   const items: CatchUpItem[] = [];
   if (reports) {
-    const missing = reports.filter(row => !reportIn(row)).length;
-    items.push({ key: "reports", title: "Your reports", done: !missing, waiting: missing > 0,
-      detail: missing ? `${missing} pending ${missing === 1 ? "report" : "reports"}` : "All in for today", tone: missing ? "need" : "ok",
+    const missing = reports.filter(row => !reportIn(row));
+    const parts = missing.map(row => row.title);
+    items.push({ key: "reports", title: "Your reports", done: !missing.length, waiting: missing.length > 0,
+      ...(missing.length ? { flag: `${missing.length} to fill in` } : {}),
+      detail: missing.length ? (parts.length > 1 ? `${parts.slice(0, -1).join(", ")} and ${parts.at(-1)}` : parts[0]!) : "All in for today", tone: missing.length ? "need" : "ok",
       href: `/dashboard/community/report?day=${encodeURIComponent(day)}`, label: missing ? "Fill them in" : "View" });
   }
   if (groups) {
@@ -27,24 +30,25 @@ export function catchUpItems({ day, reports, feed, unread, groups, updates = nul
     const left = groups.othersCount;
     const names = groups.others.map(person => person.name);
     items.push({ key: "groups", title: "Your groups’ reports", done: left === 0, waiting: left > 0,
-      detail: !left ? `All ${groups.total} reported today` : left <= 2 && names.length === left ? `Not yet: ${names.join(" and ")}` : `${left} of ${groups.total} yet to report today`,
+      ...(left ? { flag: `${left} yet to report` } : {}),
+      detail: !left ? `All ${groups.total} reported today` : left <= 2 && names.length === left ? names.join(" and ") : `${groups.total - left} of ${groups.total} reported today`,
       tone: left ? "need" : "ok", href: "/dashboard/community/oversight/reports", label: left ? "See who" : "See all" });
   }
   // Updates from your groups (Pastor, 11 December 2026), only for people in a group: the two busiest by name.
   if (updates && updates.groups.length) {
     const named = updates.groups.slice(0, 2).map(group => `${group.posts} in ${group.name}`);
     const more = updates.groups.length > 2 ? ` · ${updates.groups.length - 2} more ${updates.groups.length === 3 ? "group" : "groups"}` : "";
-    items.push({ key: "updates", title: "Updates from your groups", done: false, waiting: true, detail: `${named.join(" · ")}${more}`, tone: "new",
+    items.push({ key: "updates", title: "Updates from your groups", done: false, waiting: true, detail: `${named.join(" · ")}${more}`, tone: "new", count: updates.total,
       href: "/dashboard/community/groups", label: "Read them" });
   }
   // Feed and inbox come last (user, 9 December 2026).
   if (feed) {
     const parts = [feed.posts ? `${feed.posts} new ${feed.posts === 1 ? "post" : "posts"}` : null, feed.comments ? `${feed.comments} new ${feed.comments === 1 ? "comment" : "comments"} on your posts` : null].filter(Boolean);
-    items.push({ key: "feed", title: "Feed", done: false, waiting: parts.length > 0, detail: parts.length ? parts.join(" · ") : "Nothing new today",
+    items.push({ key: "feed", title: "Feed", done: false, waiting: parts.length > 0, ...(parts.length ? { count: feed.posts + feed.comments } : {}), detail: parts.length ? parts.join(" · ") : "Nothing new today",
       tone: parts.length ? "new" : undefined, href: "/dashboard/community/feed", label: parts.length ? "Read them" : "Share something" });
   }
   if (unread != null) {
-    items.push({ key: "inbox", title: "Inbox", done: false, waiting: unread > 0, detail: unread ? `${unread} ${unread === 1 ? "conversation" : "conversations"} with new messages` : "No new messages",
+    items.push({ key: "inbox", title: "Inbox", done: false, waiting: unread > 0, ...(unread ? { count: unread } : {}), detail: unread ? `${unread} ${unread === 1 ? "conversation" : "conversations"} with new messages` : "No new messages",
       tone: unread ? "new" : undefined, href: "/dashboard/community/messages", label: unread ? "Reply" : "Start a chat" });
   }
   return items;
