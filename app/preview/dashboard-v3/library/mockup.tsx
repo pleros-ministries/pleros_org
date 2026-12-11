@@ -1,7 +1,7 @@
 "use client";
 import Image from "next/image";
 import { useState, type CSSProperties } from "react";
-import { CheckIcon, ChevronDownIcon, ChevronRightIcon, CompassIcon, GiftIcon, HeadphonesIcon, LayersIcon, MountainIcon, PlayIcon, ScrollTextIcon, type LucideIcon } from "lucide-react";
+import { CheckIcon, ChevronDownIcon, CompassIcon, GiftIcon, HeadphonesIcon, LayersIcon, MountainIcon, PlayIcon, ScrollTextIcon, type LucideIcon } from "lucide-react";
 
 import rows from "@/components/dashboard/v3/home-rows.module.css";
 import styles from "./library.module.css";
@@ -68,16 +68,15 @@ export function LibraryMockup() {
             </ul></div></div>
           </li>;
         })}
-        {/* Advanced PPC is the old PPC 5, with the caveat that it will be renewed (Pastor, 11 December 2026). */}
+        {/* Advanced PPC is PPC 5 (Pastor, 11 December 2026); its recordings are coming soon (user, 11 December 2026). */}
         <li className={rows.row}>
           <div className={rows.main}>
             <span className={rows.tile} style={{ background: "#fde8f1", color: "#c23a7a" } as CSSProperties} aria-hidden="true"><MountainIcon strokeWidth={2} /></span>
-            <a href="#" className={rows.words}>
+            <span className={rows.words}>
               <b>Advanced PPC · PPC 5</b>
-              <span>The earlier PPC 5 teachings, for those who’ve finished PPC 1 to 3</span>
-              <span className={styles.caveat}>The original recordings, to be renewed</span>
-            </a>
-            <a href="#" className={rows.control} data-kind="go" aria-label="Open Advanced PPC"><i><ChevronRightIcon strokeWidth={2.4} /></i></a>
+              <span>For those who’ve finished PPC 1 to 3</span>
+              <span className={styles.caveat}>Coming soon</span>
+            </span>
           </div>
         </li>
       </ol>
