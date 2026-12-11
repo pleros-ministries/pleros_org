@@ -61,12 +61,16 @@
 .range label { display: grid; gap: 4px; font-size: 12px; color: var(--color-text-muted); }
 .range input { height: 38px; padding: 0 10px; border: 1px solid var(--dashboard-panel-edge, #e2e5ea); border-radius: 10px; font: inherit; font-size: 16px; color: var(--color-text-strong); }
 
-/* Icons instead of numbers, to show the Pastor both (user, 11 December 2026): a soft blue tile per task. */
-.list[data-icons] .box { grid-template-columns: 30px minmax(0, 1fr); }
-.list[data-icons] .num { width: 30px; height: 30px; margin-top: -2px; border: 0; border-radius: 9px; background: #eef2fd; color: #2331ae; }
-.list[data-icons] .num svg { width: 16px; height: 16px; }
-.list[data-icons] .box[data-done] .num { background: #2056d6; color: white; }
-.list[data-icons] .box[data-done] .num svg { width: 14px; height: 14px; }
+/* Icons instead of numbers (user, 11 December 2026): each task's tile takes its family's colour from
+   My reports (devotion blue, learning coral, ministry sage, meetings rose, the assignment sand), so the
+   list reads in groups at a glance. Done keeps the icon and adds a small blue tick on its corner. */
+.list[data-icons] .box { grid-template-columns: 34px minmax(0, 1fr); }
+.list[data-icons] .num { position: relative; width: 34px; height: 34px; margin-top: -3px; border: 0; border-radius: 10px; background: var(--chip-bg, #eef2fd); color: var(--chip-fg, #2331ae); box-shadow: inset 0 0 0 1px rgb(255 255 255 / 60%), 0 1px 2px rgb(15 23 40 / 6%); }
+.list[data-icons] .num svg { width: 17px; height: 17px; }
+.list[data-icons] .box[data-done] .num { background: var(--chip-bg, #eef2fd); color: var(--chip-fg, #2331ae); animation: none; }
+.badge { position: absolute; right: -4px; bottom: -4px; display: grid; place-items: center; width: 16px; height: 16px; border: 2px solid white; border-radius: 50%; background: #2056d6; color: white; animation: pop 260ms var(--ease-out); }
+.list[data-icons] .num .badge svg { width: 9px; height: 9px; }
+.box[data-done] .copy b { transition: color 200ms var(--ease-out); }
 
 @keyframes pop { 0% { transform: scale(.7); } 70% { transform: scale(1.1); } }
-@media (prefers-reduced-motion: reduce) { .box[data-done] .num, .watch[aria-pressed="true"] > i { animation: none; } .fold, .day, .num, .watch > i { transition: none; } }
+@media (prefers-reduced-motion: reduce) { .badge, .box[data-done] .num, .watch[aria-pressed="true"] > i { animation: none; } .fold, .day, .num, .watch > i { transition: none; } }

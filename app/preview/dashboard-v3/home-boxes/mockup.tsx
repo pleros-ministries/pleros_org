@@ -1,5 +1,5 @@
 "use client";
-import { useState, type ReactNode } from "react";
+import { useState, type CSSProperties, type ReactNode } from "react";
 import { BookOpenIcon, BriefcaseIcon, CheckIcon, DoorOpenIcon, HandHeartIcon, HeadphonesIcon, MegaphoneIcon, PenLineIcon, Share2Icon, UsersIcon, type LucideIcon } from "lucide-react";
 
 import base from "../home-tasks/tasks.module.css";
@@ -30,6 +30,13 @@ const TODAY = "2026-12-10";
 
 const done = (key: Key, day: Day) => key === "prayer" ? day.prayer.length > 0 : key === "online" ? day.online.length > 0 : key === "evangelism" ? day.evangelism > 0 : key === "discipleship" ? day.discipleship > 0 : key === "meetings" ? day.meetings !== "none" : day[key];
 const ICONS: Record<Key | "assignment", LucideIcon> = { prayer: HandHeartIcon, bible: BookOpenIcon, teaching: HeadphonesIcon, assessment: PenLineIcon, online: Share2Icon, evangelism: MegaphoneIcon, discipleship: UsersIcon, meetings: DoorOpenIcon, assignment: BriefcaseIcon };
+/** Family colours, from My reports: devotion blue, learning coral (the SOGP gem), ministry sage, meetings rose, the assignment sand. */
+const TONES: Record<Key | "assignment", [string, string]> = {
+  prayer: ["#e4ebfd", "#2331ae"], bible: ["#e4ebfd", "#2331ae"],
+  teaching: ["#fbe3da", "#a8432c"], assessment: ["#fbe3da", "#a8432c"],
+  online: ["#dcefe3", "#1f6b45"], evangelism: ["#dcefe3", "#1f6b45"], discipleship: ["#dcefe3", "#1f6b45"],
+  meetings: ["#f6d9de", "#7a2e45"], assignment: ["#f0dcb4", "#5a3d0c"],
+};
 const ORDER: Key[] = ["prayer", "bible", "teaching", "assessment", "online", "evangelism", "discipleship", "meetings"];
 
 export function HomeBoxesMockup() {
@@ -37,7 +44,8 @@ export function HomeBoxesMockup() {
   const [picked, setPicked] = useState(TODAY);
   const [range, setRange] = useState(false);
   const [marks, setMarks] = useState<"numbers" | "icons">("numbers");
-  const mark = (key: Key | "assignment", index: number | null, isDone: boolean) => { const Icon = ICONS[key]; return isDone ? <CheckIcon strokeWidth={3} /> : marks === "icons" ? <Icon strokeWidth={1.9} /> : index === null ? null : index + 1; };
+  const mark = (key: Key | "assignment", index: number | null, isDone: boolean) => { const Icon = ICONS[key]; if (marks === "icons") return <><Icon strokeWidth={1.9} />{isDone ? <i className={styles.badge}><CheckIcon strokeWidth={3.4} /></i> : null}</>; return isDone ? <CheckIcon strokeWidth={3} /> : index === null ? null : index + 1; };
+  const tone = (key: Key | "assignment") => ({ "--chip-bg": TONES[key][0], "--chip-fg": TONES[key][1] }) as CSSProperties;
   const day = days[picked]!;
   const isToday = picked === TODAY;
   const set = (patch: Partial<Day>) => setDays(all => ({ ...all, [picked]: { ...all[picked]!, ...patch } }));
@@ -45,7 +53,7 @@ export function HomeBoxesMockup() {
   const lead = !count ? "You have these tasks to complete today" : count === ORDER.length ? `All ${ORDER.length} done. Well done` : `${count} of ${ORDER.length} done. Keep going`;
   const pickedDay = WEEK.find(item => item.key === picked)!;
 
-  const box = (key: Key, index: number, title: string, line: ReactNode, body?: ReactNode, full = false) => <li key={key} className={styles.box} data-done={done(key, day) ? "" : undefined}>
+  const box = (key: Key, index: number, title: string, line: ReactNode, body?: ReactNode, full = false) => <li key={key} className={styles.box} style={tone(key)} data-done={done(key, day) ? "" : undefined}>
     <span className={styles.num} aria-hidden="true">{mark(key, index, done(key, day))}</span>
     <span className={styles.copy}><b>{title}</b><span>{line}</span></span>
     {body ? <div className={styles.body} data-full={full ? "" : undefined}>{body}</div> : null}
@@ -123,7 +131,7 @@ export function HomeBoxesMockup() {
       </>)}
 
       <li aria-hidden="true"><p className={styles.group}>If you’d like</p></li>
-      <li className={styles.box} data-done={day.assignment ? "" : undefined}>
+      <li className={styles.box} style={tone("assignment")} data-done={day.assignment ? "" : undefined}>
         <span className={styles.num} aria-hidden="true">{mark("assignment", null, day.assignment)}</span>
         <span className={styles.copy}><b>Natural assignment</b><span>{day.assignment ? "Added for today" : "Your work or studies today"}</span></span>
         <div className={styles.body}>{toggle(day.assignment, "Add it", "Added", () => set({ assignment: !day.assignment }), false)}</div>
