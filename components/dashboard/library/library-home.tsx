@@ -9,7 +9,6 @@ import { CheckIcon, ChevronDownIcon, LockIcon, PlayIcon } from "lucide-react";
 import { Dialog, DialogContent, DialogTitle } from "@/components/ui/dialog";
 import rows from "@/components/dashboard/v3/home-rows.module.css";
 import cards from "@/components/sogp/learning/learning-cards.module.css";
-import { artStyle } from "@/components/sogp/learning/other-learning";
 import { discipleshipFoundationsVideos } from "@/lib/discipleship-foundations-content";
 import type { DiscipleshipJourneySeriesCard, DiscipleshipJourneyVideoItem } from "@/lib/discipleship-journey-content";
 import { levelLine, type LibraryLevel } from "@/lib/dashboard/library";
@@ -24,8 +23,6 @@ const SERIES_LINE: Record<string, string> = {
   "gospel-answers-simple": "The simple version",
   "discover-purpose": "What is God’s purpose?",
 };
-/** The brighter sky podcast colourway (DESIGN.md: the slate read gloomy). */
-const PODCAST_SKY = { backgroundColor: "#d4e8fc", color: "#16406e", "--art-1x": "url(\"/assets/dashboard/learning-cards/podcast-sky-tile-192.webp\")", "--art-2x": "url(\"/assets/dashboard/learning-cards/podcast-sky-tile-384.webp\")" } as CSSProperties;
 /**
  * A Drive thumbnail. Google sometimes refuses a burst of them, so a failed one is asked for once more,
  * then left as the tile's quiet grey rather than a broken image.
@@ -76,6 +73,13 @@ export function LibraryHome({ levels, enrolled, advancedInterest, series }: { le
   return <div className={styles.page}>
     <h1 className={styles.title}>Library</h1>
     <p className={styles.lead}>All our resources in one place</p>
+
+    {/* The Welcome Pack first, in its own art (user, 11 December 2026: the envelope it had before, as on its
+        hub page); the podcast card left Library. */}
+    <Link href="/dashboard/welcomepack" className={styles.welcome}>
+      <b>Welcome Pack</b>
+      <span>The orientation video, the audiobook and your gifts</span>
+    </Link>
 
     <section className={styles.section} aria-labelledby="ppc-heading">
       <div className={styles.head}><h2 id="ppc-heading">The perfecting course</h2>{enrolled ? <p>{heard} of {all} listened</p> : null}</div>
@@ -141,23 +145,6 @@ export function LibraryHome({ levels, enrolled, advancedInterest, series }: { le
         </Link>)}
       </div>
     </section> : null}
-
-    {/* The learning-card family (user, 11 December 2026): each card its field under the paper grain. */}
-    <section className={styles.section} aria-labelledby="more-heading">
-      <div className={styles.head}><h2 id="more-heading">More resources</h2></div>
-      <div className={cards.grid}>
-        <Link href="/dashboard/podcast" className={cards.card} style={PODCAST_SKY}>
-          <span className={cards.art} aria-hidden="true" />
-          <div className={cards.top}><h3>Pleros Podcast</h3></div>
-          <p className={cards.meta}>Daily devotional teaching</p>
-        </Link>
-        <Link href="/dashboard/welcomepack" className={cards.card} style={artStyle("welcome")}>
-          <span className={cards.art} aria-hidden="true" />
-          <div className={cards.top}><h3>Welcome Pack</h3></div>
-          <p className={cards.meta}>Orientation, audiobook, gifts</p>
-        </Link>
-      </div>
-    </section>
 
     <Dialog open={Boolean(video)} onOpenChange={next => { if (!next) setVideo(null); }}>
       <DialogContent className="gap-3 p-4" style={beVietnamPro.style}>

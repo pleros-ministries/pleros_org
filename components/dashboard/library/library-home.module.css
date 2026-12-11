@@ -47,6 +47,12 @@
 /* A teaching not open yet: a quiet lock in the tick's place. */
 /* No icon tiles on the PPC rows (user, 11 December 2026), so the teachings line up with the row's words. */
 ul.subs { margin-left: 14px; }
+/* The Welcome Pack card: its warm envelope art, the words on the plain field to its left. */
+.welcome { position: relative; display: grid; align-content: space-between; gap: 10px; min-height: 150px; margin-top: 18px; padding: 16px; overflow: hidden; border-radius: var(--dashboard-card-radius, 16px);
+  background: linear-gradient(to right, #f26e1f 38%, rgb(242 110 31 / 0%) 62%), url("/site/home/assets/dashboard-cards/1-welcome-pack-bg.webp") right -36px center / auto 205% no-repeat, #f26e1f; color: white; text-decoration: none; }
+.welcome b { max-width: 58%; font-family: var(--font-dashboard-heading), "Sen", sans-serif; font-size: 18px; line-height: 24px; font-weight: 500; letter-spacing: -0.02em; }
+.welcome span { max-width: 52%; font-size: 12.5px; line-height: 18px; opacity: .92; }
+.welcome:focus-visible { outline: 2px solid var(--color-brand-blue); outline-offset: 3px; }
 .locked { display: grid; flex: none; place-items: center; width: 40px; height: 40px; color: #a3aab6; }
 .locked svg { width: 14px; height: 14px; }
 .enrol { margin: -4px 2px 10px; font-size: 12.5px; line-height: 19px; color: var(--color-text-muted); }
