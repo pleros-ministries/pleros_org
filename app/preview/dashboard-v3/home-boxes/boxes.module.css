@@ -1,0 +1,106 @@
+/* Both Homes as numbered tasks, each in its own box (Pastor, 11 December 2026): a week calendar
+   under the welcome, the bars, then one white box per task with room between them. No cards,
+   no illustrations. Shared by the You and Community Home mockups. */
+
+/* The week: tap any day to see what it held. */
+/* A white panel like the task boxes (user, 11 December 2026). */
+.week { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 2px; margin-top: 16px; padding: 6px; border: 1px solid var(--dashboard-panel-edge, #e2e5ea); border-radius: 12px; background: white; }
+.day { display: grid; justify-items: center; gap: 4px; min-height: 58px; padding: 6px 0 7px; border: 0; border-radius: 9px; background: none; color: var(--color-text-strong); font: inherit; cursor: pointer; transition: background 180ms var(--ease-out); }
+.day > span { font-size: 11px; line-height: 14px; font-weight: 500; color: var(--color-text-muted); }
+.day > b { display: grid; place-items: center; width: 30px; height: 30px; border-radius: 50%; font-family: var(--font-dashboard-heading); font-size: 14px; font-weight: 500; font-variant-numeric: tabular-nums; }
+.day > em { display: flex; justify-content: center; gap: 2px; height: 5px; }
+/* One mark per family that had something done that day (Structured): devotion, learning, ministry, fellowship. */
+.day > em > i { width: 5px; height: 5px; border-radius: 50%; }
+.day[aria-pressed="true"] > em > i { box-shadow: 0 0 0 1px white; }
+.day[data-today] > b { box-shadow: inset 0 0 0 1.5px #2056d6; color: #2331ae; }
+.day[aria-pressed="true"] { background: #f3f6fe; }
+.day[aria-pressed="true"] > b { background: #2056d6; color: white; box-shadow: none; }
+.day[data-later] { opacity: .45; }
+.day:disabled { cursor: default; }
+.dayNote { margin: 10px 2px 0; font-size: 12.5px; line-height: 18px; color: var(--color-text-muted); }
+.dayNote button { padding: 0; border: 0; background: none; color: var(--color-community-blue, #2056d6); font: inherit; font-weight: 500; cursor: pointer; }
+
+.list { display: grid; gap: 10px; margin: 20px 0 0; padding: 0; list-style: none; }
+/* The family, two ways (user, 11 December 2026: loose pills felt orphaned).
+   In each box (Insight Timer): a short line in the family's ink above the title, part of the task.
+   As headings: the dashboard's own section style, the family on the left and how far it has got on the right. */
+.eyebrow { font-style: normal; font-size: 11.5px; line-height: 16px; font-weight: 500; letter-spacing: .01em; color: var(--chip-fg); }
+.list[data-inside] .num { margin-top: 18px; }
+.list[data-inside][data-icons] .num { margin-top: 12px; }
+.familyHead { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; margin: 12px 2px 0; }
+.familyHead:first-child { margin-top: 0; }
+.familyHead span { font-size: 13px; line-height: 20px; font-weight: 500; color: var(--color-text-strong); }
+.familyHead span { display: inline-flex; align-items: center; gap: 7px; }
+/* Each family's icon on a small tile in its colours (user, 11 December 2026); the tasks keep their numbers. */
+.familyHead span { gap: 8px; }
+.familyHead span i { display: grid; place-items: center; width: 24px; height: 24px; border-radius: 7px; }
+.familyHead span i svg { width: 14px; height: 14px; }
+.familyHead { align-items: center; }
+.familyHead small { font-size: 12px; color: var(--color-text-muted); font-variant-numeric: tabular-nums; }
+
+/* Finished tasks fold into Done at the foot (Tiimo); they keep their number. */
+.doneWrap { margin-top: 18px; }
+.doneToggle { display: inline-flex; align-items: center; gap: 4px; height: 28px; padding: 0 10px; border: 0; border-radius: 99px; background: #eceef2; color: #4b5260; font: inherit; font-size: 12px; font-weight: 500; letter-spacing: .02em; cursor: pointer; }
+.doneToggle svg { width: 14px; height: 14px; transition: transform 200ms var(--ease-out); }
+.doneToggle[aria-expanded="true"] svg { transform: rotate(180deg); }
+
+.group { margin: 10px 2px 0; font-size: 12px; font-weight: 500; color: #8a919c; }
+
+/* One box per task: the words, then what to do (user, 11 December 2026: no numbers or circles). */
+.box { display: grid; grid-template-columns: minmax(0, 1fr); row-gap: 10px; padding: 14px; border: 1px solid var(--dashboard-panel-edge, #e2e5ea); border-radius: 12px; background: white; transition: border-color 200ms var(--ease-out), background 200ms var(--ease-out); }
+/* Done (Insight Timer): the box settles into the cool inset grey with no edge; the tile keeps its colour.
+   Never a pale family tint, because ministry's would be light green. */
+.box[data-done] { border-color: transparent; background: #f3f4f7; }
+.num { display: grid; place-items: center; box-sizing: border-box; width: 24px; height: 24px; margin-top: 1px; border: 1.5px solid #c9ced6; border-radius: 50%; color: #6b7280; font-size: 11px; font-weight: 500; font-variant-numeric: tabular-nums; transition: background 200ms var(--ease-out), border-color 200ms var(--ease-out); }
+.box[data-done] .num { border-color: #2056d6; background: #2056d6; color: white; animation: pop 260ms var(--ease-out); }
+.num svg { width: 12px; height: 12px; }
+.copy { display: grid; gap: 2px; min-width: 0; }
+.copy b { display: flex; align-items: center; gap: 7px; font-size: 14.5px; line-height: 20px; font-weight: 500; }
+/* Done: a small blue tick by the title, with the grey box and the fold into Done. */
+.tick { display: grid; flex: none; place-items: center; width: 17px; height: 17px; border-radius: 50%; background: #2056d6; color: white; animation: pop 260ms var(--ease-out); }
+.tick svg { width: 10px; height: 10px; }
+.copy span { font-size: 12.5px; line-height: 18px; color: var(--color-text-muted); }
+.copy .need { color: #a15c12; }
+.box[data-done] .copy b { color: #6b7280; }
+.body[data-full] { grid-column: 1 / -1; }
+.body { grid-column: 1; display: flex; flex-wrap: wrap; align-items: center; gap: 8px; min-width: 0; }
+
+/* Actions: one small solid button for the main thing, quiet ones beside it. */
+.primary, .secondary { display: inline-flex; align-items: center; gap: 6px; height: 32px; padding: 0 12px; border-radius: 10px; font: inherit; font-size: 12.5px; font-weight: 500; text-decoration: none; white-space: nowrap; cursor: pointer; }
+.primary { border: 0; background: #2056d6; color: white; }
+.secondary { border: 1px solid var(--dashboard-panel-edge, #e2e5ea); background: white; color: var(--color-text-strong); }
+.secondary[aria-pressed="true"] { border-color: #2056d6; background: #e4ebfd; color: #2331ae; }
+.primary svg, .secondary svg { width: 14px; height: 14px; }
+.quiet { padding: 0; border: 0; background: none; color: var(--color-community-blue, #2056d6); font: inherit; font-size: 12.5px; font-weight: 500; text-decoration: none; cursor: pointer; }
+
+/* Prayer Watch: the three watches right under it, each a circle you tap (Pastor, 11 December 2026). */
+.watches { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; width: 100%; }
+.watch { display: flex; align-items: center; gap: 7px; min-width: 0; min-height: 44px; padding: 6px 7px; border: 1px solid var(--dashboard-panel-edge, #e2e5ea); border-radius: 10px; background: white; color: var(--color-text-strong); font: inherit; text-align: left; cursor: pointer; }
+.watch > i { display: grid; flex: none; place-items: center; box-sizing: border-box; width: 20px; height: 20px; border: 1.5px solid #c9ced6; border-radius: 50%; color: white; transition: background 180ms var(--ease-out), border-color 180ms var(--ease-out); }
+.watch > i svg { width: 11px; height: 11px; }
+.watch[aria-pressed="true"] { border-color: #b9c8f2; background: #f3f6fe; }
+.watch[aria-pressed="true"] > i { border-color: #2056d6; background: #2056d6; animation: pop 240ms var(--ease-out); }
+.watch > span { display: grid; min-width: 0; font-size: 12.5px; line-height: 16px; font-weight: 500; }
+.watch > span small { font-size: 11px; font-weight: 400; color: var(--color-text-muted); }
+
+/* Bible reading: where you started and finished, folding open in place. */
+.fold { display: grid; grid-template-rows: 0fr; width: 100%; transition: grid-template-rows 240ms var(--ease-out); }
+.fold[data-open] { grid-template-rows: 1fr; }
+.fold > div { overflow: hidden; }
+.range { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; padding-top: 2px; }
+.range label { display: grid; gap: 4px; font-size: 12px; color: var(--color-text-muted); }
+.range input { height: 38px; padding: 0 10px; border: 1px solid var(--dashboard-panel-edge, #e2e5ea); border-radius: 10px; font: inherit; font-size: 16px; color: var(--color-text-strong); }
+
+/* Icons instead of numbers (user, 11 December 2026): each task's tile takes its family's colour from
+   My reports (devotion blue, learning coral, ministry sage, meetings rose, the assignment sand), so the
+   list reads in groups at a glance. Done keeps the icon and adds a small blue tick on its corner. */
+.list[data-icons] .box { grid-template-columns: 34px minmax(0, 1fr); }
+.list[data-icons] .num { position: relative; width: 34px; height: 34px; margin-top: -3px; border: 0; border-radius: 10px; background: var(--chip-bg, #eef2fd); color: var(--chip-fg, #2331ae); box-shadow: inset 0 0 0 1px rgb(255 255 255 / 60%), 0 1px 2px rgb(15 23 40 / 6%); }
+.list[data-icons] .num svg { width: 17px; height: 17px; }
+.list[data-icons] .box[data-done] .num { background: var(--chip-bg, #eef2fd); color: var(--chip-fg, #2331ae); animation: none; }
+.badge { position: absolute; right: -4px; bottom: -4px; display: grid; place-items: center; width: 16px; height: 16px; border: 2px solid white; border-radius: 50%; background: #2056d6; color: white; animation: pop 260ms var(--ease-out); }
+.list[data-icons] .num .badge svg { width: 9px; height: 9px; }
+.box[data-done] .copy b { transition: color 200ms var(--ease-out); }
+
+@keyframes pop { 0% { transform: scale(.7); } 70% { transform: scale(1.1); } }
+@media (prefers-reduced-motion: reduce) { .tick, .badge, .box[data-done] .num, .watch[aria-pressed="true"] > i { animation: none; } .fold, .day, .num, .watch > i { transition: none; } }

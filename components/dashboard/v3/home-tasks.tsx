@@ -1,63 +1,133 @@
 "use client";
 
 import Link from "next/link";
-import { useEffect, useState, type CSSProperties } from "react";
+import { useEffect, useRef, useState, useTransition, type CSSProperties } from "react";
 import { useRouter } from "next/navigation";
-import { ArrowRightIcon, CheckIcon, ChevronRightIcon } from "lucide-react";
+import { BriefcaseIcon, CheckIcon, ChevronDownIcon, ChevronRightIcon, GraduationCapIcon, HandHeartIcon, HeadphonesIcon, HeartHandshakeIcon, UsersIcon, type LucideIcon } from "lucide-react";
 
 import { listOwnVenuesAction, saveMeetingAction, saveNoReasonAction } from "@/app/(site)/dashboard/community/_actions/report-answer-actions";
+import { logPlanReadingAction } from "@/app/(site)/dashboard/community/_actions/report-popup-actions";
 import { listSavedReportContactsAction } from "@/app/(site)/dashboard/community/_actions/reporting-v3-actions";
+import { togglePrayerWatchAttendanceAction } from "@/app/_actions/prayer-watch-actions";
 import { MeetingSheet, ReasonSheet, type MeetingDraft } from "@/components/community/report/answer-sheets";
 import { DiscipleshipSheet, EvangelismSheet, type MinistryReport } from "@/components/community/report/ministry-sheets";
 import { ReportSheet, sheetStyles } from "@/components/community/report/report-sheet";
 import { useDayReportSheet, type DayReportState } from "@/components/dashboard/month/day-report-sheet";
-import type { DashboardHomeData } from "@/lib/dashboard/home";
-import { homeHero, homeTasks, orderTasks, tasksLead, tasksTitle, type HomeTask, type HomeTaskKey } from "@/lib/dashboard/home-tasks";
-import hub from "@/components/sogp/learning/learning-hub.module.css";
-import { LEVEL_ART } from "@/components/sogp/learning/level-art";
-import cards from "./home-cards.module.css";
+import { DayDetail } from "@/components/dashboard/month/month-calendar";
+import { ShareLearningProgressDialog } from "@/components/sogp/share-learning-progress-dialog";
+import { SogpQueryProvider } from "@/components/sogp/sogp-query-provider";
+import type { DashboardHomeData, HomeMonth } from "@/lib/dashboard/home";
+import { groupTasks, homeTasks, tasksLead, tasksTitle, type HomeFamily, type HomeTask, type HomeTaskKey } from "@/lib/dashboard/home-tasks";
 import type { MinistryContact } from "@/lib/community/reporting-v3";
+import boxes from "./home-boxes.module.css";
 import styles from "./home-tasks.module.css";
 
-/** The title: the welcome, then how far the day has got (Pastor, 6 December 2026). */
-export function TasksHeading({ name, done, total }: { name?: string; done: number; total: number }) {
-  return <div className={styles.heading}>
-    <h1 className={styles.title} data-dashboard-greeting>{name ? `Welcome, ${name}` : "Welcome"}<span>{tasksTitle(done, total)}</span></h1>
-    <p className={styles.lead}>{tasksLead(done, total)}</p>
-    <div className={styles.track} aria-hidden="true">{Array.from({ length: total }, (_, index) => <i key={index} data-on={index < done ? "" : undefined} />)}</div>
-  </div>;
+/** Each family's colours (from My reports and the SOGP gem) and icon, for its heading and the week's marks. */
+const FAMILY_LOOK: Record<HomeFamily | "optional", { bg: string; fg: string; icon: LucideIcon }> = {
+  devotion: { bg: "#e4ebfd", fg: "#2331ae", icon: HandHeartIcon },
+  learning: { bg: "#fbe3da", fg: "#a8432c", icon: GraduationCapIcon },
+  ministry: { bg: "#dcefe3", fg: "#1f6b45", icon: HeartHandshakeIcon },
+  fellowship: { bg: "#f6d9de", fg: "#7a2e45", icon: UsersIcon },
+  optional: { bg: "#f0dcb4", fg: "#5a3d0c", icon: BriefcaseIcon },
+};
+const WATCHES = [{ id: "morning", label: "Morning", time: "5:30 am" }, { id: "afternoon", label: "Afternoon", time: "12:30 pm" }, { id: "evening", label: "Evening", time: "8:30 pm" }];
+const WEEKDAYS = ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"];
+const longDay = new Intl.DateTimeFormat("en-GB", { weekday: "long", day: "numeric", month: "long", timeZone: "UTC" });
+
+/** The Monday-first week holding a Lagos date key. */
+function weekOf(dayKey: string) {
+  const day = new Date(`${dayKey}T00:00:00.000Z`);
+  const monday = new Date(day); monday.setUTCDate(day.getUTCDate() - ((day.getUTCDay() + 6) % 7));
+  return WEEKDAYS.map((_, index) => { const next = new Date(monday); next.setUTCDate(monday.getUTCDate() + index); return next.toISOString().slice(0, 10); });
+}
+
+/**
+ * The week under the welcome (Pastor, 11 December 2026: "someone could want to click on yesterday"):
+ * a white strip, a mark per family that had something done, and an earlier day opening what it held
+ * in place, with Report it where it can still be reported.
+ */
+function WeekStrip({ month, onReport, busy }: { month: HomeMonth; onReport: (kind: "prayer" | "bible", dateKey: string) => void; busy: string | null }) {
+  const [picked, setPicked] = useState<string | null>(null);
+  const [shown, setShown] = useState<string | null>(null);
+  const week = weekOf(month.todayKey);
+  return <>
+    <div className={boxes.week} role="group" aria-label="This week">
+      {week.map((key, index) => {
+        const later = key > month.todayKey, today = key === month.todayKey;
+        const day = month.days[key];
+        const marks = [day?.prayer || day?.bible ? "devotion" : null, day?.learning?.done ? "learning" : null].filter(Boolean) as HomeFamily[];
+        return <button key={key} type="button" className={boxes.day} disabled={later} aria-pressed={picked === key}
+          data-today={today ? "" : undefined} data-later={later ? "" : undefined}
+          aria-label={`${today ? "Today, " : ""}${longDay.format(new Date(`${key}T00:00:00.000Z`))}${later ? "" : marks.length ? ", something done" : ", nothing recorded"}`}
+          onClick={() => { if (picked === key) setPicked(null); else { setPicked(key); setShown(key); } }}>
+          <span>{WEEKDAYS[index]}</span><b>{Number(key.slice(8))}</b>
+          <em aria-hidden="true">{marks.map(family => <i key={family} style={{ background: FAMILY_LOOK[family].fg }} />)}</em>
+        </button>;
+      })}
+    </div>
+    <div className={`${boxes.fold} ${boxes.dayPanel}`} data-open={picked ? "" : undefined} aria-live="polite">
+      <div>{shown ? <DayDetail key={shown} dateKey={shown} state={shown < month.todayKey ? "past" : "today"} day={month.days[shown]} podcast={month.podcast} reportDays={month.reportDays} onReport={onReport} busy={busy} /> : null}</div>
+    </div>
+  </>;
+}
+
+/**
+ * The three watches, each ticked as it's tapped (Pastor, 11 December 2026); shown at once, rolled back with a message.
+ * Keyed by what the server holds, so fresh data starts it afresh.
+ */
+function Watches({ dateKey, kept, onChange, onError }: { dateKey: string; kept: string[]; onChange: (kept: string[]) => void; onError: (message: string) => void }) {
+  const router = useRouter();
+  const [on, setOn] = useState(() => new Set(kept));
+  const current = useRef(on);
+  const [, start] = useTransition();
+  const set = (next: Set<string>) => { current.current = next; setOn(next); onChange([...next]); };
+  function toggle(id: string) {
+    const was = current.current.has(id);
+    const next = new Set(current.current); if (was) next.delete(id); else next.add(id);
+    set(next);
+    start(async () => {
+      const form = new FormData();
+      form.set("date", dateKey); form.set("session", id); form.set("attended", String(was));
+      const result = await togglePrayerWatchAttendanceAction({ error: null }, form).catch(() => ({ error: "That couldn’t be saved. Check your connection and try again." }));
+      if (result.error) {
+        const back = new Set(current.current); if (was) back.add(id); else back.delete(id);
+        set(back); onError(result.error); return;
+      }
+      router.refresh();
+    });
+  }
+  return <div className={boxes.watches}>{WATCHES.map(watch => {
+    const ticked = on.has(watch.id);
+    return <button key={watch.id} type="button" className={boxes.watch} aria-pressed={ticked} onClick={() => toggle(watch.id)}>
+      <i aria-hidden="true">{ticked ? <CheckIcon strokeWidth={3} /> : null}</i><span>{watch.label}<small>{watch.time}</small></span>
+    </button>;
+  })}</div>;
 }
 
 /** A report saved from a sheet, shown before the server confirms it. */
 type Shown = { state: "saving" | "saved"; detail: string } | { state: "cleared" };
-const DONE_DETAIL: Partial<Record<HomeTaskKey, string>> = { bible: "Read today", meetings: "Added for today", ministry: "Shared for today", prayer: "Watch kept" };
-
-/** Each card's field and ink; the field is the colour its art was cut on (`scripts/cut-home-card-tiles.py`). */
-const CARD_LOOK: Record<Exclude<HomeTaskKey, "teaching">, { field: string; ink: string }> = {
-  prayer: { field: "#c7d5ed", ink: "#2331ae" },
-  bible: { field: "#e8cd9a", ink: "#5c3f0c" },
-  ministry: { field: "#f1ceb3", ink: "#8a4322" },
-  meetings: { field: "#edc8c6", ink: "#7a2e45" },
-  assignment: { field: "#cbd1e6", ink: "#3b4270" },
-};
+const DONE_DETAIL: Partial<Record<HomeTaskKey, string>> = { bible: "Read today", meetings: "Added for today", evangelism: "Added for today", discipleship: "Added for today" };
 
 /**
- * Today's tasks on You Home, as cards (Pastor, 10 December 2026; the numbered list of
- * 6 December read soulless): the blue learning card leads, then each part of the day is its
- * own illustrated card, answered in the person's words. Every report happens in place, in the
- * same sheets as My reports, so doing it here is the report. Sheets open at once and a save
- * shows straight away (user, 9 December 2026): the card ticks, the save runs behind it, and a
- * failure rolls back with a message.
+ * Today's tasks on You Home (Pastor, 11 December 2026; mockup /preview/dashboard-v3/home-boxes):
+ * the welcome, the week, the bars, then each task in its own box under its family. Every report
+ * happens in place, ticked in the box or in the same sheets as My reports, so doing it here is the
+ * report. A save shows straight away and rolls back with a message if it fails (user, 9 December 2026).
  */
 export function HomeTasks({ data, name }: { data: DashboardHomeData; name?: string }) {
   const router = useRouter();
   const month = data.sogp?.month ?? null;
   const [shown, setShown] = useState<Partial<Record<HomeTaskKey, Shown>>>({});
+  const [watchesNow, setWatchesNow] = useState<string[] | null>(null);
   const [error, setError] = useState<string | null>(null);
+  const [showDone, setShowDone] = useState(false);
+  // The share dialog mounts the first time it opens, then stays so it can animate shut.
+  const [shareMounted, setShareMounted] = useState(false);
   // Fresh data from the server takes over from what was shown; saves still running stay.
   const [seen, setSeen] = useState(data);
   if (seen !== data) {
     setSeen(data);
+    setWatchesNow(null);
     setShown(current => Object.fromEntries(Object.entries(current).filter(([, value]) => value?.state === "saving")));
   }
 
@@ -68,22 +138,25 @@ export function HomeTasks({ data, name }: { data: DashboardHomeData; name?: stri
       return;
     }
     if (state === "saving") setError(null);
-    setShown(current => ({ ...current, [key]: state === "cleared" ? { state } : { state, detail: DONE_DETAIL[key] ?? "Reported" } }));
+    setShown(current => ({ ...current, [key]: state === "cleared" ? { state } : { state, detail: DONE_DETAIL[key] ?? "Added for today" } }));
   };
-  const onDayReport = (update: DayReportState) => report(update.kind, update.state, update.state === "failed" ? update.error : undefined);
-  const onMinistry: MinistryReport = update => report("ministry", update.state, update.state === "failed" ? update.error : undefined);
+  const onDayReport = (update: DayReportState) => { if (update.dateKey === data.day) report(update.kind, update.state, update.state === "failed" ? update.error : undefined); };
+  const onMinistry = (key: "evangelism" | "discipleship"): MinistryReport => update => report(key, update.state, update.state === "failed" ? update.error : undefined);
 
-  const tasks = homeTasks({ day: data.day, card: data.card, today: data.sogp?.today, month, reports: data.tasks?.reports, assignment: data.tasks?.assignment, minutesNow: data.tasks?.minutesNow ?? 0 })
+  const tasks = homeTasks({ day: data.day, card: data.card, today: data.sogp?.today, month, reports: data.tasks?.reports, ministry: data.tasks?.ministry, assignment: data.tasks?.assignment, minutesNow: data.tasks?.minutesNow ?? 0 })
     .map(task => {
+      if (task.key === "prayer" && task.watches && watchesNow) {
+        const count = watchesNow.length;
+        return { ...task, watches: watchesNow, done: count > 0, detail: count ? `${count} of 3 watches kept` : "Tap each watch you kept" };
+      }
       const local = shown[task.key];
       if (!local) return task;
       if (local.state === "cleared") return task.done ? { ...task, done: false } : task;
-      return { ...task, done: true, detail: local.detail };
+      return { ...task, done: true, detail: local.detail, reading: undefined };
     });
-  const hero = homeHero({ card: data.card, today: data.sogp?.today, learning: data.learning });
-  const order = orderTasks(tasks);
+  const groups = groupTasks(tasks);
   const reporting = useDayReportSheet(month?.devotion, onDayReport);
-  const [open, setOpen] = useState<null | "ministry" | "evangelism" | "discipleship" | "meetings" | "meeting" | "noMeeting">(null);
+  const [open, setOpen] = useState<null | "evangelism" | "discipleship" | "meetings" | "meeting" | "noMeeting" | "share">(null);
   const [contacts, setContacts] = useState<MinistryContact[]>([]);
   const [venues, setVenues] = useState<string[]>([]);
 
@@ -108,45 +181,58 @@ export function HomeTasks({ data, name }: { data: DashboardHomeData; name?: stri
       else report("meetings", "failed", result.error ?? "Couldn’t save your meeting. Check your connection and try again.");
     });
   };
+  // Today's planned reading, logged with one tap.
+  const readToday = () => {
+    report("bible", "saving");
+    void logPlanReadingAction({ dateKey: data.day }).catch(() => ({ ok: false, error: undefined })).then(result => {
+      const outcome = result as { ok: boolean; error?: string };
+      if (outcome.ok) { report("bible", "saved"); router.refresh(); }
+      else report("bible", "failed", outcome.error ?? "Couldn’t save your Bible reading. Check your connection and try again.");
+    });
+  };
 
   const act = (task: HomeTask) => {
     if (task.action.kind !== "sheet") return;
     setError(null);
-    if (task.action.sheet === "ministry") setOpen("ministry");
-    else if (task.action.sheet === "meetings") setOpen(task.done ? "meeting" : "meetings");
-    else void reporting.start(task.action.sheet, data.day);
+    const sheet = task.action.sheet;
+    if (sheet === "prayer" || sheet === "bible") void reporting.start(sheet, data.day);
+    else if (sheet === "meetings") setOpen(task.done ? "meeting" : "meetings");
+    else { if (sheet === "share") setShareMounted(true); setOpen(sheet); }
   };
 
-  const card = (task: HomeTask, wide = false) => {
-    if (task.key === "teaching") return null;
-    const label = task.action.label;
+  const actions = (task: HomeTask) => {
     const busy = reporting.loading === `${task.key}-${data.day}`;
-    const look = CARD_LOOK[task.key];
-    const style = { "--field": look.field, "--ink": look.ink, "--art-1x": `url("/assets/dashboard/home-cards/${task.key}-tile-192.webp")`, "--art-2x": `url("/assets/dashboard/home-cards/${task.key}-tile-384.webp")` } as CSSProperties;
-    const inner = <>
-      <span className={cards.top}>
-        <span className={cards.name}>{task.title}{task.done ? <i className={cards.tick} aria-hidden="true"><CheckIcon strokeWidth={3} /></i> : null}</span>
-        <span className={cards.ask}>{task.detail}</span>
-      </span>
-      <span className={cards.foot}><span className={cards.act}>{busy ? "Opening…" : label}</span><span className={cards.art} aria-hidden="true" /></span>
+    const sheetButton = (className: string) => <button type="button" className={className} disabled={busy} onClick={() => act(task)}>{busy ? "Opening…" : task.action.label}</button>;
+    if (task.key === "prayer" && task.watches) return <>
+      <Watches key={(month?.devotion?.[data.day]?.prayerWatch ?? []).join(",")} dateKey={data.day} kept={task.watches} onChange={setWatchesNow} onError={setError} />
+      {sheetButton(boxes.quiet)}
     </>;
-    const shared = { className: cards.card, style, "data-done": task.done ? "" : undefined, "data-wide": wide ? "" : undefined, "aria-label": `${task.title}: ${task.detail}. ${label}` };
-    return task.action.kind === "link"
-      ? <Link key={task.key} href={task.action.href} prefetch={false} {...shared}>{inner}</Link>
-      : <button key={task.key} type="button" disabled={busy} onClick={() => act(task)} {...shared}>{inner}</button>;
+    if (task.key === "bible" && task.reading) return <>
+      <button type="button" className={boxes.secondary} onClick={readToday}>I’ve read it</button>
+      {sheetButton(boxes.quiet)}
+    </>;
+    if (task.action.kind === "link") {
+      const listen = task.key === "teaching" && !task.done;
+      return <Link href={task.action.href} prefetch={false} className={listen ? boxes.primary : boxes.secondary} data-tour={task.key === "teaching" ? "home-learning" : undefined}>
+        {task.key === "teaching" && task.action.label.startsWith("Listen") ? <HeadphonesIcon aria-hidden="true" /> : null}{task.action.label}
+      </Link>;
+    }
+    return sheetButton(task.done ? boxes.quiet : boxes.secondary);
   };
-  const find = (key: HomeTaskKey) => tasks.find(task => task.key === key);
-  const pair = (id: string, title: string, keys: HomeTaskKey[]) => {
-    const items = keys.map(find).filter((task): task is HomeTask => Boolean(task));
-    if (!items.length) return null;
-    return <section className={cards.section} aria-labelledby={id}>
-      <div className={styles.sectionHead}><h2 id={id}>{title}</h2></div>
-      <div className={cards.grid}>{items.map(task => card(task))}</div>
-    </section>;
+
+  const box = (task: HomeTask) => <li key={task.key} className={boxes.box} data-done={task.done ? "" : undefined}>
+    <span className={boxes.copy}>
+      <b>{task.title}{task.done ? <i className={boxes.tick} aria-label="Done"><CheckIcon strokeWidth={3.2} /></i> : null}</b>
+      <span>{task.detail}</span>
+    </span>
+    <div className={boxes.body} data-full={task.watches ? "" : undefined}>{actions(task)}</div>
+  </li>;
+  const heading = (key: string, label: string, look: (typeof FAMILY_LOOK)[keyof typeof FAMILY_LOOK], count?: string) => {
+    const Icon = look.icon;
+    return <li key={`${key}-heading`} aria-hidden="true" className={boxes.familyHead}>
+      <span><i style={{ background: look.bg, color: look.fg } as CSSProperties}><Icon strokeWidth={2} /></i>{label}</span>{count ? <small>{count}</small> : null}
+    </li>;
   };
-  const teaching = find("teaching");
-  const assignment = find("assignment");
-  const art = LEVEL_ART[hero?.level ?? 1] ?? LEVEL_ART[1]!;
 
   const choice = (title: string, hint: string, onClick: () => void) => <button type="button" className={sheetStyles.disclosure} onClick={onClick}>
     <span className={sheetStyles.lineCopy}><span className={sheetStyles.lineTitle}>{title}</span><span className={sheetStyles.hint}>{hint}</span></span><ChevronRightIcon className="size-4" aria-hidden="true" />
@@ -154,44 +240,31 @@ export function HomeTasks({ data, name }: { data: DashboardHomeData; name?: stri
   const close = () => setOpen(null);
 
   return <>
-    <TasksHeading name={name} done={order.done} total={order.total} />
-    {teaching && hero ? <section className={styles.section} aria-labelledby="home-teaching-heading">
-      <div className={styles.sectionHead}>
-        <h2 id="home-teaching-heading">{data.card?.kind === "start" ? "Your SOGP path" : "Today’s teaching"}</h2>
-        {month ? <Link href="/dashboard/sogp/month" prefetch={false} className={styles.quiet}>See your month</Link> : null}
-      </div>
-      <div className={hub.column}>
-        <div className={`${hub.card} ${cards.hero}`} style={{ "--hub-art": `url("/assets/dashboard/learning-card/${art.image}")`, "--hub-art-wide": `url("/assets/dashboard/learning-card/${art.wide}")`, "--hub-field": art.field, "--hub-ink": art.ink, "--hub-accent": art.accent } as CSSProperties}>
-          <div className={hub.cardTop}><span>{hero.pill}</span></div>
-          <div>
-            <h2 data-dashboard-learning-title>{hero.title}</h2>
-            <span className={hub.cardMeta}>{teaching.done ? `Listened today · ${hero.meta}` : hero.meta}</span>
-            {hero.share !== null ? <div className={hub.meterRow}><div className={hub.meter} aria-hidden="true"><i style={{ width: `${hero.share * 100}%` }} /></div><span>{Math.round(hero.share * 100)}%</span></div> : null}
-          </div>
-          {teaching.action.kind === "link" ? <Link href={teaching.action.href} prefetch={false} className={hub.resume} data-tour="home-learning">
-            {teaching.done ? <CheckIcon className="size-4" strokeWidth={2.5} aria-hidden="true" /> : null}{teaching.action.label}{teaching.done ? null : <ArrowRightIcon className="size-4" strokeWidth={2} aria-hidden="true" />}
-          </Link> : null}
-        </div>
-      </div>
-    </section> : null}
-    <div data-tour="home-today">
-      {pair("home-devotion-heading", "Your devotion", ["prayer", "bible"])}
-      {pair("home-service-heading", "Your ministry and meetings", ["ministry", "meetings"])}
-      {assignment ? <section className={cards.section} aria-labelledby="home-optional-heading">
-        <div className={styles.sectionHead}><h2 id="home-optional-heading">If you’d like</h2></div>
-        {card(assignment, true)}
-      </section> : null}
+    <div className={styles.heading}>
+      <h1 className={styles.title} data-dashboard-greeting>{name ? `Welcome, ${name}` : "Welcome"}<span>{tasksTitle(groups.done, groups.total)}</span></h1>
+      <p className={styles.lead}>{tasksLead(groups.done, groups.total)}</p>
     </div>
-    {reporting.error || error ? <p role="alert" className={cards.error}>{reporting.error ?? error}</p> : null}
+    {month ? <WeekStrip month={month} onReport={(kind, dateKey) => void reporting.start(kind, dateKey)} busy={reporting.loading} /> : null}
+    <div className={styles.track} aria-hidden="true">{Array.from({ length: groups.total }, (_, index) => <i key={index} data-on={index < groups.done ? "" : undefined} />)}</div>
+
+    <ol className={boxes.list} aria-label="Today’s tasks" data-tour="home-today">
+      {groups.families.map(family => [heading(family.key, family.label, FAMILY_LOOK[family.key], family.total ? `${family.done} of ${family.total}` : undefined), ...family.left.map(box)])}
+      {groups.optional.length ? [heading("optional", "If you’d like", FAMILY_LOOK.optional), ...groups.optional.map(box)] : null}
+    </ol>
+    {reporting.error || error ? <p role="alert" className={boxes.error}>{reporting.error ?? error}</p> : null}
+
+    {groups.finished.length ? <section className={boxes.doneWrap} aria-label="Done today">
+      <button type="button" className={boxes.doneToggle} aria-expanded={showDone} onClick={() => setShowDone(value => !value)}>
+        Done ({groups.finished.length})<ChevronDownIcon aria-hidden="true" />
+      </button>
+      <div className={boxes.fold} data-open={showDone ? "" : undefined} inert={!showDone || undefined}><div>
+        <ol className={boxes.list} style={{ marginTop: 10 }}>{groups.finished.map(box)}</ol>
+      </div></div>
+    </section> : null}
+
     {reporting.sheet}
-    {open === "ministry" ? <ReportSheet title="Ministry" subtitle="What did you do today?" onClose={close}>
-      {() => <div className={styles.choices}>
-        {choice("Evangelism", "A name and a phone number", () => setOpen("evangelism"))}
-        {choice("Discipleship", "A name and what you did", () => setOpen("discipleship"))}
-      </div>}
-    </ReportSheet> : null}
-    {open === "evangelism" ? <EvangelismSheet dateKey={data.day} contacts={contacts} onClose={close} onReport={onMinistry} /> : null}
-    {open === "discipleship" ? <DiscipleshipSheet dateKey={data.day} contacts={contacts} onClose={close} onReport={onMinistry} /> : null}
+    {open === "evangelism" ? <EvangelismSheet dateKey={data.day} contacts={contacts} onClose={close} onReport={onMinistry("evangelism")} /> : null}
+    {open === "discipleship" ? <DiscipleshipSheet dateKey={data.day} contacts={contacts} onClose={close} onReport={onMinistry("discipleship")} /> : null}
     {open === "meetings" ? <ReportSheet title="Meetings" subtitle="Did you attend a meeting today?" onClose={close}>
       {() => <div className={styles.choices}>
         {choice("Add a meeting", "A service, teaching or prayer meeting", () => setOpen("meeting"))}
@@ -202,5 +275,6 @@ export function HomeTasks({ data, name }: { data: DashboardHomeData; name?: stri
       onSave={(draft: MeetingDraft) => saveMeetings(() => saveMeetingAction({ dateKey: data.day, meeting: draft.meeting }))} /> : null}
     {open === "noMeeting" ? <ReasonSheet part="meetings" onClose={close} onYes={() => setOpen("meeting")}
       onSave={reason => saveMeetings(() => saveNoReasonAction({ dateKey: data.day, part: "meetings", reason }))} /> : null}
+    {shareMounted ? <SogpQueryProvider><ShareLearningProgressDialog open={open === "share"} onOpenChange={value => { if (!value) setOpen(null); }} track="sogp" /></SogpQueryProvider> : null}
   </>;
 }

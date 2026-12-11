@@ -1,54 +1,54 @@
 import { describe, expect, it } from "vitest";
-import { homeHero, homeTasks, lagosMinutes, orderTasks, tasksLead, tasksTitle } from "./home-tasks";
+import { groupTasks, homeTasks, lagosMinutes, tasksLead, tasksTitle } from "./home-tasks";
 import type { HomeReport, HomeToday } from "./home";
+import type { BibleDay } from "@/lib/db/queries/report-popups";
 
 const day = "2026-12-09";
 const today = { dateKey: day, dateLabel: "", teaching: { title: "The Walk of Faith", href: "/t", done: false, dayNumber: 3, podcast: false, questionGuid: null }, prayerWatch: { complete: false }, assessment: null, review: null, done: 0, total: 3 } satisfies HomeToday;
 const report = (category: HomeReport["category"], status: string): HomeReport => ({ category, title: category, description: "", status, tone: "neutral" });
 
 describe("homeTasks", () => {
-  it("lists teaching, Prayer Watch and Bible reading for everyone, and links when Home has no day data", () => {
-    const tasks = homeTasks({ day, card: { kind: "traditional", title: "The Walk of Faith", href: "/t", completed: 2, total: 50, level: 1 }, today, month: { key: "2026-12", name: "December", todayKey: day, daysLeft: 22, daysSoFar: 9, podcast: false, days: {} }, minutesNow: 9 * 60 });
-    expect(tasks.map(task => task.key)).toEqual(["teaching", "prayer", "bible"]);
-    expect(tasks[0].detail).toBe("Level 1 · The Walk of Faith");
-    expect(tasks[1]).toMatchObject({ detail: "Next watch at 12:30 pm", action: { kind: "link" } });
+  const month = (devotion = true) => ({ key: "2026-12", name: "December", todayKey: day, daysLeft: 22, daysSoFar: 9, podcast: false,
+    days: { [day]: { dateKey: day, learning: null, prayer: 1, bible: false } },
+    ...(devotion ? { devotion: { [day]: { prayerWatch: ["morning"], prayerTimes: [], bibleDay: { plan: { day: 9, readSince: 0 } as unknown as BibleDay["plan"], reading: { label: "Romans 5–6", chapters: 2, start: { book: "Romans", chapter: 5 } }, logged: null } } } } : {}) });
+
+  it("puts each task under its family, devotion first, with sharing never counted", () => {
+    const tasks = homeTasks({ day, card: { kind: "traditional", title: "The Walk of Faith", href: "/t", completed: 2, total: 50, level: 1 }, today: { ...today, assessment: { complete: false, href: "/q" } }, month: month(false), minutesNow: 9 * 60 });
+    expect(tasks.map(task => [task.key, task.family])).toEqual([["prayer", "devotion"], ["bible", "devotion"], ["teaching", "learning"], ["assessment", "learning"], ["share", "learning"]]);
+    expect(tasks.find(task => task.key === "teaching")).toMatchObject({ title: "Hearing the word", detail: "Level 1 · The Walk of Faith", action: { label: "Listen" } });
+    expect(tasks.find(task => task.key === "share")?.counted).toBe(false);
+    // Without today's devotion data, Prayer Watch and Bible reading go to My reports.
+    expect(tasks[0]).toMatchObject({ action: { kind: "link" } });
   });
-  it("adds ministry, meetings and the optional assignment for people who report; nil counts as done", () => {
-    const tasks = homeTasks({ day, today, reports: [report("devotional", "Not reported"), report("ministry", "Nil declared"), report("meetings", "Not reported")], assignment: { goals: 0 }, minutesNow: 22 * 60 });
-    const ordered = orderTasks(tasks);
-    expect(ordered.total).toBe(5);
-    expect(ordered.done).toBe(1);
-    expect(ordered.counted.at(-1)?.key).toBe("ministry");
-    expect(ordered.optional.map(task => task.key)).toEqual(["assignment"]);
-    expect(tasks.find(task => task.key === "prayer")?.detail).toBe("Report any watch you kept today");
-    expect(ordered.number(tasks.find(task => task.key === "ministry")!)).toBe(4);
+  it("ticks Prayer Watch watches and today's reading in place when today's data came with Home", () => {
+    const tasks = homeTasks({ day, today, month: month(), minutesNow: 0 });
+    expect(tasks[0]).toMatchObject({ done: true, watches: ["morning"], detail: "1 of 3 watches kept" });
+    expect(tasks[1]).toMatchObject({ done: false, reading: "Romans 5–6", detail: "Romans 5–6 · 2 chapters" });
   });
-  it("opens Prayer Watch and Bible reading in place when today's data came with Home", () => {
-    const month = { key: "2026-12", name: "December", todayKey: day, daysLeft: 22, daysSoFar: 9, podcast: false,
-      days: { [day]: { dateKey: day, learning: null, prayer: 2, bible: false } },
-      devotion: { [day]: { prayerWatch: [], prayerTimes: [], bibleDay: { plan: null, reading: { label: "Romans 5–6", chapters: 2, start: { book: "Romans", chapter: 5 } }, logged: null } } } };
-    const tasks = homeTasks({ day, today, month, minutesNow: 0 });
-    expect(tasks[1]).toMatchObject({ done: true, detail: "2 watches kept", action: { kind: "sheet", sheet: "prayer" } });
-    expect(tasks[2]).toMatchObject({ done: false, detail: "Romans 5–6 · 2 chapters", action: { kind: "sheet", sheet: "bible" } });
+  it("counts evangelism and discipleship apart, and a nil ministry day settles both", () => {
+    const base = { day, today, reports: [report("devotional", "Not reported"), report("ministry", "Reported"), report("meetings", "Not reported")], minutesNow: 0 };
+    const split = homeTasks({ ...base, ministry: { evangelism: 2, discipleship: 0 } });
+    expect(split.find(task => task.key === "evangelism")).toMatchObject({ done: true, detail: "2 people reached", family: "ministry" });
+    expect(split.find(task => task.key === "discipleship")).toMatchObject({ done: false, detail: "Who did you follow up today?" });
+    const nil = homeTasks({ ...base, reports: [report("ministry", "Nil declared")], ministry: { evangelism: 0, discipleship: 0 } });
+    expect(nil.filter(task => task.family === "ministry").every(task => task.done && task.detail === "Nothing to report today")).toBe(true);
+    expect(split.find(task => task.key === "meetings")).toMatchObject({ family: "fellowship", action: { label: "I was there" } });
   });
   it("asks for a path first, and drops the teaching once there's none", () => {
     expect(homeTasks({ day, card: { kind: "start", href: "/p" }, minutesNow: 0 })[0]).toMatchObject({ title: "Choose your SOGP path", action: { href: "/p" } });
-    expect(homeTasks({ day, card: { kind: "finished", tracks: 50, certificate: true }, reports: [], minutesNow: 0 })[0].key).toBe("prayer");
-    // Nowhere to report: only the teaching shows.
-    expect(homeTasks({ day, card: { kind: "traditional", title: "Knowing God", href: "/k", completed: 0, total: 50 }, minutesNow: 0 }).map(task => task.key)).toEqual(["teaching"]);
+    expect(homeTasks({ day, card: { kind: "finished", tracks: 50, certificate: true }, reports: [], minutesNow: 0 }).map(task => task.key)).toEqual(["prayer", "bible", "evangelism", "discipleship", "meetings"]);
   });
 });
 
-describe("homeHero", () => {
-  it("says the level, today's teaching and how far the path has got", () => {
-    expect(homeHero({ card: { kind: "traditional", title: "Knowing God", href: "/k", completed: 5, total: 20, level: 2 }, today })).toEqual({ pill: "Level 2 · 1 hr a day", title: "The Walk of Faith", meta: "5 of 20 tracks done", share: 0.25, level: 2 });
-    expect(homeHero({ card: { kind: "start", href: "/p" } })).toMatchObject({ pill: "Not chosen yet", title: "Choose your SOGP path", share: null });
-    expect(homeHero({ card: { kind: "podcast", pace: 2, href: "/l", series: "Walk of Faith", episodes: [], dayNumber: 4 }, learning: { title: "", href: "", action: "", completed: 6, total: 30, enrolled: true, unit: "episodes" } })).toMatchObject({ pill: "Podcast · 30 min a day", title: "Walk of Faith", meta: "6 of 30 listened" });
-    expect(homeHero({ card: { kind: "finished", tracks: 50, certificate: true } })).toBeNull();
-  });
-  it("answers in the person's words, never Report", () => {
-    const tasks = homeTasks({ day, today, reports: [report("ministry", "Not reported"), report("meetings", "Not reported")], assignment: { goals: 0 }, minutesNow: 0 });
-    expect(tasks.map(task => task.action.label)).toEqual(["Listen now", "I’ve prayed", "I’ve read it", "Share it", "I was there", "Add it"]);
+describe("groupTasks", () => {
+  it("folds finished tasks into Done, keeps Prayer Watch until all three watches, and counts only what counts", () => {
+    const tasks = homeTasks({ day, today: { ...today, teaching: { ...today.teaching, done: true } }, reports: [report("ministry", "Nil declared"), report("meetings", "Not reported")], assignment: { goals: 1 }, ministry: { evangelism: 0, discipleship: 0 },
+      month: { key: "2026-12", name: "December", todayKey: day, daysLeft: 22, daysSoFar: 9, podcast: false, days: {}, devotion: { [day]: { prayerWatch: ["morning"], prayerTimes: [], bibleDay: { plan: null, reading: null, logged: null } } } }, minutesNow: 0 });
+    const groups = groupTasks(tasks);
+    expect(groups.finished.map(task => task.key)).toEqual(["teaching", "evangelism", "discipleship", "assignment"]);
+    expect(groups.families.find(family => family.key === "devotion")?.left.map(task => task.key)).toEqual(["prayer", "bible"]);
+    expect(groups.families.find(family => family.key === "ministry")).toBeUndefined();
+    expect([groups.done, groups.total]).toEqual([4, 6]);
   });
 });
 
