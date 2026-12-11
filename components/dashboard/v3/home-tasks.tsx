@@ -216,7 +216,7 @@ export function HomeTasks({ data, name }: { data: DashboardHomeData; name?: stri
       else report("meetings", "failed", result.error ?? "Couldn’t save your meeting. Check your connection and try again.");
     });
   };
-  // Evangelism online from its sheet: shown at once, saved behind, rolled back with a message.
+  // Online ministry from its sheet: shown at once, saved behind, rolled back with a message.
   const saveOnline = (platforms: string[]) => {
     const before = onlineNow;
     setOnlineNow(platforms);
