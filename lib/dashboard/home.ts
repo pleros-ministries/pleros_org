@@ -34,7 +34,7 @@ export type HomeToday = {
   dateKey: string;
   dateLabel: string;
   /** Today's teaching: the traditional track (ticked when listened) or the podcast day (ticked by the player). */
-  teaching: { title: string; href: string; done: boolean; dayNumber: number | null; podcast: boolean; questionGuid: string | null } | null;
+  teaching: { title: string; href: string; done: boolean; dayNumber: number | null; podcast: boolean; questionGuid: string | null; heard?: TeachingHeard } | null;
   /** The 5:30 am Prayer Watch, every day of the month (Pastor, 25 November 2026). */
   prayerWatch: { complete: boolean };
   /** The traditional path's quiz and written response, marked done when finished; null on the podcast path. */
@@ -82,7 +82,14 @@ type JourneyDay = {
   review: null | { title: string; startsAt: string; liveUrl: string | null; recordingUrl: string | null; complete: boolean };
 };
 /** On the podcast path, today's listening comes from the plan (the player ticks it). */
-export type HomePodcastTeaching = { title: string; href: string; done: boolean } | null;
+/**
+ * How Home ticks today's teaching as heard without the player (user, 11 December 2026): a Doctrinal
+ * day through its progress route, or a plan day's episodes through the plan, at its revision.
+ * `finishes` is false when ticking it isn't enough (catching up also needs the questions answered).
+ */
+export type TeachingMark = { kind: "day"; dayNumber: number } | { kind: "plan"; guids: string[]; revision: number };
+export type TeachingHeard = { listened: boolean; finishes: boolean; mark: TeachingMark };
+export type HomePodcastTeaching = { title: string; href: string; done: boolean; plan?: { guids: string[]; revision: number } } | null;
 
 /**
  * Today on Home: three things to tick, Teaching (listened), Prayer Watch, and
@@ -113,8 +120,10 @@ export function homeSogpToday(days: JourneyDay[], todayKey: string, podcast?: Ho
   const behind = open.find(item => !item.audioListened) ?? open.find(item => !item.assessmentComplete) ?? null;
   const track = podcast === undefined ? (after ? behind : today?.track?.accessible ? today.track : null) : null;
   const heard = track ? track.audioListened && (!after || track.assessmentComplete) : false;
-  const teaching = podcast ? { title: podcast.title, href: podcast.href, done: podcast.done, dayNumber: null, podcast: true, questionGuid: null }
-    : track ? { title: track.title, href: `/dashboard/sogp/course/day/${track.dayNumber}`, done: heard, dayNumber: track.dayNumber, podcast: false, questionGuid: `sogp-lesson-${track.lessonId}` }
+  const teaching = podcast ? { title: podcast.title, href: podcast.href, done: podcast.done, dayNumber: null, podcast: true, questionGuid: null,
+      ...(podcast.plan?.guids.length ? { heard: { listened: podcast.done, finishes: true, mark: { kind: "plan" as const, ...podcast.plan } } } : {}) }
+    : track ? { title: track.title, href: `/dashboard/sogp/course/day/${track.dayNumber}`, done: heard, dayNumber: track.dayNumber, podcast: false, questionGuid: `sogp-lesson-${track.lessonId}`,
+      heard: { listened: track.audioListened, finishes: !after || track.assessmentComplete, mark: { kind: "day" as const, dayNumber: track.dayNumber } } }
     : null;
   const assessment = track ? { complete: track.assessmentComplete, href: `/dashboard/sogp/course/day/${track.dayNumber}` } : null;
   const prayerWatch = { complete: today ? today.prayerWatchComplete || morningPrayed : morningPrayed };

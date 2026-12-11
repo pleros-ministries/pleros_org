@@ -4,6 +4,7 @@ import { expect, test, vi } from "vitest";
 vi.mock("next/navigation", () => ({ useRouter: () => ({ refresh: vi.fn() }) }));
 vi.mock("@/components/dashboard/month/day-report-sheet", () => ({ useDayReportSheet: () => ({ start: vi.fn(), loading: null, error: null, sheet: null }) }));
 vi.mock("@/app/(site)/dashboard/community/_actions/reporting-v3-actions", () => ({ listSavedReportContactsAction: vi.fn(), createPrivateContactAction: vi.fn(), saveUnifiedMinistryAction: vi.fn() }));
+vi.mock("@/app/_actions/sogp-learning-actions", () => ({ setSogpListenedAction: vi.fn() }));
 vi.mock("@/app/(site)/dashboard/community/_actions/report-popup-actions", () => ({ logPlanReadingAction: vi.fn() }));
 vi.mock("@/app/_actions/prayer-watch-actions", () => ({ togglePrayerWatchAttendanceAction: vi.fn() }));
 vi.mock("@/components/sogp/share-learning-progress-dialog", () => ({ ShareLearningProgressDialog: () => null }));
