@@ -68,11 +68,24 @@
 .sub > span small { font-size: 11.5px; font-weight: 400; color: var(--color-text-muted); }
 .sub .control { width: 36px; height: 36px; }
 .sub .control > i { width: 24px; height: 24px; }
+/* The three Prayer Watches side by side (user, 11 December 2026): each a soft cell, its tick over its name and time. */
+.watches { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 5px; padding: 8px 0 2px; }
+.watch { display: grid; justify-items: center; padding: 7px 2px 6px; border: 0; border-radius: 10px; background: rgb(15 23 40 / 4%); color: inherit; font: inherit; cursor: pointer; transition: background 180ms var(--ease-out); }
+.row[data-done] .watch { background: rgb(255 255 255 / 70%); }
+.watch[aria-pressed="true"] { background: white; box-shadow: 0 0 0 1px rgb(32 86 214 / 18%); }
+.watch i { display: grid; place-items: center; box-sizing: border-box; width: 20px; height: 20px; margin-bottom: 3px; border: 1.5px solid #c3cad6; border-radius: 50%; color: white; transition: background 180ms var(--ease-out), border-color 180ms var(--ease-out), transform 180ms var(--ease-out); }
+.watch[aria-pressed="true"] i { border: 0; background: #2056d6; animation: pop 260ms var(--ease-out); }
+.watch i svg { width: 11px; height: 11px; }
+.watch:active i { transform: scale(.92); }
+.watch b { font-size: 12.5px; font-weight: 500; line-height: 16px; }
+.watch small { font-size: 11px; line-height: 14px; color: var(--color-text-muted); font-variant-numeric: tabular-nums; }
+.watch:focus-visible { outline: 2px solid #2056d6; outline-offset: 2px; }
+.watches + li .subLink { margin: 0; padding: 6px 0 2px; }
 .subLink { justify-self: start; margin: 2px 0 4px; padding: 6px 0; border: 0; background: none; color: #2056d6; font: inherit; font-size: 12.5px; font-weight: 500; cursor: pointer; }
 
 
 @keyframes pop { 0% { transform: scale(.7); } 70% { transform: scale(1.1); } }
-@media (prefers-reduced-motion: reduce) { .control[data-kind="done"] > i { animation: none; } .fold, .row, .control > i, .steps i::before { transition: none; } }
+@media (prefers-reduced-motion: reduce) { .control[data-kind="done"] > i, .watch[aria-pressed="true"] i { animation: none; } .fold, .row, .control > i, .steps i::before { transition: none; } }
 
 /* Community Home: what needs you as a soft amber chip ahead of the quiet line (Attio), and a count where something is new. */
 /* Chip (Attio): the waiting bit in a soft amber chip with deep amber text and a dot; the rest stays grey. */

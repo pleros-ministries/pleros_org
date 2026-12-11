@@ -5,7 +5,7 @@
  * Pure, so the page, the preview and the tests share it.
  */
 import { onlineLine } from "@/lib/community/online-ministry";
-import type { HomeLearningCard, HomeMonth, HomeReport, HomeToday } from "./home";
+import type { HomeLearningCard, HomeMonth, HomeReport, HomeToday, TeachingHeard } from "./home";
 
 export type HomeFamily = "devotion" | "learning" | "ministry" | "fellowship";
 export type HomeTaskKey = "prayer" | "bible" | "teaching" | "assessment" | "share" | "evangelism" | "discipleship" | "meetings" | "assignment";
@@ -25,6 +25,8 @@ export type HomeTask = {
   action: HomeTaskAction;
   /** Prayer Watch: the watches kept today, ticked in place when Home has today's data. */
   watches?: string[];
+  /** Hearing the word: ticked as heard in one tap, beside Listen (user, 11 December 2026). */
+  heard?: TeachingHeard;
   /** Bible reading: today's planned reading, logged with one tap. */
   reading?: string;
   /** Evangelism: the places the word was broadcast online today, ticked in place. */
@@ -100,6 +102,7 @@ export function homeTasks({ day, card, today, month, reports, ministry, online, 
     }
     if (teaching) {
       tasks.push({ key: "teaching", family: "learning", title: "Hearing the word", detail: teaching.done ? `Listened · ${teaching.title}` : teaching.title, done: teaching.done, counted: true,
+        ...(today?.teaching?.heard ? { heard: today.teaching.heard } : {}),
         action: { kind: "link", href: teaching.href, label: teaching.done ? "Listen again" : "Listen" } });
       if (today?.assessment) {
         tasks.push({ key: "assessment", family: "learning", title: "What did you learn today", done: today.assessment.complete, counted: true,

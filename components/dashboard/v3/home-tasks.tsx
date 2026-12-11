@@ -1,6 +1,8 @@
 "use client";
 
 import Link from "next/link";
+import { setSogpListenedAction } from "@/app/_actions/sogp-learning-actions";
+import type { TeachingMark } from "@/lib/dashboard/home";
 import { useEffect, useRef, useState, useTransition, type CSSProperties } from "react";
 import { useRouter } from "next/navigation";
 import { BookOpenIcon, BriefcaseIcon, CheckIcon, ChevronDownIcon, ChevronRightIcon, DoorOpenIcon, GraduationCapIcon, HandHeartIcon, HeadphonesIcon, HeartHandshakeIcon, MegaphoneIcon, PenLineIcon, PlayIcon, PlusIcon, Share2Icon, UsersIcon, type LucideIcon } from "lucide-react";
@@ -111,12 +113,13 @@ function Watches({ dateKey, kept, onChange, onError }: { dateKey: string; kept: 
       router.refresh();
     });
   }
-  // Each watch a step under Prayer Watch, with its own tick (Tiimo).
-  return <>{WATCHES.map(watch => {
+  // The three watches side by side, each one tap (user, 11 December 2026): its tick over its name and time.
+  return <li className={rows.watches}>{WATCHES.map(watch => {
     const ticked = on.has(watch.id);
-    return <li key={watch.id} className={rows.sub}><span>{watch.label}<small>{watch.time}</small></span>
-      <Control kind={ticked ? "done" : "check"} label={ticked ? `${watch.label} kept` : `Tick ${watch.label}`} onClick={() => toggle(watch.id)} /></li>;
-  })}</>;
+    return <button key={watch.id} type="button" className={rows.watch} aria-pressed={ticked} aria-label={ticked ? `${watch.label} kept` : `Tick ${watch.label}`} onClick={() => toggle(watch.id)}>
+      <i aria-hidden="true">{ticked ? <CheckIcon strokeWidth={3} /> : null}</i><b>{watch.label}</b><small>{watch.time}</small>
+    </button>;
+  })}</li>;
 }
 
 /** A report saved from a sheet, shown before the server confirms it. */
@@ -137,6 +140,8 @@ export function HomeTasks({ data, name }: { data: DashboardHomeData; name?: stri
   const [shown, setShown] = useState<Partial<Record<HomeTaskKey, Shown>>>({});
   const [watchesNow, setWatchesNow] = useState<string[] | null>(null);
   const [onlineNow, setOnlineNow] = useState<string[] | null>(null);
+  // Hearing the word ticked here, before the server confirms it.
+  const [heardNow, setHeardNow] = useState<boolean | null>(null);
   const [error, setError] = useState<string | null>(null);
   // The share dialog mounts the first time it opens, then stays so it can animate shut.
   const [shareMounted, setShareMounted] = useState(false);
@@ -149,6 +154,7 @@ export function HomeTasks({ data, name }: { data: DashboardHomeData; name?: stri
     setSeen(data);
     setWatchesNow(null);
     setOnlineNow(null);
+    setHeardNow(null);
     setShown(current => Object.fromEntries(Object.entries(current).filter(([, value]) => value?.state === "saving")));
   }
 
@@ -169,6 +175,10 @@ export function HomeTasks({ data, name }: { data: DashboardHomeData; name?: stri
       if (task.key === "prayer" && task.watches && watchesNow) {
         const count = watchesNow.length;
         return { ...task, watches: watchesNow, done: count > 0, detail: count ? `${count} of 3 watches kept` : "Tap each watch you kept" };
+      }
+      if (task.key === "teaching" && task.heard && heardNow !== null) {
+        const base = task.detail.replace(/^Listened · /, "");
+        return { ...task, heard: { ...task.heard, listened: heardNow }, done: heardNow && task.heard.finishes, detail: heardNow ? `Listened · ${base}` : base };
       }
       if (task.key === "evangelism" && task.platforms) {
         // In person and online together: what was just saved shows at once, either half.
@@ -222,6 +232,30 @@ export function HomeTasks({ data, name }: { data: DashboardHomeData; name?: stri
       else { setOnlineNow(before); setError(result.error); }
     });
   };
+  // Hearing the word, ticked in one tap when it was heard somewhere else: shown at once, rolled back with a message.
+  const markHeard = (mark: TeachingMark, listened: boolean) => {
+    const before = heardNow;
+    setHeardNow(listened);
+    setError(null);
+    const save = async () => {
+      if (mark.kind === "day") {
+        const response = await fetch(`/api/sogp/course/day/${mark.dayNumber}/progress`, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ signal: "audio", done: listened }) });
+        return response.ok ? null : "Couldn’t save that. Check your connection and try again.";
+      }
+      // A plan day's episodes, one after another, each at the plan's latest revision.
+      let revision = mark.revision;
+      for (const episodeGuid of mark.guids) {
+        const result = await setSogpListenedAction({ episodeGuid, listened, expectedRevision: revision });
+        if (!result.ok) return result.error;
+        revision = result.value.revision;
+      }
+      return null;
+    };
+    void save().catch(() => "Couldn’t save that. Check your connection and try again.").then(problem => {
+      if (problem) { setHeardNow(before); setError(problem); }
+      else router.refresh();
+    });
+  };
   // Today's planned reading, logged with one tap.
   const readToday = () => {
     report("bible", "saving");
@@ -247,7 +281,7 @@ export function HomeTasks({ data, name }: { data: DashboardHomeData; name?: stri
     const sheet = (kind: ControlKind) => ({ control: <Control kind={kind} label={task.action.label} disabled={busy} onClick={() => act(task)} />, onWords: () => act(task) });
     if (task.key === "prayer" && task.watches) {
       const open = Boolean(unfolded.prayer);
-      return { control: <Control kind="more" label={open ? "Hide the watches" : "Show the watches"} expanded={open} onClick={() => flip("prayer")} />, onWords: () => flip("prayer"), steps: [task.watches.length, 3],
+      return { control: <Control kind="more" label={open ? "Hide the watches" : "Show the watches"} expanded={open} onClick={() => flip("prayer")} />, onWords: () => flip("prayer"),
         subs: <>
           <Watches key={(month?.devotion?.[data.day]?.prayerWatch ?? []).join(",")} dateKey={data.day} kept={task.watches} onChange={setWatchesNow} onError={setError} />
           <li><button type="button" className={rows.subLink} disabled={busy} onClick={() => act(task)}>{busy ? "Opening…" : "Another time"}</button></li>
@@ -263,6 +297,14 @@ export function HomeTasks({ data, name }: { data: DashboardHomeData; name?: stri
           <li className={rows.sub}><span>In person<small>{inPerson ? "Add someone else" : "Who heard the gospel from you?"}</small></span><Control kind={inPerson ? "done" : "plus"} label="In person: add people" onClick={() => act(task)} /></li>
           <li className={rows.sub}><span>Online<small>{online ? onlineLine(task.platforms) : "WhatsApp, TikTok and the rest"}</small></span><Control kind={online ? "done" : "plus"} label="Online: where you shared" onClick={() => setOpen("online")} /></li>
         </> };
+    }
+    // Listen, and beside it the same tick as every other task, for a teaching heard somewhere else.
+    if (task.key === "teaching" && task.heard && task.action.kind === "link") {
+      const heard = task.heard;
+      return { control: <span className={rows.pair}>
+        <Control kind="play" label={task.action.label} href={task.action.href} tour="home-learning" />
+        <Control kind={heard.listened ? "done" : "check"} label={heard.listened ? "Listened" : "Mark as listened"} onClick={() => markHeard(heard.mark, !heard.listened)} />
+      </span> };
     }
     if (task.key === "bible" && task.reading) return { control: <Control kind="check" label="I’ve read it" onClick={readToday} />, onWords: () => act(task) };
     if (task.action.kind === "link") {
