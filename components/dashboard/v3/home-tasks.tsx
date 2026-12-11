@@ -3,10 +3,10 @@
 import Link from "next/link";
 import { useEffect, useRef, useState, useTransition, type CSSProperties } from "react";
 import { useRouter } from "next/navigation";
-import { BriefcaseIcon, CheckIcon, ChevronDownIcon, ChevronRightIcon, GraduationCapIcon, HandHeartIcon, HeadphonesIcon, HeartHandshakeIcon, UsersIcon, type LucideIcon } from "lucide-react";
+import { BriefcaseIcon, CheckIcon, ChevronRightIcon, GraduationCapIcon, HandHeartIcon, HeadphonesIcon, HeartHandshakeIcon, UsersIcon, type LucideIcon } from "lucide-react";
 
 import { listOwnVenuesAction, saveMeetingAction, saveNoReasonAction } from "@/app/(site)/dashboard/community/_actions/report-answer-actions";
-import { logPlanReadingAction } from "@/app/(site)/dashboard/community/_actions/report-popup-actions";
+import { logPlanReadingAction, saveOnlineMinistryAction } from "@/app/(site)/dashboard/community/_actions/report-popup-actions";
 import { listSavedReportContactsAction } from "@/app/(site)/dashboard/community/_actions/reporting-v3-actions";
 import { togglePrayerWatchAttendanceAction } from "@/app/_actions/prayer-watch-actions";
 import { MeetingSheet, ReasonSheet, type MeetingDraft } from "@/components/community/report/answer-sheets";
@@ -19,6 +19,8 @@ import { SogpQueryProvider } from "@/components/sogp/sogp-query-provider";
 import type { DashboardHomeData, HomeMonth } from "@/lib/dashboard/home";
 import { groupTasks, homeTasks, tasksLead, tasksTitle, type HomeFamily, type HomeTask, type HomeTaskKey } from "@/lib/dashboard/home-tasks";
 import type { MinistryContact } from "@/lib/community/reporting-v3";
+import { onlineLine } from "@/lib/community/online-ministry";
+import { OnlineMinistrySheet } from "@/components/community/report/online-ministry-row";
 import boxes from "./home-boxes.module.css";
 import styles from "./home-tasks.module.css";
 
@@ -110,7 +112,8 @@ const DONE_DETAIL: Partial<Record<HomeTaskKey, string>> = { bible: "Read today",
 
 /**
  * Today's tasks on You Home (Pastor, 11 December 2026; mockup /preview/dashboard-v3/home-boxes):
- * the welcome, the week, the bars, then each task in its own box under its family. Every report
+ * the welcome, the week, the bars, then each task in its own box under its family, finished ones
+ * ticked and greyed in place. Every report
  * happens in place, ticked in the box or in the same sheets as My reports, so doing it here is the
  * report. A save shows straight away and rolls back with a message if it fails (user, 9 December 2026).
  */
@@ -119,8 +122,8 @@ export function HomeTasks({ data, name }: { data: DashboardHomeData; name?: stri
   const month = data.sogp?.month ?? null;
   const [shown, setShown] = useState<Partial<Record<HomeTaskKey, Shown>>>({});
   const [watchesNow, setWatchesNow] = useState<string[] | null>(null);
+  const [onlineNow, setOnlineNow] = useState<string[] | null>(null);
   const [error, setError] = useState<string | null>(null);
-  const [showDone, setShowDone] = useState(false);
   // The share dialog mounts the first time it opens, then stays so it can animate shut.
   const [shareMounted, setShareMounted] = useState(false);
   // Fresh data from the server takes over from what was shown; saves still running stay.
@@ -128,6 +131,7 @@ export function HomeTasks({ data, name }: { data: DashboardHomeData; name?: stri
   if (seen !== data) {
     setSeen(data);
     setWatchesNow(null);
+    setOnlineNow(null);
     setShown(current => Object.fromEntries(Object.entries(current).filter(([, value]) => value?.state === "saving")));
   }
 
@@ -143,11 +147,21 @@ export function HomeTasks({ data, name }: { data: DashboardHomeData; name?: stri
   const onDayReport = (update: DayReportState) => { if (update.dateKey === data.day) report(update.kind, update.state, update.state === "failed" ? update.error : undefined); };
   const onMinistry = (key: "evangelism" | "discipleship"): MinistryReport => update => report(key, update.state, update.state === "failed" ? update.error : undefined);
 
-  const tasks = homeTasks({ day: data.day, card: data.card, today: data.sogp?.today, month, reports: data.tasks?.reports, ministry: data.tasks?.ministry, assignment: data.tasks?.assignment, minutesNow: data.tasks?.minutesNow ?? 0 })
+  const tasks = homeTasks({ day: data.day, card: data.card, today: data.sogp?.today, month, reports: data.tasks?.reports, ministry: data.tasks?.ministry, online: data.tasks?.online, assignment: data.tasks?.assignment, minutesNow: data.tasks?.minutesNow ?? 0 })
     .map(task => {
       if (task.key === "prayer" && task.watches && watchesNow) {
         const count = watchesNow.length;
         return { ...task, watches: watchesNow, done: count > 0, detail: count ? `${count} of 3 watches kept` : "Tap each watch you kept" };
+      }
+      if (task.key === "evangelism" && task.platforms) {
+        // In person and online together: what was just saved shows at once, either half.
+        const platforms = onlineNow ?? task.platforms;
+        const local = shown.evangelism;
+        const inPerson = local ? local.state !== "cleared" : Boolean(task.inPerson);
+        const reached = data.tasks?.ministry?.evangelism ?? 0;
+        const person = local && local.state !== "cleared" ? "Someone reached in person" : reached ? `${reached} ${reached === 1 ? "person" : "people"} reached` : null;
+        const said = [person, onlineLine(platforms)].filter(Boolean).join(" · ");
+        return { ...task, platforms, done: inPerson || platforms.length > 0, detail: said || (inPerson ? task.detail : "In person or online, who heard the gospel today?") };
       }
       const local = shown[task.key];
       if (!local) return task;
@@ -156,7 +170,7 @@ export function HomeTasks({ data, name }: { data: DashboardHomeData; name?: stri
     });
   const groups = groupTasks(tasks);
   const reporting = useDayReportSheet(month?.devotion, onDayReport);
-  const [open, setOpen] = useState<null | "evangelism" | "discipleship" | "meetings" | "meeting" | "noMeeting" | "share">(null);
+  const [open, setOpen] = useState<null | "evangelism" | "online" | "discipleship" | "meetings" | "meeting" | "noMeeting" | "share">(null);
   const [contacts, setContacts] = useState<MinistryContact[]>([]);
   const [venues, setVenues] = useState<string[]>([]);
 
@@ -179,6 +193,16 @@ export function HomeTasks({ data, name }: { data: DashboardHomeData; name?: stri
     void action().catch(() => ({ ok: false, error: undefined })).then(result => {
       if (result.ok) { report("meetings", "saved"); router.refresh(); }
       else report("meetings", "failed", result.error ?? "Couldn’t save your meeting. Check your connection and try again.");
+    });
+  };
+  // Evangelism online from its sheet: shown at once, saved behind, rolled back with a message.
+  const saveOnline = (platforms: string[]) => {
+    const before = onlineNow;
+    setOnlineNow(platforms);
+    setError(null);
+    void saveOnlineMinistryAction({ dateKey: data.day, platforms }).catch(() => ({ ok: false as const, error: "Couldn’t save that. Check your connection and try again." })).then(result => {
+      if (result.ok) router.refresh();
+      else { setOnlineNow(before); setError(result.error); }
     });
   };
   // Today's planned reading, logged with one tap.
@@ -207,6 +231,16 @@ export function HomeTasks({ data, name }: { data: DashboardHomeData; name?: stri
       <Watches key={(month?.devotion?.[data.day]?.prayerWatch ?? []).join(",")} dateKey={data.day} kept={task.watches} onChange={setWatchesNow} onError={setError} />
       {sheetButton(boxes.quiet)}
     </>;
+    // Evangelism's two halves as two buttons only (user, 11 December 2026), each opening its sheet;
+    // a half with something in it shows a tick.
+    if (task.key === "evangelism" && task.platforms) {
+      const inPerson = shown.evangelism ? shown.evangelism.state !== "cleared" : (data.tasks?.ministry?.evangelism ?? 0) > 0;
+      const online = task.platforms.length > 0;
+      return <>
+        <button type="button" className={boxes.secondary} aria-pressed={inPerson} onClick={() => act(task)}>{inPerson ? <CheckIcon strokeWidth={2.6} aria-hidden="true" /> : null}In person</button>
+        <button type="button" className={boxes.secondary} aria-pressed={online} onClick={() => setOpen("online")}>{online ? <CheckIcon strokeWidth={2.6} aria-hidden="true" /> : null}Online</button>
+      </>;
+    }
     if (task.key === "bible" && task.reading) return <>
       <button type="button" className={boxes.secondary} onClick={readToday}>I’ve read it</button>
       {sheetButton(boxes.quiet)}
@@ -248,22 +282,15 @@ export function HomeTasks({ data, name }: { data: DashboardHomeData; name?: stri
     <div className={styles.track} aria-hidden="true">{Array.from({ length: groups.total }, (_, index) => <i key={index} data-on={index < groups.done ? "" : undefined} />)}</div>
 
     <ol className={boxes.list} aria-label="Today’s tasks" data-tour="home-today">
-      {groups.families.map(family => [heading(family.key, family.label, FAMILY_LOOK[family.key], family.total ? `${family.done} of ${family.total}` : undefined), ...family.left.map(box)])}
+      {groups.families.map(family => [heading(family.key, family.label, FAMILY_LOOK[family.key], family.total ? `${family.done} of ${family.total}` : undefined), ...family.tasks.map(box)])}
       {groups.optional.length ? [heading("optional", "If you’d like", FAMILY_LOOK.optional), ...groups.optional.map(box)] : null}
     </ol>
     {reporting.error || error ? <p role="alert" className={boxes.error}>{reporting.error ?? error}</p> : null}
 
-    {groups.finished.length ? <section className={boxes.doneWrap} aria-label="Done today">
-      <button type="button" className={boxes.doneToggle} aria-expanded={showDone} onClick={() => setShowDone(value => !value)}>
-        Done ({groups.finished.length})<ChevronDownIcon aria-hidden="true" />
-      </button>
-      <div className={boxes.fold} data-open={showDone ? "" : undefined} inert={!showDone || undefined}><div>
-        <ol className={boxes.list} style={{ marginTop: 10 }}>{groups.finished.map(box)}</ol>
-      </div></div>
-    </section> : null}
 
     {reporting.sheet}
     {open === "evangelism" ? <EvangelismSheet dateKey={data.day} contacts={contacts} onClose={close} onReport={onMinistry("evangelism")} /> : null}
+    {open === "online" ? <OnlineMinistrySheet initial={onlineNow ?? data.tasks?.online ?? []} dayWord="today" onClose={close} onSave={saveOnline} /> : null}
     {open === "discipleship" ? <DiscipleshipSheet dateKey={data.day} contacts={contacts} onClose={close} onReport={onMinistry("discipleship")} /> : null}
     {open === "meetings" ? <ReportSheet title="Meetings" subtitle="Did you attend a meeting today?" onClose={close}>
       {() => <div className={styles.choices}>

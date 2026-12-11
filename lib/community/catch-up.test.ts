@@ -39,3 +39,13 @@ describe("catchUpTitle and catchUpLead", () => {
     expect(catchUpLead(1)).toBe("1 thing needs you across your communities");
   });
 });
+
+describe("updates from your groups", () => {
+  it("names the two busiest groups, counts the rest, and hides when nothing is new", () => {
+    const base = { day: "2026-12-11", reports: null, feed: null, unread: null, groups: null };
+    const items = catchUpItems({ ...base, updates: { total: 6, groups: [{ name: "Thursday prayer", posts: 3 }, { name: "Young adults", posts: 2 }, { name: "Choir", posts: 1 }] } });
+    expect(items[0]).toMatchObject({ key: "updates", title: "Updates from your groups", detail: "3 in Thursday prayer · 2 in Young adults · 1 more group", waiting: true, label: "Read them" });
+    expect(catchUpItems({ ...base, updates: { total: 0, groups: [] } })).toEqual([]);
+  });
+});
+

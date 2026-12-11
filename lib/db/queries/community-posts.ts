@@ -1249,3 +1249,24 @@ export async function countRecentFeedActivity(ctx: CommunityContext, since = new
   ]);
   return { posts: posts[0]?.n ?? 0, comments: comments[0]?.n ?? 0 };
 }
+
+/**
+ * Updates from your groups for Community Home (Pastor, 11 December 2026): new posts by others
+ * in the groups you're an active member of, from the last day, busiest group first. Names and
+ * counts only.
+ */
+export async function countGroupUpdates(userId: string, since = new Date(Date.now() - 86_400_000)): Promise<{ total: number; groups: { name: string; posts: number }[] }> {
+  const rows = await db.select({ name: schema.communityGroups.name, posts: sql<number>`count(*)::int` })
+    .from(schema.communityPosts)
+    .innerJoin(schema.communityGroups, eq(schema.communityGroups.id, schema.communityPosts.groupId))
+    .innerJoin(schema.communityGroupMembers, and(eq(schema.communityGroupMembers.groupId, schema.communityPosts.groupId), eq(schema.communityGroupMembers.userId, userId), eq(schema.communityGroupMembers.status, "active")))
+    .where(and(
+      eq(schema.communityPosts.status, "published"),
+      eq(schema.communityGroups.status, "active"),
+      gte(schema.communityPosts.publishedAt, since),
+      sql`${schema.communityPosts.authorId} <> ${userId}`,
+    ))
+    .groupBy(schema.communityGroups.id, schema.communityGroups.name)
+    .orderBy(desc(sql`count(*)`), asc(schema.communityGroups.name));
+  return { total: rows.reduce((sum, row) => sum + row.posts, 0), groups: rows };
+}

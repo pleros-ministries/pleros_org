@@ -2505,6 +2505,22 @@ export const dailyReportDeclarations = pgTable("daily_report_declarations", {
 ]);
 
 /**
+ * Online ministry (Pastor, 11 December 2026; migration 0085): where someone shared the word
+ * online on a day, apart from evangelism and discipleship. Keys from ONLINE_PLATFORMS.
+ */
+export const onlineMinistryShares = pgTable("online_ministry_shares", {
+  userId: text("user_id").notNull().references(() => users.id, { onDelete: "cascade" }),
+  shareDate: date("share_date", { mode: "string" }).notNull(),
+  platforms: text("platforms").array().notNull().default(sql`'{}'`),
+  createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
+  updatedAt: timestamp("updated_at", { withTimezone: true }).notNull().defaultNow(),
+}, (t) => [
+  primaryKey({ name: "online_ministry_shares_pkey", columns: [t.userId, t.shareDate] }),
+  index("online_ministry_shares_date_idx").on(t.shareDate, t.userId),
+  check("online_ministry_shares_platforms_check", sql`cardinality(${t.platforms}) between 1 and 12`),
+]);
+
+/**
  * Why someone answered No to a part of the day's report (Pastor, 21 October;
  * migration 0075). Both ministry parts No also records the Ministry "nil"
  * declaration, so report statuses read as before.

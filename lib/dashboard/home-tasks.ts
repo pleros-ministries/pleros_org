@@ -1,9 +1,10 @@
 /**
  * You Home as the day's tasks in God's purpose (Pastor, 11 December 2026): each task in its own
  * box under its family (Devotion, Learning, Ministry, Fellowship), ticked in place where it can be,
- * finished ones folding into Done. No numbers and no circles (user, 11 December 2026).
+ * finished ones ticked and greyed in place (user, 11 December 2026). No numbers and no circles.
  * Pure, so the page, the preview and the tests share it.
  */
+import { onlineLine } from "@/lib/community/online-ministry";
 import type { HomeLearningCard, HomeMonth, HomeReport, HomeToday } from "./home";
 
 export type HomeFamily = "devotion" | "learning" | "ministry" | "fellowship";
@@ -26,6 +27,10 @@ export type HomeTask = {
   watches?: string[];
   /** Bible reading: today's planned reading, logged with one tap. */
   reading?: string;
+  /** Evangelism: the places the word was broadcast online today, ticked in place. */
+  platforms?: string[];
+  /** Evangelism: settled in person (people reached, or a nil or older ministry report), apart from online. */
+  inPerson?: boolean;
 };
 
 export type HomeTasksInput = {
@@ -35,6 +40,8 @@ export type HomeTasksInput = {
   month?: HomeMonth | null;
   /** Today's report parts, for people who report; null when they don't or it can't be read. */
   reports?: HomeReport[] | null;
+  /** Where the word was shared online today; null when it can't be read. */
+  online?: string[] | null;
   /** Today's evangelism and discipleship entries, counted apart. */
   ministry?: { evangelism: number; discipleship: number } | null;
   /** Today's natural assignment, for people who report. */
@@ -52,7 +59,7 @@ const WATCHES = [{ at: 5 * 60 + 30, label: "5:30 am" }, { at: 12 * 60 + 30, labe
 const reportDone = (row: HomeReport | undefined) => row?.status === "Reported" || row?.status === "Nil declared";
 const people = (count: number, verb: string) => `${count} ${count === 1 ? "person" : "people"} ${verb}`;
 
-export function homeTasks({ day, card, today, month, reports, ministry, assignment, minutesNow }: HomeTasksInput): HomeTask[] {
+export function homeTasks({ day, card, today, month, reports, ministry, online, assignment, minutesNow }: HomeTasksInput): HomeTask[] {
   const tasks: HomeTask[] = [];
   const myReports = `/dashboard/community/report?day=${encodeURIComponent(day)}`;
 
@@ -112,8 +119,13 @@ export function homeTasks({ day, card, today, month, reports, ministry, assignme
     // Evangelism and discipleship apart (Pastor, 11 December 2026); a nil ministry day settles both.
     const evangelism = ministry?.evangelism ?? 0, discipleship = ministry?.discipleship ?? 0;
     const either = !ministry && reportDone(row);
-    tasks.push({ key: "evangelism", family: "ministry", title: "Evangelism", done: nil || either || evangelism > 0, counted: true,
-      detail: nil ? "Nothing to report today" : evangelism ? people(evangelism, "reached") : either ? "Reported" : "Who did you share the gospel with?",
+    // Evangelism in person and online in one panel (user, 11 December 2026): the people reached, and
+    // the places the word was broadcast (WhatsApp, TikTok and the rest), ticked in place.
+    const shared = online ?? [];
+    const said = [evangelism ? people(evangelism, "reached") : null, onlineLine(shared)].filter(Boolean).join(" · ");
+    tasks.push({ key: "evangelism", family: "ministry", title: "Evangelism", done: nil || either || evangelism > 0 || shared.length > 0, counted: true,
+      detail: said || (nil ? "Nothing to report today" : either ? "Reported" : "In person or online, who heard the gospel today?"),
+      ...(online ? { platforms: online, inPerson: nil || either || evangelism > 0 } : {}),
       action: { kind: "sheet", sheet: "evangelism", label: evangelism ? "Add someone" : "Add people" } });
     tasks.push({ key: "discipleship", family: "ministry", title: "Discipleship", done: nil || either || discipleship > 0, counted: true,
       detail: nil ? "Nothing to report today" : discipleship ? people(discipleship, "followed up") : either ? "Reported" : "Who did you follow up today?",
@@ -131,19 +143,17 @@ export function homeTasks({ day, card, today, month, reports, ministry, assignme
 }
 
 /**
- * What's left under each family, and what's done (Tiimo): a finished task folds into Done.
- * Prayer Watch stays until all three watches are kept, so the rest can still be ticked.
+ * Each family's tasks in the day's order, and how far it has got. Finished tasks stay in their
+ * place, ticked and greyed, so nothing moves (user, 11 December 2026: there's no Done fold).
  */
 export function groupTasks(tasks: HomeTask[]) {
-  const folded = (task: HomeTask) => task.done && !(task.watches && task.watches.length < 3);
   const counted = tasks.filter(task => task.counted);
   return {
     families: FAMILIES.map(family => {
       const mine = tasks.filter(task => task.family === family.key);
-      return { ...family, left: mine.filter(task => !folded(task)), done: mine.filter(task => task.counted && task.done).length, total: mine.filter(task => task.counted).length };
-    }).filter(family => family.left.length),
-    optional: tasks.filter(task => task.family === null && !folded(task)),
-    finished: tasks.filter(folded),
+      return { ...family, tasks: mine, done: mine.filter(task => task.counted && task.done).length, total: mine.filter(task => task.counted).length };
+    }).filter(family => family.tasks.length),
+    optional: tasks.filter(task => task.family === null),
     done: counted.filter(task => task.done).length,
     total: counted.length,
   };
