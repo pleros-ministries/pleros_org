@@ -1,6 +1,6 @@
 "use client";
 import { useState, type CSSProperties } from "react";
-import { CheckIcon, ChevronRightIcon, ClipboardListIcon, InboxIcon, MessagesSquareIcon, NewspaperIcon, SparklesIcon, UsersIcon, type LucideIcon } from "lucide-react";
+import { CheckIcon, ChevronRightIcon, ClipboardListIcon, InboxIcon, MessagesSquareIcon, NewspaperIcon, UsersIcon, type LucideIcon } from "lucide-react";
 
 import styles from "../home-rows/rows.module.css";
 import own from "./community.module.css";
@@ -41,8 +41,7 @@ export function CommunityRowsMockup() {
     </div>
 
     <h1 className={styles.title}>Welcome, Tolu<span>{waiting ? "Here’s what to catch up on" : "You’re all caught up"}</span></h1>
-    <p className={styles.lead}>{waiting ? `${waiting} ${waiting === 1 ? "thing needs" : "things need"} you across your communities` : "Nothing waiting across your communities"}
-      <span className={styles.count}><SparklesIcon aria-hidden="true" />{waiting}</span></p>
+    <p className={styles.lead}>{waiting ? `${waiting} ${waiting === 1 ? "thing needs" : "things need"} you across your communities` : "Nothing waiting across your communities"}</p>
 
     <ol className={styles.list} aria-label="What to catch up on">
       {items.map(item => {

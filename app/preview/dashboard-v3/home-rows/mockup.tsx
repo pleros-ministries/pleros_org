@@ -1,6 +1,6 @@
 "use client";
 import { useState, type CSSProperties, type ReactNode } from "react";
-import { BookOpenIcon, BriefcaseIcon, CheckIcon, ChevronDownIcon, ChevronRightIcon, DoorOpenIcon, GraduationCapIcon, HandHeartIcon, HeadphonesIcon, HeartHandshakeIcon, MegaphoneIcon, PenLineIcon, PlayIcon, PlusIcon, Share2Icon, SparklesIcon, UsersIcon, type LucideIcon } from "lucide-react";
+import { BookOpenIcon, BriefcaseIcon, CheckIcon, ChevronDownIcon, ChevronRightIcon, DoorOpenIcon, GraduationCapIcon, HandHeartIcon, HeadphonesIcon, HeartHandshakeIcon, MegaphoneIcon, PenLineIcon, PlayIcon, PlusIcon, Share2Icon, UsersIcon, type LucideIcon } from "lucide-react";
 
 import styles from "./rows.module.css";
 
@@ -72,8 +72,8 @@ export function HomeRowsMockup() {
 
   return <div className={styles.page}>
     <h1 className={styles.title}>Welcome, Tolu<span>{done === total ? "You’re all done for today" : "It’s another day in God’s purpose"}</span></h1>
-    <p className={styles.lead}>{!done ? "You have these tasks to complete today" : done === total ? `All ${total} done. Well done` : `${done} of ${total} done. Keep going`}
-      <span className={styles.count}><SparklesIcon aria-hidden="true" />{done} / {total}</span></p>
+    {/* The old line and the count in one (user, 11 December 2026); no icon or pill. */}
+    <p className={styles.lead}>{done === total ? `All ${total} of today’s tasks done. Well done` : `You have these tasks to complete today · ${done} of ${total} done`}</p>
 
     <div className={styles.week} role="group" aria-label="This week">
       {WEEK.map(day => <button key={day.d} type="button" className={styles.day} disabled={day.n > 21} aria-pressed={picked === day.d}
