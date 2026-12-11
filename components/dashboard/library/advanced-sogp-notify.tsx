@@ -8,10 +8,10 @@ import { registerAdvancedSogpInterestAction } from "@/app/(site)/dashboard/_acti
 import styles from "./advanced-sogp-notify.module.css";
 
 /**
- * "Notify me when Advanced SOGP opens". `card` is the white pill on the purple
- * Library card; `panel` is the purple pill on Learning's pale panel.
+ * "Notify me when Advanced SOGP opens". `quiet` is the blue link in Library's Advanced PPC row;
+ * `panel` is the purple pill on Learning's pale panel.
  */
-export function AdvancedSogpNotify({ initialRegistered, variant }: { initialRegistered: boolean; variant: "card" | "panel" }) {
+export function AdvancedSogpNotify({ initialRegistered, variant }: { initialRegistered: boolean; variant: "quiet" | "panel" }) {
   const [registered, setRegistered] = useState(initialRegistered);
   const [error, setError] = useState<string | null>(null);
   const [pending, startTransition] = useTransition();
@@ -27,7 +27,7 @@ export function AdvancedSogpNotify({ initialRegistered, variant }: { initialRegi
 
   return <div className={styles.wrap} data-variant={variant}>
     <button type="button" className={styles.button} onClick={register} disabled={registered || pending}>
-      {registered ? <><CheckIcon className="size-3.5" strokeWidth={2.4} aria-hidden="true" /> We’ll let you know</> : pending ? "Saving…" : "Notify me"}
+      {registered ? <><CheckIcon className="size-3.5" strokeWidth={2.4} aria-hidden="true" /> We’ll let you know</> : pending ? "Saving…" : variant === "quiet" ? "Tell me when it’s ready" : "Notify me"}
     </button>
     {error ? <span className={styles.error} role="alert">{error}</span> : null}
   </div>;
