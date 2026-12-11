@@ -49,9 +49,10 @@ export function HomeBoxesMockup() {
   const [days, setDays] = useState(() => Object.fromEntries(WEEK.map(item => [item.key, item.day])) as Record<string, Day>);
   const [picked, setPicked] = useState(TODAY);
   const [range, setRange] = useState(false);
-  const [marks, setMarks] = useState<"numbers" | "icons">("numbers");
+  // The chosen format (user, 11 December 2026): numbers on the tasks, family headings with icons, a white week strip.
+  const [marks] = useState<"numbers" | "icons">("numbers");
   const [showDone, setShowDone] = useState(false);
-  const [labels, setLabels] = useState<"inside" | "headings">("inside");
+  const [labels] = useState<"inside" | "headings">("headings");
   const mark = (key: Key | "assignment", index: number | null, isDone: boolean) => { const Icon = ICONS[key]; if (marks === "icons") return <><Icon strokeWidth={1.9} />{isDone ? <i className={styles.badge}><CheckIcon strokeWidth={3.4} /></i> : null}</>; return isDone ? <CheckIcon strokeWidth={3} /> : index === null ? null : index + 1; };
   const tone = (key: Key | "assignment") => ({ "--chip-bg": TONES[key][0], "--chip-fg": TONES[key][1] }) as CSSProperties;
   const day = days[picked]!;
@@ -122,14 +123,6 @@ export function HomeBoxesMockup() {
   const doneKeys = ORDER.filter(folded);
 
   return <div className={base.page}>
-    <div className={base.switch} role="group" aria-label="Mark each task with">
-      <button type="button" aria-pressed={marks === "numbers"} onClick={() => setMarks("numbers")}>Numbers</button>
-      <button type="button" aria-pressed={marks === "icons"} onClick={() => setMarks("icons")}>Icons</button>
-    </div>
-    <div className={base.switch} role="group" aria-label="Show the family" style={{ marginTop: -12 }}>
-      <button type="button" aria-pressed={labels === "inside"} onClick={() => setLabels("inside")}>In each box</button>
-      <button type="button" aria-pressed={labels === "headings"} onClick={() => setLabels("headings")}>As headings</button>
-    </div>
     <h1 className={base.title}>Welcome, Tolu<span>{isToday ? (count === ORDER.length ? "You’re all done for today" : "It’s another day in God’s purpose") : pickedDay.long}</span></h1>
     <p className={base.lead}>{isToday ? lead : `${count} of ${ORDER.length} done that day`}</p>
 
