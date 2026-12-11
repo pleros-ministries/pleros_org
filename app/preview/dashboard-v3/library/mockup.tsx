@@ -1,6 +1,7 @@
 "use client";
+import Image from "next/image";
 import { useState, type CSSProperties } from "react";
-import { CheckIcon, ChevronDownIcon, ChevronRightIcon, ClapperboardIcon, CompassIcon, GiftIcon, HeadphonesIcon, LayersIcon, MountainIcon, ScrollTextIcon, type LucideIcon } from "lucide-react";
+import { CheckIcon, ChevronDownIcon, ChevronRightIcon, CompassIcon, GiftIcon, HeadphonesIcon, LayersIcon, MountainIcon, PlayIcon, ScrollTextIcon, type LucideIcon } from "lucide-react";
 
 import rows from "@/components/dashboard/v3/home-rows.module.css";
 import styles from "./library.module.css";
@@ -19,6 +20,13 @@ const LEVELS: Level[] = [
     tracks: ["Introduction to Doctrinal Summaries", "Bibliology", "God and His Eternal Purpose", "Biblical Origin and Ontology", "Sin and its Implication", "God’s Wisdom Towards Redemption", "Christology", "Redemption", "Church and its Mission", "Eschatology", "The New Creation"], heard: [0, 1, 2, 3] },
   { key: "ppc3", name: "PPC 3", subtitle: "Your Walk in Purpose", total: 34, bg: "#e2f3ea", fg: "#1f7a4d", icon: LayersIcon,
     tracks: ["Knowing God in Truth", "The Holy Spirit", "Baptism of the Holy Ghost", "Prayer", "…and 30 more"], heard: [] },
+];
+
+/** The discipleship journey's series, as on the site (titles, counts and thumbnails from lib/discipleship-journey-content.ts). */
+const VIDEO_SERIES = [
+  { id: "most-important-questions", title: "Most Important Questions", count: 5, line: "Salvation, healing, the local church", thumb: "/site/home/assets/questions-pathway/thumbnails/most-important-questions-series.webp" },
+  { id: "gospel-answers-simple", title: "Gospel Answers", count: 12, line: "The simple version", thumb: "https://i.ytimg.com/vi/8iZGdhWZr-s/hqdefault.jpg" },
+  { id: "discover-purpose", title: "Discover Purpose", count: 7, line: "What is God’s purpose?", thumb: "/site/home/assets/pathway-card-headers/purpose-thumbnail.webp" },
 ];
 
 export function LibraryMockup() {
@@ -75,16 +83,24 @@ export function LibraryMockup() {
       </ol>
     </section>
 
+    {/* Foundation videos (Pastor, 11 December 2026): the discipleship journey's series, already on the site
+        (lib/discipleship-journey-content.ts, videos on UploadThing), each opening its page. */}
+    <section className={styles.section} aria-labelledby="videos-heading">
+      <div className={styles.head}><h2 id="videos-heading">Foundation videos</h2><a href="#" className={styles.seeAll}>See all</a></div>
+      <div className={styles.cards}>
+        {VIDEO_SERIES.map((series, index) => <a key={series.id} href="#" className={styles.videoCard} data-wide={index === 0 ? "" : undefined}>
+          <span className={styles.thumb}><Image src={series.thumb} alt="" fill sizes="(max-width: 560px) 100vw, 560px" unoptimized /><i aria-hidden="true"><PlayIcon /></i></span>
+          <span className={styles.cardBody}><b>{series.title}</b><span>{series.count} videos · {series.line}</span></span>
+        </a>)}
+      </div>
+    </section>
+
     <section className={styles.section} aria-labelledby="more-heading">
       <div className={styles.head}><h2 id="more-heading">More resources</h2></div>
       <div className={styles.cards}>
-        <a href="#" className={styles.card} data-wide="" style={{ "--bg": "#e1f1ff", "--fg": "#1877c9" } as CSSProperties}>
+        <a href="#" className={styles.card} style={{ "--bg": "#e1f1ff", "--fg": "#1877c9" } as CSSProperties}>
           <span className={styles.cardArt} aria-hidden="true"><HeadphonesIcon strokeWidth={1.8} /></span>
-          <span className={styles.cardBody}><b>Pleros Podcast</b><span>Daily devotional teaching to listen to anywhere</span><em>Episode 19 of 30 in your plan</em></span>
-        </a>
-        <a href="#" className={styles.card} style={{ "--bg": "#fff1d6", "--fg": "#b86f00" } as CSSProperties}>
-          <span className={styles.cardArt} aria-hidden="true"><ClapperboardIcon strokeWidth={1.8} /></span>
-          <span className={styles.cardBody}><b>Foundational videos</b><span>Short videos on the foundations of the faith</span></span>
+          <span className={styles.cardBody}><b>Pleros Podcast</b><span>Daily devotional teaching</span><em>Episode 19 of 30</em></span>
         </a>
         {/* The Welcome Pack ("well compact" in the recording; user, 11 December 2026): /dashboard/welcomepack. */}
         <a href="#" className={styles.card} style={{ "--bg": "#efeaff", "--fg": "#6b4fd8" } as CSSProperties}>
@@ -94,6 +110,6 @@ export function LibraryMockup() {
       </div>
     </section>
 
-    <p className={styles.note}>Mockup: a level opens to its teachings, each with a tick to mark it listened; what you heard on your SOGP path is already ticked. Advanced PPC and the cards open their pages.</p>
+    <p className={styles.note}>Mockup: a level opens to its teachings, each with a tick to mark it listened; what you heard on your SOGP path is already ticked. Advanced PPC, the video series and the cards open their pages.</p>
   </div>;
 }
