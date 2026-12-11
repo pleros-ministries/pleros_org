@@ -20,7 +20,7 @@ export type HomeTask = {
   title: string;
   detail: string;
   done: boolean;
-  /** Counts towards the day: everything but Online ministry when where it was shared can't be reported. */
+  /** Counts towards the day: everything but the optional Natural assignment, and Online ministry when where it was shared can't be reported. */
   counted: boolean;
   action: HomeTaskAction;
   /** Prayer Watch: the watches kept today, ticked in place when Home has today's data. */
@@ -131,7 +131,8 @@ export function homeTasks({ day, card, today, month, reports, ministry, online, 
       action: { kind: "sheet", sheet: "meetings", label: reportDone(meetings) ? "Add another" : "I was there" } });
     if (assignment) {
       const set = assignment.goals > 0;
-      tasks.push({ key: "assignment", family: "assignment", title: "Natural assignment", done: set, counted: true, detail: set ? "Added for today" : "Your work or studies today",
+      // Optional, so it keeps its number but never counts towards the day (user, 12 December 2026).
+      tasks.push({ key: "assignment", family: "assignment", title: "Natural assignment", done: set, counted: false, detail: set ? "Added for today" : "Your work or studies today",
         action: { kind: "link", href: `/dashboard/community/report/assignment?day=${encodeURIComponent(day)}`, label: set ? "Edit" : "Add it" } });
     }
   }

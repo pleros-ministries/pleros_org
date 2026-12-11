@@ -68,8 +68,9 @@ describe("groupTasks", () => {
       ["assignment", [[8, "assignment"]]],
     ]);
     expect(groups.families.find(family => family.key === "ministry")).toMatchObject({ done: 2, total: 4 });
-    // Natural assignment counts now (Pastor, 11 December 2026).
-    expect([groups.done, groups.total]).toEqual([5, 8]);
+    // Natural assignment keeps its number but is optional, never counted (user, 12 December 2026).
+    expect(groups.families.find(family => family.key === "assignment")).toMatchObject({ done: 0, total: 0 });
+    expect([groups.done, groups.total]).toEqual([4, 7]);
   });
 });
 

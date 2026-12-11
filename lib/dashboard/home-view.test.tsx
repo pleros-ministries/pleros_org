@@ -76,11 +76,11 @@ test("people who report get the nine tasks numbered under three groups, and nil 
     { category: "meetings", title: "Meetings", description: "", status: "Not reported", tone: "neutral" },
   ] } }} />);
 
-  // Prayer Watch (1 recorded) and both ministry tasks (nil) are done; Bible, teaching, Online ministry,
-  // meetings and the natural assignment are left: eight numbered tasks (Pastor, 11 December 2026).
-  expect(html).toContain("You have these tasks to complete today · 3 of 8 done");
+  // Prayer Watch (1 recorded) and both ministry tasks (nil) are done; Bible, teaching, Online ministry and
+  // meetings are left. Eight numbered tasks, the optional natural assignment not counted (user, 12 December 2026).
+  expect(html).toContain("You have these tasks to complete today · 3 of 7 done");
   expect(html).toContain("Nothing to report today");
-  expect(html).toContain("Natural assignment<small>· 0 of 1</small>");
+  expect(html).toContain("Natural assignment<small>· optional</small>");
   expect(html).toContain('aria-hidden="true">8</span>');
   // Evangelism and discipleship are separate tasks, and Online ministry apart from them, with Share and Report.
   expect(html).toContain(">Evangelism<");

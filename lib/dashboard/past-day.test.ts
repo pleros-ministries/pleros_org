@@ -28,7 +28,9 @@ describe("pastDayTasks", () => {
       [8, "meetings", "Not recorded"],
       [9, "assignment", "Not recorded"],
     ]);
-    expect([done, total]).toEqual([5, 9]);
+    // Natural assignment keeps its number but is optional, so the count is out of eight.
+    expect(tasks.at(-1)?.counted).toBe(false);
+    expect([done, total]).toEqual([5, 8]);
   });
 
   it("leaves out what the person doesn't do, and renumbers", () => {

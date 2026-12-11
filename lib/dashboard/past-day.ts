@@ -23,7 +23,8 @@ export type PastDayInput = {
   /** The natural assignment, for people who report. */
   assignment: { goals: number } | null;
 };
-export type PastDayTask = { key: HomeTaskKey; family: HomeFamily; number: number; title: string; done: boolean; detail: string };
+/** `counted` is false for the optional Natural assignment, which keeps its number but not a place in the count. */
+export type PastDayTask = { key: HomeTaskKey; family: HomeFamily; number: number; title: string; done: boolean; detail: string; counted: boolean };
 
 const ORDER: HomeTaskKey[] = ["prayer", "bible", "teaching", "assessment", "online", "evangelism", "discipleship", "meetings", "assignment"];
 const WATCH_NAMES: Record<string, string> = { morning: "Morning", afternoon: "Afternoon", evening: "Evening" };
@@ -33,7 +34,7 @@ const list = (items: string[]) => items.length < 2 ? items.join("") : `${items.s
 /** The day's tasks with what happened, in Home's order; a task not done says "Not recorded". */
 export function pastDayTasks(input: PastDayInput): { tasks: PastDayTask[]; done: number; total: number } {
   const rows: Omit<PastDayTask, "number">[] = [];
-  const add = (key: HomeTaskKey, family: HomeFamily, title: string, detail: string | null) => rows.push({ key, family, title, done: detail !== null, detail: detail ?? "Not recorded" });
+  const add = (key: HomeTaskKey, family: HomeFamily, title: string, detail: string | null) => rows.push({ key, family, title, done: detail !== null, detail: detail ?? "Not recorded", counted: key !== "assignment" });
 
   if (input.prayer) {
     const kept = ["morning", "afternoon", "evening"].filter(id => input.prayer!.watches.includes(id)).map(id => WATCH_NAMES[id]!);
@@ -60,7 +61,8 @@ export function pastDayTasks(input: PastDayInput): { tasks: PastDayTask[]; done:
   if (input.assignment) add("assignment", "assignment", "Natural assignment", input.assignment.goals > 0 ? `${input.assignment.goals} ${input.assignment.goals === 1 ? "goal" : "goals"} set` : null);
 
   const tasks = rows.sort((a, b) => ORDER.indexOf(a.key) - ORDER.indexOf(b.key)).map((task, index) => ({ ...task, number: index + 1 }));
-  return { tasks, done: tasks.filter(task => task.done).length, total: tasks.length };
+  const counted = tasks.filter(task => task.counted);
+  return { tasks, done: counted.filter(task => task.done).length, total: counted.length };
 }
 
 /** The day's tasks under Home's three groups. */

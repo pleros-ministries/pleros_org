@@ -333,7 +333,7 @@ export function HomeTasks({ data, name }: { data: DashboardHomeData; name?: stri
     {month ? <WeekStrip month={month} today={groups.total ? groups.done / groups.total : 0} /> : null}
 
     <ol className={rows.list} aria-label="Today’s tasks" data-tour="home-today">
-      {groups.families.map(family => [pill(family.key, family.label, family.total ? `${family.done} of ${family.total}` : undefined), ...family.tasks.map(row)])}
+      {groups.families.map(family => [pill(family.key, family.label, family.total ? `${family.done} of ${family.total}` : family.key === "assignment" ? "optional" : undefined), ...family.tasks.map(row)])}
     </ol>
     {reporting.error || error ? <p role="alert" className={rows.error}>{reporting.error ?? error}</p> : null}
 
