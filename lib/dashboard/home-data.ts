@@ -112,7 +112,8 @@ export async function getDashboardHomeData(viewer: NonNullable<Awaited<ReturnTyp
     // On the podcast path, today's teaching is the plan's day, ticked by the player.
     // Your SOGP days wait until a path is chosen, so a new enrolee isn't told to catch up (fix 2).
     today: !pathChosen ? null : homeSogpToday(journey.days, day, isPlanPath(state?.path)
-      ? card?.kind === "podcast" ? { title: `${card.series} · ${card.episodes.map(episode => episode.part).join(" and ")}`, href: card.href, done: card.episodes.every(episode => episode.listened) } : null
+      ? card?.kind === "podcast" ? { title: `${card.series} · ${card.episodes.map(episode => episode.part).join(" and ")}`, href: card.href, done: card.episodes.every(episode => episode.listened),
+        ...(waiting ? { plan: { guids: waiting.episodeGuids, revision: state?.revision ?? 0 } } : {}) } : null
       : undefined, month?.morningPrayedToday ?? false),
     month: month ? { key: month.month.key, name: month.month.name, todayKey: month.todayKey, daysLeft: month.month.daysLeft, daysSoFar: month.month.daysSoFar, podcast: month.podcast, days: month.days, reportDays: viewer.capabilities.reporting ? reportableDateKeys(day) : null, devotion: todayDevotion ? { [day]: todayDevotion } : undefined } : null,
     group,

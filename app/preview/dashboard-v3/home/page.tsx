@@ -23,7 +23,7 @@ const sogp: DashboardHomeData["sogp"] = {
   weekLabel: "Week 2 of 4",
   today: {
     dateKey: "2026-10-21", dateLabel: "Wednesday 21 October", done: 1, total: 3,
-    teaching: { title: "Biblical Origin and Ontology", href: "#", done: false, dayNumber: 10, podcast: false, questionGuid: "sogp-lesson-preview" },
+    teaching: { title: "Biblical Origin and Ontology", href: "#", done: false, dayNumber: 10, podcast: false, questionGuid: "sogp-lesson-preview", heard: { listened: false, finishes: true, mark: { kind: "day", dayNumber: 10 } } },
     prayerWatch: { complete: true },
     assessment: { complete: false, href: "#" },
     review: { title: "Level 2 group review", when: "Sunday 25 October", href: null, complete: false },
