@@ -4,7 +4,7 @@ import Image from "next/image";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useState, type CSSProperties } from "react";
-import { CheckIcon, ChevronDownIcon, CompassIcon, LayersIcon, LockIcon, MountainIcon, PlayIcon, ScrollTextIcon, type LucideIcon } from "lucide-react";
+import { CheckIcon, ChevronDownIcon, LockIcon, PlayIcon } from "lucide-react";
 
 import { Dialog, DialogContent, DialogTitle } from "@/components/ui/dialog";
 import rows from "@/components/dashboard/v3/home-rows.module.css";
@@ -18,12 +18,6 @@ import { beVietnamPro, sen } from "@/lib/fonts";
 import { AdvancedSogpNotify } from "./advanced-sogp-notify";
 import styles from "./library-home.module.css";
 
-/** Each PPC level's tile, in the Homes' crisp colours. */
-const LEVEL_LOOK: Record<number, { bg: string; fg: string; icon: LucideIcon }> = {
-  1: { bg: "#e9efff", fg: "#2f5be0", icon: CompassIcon },
-  2: { bg: "#efeaff", fg: "#6b4fd8", icon: ScrollTextIcon },
-  3: { bg: "#e2f3ea", fg: "#1f7a4d", icon: LayersIcon },
-};
 /** A short line for each video series, under its count. */
 const SERIES_LINE: Record<string, string> = {
   "most-important-questions": "Salvation, healing, the local church",
@@ -88,12 +82,11 @@ export function LibraryHome({ levels, enrolled, advancedInterest, series }: { le
       {enrolled ? null : <p className={styles.enrol}>The teachings of SOGP, PPC 1 to 3. <Link href="/sogp/enrol">Enrol in SOGP</Link> to listen and keep track.</p>}
       <ol className={rows.list} style={{ marginTop: 0 }}>
         {shown.map(level => {
-          const look = LEVEL_LOOK[level.level]!, Icon = look.icon, isOpen = Boolean(open[level.level]);
+          const isOpen = Boolean(open[level.level]);
           const finished = enrolled && level.total > 0 && level.heard === level.total;
           const flip = () => setOpen(all => ({ ...all, [level.level]: !all[level.level] }));
           return <li key={level.level} className={rows.row} data-done={finished ? "" : undefined}>
             <div className={rows.main}>
-              <span className={rows.tile} style={{ background: look.bg, color: look.fg }} aria-hidden="true"><Icon strokeWidth={2} /></span>
               <button type="button" className={rows.words} onClick={flip}>
                 <b>PPC {level.level} · {level.title}</b>
                 <span>{enrolled ? levelLine(level) : `${level.total} teachings`}</span>
@@ -101,7 +94,7 @@ export function LibraryHome({ levels, enrolled, advancedInterest, series }: { le
               </button>
               <button type="button" className={rows.control} data-kind="more" aria-expanded={isOpen} aria-label={isOpen ? `Hide PPC ${level.level}` : `Show PPC ${level.level}`} onClick={flip}><i><ChevronDownIcon strokeWidth={2.4} /></i></button>
             </div>
-            <div className={rows.fold} data-open={isOpen ? "" : undefined} inert={!isOpen || undefined}><div><ul className={rows.subs}>
+            <div className={rows.fold} data-open={isOpen ? "" : undefined} inert={!isOpen || undefined}><div><ul className={`${rows.subs} ${styles.subs}`}>
               {level.teachings.map((item, index) => <li key={item.key} className={styles.track} data-done={item.heard ? "" : undefined}>
                 <b>{index + 1}</b>
                 {item.open && item.dayNumber != null ? <Link href={`/dashboard/sogp/course/day/${item.dayNumber}`}>{item.title}</Link> : <span>{item.title}</span>}
@@ -116,7 +109,6 @@ export function LibraryHome({ levels, enrolled, advancedInterest, series }: { le
         {/* Advanced PPC is PPC 5 (Pastor, 11 December 2026); its recordings are coming soon. */}
         <li className={rows.row}>
           <div className={rows.main}>
-            <span className={rows.tile} style={{ background: "#fde8f1", color: "#c23a7a" }} aria-hidden="true"><MountainIcon strokeWidth={2} /></span>
             <div className={rows.words}>
               <b>Advanced PPC · PPC 5</b>
               <span>For those who’ve finished PPC 1 to 3</span>
@@ -156,12 +148,12 @@ export function LibraryHome({ levels, enrolled, advancedInterest, series }: { le
       <div className={cards.grid}>
         <Link href="/dashboard/podcast" className={cards.card} style={PODCAST_SKY}>
           <span className={cards.art} aria-hidden="true" />
-          <div className={cards.top}><span className={cards.tag}>Daily episodes</span><h3>Pleros Podcast</h3></div>
+          <div className={cards.top}><h3>Pleros Podcast</h3></div>
           <p className={cards.meta}>Daily devotional teaching</p>
         </Link>
         <Link href="/dashboard/welcomepack" className={cards.card} style={artStyle("welcome")}>
           <span className={cards.art} aria-hidden="true" />
-          <div className={cards.top}><span className={cards.tag}>Start here</span><h3>Welcome Pack</h3></div>
+          <div className={cards.top}><h3>Welcome Pack</h3></div>
           <p className={cards.meta}>Orientation, audiobook, gifts</p>
         </Link>
       </div>
