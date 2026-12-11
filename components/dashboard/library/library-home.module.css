@@ -1,5 +1,6 @@
-/* Library (Pastor, 11 December 2026): all our resources in one place. The perfecting course first, as
-   the Homes' light rows; Advanced PPC; then other resources as cards, which the Pastor said suit here. */
+/* Library (Pastor, 11 December 2026; mockup /preview/dashboard-v3/library): all our resources in one place.
+   The perfecting course as the Homes' light rows, Advanced PPC, the discipleship videos, then the
+   learning cards for the podcast and the Welcome Pack. */
 .page { width: 100%; max-width: 560px; margin: 0 auto; padding: 12px var(--dashboard-gutter, 16px) 48px; }
 .title { margin: 0; font-family: var(--font-dashboard-heading), "Sen", sans-serif; font-size: 21px; line-height: 28px; font-weight: 500; letter-spacing: var(--dashboard-tracking-heading, -0.02em); }
 .lead { margin: 4px 0 0; font-size: 13.5px; line-height: 21px; color: var(--color-text-muted); }
@@ -7,30 +8,18 @@
 .head { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; margin: 0 2px 10px; }
 .head h2 { margin: 0; font-family: var(--font-dashboard-heading), "Sen", sans-serif; font-size: 15px; line-height: 22px; font-weight: 500; }
 .head p { margin: 0; font-size: 12.5px; color: var(--color-text-muted); }
-.levelBar { flex: 0 0 72px; }
 
 /* A track inside a level: its number, title, and a tick to mark it listened. */
 .track { display: flex; align-items: center; gap: 10px; min-height: 44px; }
 .track > b { flex: none; width: 22px; font-size: 12px; font-weight: 500; color: var(--color-text-muted); font-variant-numeric: tabular-nums; }
-.track > span { flex: 1; min-width: 0; font-size: 13.5px; line-height: 19px; font-weight: 500; }
-.track > span small { display: block; font-size: 11.5px; font-weight: 400; color: var(--color-text-muted); }
 .track[data-done] > span { color: var(--color-text-muted); }
 
 /* Advanced PPC's caveat, a quiet note in the row. */
-.caveat { display: inline-flex; align-items: center; gap: 5px; margin-top: 6px; padding: 3px 8px; border-radius: 6px; background: #f3f4f7; color: #4b5260; font-size: 11.5px; font-weight: 500; }
+.caveat { justify-self: start; display: inline-flex; align-items: center; gap: 5px; margin-top: 6px; padding: 3px 8px; border-radius: 6px; background: #f3f4f7; color: #4b5260; font-size: 11.5px; font-weight: 500; }
 
-/* Other resources as cards: two across, a coloured top with the icon, the words under it. */
-.cards { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
-.card { display: grid; grid-template-rows: auto 1fr; overflow: hidden; border-radius: 16px; background: white; box-shadow: 0 1px 2px rgb(15 23 40 / 5%), 0 0 0 1px rgb(15 23 40 / 5%); color: inherit; text-decoration: none; }
-.cardArt { display: grid; place-items: center; height: 88px; background: var(--bg); color: var(--fg); }
-.cardArt svg { width: 30px; height: 30px; }
 .cardBody { display: grid; gap: 2px; align-content: start; padding: 12px 12px 14px; }
 .cardBody b { font-size: 14px; line-height: 19px; font-weight: 500; }
 .cardBody span { font-size: 12px; line-height: 17px; color: var(--color-text-muted); }
-.cardBody em { margin-top: 6px; font-style: normal; font-size: 11.5px; font-weight: 500; color: #2056d6; }
-.card[data-wide] { grid-column: 1 / -1; grid-template-rows: none; grid-template-columns: 96px 1fr; }
-.card[data-wide] .cardArt { height: auto; min-height: 96px; }
-.card:focus-visible { outline: 2px solid var(--color-brand-blue); outline-offset: 3px; }
 .seeAll { font-size: 12.5px; font-weight: 500; color: var(--color-community-blue, #2056d6); text-decoration: none; }
 /* A video series: its real thumbnail with a soft play mark, then the title and count. The first spans the row. */
 .videoCard { display: grid; overflow: hidden; border-radius: 16px; background: white; box-shadow: 0 1px 2px rgb(15 23 40 / 5%), 0 0 0 1px rgb(15 23 40 / 5%); color: inherit; text-decoration: none; }
@@ -52,4 +41,28 @@
 .portrait i svg { width: 11px; height: 11px; margin-left: 2px; fill: currentColor; }
 .tileVideo b { font-size: 13px; font-weight: 500; line-height: 18px; }
 .tileVideo:focus-visible { outline: 2px solid var(--color-brand-blue); outline-offset: 3px; border-radius: 14px; }
+.track > a, .track > span { flex: 1; min-width: 0; font-size: 13.5px; line-height: 19px; font-weight: 500; color: inherit; text-decoration: none; }
+.track > a:hover { text-decoration: underline; text-underline-offset: 3px; }
+.track[data-done] > a { color: var(--color-text-muted); }
+/* A teaching not open yet: a quiet lock in the tick's place. */
+/* No icon tiles on the PPC rows (user, 11 December 2026), so the teachings line up with the row's words. */
+ul.subs { margin-left: 14px; }
+/* The Welcome Pack card: its warm envelope art, the words on the plain field to its left. */
+.welcome { position: relative; display: grid; align-content: space-between; gap: 10px; min-height: 150px; margin-top: 18px; padding: 16px; overflow: hidden; border-radius: var(--dashboard-card-radius, 16px);
+  background: linear-gradient(to right, #f26e1f 38%, rgb(242 110 31 / 0%) 62%), url("/site/home/assets/dashboard-cards/1-welcome-pack-bg.webp") right -36px center / auto 205% no-repeat, #f26e1f; color: white; text-decoration: none; }
+.welcome b { max-width: 58%; font-family: var(--font-dashboard-heading), "Sen", sans-serif; font-size: 18px; line-height: 24px; font-weight: 500; letter-spacing: -0.02em; }
+.welcome span { max-width: 52%; font-size: 12.5px; line-height: 18px; opacity: .92; }
+.welcome:focus-visible { outline: 2px solid var(--color-brand-blue); outline-offset: 3px; }
+.locked { display: grid; flex: none; place-items: center; width: 40px; height: 40px; color: #a3aab6; }
+.locked svg { width: 14px; height: 14px; }
+.enrol { margin: -4px 2px 10px; font-size: 12.5px; line-height: 19px; color: var(--color-text-muted); }
+.enrol a { color: var(--color-community-blue, #2056d6); font-weight: 500; text-decoration: none; }
+.notify { margin-top: 2px; }
+.error { margin: 10px 2px 0; font-size: 12.5px; color: var(--destructive); }
+.tileVideo { width: 100%; padding: 0; border: 0; background: none; color: inherit; font: inherit; text-align: left; cursor: pointer; }
+/* The video sheet: the player, then its title. */
+.player { position: relative; overflow: hidden; border-radius: 12px; background: black; }
+.player[data-portrait] { width: min(100%, 300px); margin-inline: auto; aspect-ratio: 9 / 16; }
+.player:not([data-portrait]) { aspect-ratio: 16 / 9; }
+.player video, .player iframe { width: 100%; height: 100%; border: 0; }
 .note { margin: 26px 2px 0; font-size: 12px; line-height: 18px; color: var(--color-text-muted); }

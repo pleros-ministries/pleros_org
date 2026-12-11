@@ -134,7 +134,7 @@ Related: `CLAUDE.md` (how to work here), `docs/handover/2026-10-20-full-handover
 - **Sidebar** (desktop): starts with a white Pleros logomark on a blue strip level with the top bar and collapses to a 72px icon rail (localStorage `pleros-sidebar-collapsed`). An area name opens the area; its chevron only folds or opens the list.
 - **Drawer:** tablet and phone get one drawer with the same contents as the sidebar.
 - **Grounded bottom bars** (phones and tablets), with a matching layout on desktop:
-  - **You:** Home · Learning · Library · Partner · Profile. Library holds the podcast and Advanced SOGP; the Teachings Library left the app (user, 10 December 2026).
+  - **You:** Home · Learning · Library · Partner · Profile. Library is all our resources in one place (Pastor, 11 December 2026; see Library below); the Teachings Library left the app (user, 10 December 2026).
   - **Community:** Home · Feed · Inbox · Reports, plus Oversight for leaders, the Pastor and branch pastors.
 - **Area memory:** each area remembers its last page (session storage `pleros-area-positions`), and the other area is prefetched when idle.
 - **Breadcrumbs** (`components/dashboard/shell/breadcrumbs.tsx`): deep pages get a breadcrumb bar under the top bar instead of a back-titled header.
@@ -239,6 +239,12 @@ Most of these classes come from `components/community/discipleship/discipleship-
 - **Home and Learning use the same words** (user, 28 November): the card label is level and pace ("Level 1 · 1 hr a day"), never "Traditional SOGP"; progress counts say what they count ("20 of 24 listened", "5 of 24 tracks done"). After the cohort ends, Learning says the plan carries on at your own pace when it still has days.
 - **Learning card line and button:** the card's line stays within about 62% of the card so it clears the lit doorway; the button sizes to its label on one line. The button sits on the card's bottom edge, level with the art's base, so the card never shows an empty band; its arrow is 16px beside the 14px label (user, 27 November). Before a path is chosen, the card reads "Start your SOGP journey", "Pick a path you can keep up with" and "Choose your SOGP path".
 - **No illustrations on the Homes** (Pastor, 11 December 2026): the 10 December Home cards and their art were removed. Cards stay fine in Library.
+- **Library** (Pastor and user, 11 December 2026; `components/dashboard/library/library-home.tsx`, logic in `lib/dashboard/library.ts`, preview `/preview/dashboard-v3/library`): "Library", "All our resources in one place", then:
+  - **The Welcome Pack** first (user, 11 December 2026), in the warm "Welcome to Purpose" envelope art it had before (`1-welcome-pack-bg.webp`, as on its hub page), faded into a matching #f26e1f field behind white words. The podcast card left Library.
+  - **Pleros Perfecting Course** (its name, so capitalised; user, 11 December 2026), "10 of 50 listened": PPC 1 Foundations, PPC 2 Doctrinal summaries and PPC 3 Foundational teachings as the Homes' light rows without icon tiles (user, 11 December 2026), each with its count and bar, folding open to its numbered teachings. A teaching open to the person has a tick to mark it listened, the same save as the lesson page's Mark listened, so it counts the same; its title opens the lesson. One not open yet shows a quiet lock. Someone not enrolled sees the levels and "Enrol in SOGP to listen and keep track", with no ticks.
+  - **Advanced PPC · PPC 5**, "For those who’ve finished PPC 1 to 3", a Coming soon tag and a quiet "Tell me when it’s ready" link (never "Advanced SOGP" here).
+  - **Discipleship foundations**: the ten videos, Salvation to Local Church, as portrait tiles in a row you swipe, each playing in a sheet; "See all 10" opens the discipleship journey. A Drive thumbnail that fails is asked for once more, then left as a quiet grey tile.
+  - **Video series**: Most Important Questions (wide), Gospel Answers and Discover Purpose with their thumbnails, opening their pages.
 - **No second blue hero:** only the My learning card is blue. Other illustrated tiles take their own complementary palette.
 
 ### Interaction
