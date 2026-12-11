@@ -1,6 +1,6 @@
 "use client";
 import { useState, type CSSProperties } from "react";
-import { BookMarkedIcon, CheckIcon, ChevronDownIcon, ChevronRightIcon, ClapperboardIcon, CompassIcon, HeadphonesIcon, LayersIcon, MountainIcon, ScrollTextIcon, type LucideIcon } from "lucide-react";
+import { CheckIcon, ChevronDownIcon, ChevronRightIcon, ClapperboardIcon, CompassIcon, GiftIcon, HeadphonesIcon, LayersIcon, MountainIcon, ScrollTextIcon, type LucideIcon } from "lucide-react";
 
 import rows from "@/components/dashboard/v3/home-rows.module.css";
 import styles from "./library.module.css";
@@ -86,9 +86,10 @@ export function LibraryMockup() {
           <span className={styles.cardArt} aria-hidden="true"><ClapperboardIcon strokeWidth={1.8} /></span>
           <span className={styles.cardBody}><b>Foundational videos</b><span>Short videos on the foundations of the faith</span></span>
         </a>
+        {/* The Welcome Pack ("well compact" in the recording; user, 11 December 2026): /dashboard/welcomepack. */}
         <a href="#" className={styles.card} style={{ "--bg": "#efeaff", "--fg": "#6b4fd8" } as CSSProperties}>
-          <span className={styles.cardArt} aria-hidden="true"><BookMarkedIcon strokeWidth={1.8} /></span>
-          <span className={styles.cardBody}><b>[“Well compact”?]</b><span>The Pastor named this; its name and contents to confirm</span></span>
+          <span className={styles.cardArt} aria-hidden="true"><GiftIcon strokeWidth={1.8} /></span>
+          <span className={styles.cardBody}><b>Welcome Pack</b><span>The orientation video, the audiobook and your gifts</span></span>
         </a>
       </div>
     </section>
