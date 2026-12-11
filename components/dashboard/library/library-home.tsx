@@ -82,7 +82,7 @@ export function LibraryHome({ levels, enrolled, advancedInterest, series }: { le
     </Link>
 
     <section className={styles.section} aria-labelledby="ppc-heading">
-      <div className={styles.head}><h2 id="ppc-heading">The perfecting course</h2>{enrolled ? <p>{heard} of {all} listened</p> : null}</div>
+      <div className={styles.head}><h2 id="ppc-heading">Pleros Perfecting Course</h2>{enrolled ? <p>{heard} of {all} listened</p> : null}</div>
       {enrolled ? null : <p className={styles.enrol}>The teachings of SOGP, PPC 1 to 3. <Link href="/sogp/enrol">Enrol in SOGP</Link> to listen and keep track.</p>}
       <ol className={rows.list} style={{ marginTop: 0 }}>
         {shown.map(level => {
