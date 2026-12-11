@@ -41,8 +41,8 @@ a.day:focus-visible { outline: 2px solid #2056d6; outline-offset: 2px; border-ra
 .words span { font-size: 12.5px; line-height: 18px; color: var(--color-text-muted); }
 .row[data-done] .words span { color: #51608f; }
 /* A small bar under a row with steps (Tiimo's 0/2). */
-/* A task's number on a solid tile of its group's colour (Pastor and user, 11 December 2026). */
-.number { display: grid; flex: none; align-self: flex-start; place-items: center; margin-top: 2px; width: 38px; height: 38px; border-radius: 11px; color: white; font-family: var(--font-dashboard-heading), "Sen", sans-serif; font-size: 16px; font-weight: 500; font-variant-numeric: tabular-nums; }
+/* A task's number on a tinted tile, in its group's colour (Pastor, 11 December 2026; softened, user, 12 December 2026). */
+.number { display: grid; flex: none; align-self: flex-start; place-items: center; margin-top: 2px; width: 38px; height: 38px; border-radius: 11px; font-family: var(--font-dashboard-heading), "Sen", sans-serif; font-size: 16px; font-weight: 500; font-variant-numeric: tabular-nums; }
 .steps { display: flex; align-items: center; gap: 8px; margin-top: 5px; font-size: 11.5px; color: var(--color-text-muted); font-variant-numeric: tabular-nums; }
 .steps i { flex: 0 0 64px; height: 3px; border-radius: 2px; background: #e4e7ec; overflow: hidden; }
 .steps i::before { content: ""; display: block; width: var(--share); height: 100%; background: #2056d6; transition: width 260ms var(--ease-out); }

@@ -3,11 +3,12 @@ import { BriefcaseIcon, HandHeartIcon, HeartHandshakeIcon, type LucideIcon } fro
 import type { HomeFamily } from "@/lib/dashboard/home-tasks";
 
 /**
- * Each group's colours and icon (Pastor, 11 December 2026, second review): its pill, and the solid tile
- * carrying each task's number, white on the group's colour (style A, user, 11 December 2026).
+ * Each group's colours and icon (Pastor, 11 December 2026, second review): its pill, and the tile carrying
+ * each task's number, a tinted tile with the number in the group's colour (user, 12 December 2026: softened
+ * from solid tiles with white numbers).
  */
-export const FAMILY_LOOK: Record<HomeFamily, { bg: string; fg: string; solid: string; icon: LucideIcon }> = {
-  devotion: { bg: "#e9efff", fg: "#2f5be0", solid: "#2f5be0", icon: HandHeartIcon },
-  ministry: { bg: "#e2f3ea", fg: "#1f7a4d", solid: "#1f7a4d", icon: HeartHandshakeIcon },
-  assignment: { bg: "#fff1d6", fg: "#8a5300", solid: "#b86f00", icon: BriefcaseIcon },
+export const FAMILY_LOOK: Record<HomeFamily, { bg: string; fg: string; tile: string; number: string; icon: LucideIcon }> = {
+  devotion: { bg: "#e9efff", fg: "#2f5be0", tile: "#e3eaff", number: "#2f5be0", icon: HandHeartIcon },
+  ministry: { bg: "#e2f3ea", fg: "#1f7a4d", tile: "#dcf0e4", number: "#1f7a4d", icon: HeartHandshakeIcon },
+  assignment: { bg: "#fff1d6", fg: "#8a5300", tile: "#fdecc9", number: "#9a5a00", icon: BriefcaseIcon },
 };

@@ -30,7 +30,7 @@ export function PastDayView({ day }: { day: PastDay }) {
           <li key={`${group.key}-pill`} aria-hidden="true" className={rows.pill} style={{ "--bg": look.bg, "--fg": look.fg } as CSSProperties}><Icon strokeWidth={2} />{group.label}<small>· {group.tasks.filter(task => task.done).length} of {group.tasks.length}</small></li>,
           ...group.tasks.map(task => <li key={task.key} className={rows.row} data-done={task.done ? "" : undefined}>
             <div className={rows.main}>
-              <span className={rows.number} style={{ background: look.solid }} aria-hidden="true">{task.number}</span>
+              <span className={rows.number} style={{ background: look.tile, color: look.number }} aria-hidden="true">{task.number}</span>
               <div className={rows.words}><b>{task.title}</b><span>{task.detail}</span></div>
               {task.done ? <span className={rows.control} data-kind="done" role="img" aria-label="Done"><i><CheckIcon strokeWidth={3} /></i></span> : null}
             </div>

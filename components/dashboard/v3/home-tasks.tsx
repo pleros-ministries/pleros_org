@@ -303,8 +303,8 @@ export function HomeTasks({ data, name }: { data: DashboardHomeData; name?: stri
     const { control, onWords, steps, subs } = parts(task);
     return <li key={task.key} className={rows.row} data-done={task.done ? "" : undefined}>
       <div className={rows.main}>
-        {/* The task's number, white on its group's colour; it stays once done (style A, user, 11 December 2026). */}
-        <span className={rows.number} style={{ background: look.solid }} aria-hidden="true">{task.number}</span>
+        {/* The task's number in its group's colour on a tinted tile; it stays once done (user, 12 December 2026). */}
+        <span className={rows.number} style={{ background: look.tile, color: look.number }} aria-hidden="true">{task.number}</span>
         <button type="button" className={rows.words} onClick={onWords} disabled={!onWords}>
           <b>{task.title}</b><span>{task.detail}</span>
           {steps ? <span className={rows.steps} style={{ "--share": `${(steps[0] / steps[1]) * 100}%` } as CSSProperties}><i />{steps[0]}/{steps[1]}</span> : null}
