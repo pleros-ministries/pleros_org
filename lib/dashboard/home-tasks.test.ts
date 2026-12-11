@@ -34,12 +34,15 @@ describe("homeTasks", () => {
     expect(nil.filter(task => task.family === "ministry").every(task => task.done && task.detail === "Nothing to report today")).toBe(true);
     expect(split.find(task => task.key === "meetings")).toMatchObject({ family: "fellowship", action: { label: "I was there" } });
   });
-  it("puts online ministry first under Ministry, ticked in place, when it could be read", () => {
+  it("keeps evangelism in person and online in one task, either half settling it", () => {
     const base = { day, today, reports: [report("ministry", "Not reported")], minutesNow: 0 };
-    expect(homeTasks({ ...base, online: ["whatsapp", "instagram"] }).find(task => task.key === "online")).toMatchObject({ family: "ministry", done: true, counted: true, platforms: ["whatsapp", "instagram"], detail: "Shared on WhatsApp and Instagram" });
-    expect(homeTasks({ ...base, online: [] }).find(task => task.key === "online")).toMatchObject({ done: false, detail: "Where did you share the word online today?" });
-    expect(homeTasks({ ...base, online: null }).some(task => task.key === "online")).toBe(false);
-    expect(homeTasks({ ...base, online: [] }).filter(task => task.family === "ministry").map(task => task.key)).toEqual(["online", "evangelism", "discipleship"]);
+    const evangelism = (input: Partial<Parameters<typeof homeTasks>[0]>) => homeTasks({ ...base, ...input }).find(task => task.key === "evangelism");
+    expect(evangelism({ online: ["whatsapp", "tiktok"], ministry: { evangelism: 0, discipleship: 0 } })).toMatchObject({ done: true, inPerson: false, platforms: ["whatsapp", "tiktok"], detail: "Shared on WhatsApp and TikTok" });
+    expect(evangelism({ online: ["whatsapp"], ministry: { evangelism: 2, discipleship: 0 } })).toMatchObject({ done: true, inPerson: true, detail: "2 people reached · Shared on WhatsApp" });
+    expect(evangelism({ online: [], ministry: { evangelism: 0, discipleship: 0 } })).toMatchObject({ done: false, detail: "In person or online, who heard the gospel today?" });
+    // Online that can't be read leaves the in-person task as it was.
+    expect(evangelism({ online: null, ministry: { evangelism: 0, discipleship: 0 } })?.platforms).toBeUndefined();
+    expect(homeTasks({ ...base, online: [] }).filter(task => task.family === "ministry").map(task => task.key)).toEqual(["evangelism", "discipleship"]);
   });
   it("asks for a path first, and drops the teaching once there's none", () => {
     expect(homeTasks({ day, card: { kind: "start", href: "/p" }, minutesNow: 0 })[0]).toMatchObject({ title: "Choose your SOGP path", action: { href: "/p" } });

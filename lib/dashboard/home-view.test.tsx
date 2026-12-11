@@ -76,15 +76,16 @@ test("people who report get evangelism, discipleship, meetings and the optional 
   ] } }} />);
 
   // Prayer Watch (1 recorded) and both ministry tasks (nil) are done; Bible, teaching and meetings are left.
-  expect(html).toContain("3 of 7 done. Keep going");
+  expect(html).toContain("3 of 6 done. Keep going");
   expect(html).toContain("Nothing to report today");
   expect(html).toContain("If you’d like</span>");
   // Evangelism and discipleship are separate tasks (Pastor, 11 December 2026).
   expect(html).toContain(">Evangelism<");
   expect(html).toContain(">Discipleship<");
   expect(html).toContain("Share what you learnt");
-  // Online ministry, its own task (Pastor, 11 December 2026).
-  expect(html).toContain(">Online ministry<");
+  // Evangelism in person and online in one panel (user, 11 December 2026).
+  expect(html).toContain(">In person<");
+  expect(html).toContain(">Online<");
   expect(html).toContain("I was there");
   expect(html).toContain('href="/dashboard/community/report/assignment?day=2026-10-16"');
   // No note under the list (user, 9 December 2026).

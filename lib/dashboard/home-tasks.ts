@@ -8,11 +8,11 @@ import { onlineLine } from "@/lib/community/online-ministry";
 import type { HomeLearningCard, HomeMonth, HomeReport, HomeToday } from "./home";
 
 export type HomeFamily = "devotion" | "learning" | "ministry" | "fellowship";
-export type HomeTaskKey = "prayer" | "bible" | "teaching" | "assessment" | "share" | "online" | "evangelism" | "discipleship" | "meetings" | "assignment";
+export type HomeTaskKey = "prayer" | "bible" | "teaching" | "assessment" | "share" | "evangelism" | "discipleship" | "meetings" | "assignment";
 /** How a task is done: on a page, in a sheet, or ticked right in its box. */
 export type HomeTaskAction =
   | { kind: "link"; href: string; label: string }
-  | { kind: "sheet"; sheet: "prayer" | "bible" | "online" | "evangelism" | "discipleship" | "meetings" | "share"; label: string };
+  | { kind: "sheet"; sheet: "prayer" | "bible" | "evangelism" | "discipleship" | "meetings" | "share"; label: string };
 export type HomeTask = {
   key: HomeTaskKey;
   /** null for Natural assignment, which sits apart under "If you’d like". */
@@ -27,8 +27,10 @@ export type HomeTask = {
   watches?: string[];
   /** Bible reading: today's planned reading, logged with one tap. */
   reading?: string;
-  /** Online ministry: the places shared today, ticked in place. */
+  /** Evangelism: the places the word was broadcast online today, ticked in place. */
   platforms?: string[];
+  /** Evangelism: settled in person (people reached, or a nil or older ministry report), apart from online. */
+  inPerson?: boolean;
 };
 
 export type HomeTasksInput = {
@@ -117,13 +119,13 @@ export function homeTasks({ day, card, today, month, reports, ministry, online, 
     // Evangelism and discipleship apart (Pastor, 11 December 2026); a nil ministry day settles both.
     const evangelism = ministry?.evangelism ?? 0, discipleship = ministry?.discipleship ?? 0;
     const either = !ministry && reportDone(row);
-    // Online ministry first (Pastor, 11 December 2026): where the word was shared online, ticked in place.
-    if (online) {
-      tasks.push({ key: "online", family: "ministry", title: "Online ministry", done: online.length > 0, counted: true, platforms: online,
-        detail: onlineLine(online) ?? "Where did you share the word online today?", action: { kind: "sheet", sheet: "online", label: "Save" } });
-    }
-    tasks.push({ key: "evangelism", family: "ministry", title: "Evangelism", done: nil || either || evangelism > 0, counted: true,
-      detail: nil ? "Nothing to report today" : evangelism ? people(evangelism, "reached") : either ? "Reported" : "Who did you share the gospel with?",
+    // Evangelism in person and online in one panel (user, 11 December 2026): the people reached, and
+    // the places the word was broadcast (WhatsApp, TikTok and the rest), ticked in place.
+    const shared = online ?? [];
+    const said = [evangelism ? people(evangelism, "reached") : null, onlineLine(shared)].filter(Boolean).join(" · ");
+    tasks.push({ key: "evangelism", family: "ministry", title: "Evangelism", done: nil || either || evangelism > 0 || shared.length > 0, counted: true,
+      detail: said || (nil ? "Nothing to report today" : either ? "Reported" : "In person or online, who heard the gospel today?"),
+      ...(online ? { platforms: online, inPerson: nil || either || evangelism > 0 } : {}),
       action: { kind: "sheet", sheet: "evangelism", label: evangelism ? "Add someone" : "Add people" } });
     tasks.push({ key: "discipleship", family: "ministry", title: "Discipleship", done: nil || either || discipleship > 0, counted: true,
       detail: nil ? "Nothing to report today" : discipleship ? people(discipleship, "followed up") : either ? "Reported" : "Who did you follow up today?",

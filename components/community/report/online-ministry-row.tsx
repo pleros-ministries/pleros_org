@@ -10,8 +10,8 @@ import { ReportSheet, sheetStyles } from "./report-sheet";
 import styles from "./daily-report-sections.module.css";
 
 /**
- * Online ministry on My reports (Pastor, 11 December 2026): "Where did you share the word online?"
- * Its own row in the Ministry card, apart from evangelism and discipleship, opening a sheet of places.
+ * Evangelism online on My reports (Pastor and user, 11 December 2026): "Where did you share the word online?",
+ * the broadcast half of evangelism (WhatsApp, TikTok and the rest), as a row in the Ministry card opening a sheet of places.
  * A save shows at once and rolls back with a message if it fails. It never changes the Ministry status.
  */
 export function OnlineMinistryRow({ dateKey, saved, writable, dayWord }: { dateKey: string; saved: string[]; writable: boolean; dayWord: string }) {
@@ -40,13 +40,13 @@ export function OnlineMinistryRow({ dateKey, saved, writable, dayWord }: { dateK
     <div className={styles.row}>
       <button type="button" className={styles.rowButton} disabled={!writable} onClick={() => { setDraft(value); setOpen(true); }}>
         <span className={styles.tick} data-on={done ? "" : undefined} aria-hidden="true">{done ? <CheckIcon className="size-3" strokeWidth={3} /> : null}</span>
-        <span className={styles.rowCopy}><span className={styles.rowTitle}>Online ministry</span>
+        <span className={styles.rowCopy}><span className={styles.rowTitle}>Evangelism online</span>
           <span className={styles.rowDetail}>{onlineLine(value) ?? (writable ? `Where did you share the word online ${dayWord}?` : "Not answered")}</span></span>
         {writable ? <ChevronRightIcon className={styles.chev} aria-hidden="true" /> : null}
       </button>
     </div>
     {error ? <p role="alert" className={styles.error}>{error}</p> : null}
-    {open ? <ReportSheet title="Online ministry" subtitle={`Where did you share the word online ${dayWord}?`} onClose={() => setOpen(false)}
+    {open ? <ReportSheet title="Evangelism online" subtitle={`Where did you share the word online ${dayWord}?`} onClose={() => setOpen(false)}
       footer={close => <button type="button" className={sheetStyles.primary} onClick={() => save(close)}>{draft.length || value.length ? "Save" : "Done"}</button>}>
       {() => <div className="flex flex-wrap gap-2">{ONLINE_PLATFORMS.map(platform => {
         const on = draft.includes(platform.key);

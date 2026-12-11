@@ -284,6 +284,8 @@ export function DailyReportSections({ today, days, selected, activities, edits =
   const teachingDetail = shown.teaching ?? ([sogpDetail ? `SOGP: ${sogpDetail}` : null, podcastDetail ? `podcast: ${podcastDetail}` : null].filter(Boolean).join(" · ")
     || (teaching ? `${teachingLabel(teaching.source, teaching.otherTitle)}${teaching.note ? " · note added" : ""}` : "SOGP, podcast or other"));
   const canFillDevotion = writable && Boolean(devotion);
+  // Evangelism online, the broadcast half of evangelism, right under it (Pastor and user, 11 December 2026). It never changes the Ministry status.
+  const onlineRow = online && !preview ? <OnlineMinistryRow key={selected} dateKey={selected} saved={online} writable={writable} dayWord={dayWord} /> : null;
 
   return <div className={styles.page}>
     <header className={styles.dayHeader}>
@@ -317,10 +319,8 @@ export function DailyReportSections({ today, days, selected, activities, edits =
     <Card icon={<HeartHandshakeIcon className="size-4" strokeWidth={2} />} tone={["#dcefe3", "#1f6b45"]} title="Ministry"
       status={statusFor("ministry").label} statusTone={statusFor("ministry").tone}>
       {ministry.length ? <ul className={styles.saved}>{ministry.map(activity => <ActivityCard key={activity.id} activity={activity} today={today} canChange={writable && !preview} onEdit={inline && edits[activity.id] ? () => setEditing(edits[activity.id]) : undefined} />)}</ul> : null}
-      {inline || !writable ? <>{partRow("evangelism")}{partRow("discipleship")}</>
-        : <Row title="Log ministry" detail="Evangelism or discipleship" href={`${addHref}&category=ministry`} end={<AddLabel />} />}
-      {/* Online ministry, its own part (Pastor, 11 December 2026); it never changes the Ministry status. */}
-      {online && !preview ? <OnlineMinistryRow key={selected} dateKey={selected} saved={online} writable={writable} dayWord={dayWord} /> : null}
+      {inline || !writable ? <>{partRow("evangelism")}{onlineRow}{partRow("discipleship")}</>
+        : <><Row title="Log ministry" detail="Evangelism or discipleship" href={`${addHref}&category=ministry`} end={<AddLabel />} />{onlineRow}</>}
     </Card>
 
     <Card icon={<UsersRoundIcon className="size-4" strokeWidth={2} />} tone={["#f6d9de", "#7a2e45"]} title="Meetings"

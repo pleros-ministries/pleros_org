@@ -183,7 +183,16 @@ export function HomeTasks({ data, name }: { data: DashboardHomeData; name?: stri
         const count = watchesNow.length;
         return { ...task, watches: watchesNow, done: count > 0, detail: count ? `${count} of 3 watches kept` : "Tap each watch you kept" };
       }
-      if (task.key === "online" && onlineNow) return { ...task, platforms: onlineNow, done: onlineNow.length > 0, detail: onlineLine(onlineNow) ?? "Where did you share the word online today?" };
+      if (task.key === "evangelism" && task.platforms) {
+        // In person and online together: what was just saved shows at once, either half.
+        const platforms = onlineNow ?? task.platforms;
+        const local = shown.evangelism;
+        const inPerson = local ? local.state !== "cleared" : Boolean(task.inPerson);
+        const reached = data.tasks?.ministry?.evangelism ?? 0;
+        const person = local && local.state !== "cleared" ? "Someone reached in person" : reached ? `${reached} ${reached === 1 ? "person" : "people"} reached` : null;
+        const said = [person, onlineLine(platforms)].filter(Boolean).join(" · ");
+        return { ...task, platforms, done: inPerson || platforms.length > 0, detail: said || (inPerson ? task.detail : "In person or online, who heard the gospel today?") };
+      }
       const local = shown[task.key];
       if (!local) return task;
       if (local.state === "cleared") return task.done ? { ...task, done: false } : task;
@@ -230,7 +239,6 @@ export function HomeTasks({ data, name }: { data: DashboardHomeData; name?: stri
     if (task.action.kind !== "sheet") return;
     setError(null);
     const sheet = task.action.sheet;
-    if (sheet === "online") return;
     if (sheet === "prayer" || sheet === "bible") void reporting.start(sheet, data.day);
     else if (sheet === "meetings") setOpen(task.done ? "meeting" : "meetings");
     else { if (sheet === "share") setShareMounted(true); setOpen(sheet); }
@@ -243,7 +251,13 @@ export function HomeTasks({ data, name }: { data: DashboardHomeData; name?: stri
       <Watches key={(month?.devotion?.[data.day]?.prayerWatch ?? []).join(",")} dateKey={data.day} kept={task.watches} onChange={setWatchesNow} onError={setError} />
       {sheetButton(boxes.quiet)}
     </>;
-    if (task.key === "online" && task.platforms) return <OnlinePlaces key={(data.tasks?.online ?? []).join(",")} dateKey={data.day} saved={task.platforms} onChange={setOnlineNow} onError={setError} />;
+    // Evangelism's two halves (user, 11 December 2026): in person, then broadcast online.
+    if (task.key === "evangelism" && task.platforms) return <>
+      <div className={boxes.part}><small>In person</small>{sheetButton(boxes.secondary)}</div>
+      <div className={boxes.part}><small>Online</small><div className={boxes.chips}>
+        <OnlinePlaces key={(data.tasks?.online ?? []).join(",")} dateKey={data.day} saved={task.platforms} onChange={setOnlineNow} onError={setError} />
+      </div></div>
+    </>;
     if (task.key === "bible" && task.reading) return <>
       <button type="button" className={boxes.secondary} onClick={readToday}>I’ve read it</button>
       {sheetButton(boxes.quiet)}
@@ -262,7 +276,7 @@ export function HomeTasks({ data, name }: { data: DashboardHomeData; name?: stri
       <b>{task.title}{task.done ? <i className={boxes.tick} aria-label="Done"><CheckIcon strokeWidth={3.2} /></i> : null}</b>
       <span>{task.detail}</span>
     </span>
-    <div className={boxes.body} data-full={task.watches ? "" : undefined}>{actions(task)}</div>
+    <div className={boxes.body} data-full={task.watches || task.platforms ? "" : undefined}>{actions(task)}</div>
   </li>;
   const heading = (key: string, label: string, look: (typeof FAMILY_LOOK)[keyof typeof FAMILY_LOOK], count?: string) => {
     const Icon = look.icon;
