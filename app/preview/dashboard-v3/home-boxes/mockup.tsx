@@ -42,6 +42,7 @@ const FAMILIES: { label: string; keys: Key[] }[] = [
   { label: "Devotion", keys: ["prayer", "bible"] }, { label: "Learning", keys: ["teaching", "assessment"] },
   { label: "Ministry", keys: ["online", "evangelism", "discipleship"] }, { label: "Fellowship", keys: ["meetings"] },
 ];
+const FAMILY_OF = Object.fromEntries(FAMILIES.flatMap(family => family.keys.map(key => [key, family.label]))) as Record<Key, string>;
 const ORDER: Key[] = ["prayer", "bible", "teaching", "assessment", "online", "evangelism", "discipleship", "meetings"];
 
 export function HomeBoxesMockup() {
@@ -50,6 +51,7 @@ export function HomeBoxesMockup() {
   const [range, setRange] = useState(false);
   const [marks, setMarks] = useState<"numbers" | "icons">("numbers");
   const [showDone, setShowDone] = useState(false);
+  const [labels, setLabels] = useState<"inside" | "headings">("inside");
   const mark = (key: Key | "assignment", index: number | null, isDone: boolean) => { const Icon = ICONS[key]; if (marks === "icons") return <><Icon strokeWidth={1.9} />{isDone ? <i className={styles.badge}><CheckIcon strokeWidth={3.4} /></i> : null}</>; return isDone ? <CheckIcon strokeWidth={3} /> : index === null ? null : index + 1; };
   const tone = (key: Key | "assignment") => ({ "--chip-bg": TONES[key][0], "--chip-fg": TONES[key][1] }) as CSSProperties;
   const day = days[picked]!;
@@ -61,7 +63,7 @@ export function HomeBoxesMockup() {
 
   const box = (key: Key, index: number, title: string, line: ReactNode, body?: ReactNode, full = false) => <li key={key} className={styles.box} style={tone(key)} data-done={done(key, day) ? "" : undefined}>
     <span className={styles.num} aria-hidden="true">{mark(key, index, done(key, day))}</span>
-    <span className={styles.copy}><b>{title}</b><span>{line}</span></span>
+    <span className={styles.copy}>{labels === "inside" ? <em className={styles.eyebrow}>{FAMILY_OF[key]}</em> : null}<b>{title}</b><span>{line}</span></span>
     {body ? <div className={styles.body} data-full={full ? "" : undefined}>{body}</div> : null}
   </li>;
   const toggle = (on: boolean, label: string, onLabel: string, flip: () => void, primary = false) =>
@@ -107,7 +109,7 @@ export function HomeBoxesMockup() {
   };
   const assignmentBox = <li key="assignment" className={styles.box} style={tone("assignment")} data-done={day.assignment ? "" : undefined}>
     <span className={styles.num} aria-hidden="true">{mark("assignment", null, day.assignment)}</span>
-    <span className={styles.copy}><b>Natural assignment</b><span>{day.assignment ? "Added for today" : "Your work or studies today"}</span></span>
+    <span className={styles.copy}>{labels === "inside" ? <em className={styles.eyebrow}>If you’d like</em> : null}<b>Natural assignment</b><span>{day.assignment ? "Added for today" : "Your work or studies today"}</span></span>
     <div className={styles.body}>{toggle(day.assignment, "Add it", "Added", () => set({ assignment: !day.assignment }), false)}</div>
   </li>;
   // Prayer Watch stays out until all three watches are kept, so the rest can still be ticked.
@@ -118,6 +120,10 @@ export function HomeBoxesMockup() {
     <div className={base.switch} role="group" aria-label="Mark each task with">
       <button type="button" aria-pressed={marks === "numbers"} onClick={() => setMarks("numbers")}>Numbers</button>
       <button type="button" aria-pressed={marks === "icons"} onClick={() => setMarks("icons")}>Icons</button>
+    </div>
+    <div className={base.switch} role="group" aria-label="Show the family" style={{ marginTop: -12 }}>
+      <button type="button" aria-pressed={labels === "inside"} onClick={() => setLabels("inside")}>In each box</button>
+      <button type="button" aria-pressed={labels === "headings"} onClick={() => setLabels("headings")}>As headings</button>
     </div>
     <h1 className={base.title}>Welcome, Tolu<span>{isToday ? (count === ORDER.length ? "You’re all done for today" : "It’s another day in God’s purpose") : pickedDay.long}</span></h1>
     <p className={base.lead}>{isToday ? lead : `${count} of ${ORDER.length} done that day`}</p>
@@ -138,14 +144,18 @@ export function HomeBoxesMockup() {
 
     <div className={base.track} aria-hidden="true">{ORDER.map((key, index) => <i key={key} data-on={index < count ? "" : undefined} />)}</div>
 
-    <ol className={styles.list} data-icons={marks === "icons" ? "" : undefined} aria-label={isToday ? "Today’s tasks" : `Tasks for ${pickedDay.long}`}>
+    <ol className={styles.list} data-icons={marks === "icons" ? "" : undefined} data-inside={labels === "inside" ? "" : undefined} aria-label={isToday ? "Today’s tasks" : `Tasks for ${pickedDay.long}`}>
       {/* What's left, under quiet family labels (Lovi); finished ones fold into Done (Tiimo). */}
       {FAMILIES.map(family => {
         const left = family.keys.filter(key => !folded(key));
         if (!left.length) return null;
-        return [<li key={family.label} aria-hidden="true"><p className={styles.family} style={{ "--chip-bg": TONES[family.keys[0]!][0], "--chip-fg": TONES[family.keys[0]!][1] } as CSSProperties}>{family.label}</p></li>, ...left.map(key => boxes[key])];
+        const kept = family.keys.length - left.length;
+        // Headings in the dashboard's own section style, with how far the family has got on the right.
+        return labels === "headings"
+          ? [<li key={family.label} aria-hidden="true" className={styles.familyHead}><span><i style={{ background: TONES[family.keys[0]!][1] }} />{family.label}</span><small>{kept} of {family.keys.length}</small></li>, ...left.map(key => boxes[key])]
+          : left.map(key => boxes[key]);
       })}
-      {!day.assignment ? [<li key="optional-label" aria-hidden="true"><p className={styles.group}>If you’d like</p></li>, assignmentBox] : null}
+      {!day.assignment ? (labels === "headings" ? [<li key="optional-label" aria-hidden="true" className={styles.familyHead}><span>If you’d like</span></li>, assignmentBox] : assignmentBox) : null}
     </ol>
 
     {doneKeys.length || day.assignment ? <section className={styles.doneWrap} aria-label="Done">
@@ -153,7 +163,7 @@ export function HomeBoxesMockup() {
         Done ({doneKeys.length + (day.assignment ? 1 : 0)})<ChevronDownIcon aria-hidden="true" />
       </button>
       <div className={styles.fold} data-open={showDone ? "" : undefined}><div>
-        <ol className={styles.list} data-icons={marks === "icons" ? "" : undefined} style={{ marginTop: 10 }}>
+        <ol className={styles.list} data-icons={marks === "icons" ? "" : undefined} data-inside={labels === "inside" ? "" : undefined} style={{ marginTop: 10 }}>
           {doneKeys.map(key => boxes[key])}
           {day.assignment ? assignmentBox : null}
         </ol>
