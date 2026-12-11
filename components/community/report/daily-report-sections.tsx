@@ -284,7 +284,7 @@ export function DailyReportSections({ today, days, selected, activities, edits =
   const teachingDetail = shown.teaching ?? ([sogpDetail ? `SOGP: ${sogpDetail}` : null, podcastDetail ? `podcast: ${podcastDetail}` : null].filter(Boolean).join(" · ")
     || (teaching ? `${teachingLabel(teaching.source, teaching.otherTitle)}${teaching.note ? " · note added" : ""}` : "SOGP, podcast or other"));
   const canFillDevotion = writable && Boolean(devotion);
-  // Evangelism online, the broadcast half of evangelism, right under it (Pastor and user, 11 December 2026). It never changes the Ministry status.
+  // Online ministry, where the word was shared online, right under Evangelism (Pastor and user, 11 December 2026). It never changes the Ministry status.
   const onlineRow = online && !preview ? <OnlineMinistryRow key={selected} dateKey={selected} saved={online} writable={writable} dayWord={dayWord} /> : null;
 
   return <div className={styles.page}>

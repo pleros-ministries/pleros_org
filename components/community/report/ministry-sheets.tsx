@@ -197,11 +197,12 @@ export function EvangelismSheet({ dateKey, contacts: initialContacts, initial, o
         </div>)}
       </div>
       {people.rows.length < CONTACTS_PER_DAY_MAX ? <button type="button" className={own.add} onClick={() => people.addRow([])}><PlusIcon className="size-4" aria-hidden="true" />Add another person</button> : null}
+      {/* In person only: sharing online is its own part, Online ministry (Pastor, 11 December 2026). */}
       {crowdOpen
         ? <label className={styles.field}><span className={styles.label}>About how many others heard it? <em>Optional</em></span>
           <input className={styles.input} inputMode="numeric" value={crowd} onChange={event => setCrowd(event.target.value.replace(/\D/g, "").slice(0, 6))} />
-          <span className={styles.hint}>For a crowd, a post or a status. A rough number is fine.</span></label>
-        : <button type="button" className={styles.quiet} style={{ justifySelf: "start" }} onClick={() => setCrowdOpen(true)}>Shared with a crowd or online? Add a rough number</button>}
+          <span className={styles.hint}>For a crowd or a gathering. A rough number is fine.</span></label>
+        : <button type="button" className={styles.quiet} style={{ justifySelf: "start" }} onClick={() => setCrowdOpen(true)}>Shared with a crowd? Add a rough number</button>}
       {edit?.note ? <NoteField value={note} onChange={setNote} /> : null}
       {people.error ? <p role="alert" className={styles.error}>{people.error}</p> : null}
     </>}

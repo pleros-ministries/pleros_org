@@ -5,7 +5,7 @@ import { setSogpListenedAction } from "@/app/_actions/sogp-learning-actions";
 import type { TeachingMark } from "@/lib/dashboard/home";
 import { useEffect, useRef, useState, useTransition, type CSSProperties } from "react";
 import { useRouter } from "next/navigation";
-import { BookOpenIcon, BriefcaseIcon, CheckIcon, ChevronDownIcon, ChevronRightIcon, DoorOpenIcon, GraduationCapIcon, HandHeartIcon, HeadphonesIcon, HeartHandshakeIcon, MegaphoneIcon, PenLineIcon, PlayIcon, PlusIcon, Share2Icon, UsersIcon, type LucideIcon } from "lucide-react";
+import { BriefcaseIcon, CheckIcon, ChevronDownIcon, ChevronRightIcon, HandHeartIcon, HeartHandshakeIcon, PlayIcon, PlusIcon, Share2Icon, type LucideIcon } from "lucide-react";
 
 import { listOwnVenuesAction, saveMeetingAction, saveNoReasonAction } from "@/app/(site)/dashboard/community/_actions/report-answer-actions";
 import { logPlanReadingAction, saveOnlineMinistryAction } from "@/app/(site)/dashboard/community/_actions/report-popup-actions";
@@ -26,18 +26,14 @@ import { OnlineMinistrySheet } from "@/components/community/report/online-minist
 import rows from "./home-rows.module.css";
 import styles from "./home-tasks.module.css";
 
-/** Each family's crisp colours and icon, for its pill and its tasks' tiles (user, 11 December 2026: no muddy pastels, no orange). */
-const FAMILY_LOOK: Record<HomeFamily | "optional", { bg: string; fg: string; icon: LucideIcon }> = {
-  devotion: { bg: "#e9efff", fg: "#2f5be0", icon: HandHeartIcon },
-  learning: { bg: "#efeaff", fg: "#6b4fd8", icon: GraduationCapIcon },
-  ministry: { bg: "#e2f3ea", fg: "#1f7a4d", icon: HeartHandshakeIcon },
-  fellowship: { bg: "#fde8f1", fg: "#c23a7a", icon: UsersIcon },
-  optional: { bg: "#fff1d6", fg: "#b86f00", icon: BriefcaseIcon },
-};
-/** Each task's own icon, on a tile in its family's colours (Tiimo). */
-const TASK_ICON: Record<HomeTaskKey, LucideIcon> = {
-  prayer: HandHeartIcon, bible: BookOpenIcon, teaching: HeadphonesIcon, assessment: PenLineIcon, share: Share2Icon,
-  evangelism: MegaphoneIcon, discipleship: UsersIcon, meetings: DoorOpenIcon, assignment: BriefcaseIcon,
+/**
+ * Each group's colours and icon (Pastor, 11 December 2026, second review): its pill, and the solid tile
+ * carrying each task's number, white on the group's colour (style A, user, 11 December 2026).
+ */
+const FAMILY_LOOK: Record<HomeFamily, { bg: string; fg: string; solid: string; icon: LucideIcon }> = {
+  devotion: { bg: "#e9efff", fg: "#2f5be0", solid: "#2f5be0", icon: HandHeartIcon },
+  ministry: { bg: "#e2f3ea", fg: "#1f7a4d", solid: "#1f7a4d", icon: HeartHandshakeIcon },
+  assignment: { bg: "#fff1d6", fg: "#8a5300", solid: "#b86f00", icon: BriefcaseIcon },
 };
 type ControlKind = "check" | "done" | "play" | "plus" | "more" | "go" | "share";
 const GLYPH: Record<ControlKind, React.ReactNode> = { check: null, done: <CheckIcon strokeWidth={3} />, play: <PlayIcon />, plus: <PlusIcon strokeWidth={2.4} />, more: <ChevronDownIcon strokeWidth={2.4} />, go: <ChevronRightIcon strokeWidth={2.4} />, share: <Share2Icon strokeWidth={2.2} /> };
@@ -64,7 +60,7 @@ function weekOf(dayKey: string) {
  * round days as Insight Timer's, today solid, a day with something done softly filled; an earlier
  * day opens what it held in place, with Report it where it can still be reported.
  */
-function WeekStrip({ month, onReport, busy }: { month: HomeMonth; onReport: (kind: "prayer" | "bible", dateKey: string) => void; busy: string | null }) {
+function WeekStrip({ month, today: todayShare, onReport, busy }: { month: HomeMonth; today: number; onReport: (kind: "prayer" | "bible", dateKey: string) => void; busy: string | null }) {
   const [picked, setPicked] = useState<string | null>(null);
   const [shown, setShown] = useState<string | null>(null);
   const week = weekOf(month.todayKey);
@@ -73,12 +69,15 @@ function WeekStrip({ month, onReport, busy }: { month: HomeMonth; onReport: (kin
       {week.map((key, index) => {
         const later = key > month.todayKey, today = key === month.todayKey;
         const day = month.days[key];
-        const some = Boolean(day?.prayer || day?.bible || day?.learning?.done);
+        // Each day's ring fills with how much of it was done (Pastor, 11 December 2026: more life): today
+        // from today's tasks, an earlier day from what the month records (Prayer Watch, Bible, the teaching).
+        const kept = [day?.prayer, day?.bible, day?.learning?.done].filter(Boolean).length;
+        const share = later ? 0 : today ? todayShare : kept / 3;
         return <button key={key} type="button" className={rows.day} disabled={later} aria-pressed={picked === key}
-          data-today={today ? "" : undefined} data-some={!later && some ? "" : undefined}
-          aria-label={`${today ? "Today, " : ""}${longDay.format(new Date(`${key}T00:00:00.000Z`))}${later ? "" : some ? ", something done" : ", nothing recorded"}`}
+          data-today={today ? "" : undefined} style={{ "--share": share } as CSSProperties}
+          aria-label={`${today ? "Today, " : ""}${longDay.format(new Date(`${key}T00:00:00.000Z`))}${later ? "" : kept || (today && share) ? ", something done" : ", nothing recorded"}`}
           onClick={() => { if (picked === key) setPicked(null); else { setPicked(key); setShown(key); } }}>
-          <span>{WEEKDAYS[index]}</span><b>{Number(key.slice(8))}</b>
+          <span>{WEEKDAYS[index]}</span><b><i>{Number(key.slice(8))}</i></b>
         </button>;
       })}
     </div>
@@ -180,15 +179,10 @@ export function HomeTasks({ data, name }: { data: DashboardHomeData; name?: stri
         const base = task.detail.replace(/^Listened · /, "");
         return { ...task, heard: { ...task.heard, listened: heardNow }, done: heardNow && task.heard.finishes, detail: heardNow ? `Listened · ${base}` : base };
       }
-      if (task.key === "evangelism" && task.platforms) {
-        // In person and online together: what was just saved shows at once, either half.
+      if (task.key === "online" && task.platforms) {
+        // Where the word was shared online, shown at once once saved.
         const platforms = onlineNow ?? task.platforms;
-        const local = shown.evangelism;
-        const inPerson = local ? local.state !== "cleared" : Boolean(task.inPerson);
-        const reached = data.tasks?.ministry?.evangelism ?? 0;
-        const person = local && local.state !== "cleared" ? "Someone reached in person" : reached ? `${reached} ${reached === 1 ? "person" : "people"} reached` : null;
-        const said = [person, onlineLine(platforms)].filter(Boolean).join(" · ");
-        return { ...task, platforms, done: inPerson || platforms.length > 0, detail: said || (inPerson ? task.detail : "In person or online, who heard the gospel today?") };
+        return { ...task, platforms, done: platforms.length > 0, detail: onlineLine(platforms) || "Share the word online, then say where" };
       }
       const local = shown[task.key];
       if (!local) return task;
@@ -222,7 +216,7 @@ export function HomeTasks({ data, name }: { data: DashboardHomeData; name?: stri
       else report("meetings", "failed", result.error ?? "Couldn’t save your meeting. Check your connection and try again.");
     });
   };
-  // Evangelism online from its sheet: shown at once, saved behind, rolled back with a message.
+  // Online ministry from its sheet: shown at once, saved behind, rolled back with a message.
   const saveOnline = (platforms: string[]) => {
     const before = onlineNow;
     setOnlineNow(platforms);
@@ -287,16 +281,21 @@ export function HomeTasks({ data, name }: { data: DashboardHomeData; name?: stri
           <li><button type="button" className={rows.subLink} disabled={busy} onClick={() => act(task)}>{busy ? "Opening…" : "Another time"}</button></li>
         </> };
     }
-    // Evangelism's two halves as steps (user, 11 December 2026): in person, then online.
-    if (task.key === "evangelism" && task.platforms) {
-      const inPerson = shown.evangelism ? shown.evangelism.state !== "cleared" : (data.tasks?.ministry?.evangelism ?? 0) > 0;
-      const online = task.platforms.length > 0;
-      const open = Boolean(unfolded.evangelism);
-      return { control: <Control kind="more" label={open ? "Hide in person and online" : "Show in person and online"} expanded={open} onClick={() => flip("evangelism")} />, onWords: () => flip("evangelism"),
-        subs: <>
-          <li className={rows.sub}><span>In person<small>{inPerson ? "Add someone else" : "Who heard the gospel from you?"}</small></span><Control kind={inPerson ? "done" : "plus"} label="In person: add people" onClick={() => act(task)} /></li>
-          <li className={rows.sub}><span>Online<small>{online ? onlineLine(task.platforms) : "WhatsApp, TikTok and the rest"}</small></span><Control kind={online ? "done" : "plus"} label="Online: where you shared" onClick={() => setOpen("online")} /></li>
-        </> };
+    // Online ministry (Pastor, 11 December 2026, second review): share what you learnt, or report where
+    // you shared; one of the two alone is the row's own control.
+    if (task.key === "online") {
+      const share = <Control kind="share" label="Share what you learnt" onClick={() => { setShareMounted(true); setOpen("share"); }} />;
+      const report = (label: string) => <Control kind={task.done ? "done" : "plus"} label={label} onClick={() => setOpen("online")} />;
+      if (task.platforms && task.canShare) {
+        const open = Boolean(unfolded.online);
+        return { control: <Control kind="more" label={open ? "Hide share and report" : "Show share and report"} expanded={open} onClick={() => flip("online")} />, onWords: () => flip("online"),
+          subs: <>
+            <li className={rows.sub}><span>Share what you learnt<small>A card or a short video from today</small></span>{share}</li>
+            <li className={rows.sub}><span>Report where you shared<small>{task.platforms.length ? onlineLine(task.platforms) : "WhatsApp, TikTok and the rest"}</small></span>{report("Report where you shared")}</li>
+          </> };
+      }
+      if (task.platforms) return { control: report("Report where you shared"), onWords: () => setOpen("online") };
+      return { control: share, onWords: () => { setShareMounted(true); setOpen("share"); } };
     }
     // Listen, and beside it the same tick as every other task, for a teaching heard somewhere else.
     if (task.key === "teaching" && task.heard && task.action.kind === "link") {
@@ -312,17 +311,16 @@ export function HomeTasks({ data, name }: { data: DashboardHomeData; name?: stri
       const kind: ControlKind = task.done ? "done" : task.key === "teaching" ? "play" : task.key === "assignment" ? "plus" : "go";
       return { control: <Control kind={kind} label={task.action.label} href={href} tour={task.key === "teaching" ? "home-learning" : undefined} /> };
     }
-    if (task.key === "share") return sheet("share");
     return sheet(task.done ? "done" : task.key === "prayer" || task.key === "bible" ? "check" : "plus");
   };
 
-  const row = (task: HomeTask) => {
-    const look = FAMILY_LOOK[task.family ?? "optional"];
-    const Icon = TASK_ICON[task.key];
+  const row = (task: HomeTask & { number: number }) => {
+    const look = FAMILY_LOOK[task.family];
     const { control, onWords, steps, subs } = parts(task);
     return <li key={task.key} className={rows.row} data-done={task.done ? "" : undefined}>
       <div className={rows.main}>
-        <span className={rows.tile} style={{ background: look.bg, color: look.fg } as CSSProperties} aria-hidden="true"><Icon strokeWidth={2} /></span>
+        {/* The task's number, white on its group's colour; it stays once done (style A, user, 11 December 2026). */}
+        <span className={rows.number} style={{ background: look.solid }} aria-hidden="true">{task.number}</span>
         <button type="button" className={rows.words} onClick={onWords} disabled={!onWords}>
           <b>{task.title}</b><span>{task.detail}</span>
           {steps ? <span className={rows.steps} style={{ "--share": `${(steps[0] / steps[1]) * 100}%` } as CSSProperties}><i />{steps[0]}/{steps[1]}</span> : null}
@@ -333,7 +331,7 @@ export function HomeTasks({ data, name }: { data: DashboardHomeData; name?: stri
     </li>;
   };
   /** A family's pill, in its colours, with how far it has got (Tiimo). */
-  const pill = (key: HomeFamily | "optional", label: string, count?: string) => {
+  const pill = (key: HomeFamily, label: string, count?: string) => {
     const look = FAMILY_LOOK[key]; const Icon = look.icon;
     return <li key={`${key}-pill`} aria-hidden="true" className={rows.pill} style={{ "--bg": look.bg, "--fg": look.fg } as CSSProperties}><Icon strokeWidth={2} />{label}{count ? <small>· {count}</small> : null}</li>;
   };
@@ -348,11 +346,10 @@ export function HomeTasks({ data, name }: { data: DashboardHomeData; name?: stri
       <h1 className={styles.title} data-dashboard-greeting>{name ? `Welcome, ${name}` : "Welcome"}<span>{tasksTitle(groups.done, groups.total)}</span></h1>
       <p className={styles.lead}>{tasksLead(groups.done, groups.total)}</p>
     </div>
-    {month ? <WeekStrip month={month} onReport={(kind, dateKey) => void reporting.start(kind, dateKey)} busy={reporting.loading} /> : null}
+    {month ? <WeekStrip month={month} today={groups.total ? groups.done / groups.total : 0} onReport={(kind, dateKey) => void reporting.start(kind, dateKey)} busy={reporting.loading} /> : null}
 
     <ol className={rows.list} aria-label="Today’s tasks" data-tour="home-today">
       {groups.families.map(family => [pill(family.key, family.label, family.total ? `${family.done} of ${family.total}` : undefined), ...family.tasks.map(row)])}
-      {groups.optional.length ? [pill("optional", "If you’d like"), ...groups.optional.map(row)] : null}
     </ol>
     {reporting.error || error ? <p role="alert" className={rows.error}>{reporting.error ?? error}</p> : null}
 

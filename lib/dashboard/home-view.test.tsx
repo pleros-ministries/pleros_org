@@ -69,24 +69,26 @@ const sogp: NonNullable<DashboardHomeData["sogp"]> = {
   group: { kind: "member", groupName: "SOGP Discipleship Group", leaderFirstName: "Tolu" },
 };
 
-test("people who report get evangelism, discipleship, meetings and the optional assignment, and nil counts as done", () => {
+test("people who report get the nine tasks numbered under three groups, and nil counts as done", () => {
   const html = renderToStaticMarkup(<DashboardHomeView name="Ada" data={{ ...data, sogp, tasks: { minutesNow: 600, assignment: { goals: 0 }, online: [], reports: [
     { category: "devotional", title: "Devotion", description: "", status: "Not reported", tone: "neutral" },
     { category: "ministry", title: "Ministry", description: "", status: "Nil declared", tone: "lilac" },
     { category: "meetings", title: "Meetings", description: "", status: "Not reported", tone: "neutral" },
   ] } }} />);
 
-  // Prayer Watch (1 recorded) and both ministry tasks (nil) are done; Bible, teaching and meetings are left.
-  expect(html).toContain("You have these tasks to complete today · 3 of 6 done");
+  // Prayer Watch (1 recorded) and both ministry tasks (nil) are done; Bible, teaching, Online ministry,
+  // meetings and the natural assignment are left: eight numbered tasks (Pastor, 11 December 2026).
+  expect(html).toContain("You have these tasks to complete today · 3 of 8 done");
   expect(html).toContain("Nothing to report today");
-  expect(html).toContain("If you’d like</li>");
-  // Evangelism and discipleship are separate tasks (Pastor, 11 December 2026).
+  expect(html).toContain("Natural assignment<small>· 0 of 1</small>");
+  expect(html).toContain('aria-hidden="true">8</span>');
+  // Evangelism and discipleship are separate tasks, and Online ministry apart from them, with Share and Report.
   expect(html).toContain(">Evangelism<");
   expect(html).toContain(">Discipleship<");
-  expect(html).toContain("Share what you learnt");
-  // Evangelism in person and online in one panel (user, 11 December 2026).
-  expect(html).toContain(">In person<");
-  expect(html).toContain(">Online<");
+  expect(html).toContain(">Online ministry<");
+  expect(html).toContain("Share what you learnt<small>");
+  expect(html).toContain("Report where you shared<small>");
+  expect(html).not.toContain(">In person<");
   expect(html).toContain("I was there");
   expect(html).toContain('href="/dashboard/community/report/assignment?day=2026-10-16"');
   // No note under the list (user, 9 December 2026).

@@ -9,12 +9,15 @@
 .week { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 2px; margin-top: 16px; padding: 8px 6px 10px; border-radius: 16px; background: white; box-shadow: 0 1px 2px rgb(15 23 40 / 5%), 0 0 0 1px rgb(15 23 40 / 5%); }
 .day { display: grid; justify-items: center; gap: 5px; padding: 0; border: 0; background: none; color: var(--color-text-strong); font: inherit; cursor: pointer; }
 .day > span { font-size: 11px; line-height: 14px; font-weight: 500; color: var(--color-text-muted); }
-.day > b { display: grid; place-items: center; width: 34px; height: 34px; border-radius: 50%; font-size: 13.5px; font-weight: 500; font-variant-numeric: tabular-nums; transition: background 180ms var(--ease-out); }
-.day[data-some] > b { background: #e4ebfd; color: #2331ae; }
-.day[data-today] > b { background: #2056d6; color: white; }
-.day[aria-pressed="true"]:not([data-today]) > b { box-shadow: inset 0 0 0 1.5px #2056d6; }
+/* Each day a ring filling with how much of it was done (Pastor, 11 December 2026: more life); today solid blue. */
+.day > b { display: grid; place-items: center; width: 36px; height: 36px; border-radius: 50%; background: conic-gradient(#2056d6 calc(var(--share, 0) * 360deg), #e4e7ec 0); transition: transform 160ms var(--ease-out); }
+.day > b > i { display: grid; place-items: center; width: 29px; height: 29px; border-radius: 50%; background: white; font-style: normal; font-size: 13px; font-weight: 500; font-variant-numeric: tabular-nums; }
+.day[data-today] > b > i { background: #2056d6; color: white; }
+.day:active:not(:disabled) > b { transform: scale(.94); }
+.day[aria-pressed="true"]:not([data-today]) > b > i { background: #eef2fd; color: #2331ae; }
 .day:disabled { cursor: default; }
-.day:disabled > b, .day:disabled > span { opacity: .45; }
+.day:disabled > b { background: #f1f2f5; }
+.day:disabled > b > i, .day:disabled > span { opacity: .5; }
 
 .list { display: grid; gap: 8px; margin: 22px 0 0; padding: 0; list-style: none; }
 
@@ -37,6 +40,8 @@
 .words span { font-size: 12.5px; line-height: 18px; color: var(--color-text-muted); }
 .row[data-done] .words span { color: #2331ae; }
 /* A small bar under a row with steps (Tiimo's 0/2). */
+/* A task's number on a solid tile of its group's colour (Pastor and user, 11 December 2026). */
+.number { display: grid; flex: none; align-self: flex-start; place-items: center; margin-top: 2px; width: 38px; height: 38px; border-radius: 11px; color: white; font-family: var(--font-dashboard-heading), "Sen", sans-serif; font-size: 16px; font-weight: 500; font-variant-numeric: tabular-nums; }
 .steps { display: flex; align-items: center; gap: 8px; margin-top: 5px; font-size: 11.5px; color: var(--color-text-muted); font-variant-numeric: tabular-nums; }
 .steps i { flex: 0 0 64px; height: 3px; border-radius: 2px; background: #e4e7ec; overflow: hidden; }
 .steps i::before { content: ""; display: block; width: var(--share); height: 100%; background: #2056d6; transition: width 260ms var(--ease-out); }
