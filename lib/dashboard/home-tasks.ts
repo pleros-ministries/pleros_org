@@ -1,26 +1,26 @@
 /**
- * You Home as the day's tasks in God's purpose (Pastor, 11 December 2026): each task in its own
- * box under its family (Devotion, Learning, Ministry, Fellowship), ticked in place where it can be,
- * finished ones ticked and greyed in place (user, 11 December 2026). No numbers and no circles.
+ * You Home as the day's tasks in God's purpose (Pastor, 11 December 2026, second review): numbered one
+ * to nine in his order under three groups, Devotion (Prayer Watch, Bible reading, Hearing the word,
+ * Assessment), Ministry (Online ministry, Evangelism, Discipleship, Meetings) and Natural assignment,
+ * each ticked in place where it can be, finished ones staying in their place.
  * Pure, so the page, the preview and the tests share it.
  */
 import { onlineLine } from "@/lib/community/online-ministry";
 import type { HomeLearningCard, HomeMonth, HomeReport, HomeToday, TeachingHeard } from "./home";
 
-export type HomeFamily = "devotion" | "learning" | "ministry" | "fellowship";
-export type HomeTaskKey = "prayer" | "bible" | "teaching" | "assessment" | "share" | "evangelism" | "discipleship" | "meetings" | "assignment";
+export type HomeFamily = "devotion" | "ministry" | "assignment";
+export type HomeTaskKey = "prayer" | "bible" | "teaching" | "assessment" | "online" | "evangelism" | "discipleship" | "meetings" | "assignment";
 /** How a task is done: on a page, in a sheet, or ticked right in its box. */
 export type HomeTaskAction =
   | { kind: "link"; href: string; label: string }
-  | { kind: "sheet"; sheet: "prayer" | "bible" | "evangelism" | "discipleship" | "meetings" | "share"; label: string };
+  | { kind: "sheet"; sheet: "prayer" | "bible" | "evangelism" | "discipleship" | "meetings" | "share" | "online"; label: string };
 export type HomeTask = {
   key: HomeTaskKey;
-  /** null for Natural assignment, which sits apart under "If you’d like". */
-  family: HomeFamily | null;
+  family: HomeFamily;
   title: string;
   detail: string;
   done: boolean;
-  /** Counts towards the day: everything but sharing and the assignment. */
+  /** Counts towards the day: everything but Online ministry when where it was shared can't be reported. */
   counted: boolean;
   action: HomeTaskAction;
   /** Prayer Watch: the watches kept today, ticked in place when Home has today's data. */
@@ -29,10 +29,10 @@ export type HomeTask = {
   heard?: TeachingHeard;
   /** Bible reading: today's planned reading, logged with one tap. */
   reading?: string;
-  /** Evangelism: the places the word was broadcast online today, ticked in place. */
+  /** Online ministry: where the word was shared online today, reported in place; absent when it can't be reported. */
   platforms?: string[];
-  /** Evangelism: settled in person (people reached, or a nil or older ministry report), apart from online. */
-  inPerson?: boolean;
+  /** Online ministry: a teaching to share from (the card or short video). */
+  canShare?: boolean;
 };
 
 export type HomeTasksInput = {
@@ -53,9 +53,10 @@ export type HomeTasksInput = {
 };
 
 export const FAMILIES: { key: HomeFamily; label: string }[] = [
-  { key: "devotion", label: "Devotion" }, { key: "learning", label: "Learning" },
-  { key: "ministry", label: "Ministry" }, { key: "fellowship", label: "Fellowship" },
+  { key: "devotion", label: "Devotion" }, { key: "ministry", label: "Ministry" }, { key: "assignment", label: "Natural assignment" },
 ];
+/** The Pastor's order, one to nine (11 December 2026). */
+const ORDER: HomeTaskKey[] = ["prayer", "bible", "teaching", "assessment", "online", "evangelism", "discipleship", "meetings", "assignment"];
 
 const WATCHES = [{ at: 5 * 60 + 30, label: "5:30 am" }, { at: 12 * 60 + 30, label: "12:30 pm" }, { at: 20 * 60 + 30, label: "8:30 pm" }];
 const reportDone = (row: HomeReport | undefined) => row?.status === "Reported" || row?.status === "Nil declared";
@@ -89,7 +90,7 @@ export function homeTasks({ day, card, today, month, reports, ministry, online, 
 
   // Learning: hearing the word, then what you learnt, then sharing it.
   if (card?.kind === "start") {
-    tasks.push({ key: "teaching", family: "learning", title: card.title ?? "Choose your SOGP path", detail: card.summary ?? "Pick a path you can keep up with", done: false, counted: true, action: { kind: "link", href: card.href, label: card.action ?? "Choose a path" } });
+    tasks.push({ key: "teaching", family: "devotion", title: card.title ?? "Choose your SOGP path", detail: card.summary ?? "Pick a path you can keep up with", done: false, counted: true, action: { kind: "link", href: card.href, label: card.action ?? "Choose a path" } });
   } else {
     let teaching: { title: string; href: string; done: boolean } | null = null;
     if (today?.teaching) {
@@ -101,17 +102,13 @@ export function homeTasks({ day, card, today, month, reports, ministry, online, 
         done: card.kind === "podcast" && card.episodes.every(episode => episode.listened) };
     }
     if (teaching) {
-      tasks.push({ key: "teaching", family: "learning", title: "Hearing the word", detail: teaching.done ? `Listened · ${teaching.title}` : teaching.title, done: teaching.done, counted: true,
+      tasks.push({ key: "teaching", family: "devotion", title: "Hearing the word", detail: teaching.done ? `Listened · ${teaching.title}` : teaching.title, done: teaching.done, counted: true,
         ...(today?.teaching?.heard ? { heard: today.teaching.heard } : {}),
         action: { kind: "link", href: teaching.href, label: teaching.done ? "Listen again" : "Listen" } });
       if (today?.assessment) {
-        tasks.push({ key: "assessment", family: "learning", title: "What did you learn today", done: today.assessment.complete, counted: true,
+        tasks.push({ key: "assessment", family: "devotion", title: "Assessment", done: today.assessment.complete, counted: true,
           detail: today.assessment.complete ? "Answered" : "A few questions on today’s teaching", action: { kind: "link", href: today.assessment.href, label: today.assessment.complete ? "View" : "Answer" } });
       }
-      // The card or short video from the lesson sidebar (Pastor, 11 December 2026). Nothing records a
-      // share, so it never counts towards the day.
-      tasks.push({ key: "share", family: "learning", title: "Share what you learnt", detail: "Turn one thing from today into a card or a short video", done: false, counted: false,
-        action: { kind: "sheet", sheet: "share", label: "Share it" } });
     }
   }
 
@@ -122,41 +119,48 @@ export function homeTasks({ day, card, today, month, reports, ministry, online, 
     // Evangelism and discipleship apart (Pastor, 11 December 2026); a nil ministry day settles both.
     const evangelism = ministry?.evangelism ?? 0, discipleship = ministry?.discipleship ?? 0;
     const either = !ministry && reportDone(row);
-    // Evangelism in person and online in one panel (user, 11 December 2026): the people reached, and
-    // the places the word was broadcast (WhatsApp, TikTok and the rest), ticked in place.
-    const shared = online ?? [];
-    const said = [evangelism ? people(evangelism, "reached") : null, onlineLine(shared)].filter(Boolean).join(" · ");
-    tasks.push({ key: "evangelism", family: "ministry", title: "Evangelism", done: nil || either || evangelism > 0 || shared.length > 0, counted: true,
-      detail: said || (nil ? "Nothing to report today" : either ? "Reported" : "In person or online, who heard the gospel today?"),
-      ...(online ? { platforms: online, inPerson: nil || either || evangelism > 0 } : {}),
+    // Evangelism is in person only; online is its own task (Pastor, 11 December 2026, second review).
+    tasks.push({ key: "evangelism", family: "ministry", title: "Evangelism", done: nil || either || evangelism > 0, counted: true,
+      detail: evangelism ? people(evangelism, "reached") : nil ? "Nothing to report today" : either ? "Reported" : "Who heard the gospel from you today?",
       action: { kind: "sheet", sheet: "evangelism", label: evangelism ? "Add someone" : "Add people" } });
     tasks.push({ key: "discipleship", family: "ministry", title: "Discipleship", done: nil || either || discipleship > 0, counted: true,
       detail: nil ? "Nothing to report today" : discipleship ? people(discipleship, "followed up") : either ? "Reported" : "Who did you follow up today?",
       action: { kind: "sheet", sheet: "discipleship", label: discipleship ? "Add someone" : "Add people" } });
-    tasks.push({ key: "meetings", family: "fellowship", title: "Meetings", done: reportDone(meetings), counted: true,
+    tasks.push({ key: "meetings", family: "ministry", title: "Meetings", done: reportDone(meetings), counted: true,
       detail: meetings?.status === "Nil declared" ? "No meeting today" : reportDone(meetings) ? "Added for today" : "A service or meeting you attended",
       action: { kind: "sheet", sheet: "meetings", label: reportDone(meetings) ? "Add another" : "I was there" } });
     if (assignment) {
       const set = assignment.goals > 0;
-      tasks.push({ key: "assignment", family: null, title: "Natural assignment", done: set, counted: false, detail: set ? "Added for today" : "Your work or studies today",
+      tasks.push({ key: "assignment", family: "assignment", title: "Natural assignment", done: set, counted: true, detail: set ? "Added for today" : "Your work or studies today",
         action: { kind: "link", href: `/dashboard/community/report/assignment?day=${encodeURIComponent(day)}`, label: set ? "Edit" : "Add it" } });
     }
   }
-  return tasks;
+  // Online ministry on its own (Pastor, 11 December 2026, second review): share what you learnt (the card
+  // or short video), or report where you shared the word. It counts when it can be reported.
+  const canShare = tasks.some(task => task.key === "teaching") && card?.kind !== "start";
+  const reportable = Boolean(reports && online);
+  if (canShare || reportable) {
+    const shared = reportable ? online! : [];
+    tasks.push({ key: "online", family: "ministry", title: "Online ministry", done: shared.length > 0, counted: reportable,
+      detail: onlineLine(shared) || (reportable ? "Share the word online, then say where" : "Share what you learnt today"),
+      ...(reportable ? { platforms: shared } : {}), canShare,
+      action: { kind: "sheet", sheet: canShare ? "share" : "online", label: canShare ? "Share it" : "Report where you shared" } });
+  }
+  return tasks.sort((a, b) => ORDER.indexOf(a.key) - ORDER.indexOf(b.key));
 }
 
 /**
- * Each family's tasks in the day's order, and how far it has got. Finished tasks stay in their
- * place, ticked and greyed, so nothing moves (user, 11 December 2026: there's no Done fold).
+ * Each group's tasks in the day's order, each numbered one onwards across the groups (Pastor, 11
+ * December 2026), and how far it has got. Finished tasks stay in their place, so nothing moves.
  */
 export function groupTasks(tasks: HomeTask[]) {
   const counted = tasks.filter(task => task.counted);
+  const numbered = tasks.map((task, index) => ({ ...task, number: index + 1 }));
   return {
     families: FAMILIES.map(family => {
-      const mine = tasks.filter(task => task.family === family.key);
+      const mine = numbered.filter(task => task.family === family.key);
       return { ...family, tasks: mine, done: mine.filter(task => task.counted && task.done).length, total: mine.filter(task => task.counted).length };
     }).filter(family => family.tasks.length),
-    optional: tasks.filter(task => task.family === null),
     done: counted.filter(task => task.done).length,
     total: counted.length,
   };

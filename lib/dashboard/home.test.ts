@@ -40,9 +40,12 @@ test("catching up, a teaching heard earlier with its assessment unfinished never
     dateKey, kind: "weekday" as const, state: "missed" as const, prayerWatchComplete: false, review: null,
     track: { lessonId: dayNumber, dayNumber, title: `Teaching ${dayNumber}`, assessmentComplete: assessed, quizPassed: assessed, audioListened: heard, accessible: true },
   });
-  // Day 1 heard but not assessed, day 2 not heard yet: today's teaching is day 2, not "done" day 1.
+  // Day 1 heard but not assessed, day 2 not heard yet: today's teaching stays day 1, in order, and not
+  // done until its assessment is; ticking a teaching heard never jumps Home to the next (Pastor, 11 December 2026).
   const days = [day("2026-09-14", 1, true, false), day("2026-09-15", 2, false, false)];
-  expect(homeSogpToday(days, "2026-12-09").teaching).toMatchObject({ dayNumber: 2, done: false });
+  expect(homeSogpToday(days, "2026-12-09").teaching).toMatchObject({ dayNumber: 1, done: false, heard: { listened: true, finishes: false } });
+  // Day 1 finished: day 2.
+  expect(homeSogpToday([day("2026-09-14", 1, true, true), day("2026-09-15", 2, false, false)], "2026-12-09").teaching).toMatchObject({ dayNumber: 2, done: false });
   // Everything heard: the first unfinished assessment, still not done.
   const heard = [day("2026-09-14", 1, true, false), day("2026-09-15", 2, true, true)];
   expect(homeSogpToday(heard, "2026-12-09").teaching).toMatchObject({ dayNumber: 1, done: false });
