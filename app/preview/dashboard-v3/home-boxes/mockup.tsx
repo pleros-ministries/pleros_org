@@ -1,20 +1,20 @@
 "use client";
 import { useState, type CSSProperties, type ReactNode } from "react";
-import { BookOpenIcon, BriefcaseIcon, CheckIcon, ChevronDownIcon, GraduationCapIcon, HeartHandshakeIcon, DoorOpenIcon, HandHeartIcon, HeadphonesIcon, MegaphoneIcon, PenLineIcon, Share2Icon, UsersIcon, type LucideIcon } from "lucide-react";
+import { BookOpenIcon, BriefcaseIcon, CheckIcon, ChevronDownIcon, GlobeIcon, VideoIcon, ImageIcon, GraduationCapIcon, HeartHandshakeIcon, DoorOpenIcon, HandHeartIcon, HeadphonesIcon, MegaphoneIcon, PenLineIcon, Share2Icon, UsersIcon, type LucideIcon } from "lucide-react";
 
 import base from "../home-tasks/tasks.module.css";
 import styles from "./boxes.module.css";
 
 type Watch = "morning" | "afternoon" | "evening";
-type Key = "prayer" | "bible" | "teaching" | "assessment" | "online" | "evangelism" | "discipleship" | "meetings";
-type Day = { prayer: Watch[]; bible: boolean; teaching: boolean; assessment: boolean; online: string[]; evangelism: number; discipleship: number; meetings: "none" | "there" | "nil"; assignment: boolean };
+type Key = "prayer" | "bible" | "teaching" | "assessment" | "share" | "online" | "evangelism" | "discipleship" | "meetings";
+type Day = { prayer: Watch[]; bible: boolean; teaching: boolean; assessment: boolean; share: "" | "card" | "video"; online: string[]; evangelism: number; discipleship: number; meetings: "none" | "there" | "nil"; assignment: boolean };
 
 const WATCHES: { key: Watch; label: string; time: string }[] = [
   { key: "morning", label: "Morning", time: "5:30 am" }, { key: "afternoon", label: "Afternoon", time: "12:30 pm" }, { key: "evening", label: "Evening", time: "8:30 pm" },
 ];
 const PLACES = ["WhatsApp", "Instagram", "Facebook", "X", "TikTok", "YouTube", "Other"];
-const EMPTY: Day = { prayer: [], bible: false, teaching: false, assessment: false, online: [], evangelism: 0, discipleship: 0, meetings: "none", assignment: false };
-const FULL: Day = { prayer: ["morning", "afternoon", "evening"], bible: true, teaching: true, assessment: true, online: ["WhatsApp"], evangelism: 2, discipleship: 1, meetings: "there", assignment: true };
+const EMPTY: Day = { prayer: [], bible: false, teaching: false, assessment: false, share: "", online: [], evangelism: 0, discipleship: 0, meetings: "none", assignment: false };
+const FULL: Day = { prayer: ["morning", "afternoon", "evening"], bible: true, teaching: true, assessment: true, share: "card", online: ["WhatsApp"], evangelism: 2, discipleship: 1, meetings: "there", assignment: true };
 
 /** This week, Monday first; Thursday 10 December is today. Sample data only. */
 const WEEK = [
@@ -28,22 +28,22 @@ const WEEK = [
 ];
 const TODAY = "2026-12-10";
 
-const done = (key: Key, day: Day) => key === "prayer" ? day.prayer.length > 0 : key === "online" ? day.online.length > 0 : key === "evangelism" ? day.evangelism > 0 : key === "discipleship" ? day.discipleship > 0 : key === "meetings" ? day.meetings !== "none" : day[key];
-const ICONS: Record<Key | "assignment", LucideIcon> = { prayer: HandHeartIcon, bible: BookOpenIcon, teaching: HeadphonesIcon, assessment: PenLineIcon, online: Share2Icon, evangelism: MegaphoneIcon, discipleship: UsersIcon, meetings: DoorOpenIcon, assignment: BriefcaseIcon };
+const done = (key: Key, day: Day) => key === "prayer" ? day.prayer.length > 0 : key === "share" ? day.share !== "" : key === "online" ? day.online.length > 0 : key === "evangelism" ? day.evangelism > 0 : key === "discipleship" ? day.discipleship > 0 : key === "meetings" ? day.meetings !== "none" : day[key];
+const ICONS: Record<Key | "assignment", LucideIcon> = { prayer: HandHeartIcon, bible: BookOpenIcon, teaching: HeadphonesIcon, assessment: PenLineIcon, share: Share2Icon, online: GlobeIcon, evangelism: MegaphoneIcon, discipleship: UsersIcon, meetings: DoorOpenIcon, assignment: BriefcaseIcon };
 /** Family colours, from My reports: devotion blue, learning coral (the SOGP gem), ministry sage, meetings rose, the assignment sand. */
 const TONES: Record<Key | "assignment", [string, string]> = {
   prayer: ["#e4ebfd", "#2331ae"], bible: ["#e4ebfd", "#2331ae"],
-  teaching: ["#fbe3da", "#a8432c"], assessment: ["#fbe3da", "#a8432c"],
+  teaching: ["#fbe3da", "#a8432c"], assessment: ["#fbe3da", "#a8432c"], share: ["#fbe3da", "#a8432c"],
   online: ["#dcefe3", "#1f6b45"], evangelism: ["#dcefe3", "#1f6b45"], discipleship: ["#dcefe3", "#1f6b45"],
   meetings: ["#f6d9de", "#7a2e45"], assignment: ["#f0dcb4", "#5a3d0c"],
 };
 /** Quiet labels over the list (Lovi); the numbers still run through in the day's order. */
 const FAMILIES: { label: string; keys: Key[]; icon: LucideIcon }[] = [
-  { label: "Devotion", keys: ["prayer", "bible"], icon: HandHeartIcon }, { label: "Learning", keys: ["teaching", "assessment"], icon: GraduationCapIcon },
+  { label: "Devotion", keys: ["prayer", "bible"], icon: HandHeartIcon }, { label: "Learning", keys: ["teaching", "assessment", "share"], icon: GraduationCapIcon },
   { label: "Ministry", keys: ["online", "evangelism", "discipleship"], icon: HeartHandshakeIcon }, { label: "Fellowship", keys: ["meetings"], icon: UsersIcon },
 ];
 const FAMILY_OF = Object.fromEntries(FAMILIES.flatMap(family => family.keys.map(key => [key, family.label]))) as Record<Key, string>;
-const ORDER: Key[] = ["prayer", "bible", "teaching", "assessment", "online", "evangelism", "discipleship", "meetings"];
+const ORDER: Key[] = ["prayer", "bible", "teaching", "assessment", "share", "online", "evangelism", "discipleship", "meetings"];
 
 export function HomeBoxesMockup() {
   const [days, setDays] = useState(() => Object.fromEntries(WEEK.map(item => [item.key, item.day])) as Record<string, Day>);
@@ -93,16 +93,21 @@ export function HomeBoxesMockup() {
       </>),
     assessment: box("assessment", 3, "What did you learn today", day.assessment ? "Answered" : "Three questions and a few lines on today’s teaching",
         toggle(day.assessment, "Answer", "Answered", () => set({ assessment: !day.assessment }))),
-    online: box("online", 4, "Online ministry", day.online.length ? `Shared on ${day.online.join(", ")}` : "Where did you share the word online today?",
+    // Its own task (Pastor, 11 December 2026): the reflection card or short video from the lesson sidebar.
+    share: box("share", 4, "Share what you learnt", day.share === "card" ? "Shared a card" : day.share === "video" ? "Shared a video" : "Turn one thing from today into a card or a short video", <>
+        <button type="button" className={styles.secondary} aria-pressed={day.share === "card"} onClick={() => set({ share: day.share === "card" ? "" : "card" })}>{day.share === "card" ? <CheckIcon strokeWidth={2.6} aria-hidden="true" /> : <ImageIcon aria-hidden="true" />}Write a card</button>
+        <button type="button" className={styles.secondary} aria-pressed={day.share === "video"} onClick={() => set({ share: day.share === "video" ? "" : "video" })}>{day.share === "video" ? <CheckIcon strokeWidth={2.6} aria-hidden="true" /> : <VideoIcon aria-hidden="true" />}Record a video</button>
+      </>),
+    online: box("online", 5, "Online ministry", day.online.length ? `Shared on ${day.online.join(", ")}` : "Where did you share the word online today?",
         <>{PLACES.map(place => {
           const on = day.online.includes(place);
           return <button key={place} type="button" className={styles.secondary} aria-pressed={on} onClick={() => set({ online: on ? day.online.filter(item => item !== place) : [...day.online, place] })}>{on ? <CheckIcon strokeWidth={2.6} aria-hidden="true" /> : null}{place}</button>;
-        })}<a className={styles.quiet} href="#">Share what you learnt</a></>),
-    evangelism: box("evangelism", 5, "Evangelism", day.evangelism ? `${day.evangelism} ${day.evangelism === 1 ? "person" : "people"} reached` : "Who did you share the gospel with?",
+        })}</>),
+    evangelism: box("evangelism", 6, "Evangelism", day.evangelism ? `${day.evangelism} ${day.evangelism === 1 ? "person" : "people"} reached` : "Who did you share the gospel with?",
         <button type="button" className={styles.secondary} onClick={() => set({ evangelism: day.evangelism + 1 })}>{day.evangelism ? "Add someone" : "Add people"}</button>),
-    discipleship: box("discipleship", 6, "Discipleship", day.discipleship ? `${day.discipleship} ${day.discipleship === 1 ? "person" : "people"} discipled` : "Who did you walk with today?",
+    discipleship: box("discipleship", 7, "Discipleship", day.discipleship ? `${day.discipleship} ${day.discipleship === 1 ? "person" : "people"} discipled` : "Who did you follow up today?",
         <button type="button" className={styles.secondary} onClick={() => set({ discipleship: day.discipleship + 1 })}>{day.discipleship ? "Add someone" : "Add people"}</button>),
-    meetings: box("meetings", 7, "Meetings", day.meetings === "there" ? "Sunday service" : day.meetings === "nil" ? "No meeting today" : "A service or meeting you attended", <>
+    meetings: box("meetings", 8, "Meetings", day.meetings === "there" ? "Sunday service" : day.meetings === "nil" ? "No meeting today" : "A service or meeting you attended", <>
         {toggle(day.meetings === "there", "I was there", "Attended", () => set({ meetings: day.meetings === "there" ? "none" : "there" }))}
         {day.meetings === "none" ? <button type="button" className={styles.quiet} onClick={() => set({ meetings: "nil" })}>No meeting today</button> : null}
       </>),

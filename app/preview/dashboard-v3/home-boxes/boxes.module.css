@@ -3,8 +3,9 @@
    no illustrations. Shared by the You and Community Home mockups. */
 
 /* The week: tap any day to see what it held. */
-.week { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 4px; margin-top: 16px; }
-.day { display: grid; justify-items: center; gap: 4px; min-height: 58px; padding: 6px 0 7px; border: 0; border-radius: 12px; background: none; color: var(--color-text-strong); font: inherit; cursor: pointer; transition: background 180ms var(--ease-out); }
+/* A white panel like the task boxes (user, 11 December 2026). */
+.week { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 2px; margin-top: 16px; padding: 6px; border: 1px solid var(--dashboard-panel-edge, #e2e5ea); border-radius: 12px; background: white; }
+.day { display: grid; justify-items: center; gap: 4px; min-height: 58px; padding: 6px 0 7px; border: 0; border-radius: 9px; background: none; color: var(--color-text-strong); font: inherit; cursor: pointer; transition: background 180ms var(--ease-out); }
 .day > span { font-size: 11px; line-height: 14px; font-weight: 500; color: var(--color-text-muted); }
 .day > b { display: grid; place-items: center; width: 30px; height: 30px; border-radius: 50%; font-family: var(--font-dashboard-heading); font-size: 14px; font-weight: 500; font-variant-numeric: tabular-nums; }
 .day > em { display: flex; justify-content: center; gap: 2px; height: 5px; }
@@ -12,7 +13,7 @@
 .day > em > i { width: 5px; height: 5px; border-radius: 50%; }
 .day[aria-pressed="true"] > em > i { box-shadow: 0 0 0 1px white; }
 .day[data-today] > b { box-shadow: inset 0 0 0 1.5px #2056d6; color: #2331ae; }
-.day[aria-pressed="true"] { background: white; box-shadow: 0 0 0 1px var(--dashboard-panel-edge, #e2e5ea); }
+.day[aria-pressed="true"] { background: #f3f6fe; }
 .day[aria-pressed="true"] > b { background: #2056d6; color: white; box-shadow: none; }
 .day[data-later] { opacity: .45; }
 .day:disabled { cursor: default; }
