@@ -1,8 +1,11 @@
 import { SOGP_LEVELS, type SogpCurriculumLevel } from "@/lib/sogp/curriculum";
 import type { SogpDashboardTrack } from "@/lib/sogp/types";
 
-/** A PPC teaching in the Library: open to tick and listen once it's open to the person. */
-export type LibraryTeaching = { key: string; title: string; heard: boolean; dayNumber: number | null; open: boolean };
+/**
+ * A PPC teaching in the Library. Any teaching of the person's course can be ticked heard (`lessonId`;
+ * user, 12 December 2026); `open` says whether its lesson page can be opened yet.
+ */
+export type LibraryTeaching = { key: string; title: string; heard: boolean; dayNumber: number | null; open: boolean; lessonId: number | null };
 export type LibraryLevel = { level: SogpCurriculumLevel; title: string; teachings: LibraryTeaching[]; heard: number; total: number };
 
 /**
@@ -16,8 +19,8 @@ export function libraryLevels(tracks: SogpDashboardTrack[] | null): LibraryLevel
       .sort((a, b) => a.curriculumOrder - b.curriculumOrder);
     const teachings: LibraryTeaching[] = published.length
       ? published.map(track => ({ key: `track-${track.id}`, title: track.lesson.title, heard: track.progress.audioListened,
-        dayNumber: track.dayNumber, open: track.accessible && track.dayNumber != null }))
-      : definition.tracks.map(track => ({ key: `source-${track.sourceLevelId}-${track.sourceLessonNumber}`, title: track.title, heard: false, dayNumber: null, open: false }));
+        dayNumber: track.dayNumber, open: track.accessible && track.dayNumber != null, lessonId: track.lesson.id }))
+      : definition.tracks.map(track => ({ key: `source-${track.sourceLevelId}-${track.sourceLessonNumber}`, title: track.title, heard: false, dayNumber: null, open: false, lessonId: null }));
     return { level: definition.level, title: definition.title, teachings, heard: teachings.filter(item => item.heard).length, total: teachings.length };
   });
 }

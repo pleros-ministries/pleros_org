@@ -14,7 +14,7 @@ describe("libraryLevels", () => {
   it("shows the three PPC levels from the curriculum when there's no course", () => {
     const levels = libraryLevels(null);
     expect(levels.map(level => [level.level, level.title, level.total])).toEqual([[1, "Foundations", 5], [2, "Doctrinal summaries", 11], [3, "Foundational teachings", 34]]);
-    expect(levels.flatMap(level => level.teachings).every(item => !item.open && !item.heard)).toBe(true);
+    expect(levels.flatMap(level => level.teachings).every(item => !item.open && !item.heard && item.lessonId === null)).toBe(true);
   });
 
   it("orders a level's published teachings and counts what was heard", () => {
@@ -26,6 +26,8 @@ describe("libraryLevels", () => {
     ]);
     expect(levels[0]!.teachings.map(item => [item.title, item.heard, item.open])).toEqual([["First", false, true], ["Second", true, true], ["Locked", false, false]]);
     expect(levels[0]!.heard).toBe(1);
+    // Every teaching of the course can be ticked, open yet or not (user, 12 December 2026).
+    expect(levels[0]!.teachings.map(item => item.lessonId)).toEqual([1, 2, 4]);
     expect(levels[0]!.total).toBe(3);
   });
 

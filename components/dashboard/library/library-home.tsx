@@ -4,7 +4,9 @@ import Image from "next/image";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useState, type CSSProperties } from "react";
-import { CheckIcon, ChevronDownIcon, LockIcon, PlayIcon } from "lucide-react";
+import { CheckIcon, ChevronDownIcon, PlayIcon } from "lucide-react";
+
+import { markTeachingHeardAction } from "@/app/(site)/dashboard/library/_actions/library-actions";
 
 import { Dialog, DialogContent, DialogTitle } from "@/components/ui/dialog";
 import rows from "@/components/dashboard/v3/home-rows.module.css";
@@ -38,8 +40,8 @@ const SAVE_FAILED = "Couldn’t save that. Check your connection and try again."
 
 /**
  * Library (Pastor, 11 December 2026; mockup /preview/dashboard-v3/library): all our resources in one place.
- * The perfecting course first, PPC 1 to 3, each opening to its teachings with a tick to mark one heard
- * wherever it was heard (the same save as the lesson page's Mark listened, so it counts the same). Then
+ * The perfecting course first, PPC 1 to 3, each opening to its teachings, every one with a tick to mark it
+ * heard wherever it was heard, open yet or not (the lesson page's save, so it counts the same). Then
  * Advanced PPC, coming soon; the discipleship foundations and the other video series; then the podcast
  * and the Welcome Pack as learning cards.
  */
@@ -59,15 +61,16 @@ export function LibraryHome({ levels, enrolled, advancedInterest, series }: { le
   });
   const all = shown.reduce((sum, level) => sum + level.total, 0), heard = shown.reduce((sum, level) => sum + level.heard, 0);
 
-  const tick = (key: string, dayNumber: number, listened: boolean) => {
+  // Any teaching can be ticked heard, open yet or not (user, 12 December 2026): shown at once, saved
+  // behind, rolled back with a message if it fails.
+  const tick = (key: string, lessonId: number, listened: boolean) => {
     setTicked(current => ({ ...current, [key]: listened }));
     setError(null);
-    void fetch(`/api/sogp/course/day/${dayNumber}/progress`, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ signal: "audio", done: listened }) })
-      .then(response => response.ok).catch(() => false).then(ok => {
-        if (ok) { router.refresh(); return; }
-        setTicked(current => { const next = { ...current }; delete next[key]; return next; });
-        setError(SAVE_FAILED);
-      });
+    void markTeachingHeardAction({ lessonId, heard: listened }).catch(() => ({ ok: false as const, error: SAVE_FAILED })).then(result => {
+      if (result.ok) { router.refresh(); return; }
+      setTicked(current => { const next = { ...current }; delete next[key]; return next; });
+      setError(result.error);
+    });
   };
 
   return <div className={styles.page}>
@@ -102,10 +105,9 @@ export function LibraryHome({ levels, enrolled, advancedInterest, series }: { le
               {level.teachings.map((item, index) => <li key={item.key} className={styles.track} data-done={item.heard ? "" : undefined}>
                 <b>{index + 1}</b>
                 {item.open && item.dayNumber != null ? <Link href={`/dashboard/sogp/course/day/${item.dayNumber}`}>{item.title}</Link> : <span>{item.title}</span>}
-                {!enrolled ? null : item.open && item.dayNumber != null
-                  ? <button type="button" className={rows.control} data-kind={item.heard ? "done" : "check"} aria-label={item.heard ? `${item.title}: listened` : `Mark ${item.title} as listened`} onClick={() => tick(item.key, item.dayNumber!, !item.heard)}><i>{item.heard ? <CheckIcon strokeWidth={3} /> : null}</i></button>
-                  : item.heard ? <span className={rows.control} data-kind="done" aria-label="Listened"><i><CheckIcon strokeWidth={3} /></i></span>
-                  : <span className={styles.locked} aria-label="Not open yet"><LockIcon /></span>}
+                {enrolled && item.lessonId != null
+                  ? <button type="button" className={rows.control} data-kind={item.heard ? "done" : "check"} aria-label={item.heard ? `${item.title}: listened` : `Mark ${item.title} as listened`} onClick={() => tick(item.key, item.lessonId!, !item.heard)}><i>{item.heard ? <CheckIcon strokeWidth={3} /> : null}</i></button>
+                  : null}
               </li>)}
             </ul></div></div>
           </li>;
