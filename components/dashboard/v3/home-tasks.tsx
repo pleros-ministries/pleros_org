@@ -5,7 +5,7 @@ import { setSogpListenedAction } from "@/app/_actions/sogp-learning-actions";
 import type { TeachingMark } from "@/lib/dashboard/home";
 import { useEffect, useRef, useState, useTransition, type CSSProperties } from "react";
 import { useRouter } from "next/navigation";
-import { BriefcaseIcon, CheckIcon, ChevronDownIcon, ChevronRightIcon, HandHeartIcon, HeartHandshakeIcon, PlayIcon, PlusIcon, Share2Icon, type LucideIcon } from "lucide-react";
+import { CheckIcon, ChevronDownIcon, ChevronRightIcon, PlayIcon, PlusIcon, Share2Icon } from "lucide-react";
 
 import { listOwnVenuesAction, saveMeetingAction, saveNoReasonAction } from "@/app/(site)/dashboard/community/_actions/report-answer-actions";
 import { logPlanReadingAction, saveOnlineMinistryAction } from "@/app/(site)/dashboard/community/_actions/report-popup-actions";
@@ -15,7 +15,6 @@ import { MeetingSheet, ReasonSheet, type MeetingDraft } from "@/components/commu
 import { DiscipleshipSheet, EvangelismSheet, type MinistryReport } from "@/components/community/report/ministry-sheets";
 import { ReportSheet, sheetStyles } from "@/components/community/report/report-sheet";
 import { useDayReportSheet, type DayReportState } from "@/components/dashboard/month/day-report-sheet";
-import { DayDetail } from "@/components/dashboard/month/month-calendar";
 import { ShareLearningProgressDialog } from "@/components/sogp/share-learning-progress-dialog";
 import { SogpQueryProvider } from "@/components/sogp/sogp-query-provider";
 import type { DashboardHomeData, HomeMonth } from "@/lib/dashboard/home";
@@ -23,18 +22,10 @@ import { groupTasks, homeTasks, tasksLead, tasksTitle, type HomeFamily, type Hom
 import type { MinistryContact } from "@/lib/community/reporting-v3";
 import { onlineLine } from "@/lib/community/online-ministry";
 import { OnlineMinistrySheet } from "@/components/community/report/online-ministry-row";
+import { FAMILY_LOOK } from "./home-look";
 import rows from "./home-rows.module.css";
 import styles from "./home-tasks.module.css";
 
-/**
- * Each group's colours and icon (Pastor, 11 December 2026, second review): its pill, and the solid tile
- * carrying each task's number, white on the group's colour (style A, user, 11 December 2026).
- */
-const FAMILY_LOOK: Record<HomeFamily, { bg: string; fg: string; solid: string; icon: LucideIcon }> = {
-  devotion: { bg: "#e9efff", fg: "#2f5be0", solid: "#2f5be0", icon: HandHeartIcon },
-  ministry: { bg: "#e2f3ea", fg: "#1f7a4d", solid: "#1f7a4d", icon: HeartHandshakeIcon },
-  assignment: { bg: "#fff1d6", fg: "#8a5300", solid: "#b86f00", icon: BriefcaseIcon },
-};
 type ControlKind = "check" | "done" | "play" | "plus" | "more" | "go" | "share";
 const GLYPH: Record<ControlKind, React.ReactNode> = { check: null, done: <CheckIcon strokeWidth={3} />, play: <PlayIcon />, plus: <PlusIcon strokeWidth={2.4} />, more: <ChevronDownIcon strokeWidth={2.4} />, go: <ChevronRightIcon strokeWidth={2.4} />, share: <Share2Icon strokeWidth={2.2} /> };
 /** The one round control on the right of a row: a button, or a link when it goes to a page. */
@@ -60,31 +51,24 @@ function weekOf(dayKey: string) {
  * round days as Insight Timer's, today solid, a day with something done softly filled; an earlier
  * day opens what it held in place, with Report it where it can still be reported.
  */
-function WeekStrip({ month, today: todayShare, onReport, busy }: { month: HomeMonth; today: number; onReport: (kind: "prayer" | "bible", dateKey: string) => void; busy: string | null }) {
-  const [picked, setPicked] = useState<string | null>(null);
-  const [shown, setShown] = useState<string | null>(null);
+function WeekStrip({ month, today: todayShare }: { month: HomeMonth; today: number }) {
   const week = weekOf(month.todayKey);
-  return <>
-    <div className={rows.week} role="group" aria-label="This week">
-      {week.map((key, index) => {
-        const later = key > month.todayKey, today = key === month.todayKey;
-        const day = month.days[key];
-        // Each day's ring fills with how much of it was done (Pastor, 11 December 2026: more life): today
-        // from today's tasks, an earlier day from what the month records (Prayer Watch, Bible, the teaching).
-        const kept = [day?.prayer, day?.bible, day?.learning?.done].filter(Boolean).length;
-        const share = later ? 0 : today ? todayShare : kept / 3;
-        return <button key={key} type="button" className={rows.day} disabled={later} aria-pressed={picked === key}
-          data-today={today ? "" : undefined} style={{ "--share": share } as CSSProperties}
-          aria-label={`${today ? "Today, " : ""}${longDay.format(new Date(`${key}T00:00:00.000Z`))}${later ? "" : kept || (today && share) ? ", something done" : ", nothing recorded"}`}
-          onClick={() => { if (picked === key) setPicked(null); else { setPicked(key); setShown(key); } }}>
-          <span>{WEEKDAYS[index]}</span><b><i>{Number(key.slice(8))}</i></b>
-        </button>;
-      })}
-    </div>
-    <div className={`${rows.fold} ${rows.dayPanel}`} data-open={picked ? "" : undefined} aria-live="polite">
-      <div>{shown ? <DayDetail key={shown} dateKey={shown} state={shown < month.todayKey ? "past" : "today"} day={month.days[shown]} podcast={month.podcast} reportDays={month.reportDays} onReport={onReport} busy={busy} /> : null}</div>
-    </div>
-  </>;
+  return <div className={rows.week} role="group" aria-label="This week">
+    {week.map((key, index) => {
+      const later = key > month.todayKey, today = key === month.todayKey;
+      const day = month.days[key];
+      // Each day's ring fills with how much of it was done (Pastor, 11 December 2026: more life): today
+      // from today's tasks, an earlier day from what the month records (Prayer Watch, Bible, the teaching).
+      const kept = [day?.prayer, day?.bible, day?.learning?.done].filter(Boolean).length;
+      const share = later ? 0 : today ? todayShare : kept / 3;
+      const name = longDay.format(new Date(`${key}T00:00:00.000Z`));
+      const face = <><span>{WEEKDAYS[index]}</span><b><i>{Number(key.slice(8))}</i></b></>;
+      const style = { "--share": share } as CSSProperties;
+      // An earlier day opens on its own page (Pastor, 11 December 2026, second review).
+      if (!later && !today) return <Link key={key} href={`/dashboard/day/${key}`} prefetch={false} className={rows.day} style={style} aria-label={`${name}${kept ? ", something done" : ", nothing recorded"}`}>{face}</Link>;
+      return <span key={key} className={rows.day} data-today={today ? "" : undefined} data-later={later ? "" : undefined} style={style} aria-current={today ? "date" : undefined} aria-label={today ? `Today, ${name}` : name}>{face}</span>;
+    })}
+  </div>;
 }
 
 /**
@@ -346,7 +330,7 @@ export function HomeTasks({ data, name }: { data: DashboardHomeData; name?: stri
       <h1 className={styles.title} data-dashboard-greeting>{name ? `Welcome, ${name}` : "Welcome"}<span>{tasksTitle(groups.done, groups.total)}</span></h1>
       <p className={styles.lead}>{tasksLead(groups.done, groups.total)}</p>
     </div>
-    {month ? <WeekStrip month={month} today={groups.total ? groups.done / groups.total : 0} onReport={(kind, dateKey) => void reporting.start(kind, dateKey)} busy={reporting.loading} /> : null}
+    {month ? <WeekStrip month={month} today={groups.total ? groups.done / groups.total : 0} /> : null}
 
     <ol className={rows.list} aria-label="Today’s tasks" data-tour="home-today">
       {groups.families.map(family => [pill(family.key, family.label, family.total ? `${family.done} of ${family.total}` : undefined), ...family.tasks.map(row)])}

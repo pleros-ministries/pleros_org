@@ -7,17 +7,17 @@
 
 /* The week, as Insight Timer's: round days, today solid, a day with something done softly filled. */
 .week { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 2px; margin-top: 16px; padding: 8px 6px 10px; border-radius: 16px; background: white; box-shadow: 0 1px 2px rgb(15 23 40 / 5%), 0 0 0 1px rgb(15 23 40 / 5%); }
-.day { display: grid; justify-items: center; gap: 5px; padding: 0; border: 0; background: none; color: var(--color-text-strong); font: inherit; cursor: pointer; }
+.day { display: grid; justify-items: center; gap: 5px; padding: 0; border: 0; background: none; color: var(--color-text-strong); font: inherit; text-decoration: none; cursor: pointer; }
+.day[data-today], .day[data-later] { cursor: default; }
 .day > span { font-size: 11px; line-height: 14px; font-weight: 500; color: var(--color-text-muted); }
 /* Each day a ring filling with how much of it was done (Pastor, 11 December 2026: more life); today solid blue. */
 .day > b { display: grid; place-items: center; width: 36px; height: 36px; border-radius: 50%; background: conic-gradient(#2056d6 calc(var(--share, 0) * 360deg), #e4e7ec 0); transition: transform 160ms var(--ease-out); }
 .day > b > i { display: grid; place-items: center; width: 29px; height: 29px; border-radius: 50%; background: white; font-style: normal; font-size: 13px; font-weight: 500; font-variant-numeric: tabular-nums; }
 .day[data-today] > b > i { background: #2056d6; color: white; }
-.day:active:not(:disabled) > b { transform: scale(.94); }
-.day[aria-pressed="true"]:not([data-today]) > b > i { background: #eef2fd; color: #2331ae; }
-.day:disabled { cursor: default; }
-.day:disabled > b { background: #f1f2f5; }
-.day:disabled > b > i, .day:disabled > span { opacity: .5; }
+a.day:active > b { transform: scale(.94); }
+a.day:focus-visible { outline: 2px solid #2056d6; outline-offset: 2px; border-radius: 10px; }
+.day[data-later] > b { background: #f1f2f5; }
+.day[data-later] > b > i, .day[data-later] > span { opacity: .5; }
 
 .list { display: grid; gap: 8px; margin: 22px 0 0; padding: 0; list-style: none; }
 

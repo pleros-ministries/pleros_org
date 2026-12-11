@@ -5,9 +5,11 @@ import { getDayActivity, listActivitiesForDay } from "@/lib/db/queries/ministry-
 import { lagosToday } from "@/lib/sogp/daily-date";
 import { homeReportRows } from "./home";
 
-/** Today's three report parts for Community Home; null when they can't be read, so the row hides rather than misleads. */
-export async function getTodayReports(userId: string) {
-  const day = lagosToday();
+/**
+ * A day's three report parts, today's unless another day is given (the past-day page); null when they
+ * can't be read, so the row hides rather than misleads.
+ */
+export async function getTodayReports(userId: string, day = lagosToday()) {
   try {
     const [activities, devotional, declarations] = await Promise.all([listActivitiesForDay(userId, day), getDayActivity(userId, day), getOwnDailyDeclarations(userId, day)]);
     return {
