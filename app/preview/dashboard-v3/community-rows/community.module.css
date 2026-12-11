@@ -6,15 +6,9 @@
 /* Each item's own tile, top-aligned with the title; crisper colours than the first pastels (user, 11 December 2026). */
 .tile { display: grid; flex: none; align-self: flex-start; place-items: center; width: 38px; height: 38px; margin-top: 2px; border-radius: 11px; }
 .tile svg { width: 18px; height: 18px; }
-/* Calling out what needs you, three ways to compare (user, 11 December 2026: keep the call-out, lose the yellow text). */
 /* Chip (Attio): the waiting bit in a soft amber chip with deep amber text and a dot; the rest stays grey. */
 .lineWithChip { display: flex !important; flex-wrap: wrap; align-items: center; gap: 4px 6px; }
 .chip { display: inline-flex; align-items: center; gap: 5px; height: 20px; padding: 0 7px; border-radius: 6px; background: #fdf0dc; color: #8a4b08; font-style: normal; font-size: 11.5px; font-weight: 500; white-space: nowrap; }
-.chip i, .dotLine i { width: 6px; height: 6px; border-radius: 50%; background: #e08a12; }
-/* Dot (Tiimo): an amber dot leading dark text. */
-.dotLine { display: block !important; color: var(--color-text-strong) !important; }
-.dotLine i { display: inline-block; margin: 0 6px 1px 0; vertical-align: middle; }
-/* Deeper text (Todoist): the line in a deep amber with enough contrast to read as brown, not yellow. */
-.needText { color: #92400e !important; font-weight: 500; }
+.chip i { width: 6px; height: 6px; border-radius: 50%; background: #e08a12; }
 /* A count where something is new: blue, quiet, tabular. */
 .badge { display: inline-grid; flex: none; place-items: center; box-sizing: border-box; min-width: 22px; height: 22px; padding: 0 6px; border-radius: 99px; background: #e4ebfd; color: #2331ae; font-size: 11.5px; font-weight: 500; line-height: 1; font-variant-numeric: tabular-nums; }

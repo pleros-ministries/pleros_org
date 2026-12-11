@@ -49,6 +49,7 @@ Related: `CLAUDE.md` (how to work here), `docs/handover/2026-10-20-full-handover
   - the existing semantic status pill greens stay.
 - **No violet for Meetings** (Meetings is rose). The Advanced SOGP violet card is the accepted exception.
 - **Amber means "needs attention"** (text #a15c12, dot #d98a1f, count badge #f7e4cd on #92400e). Don't use it decoratively.
+  - **On the Homes, call it out with a chip, never a line of amber text** (user, 11 December 2026, after comparing a chip, a dot and deeper text; mockup `/preview/dashboard-v3/community-rows`): the waiting part ("2 to fill in", "3 yet to report") sits in a small soft chip (#fdf0dc, 6px corners, 20px tall, 11.5px medium #8a4b08 text, a 6px #e08a12 dot) ahead of the line, and the rest of the line stays grey. Whole lines of amber text read as yellow.
 - **Reuse the tokens** in `app/globals.css`. Never create a second token system, and never redesign token names.
 
 ### Accessibility basics
