@@ -1,6 +1,6 @@
 "use client";
 import { useState, type CSSProperties, type ReactNode } from "react";
-import { BookOpenIcon, BriefcaseIcon, CheckIcon, ChevronDownIcon, GlobeIcon, VideoIcon, ImageIcon, GraduationCapIcon, HeartHandshakeIcon, DoorOpenIcon, HandHeartIcon, HeadphonesIcon, MegaphoneIcon, PenLineIcon, Share2Icon, UsersIcon, type LucideIcon } from "lucide-react";
+import { BriefcaseIcon, CheckIcon, ChevronDownIcon, VideoIcon, ImageIcon, GraduationCapIcon, HeartHandshakeIcon, HandHeartIcon, HeadphonesIcon, UsersIcon, type LucideIcon } from "lucide-react";
 
 import base from "../home-tasks/tasks.module.css";
 import styles from "./boxes.module.css";
@@ -29,7 +29,6 @@ const WEEK = [
 const TODAY = "2026-12-10";
 
 const done = (key: Key, day: Day) => key === "prayer" ? day.prayer.length > 0 : key === "share" ? day.share !== "" : key === "online" ? day.online.length > 0 : key === "evangelism" ? day.evangelism > 0 : key === "discipleship" ? day.discipleship > 0 : key === "meetings" ? day.meetings !== "none" : day[key];
-const ICONS: Record<Key | "assignment", LucideIcon> = { prayer: HandHeartIcon, bible: BookOpenIcon, teaching: HeadphonesIcon, assessment: PenLineIcon, share: Share2Icon, online: GlobeIcon, evangelism: MegaphoneIcon, discipleship: UsersIcon, meetings: DoorOpenIcon, assignment: BriefcaseIcon };
 /** Family colours, from My reports: devotion blue, learning coral (the SOGP gem), ministry sage, meetings rose, the assignment sand. */
 const TONES: Record<Key | "assignment", [string, string]> = {
   prayer: ["#e4ebfd", "#2331ae"], bible: ["#e4ebfd", "#2331ae"],
@@ -49,11 +48,10 @@ export function HomeBoxesMockup() {
   const [days, setDays] = useState(() => Object.fromEntries(WEEK.map(item => [item.key, item.day])) as Record<string, Day>);
   const [picked, setPicked] = useState(TODAY);
   const [range, setRange] = useState(false);
-  // The chosen format (user, 11 December 2026): numbers on the tasks, family headings with icons, a white week strip.
+  // The chosen format (user, 11 December 2026): a tick-box circle on each task (no numbers), family headings with icons, a white week strip.
   const [marks] = useState<"numbers" | "icons">("numbers");
   const [showDone, setShowDone] = useState(false);
   const [labels] = useState<"inside" | "headings">("headings");
-  const mark = (key: Key | "assignment", index: number | null, isDone: boolean) => { const Icon = ICONS[key]; if (marks === "icons") return <><Icon strokeWidth={1.9} />{isDone ? <i className={styles.badge}><CheckIcon strokeWidth={3.4} /></i> : null}</>; return isDone ? <CheckIcon strokeWidth={3} /> : index === null ? null : index + 1; };
   const tone = (key: Key | "assignment") => ({ "--chip-bg": TONES[key][0], "--chip-fg": TONES[key][1] }) as CSSProperties;
   const day = days[picked]!;
   const isToday = picked === TODAY;
@@ -62,23 +60,22 @@ export function HomeBoxesMockup() {
   const lead = !count ? "You have these tasks to complete today" : count === ORDER.length ? `All ${ORDER.length} done. Well done` : `${count} of ${ORDER.length} done. Keep going`;
   const pickedDay = WEEK.find(item => item.key === picked)!;
 
-  const box = (key: Key, index: number, title: string, line: ReactNode, body?: ReactNode, full = false) => <li key={key} className={styles.box} style={tone(key)} data-done={done(key, day) ? "" : undefined}>
-    <span className={styles.num} aria-hidden="true">{mark(key, index, done(key, day))}</span>
-    <span className={styles.copy}>{labels === "inside" ? <em className={styles.eyebrow}>{FAMILY_OF[key]}</em> : null}<b>{title}</b><span>{line}</span></span>
+  const box = (key: Key, title: string, line: ReactNode, body?: ReactNode, full = false) => <li key={key} className={styles.box} style={tone(key)} data-done={done(key, day) ? "" : undefined}>
+    <span className={styles.copy}>{labels === "inside" ? <em className={styles.eyebrow}>{FAMILY_OF[key]}</em> : null}<b>{title}{done(key, day) ? <i className={styles.tick} aria-label="Done"><CheckIcon strokeWidth={3.2} /></i> : null}</b><span>{line}</span></span>
     {body ? <div className={styles.body} data-full={full ? "" : undefined}>{body}</div> : null}
   </li>;
   const toggle = (on: boolean, label: string, onLabel: string, flip: () => void, primary = false) =>
     <button type="button" className={on ? styles.secondary : primary ? styles.primary : styles.secondary} aria-pressed={on} onClick={flip}>{on ? <><CheckIcon strokeWidth={2.6} aria-hidden="true" />{onLabel}</> : label}</button>;
 
   const boxes: Record<Key, ReactNode> = {
-    prayer: box("prayer", 0, "Prayer Watch", day.prayer.length ? `${day.prayer.length} of 3 watches kept` : "Tap each watch you kept",
+    prayer: box("prayer", "Prayer Watch", day.prayer.length ? `${day.prayer.length} of 3 watches kept` : "Tap each watch you kept",
         <div className={styles.watches}>{WATCHES.map(watch => {
           const on = day.prayer.includes(watch.key);
           return <button key={watch.key} type="button" className={styles.watch} aria-pressed={on} onClick={() => set({ prayer: on ? day.prayer.filter(item => item !== watch.key) : [...day.prayer, watch.key] })}>
             <i aria-hidden="true">{on ? <CheckIcon strokeWidth={3} /> : null}</i><span>{watch.label}<small>{watch.time}</small></span>
           </button>;
         })}</div>, true),
-    bible: box("bible", 1, "Bible reading", day.bible ? "Read Romans 5–6" : "Romans 5–6 · 2 chapters", <>
+    bible: box("bible", "Bible reading", day.bible ? "Read Romans 5–6" : "Romans 5–6 · 2 chapters", <>
         {toggle(day.bible, "I’ve read it", "Read", () => set({ bible: !day.bible }))}
         <button type="button" className={styles.quiet} onClick={() => setRange(open => !open)}>{range ? "Done" : "I read something else"}</button>
         <div className={styles.fold} data-open={range ? "" : undefined}><div>
@@ -88,34 +85,33 @@ export function HomeBoxesMockup() {
           </div>
         </div></div>
       </>),
-    teaching: box("teaching", 2, "Hearing the word", day.teaching ? "Listened · The Walk of Faith" : "Level 1 · The Walk of Faith · 52 min", <>
+    teaching: box("teaching", "Hearing the word", day.teaching ? "Listened · The Walk of Faith" : "Level 1 · The Walk of Faith · 52 min", <>
         <a className={day.teaching ? styles.secondary : styles.primary} href="#"><HeadphonesIcon aria-hidden="true" />{day.teaching ? "Listen again" : "Listen"}</a>
         {toggle(day.teaching, "I’ve listened", "Listened", () => set({ teaching: !day.teaching }))}
       </>),
-    assessment: box("assessment", 3, "What did you learn today", day.assessment ? "Answered" : "Three questions and a few lines on today’s teaching",
+    assessment: box("assessment", "What did you learn today", day.assessment ? "Answered" : "Three questions and a few lines on today’s teaching",
         toggle(day.assessment, "Answer", "Answered", () => set({ assessment: !day.assessment }))),
     // Its own task (Pastor, 11 December 2026): the reflection card or short video from the lesson sidebar.
-    share: box("share", 4, "Share what you learnt", day.share === "card" ? "Shared a card" : day.share === "video" ? "Shared a video" : "Turn one thing from today into a card or a short video", <>
+    share: box("share", "Share what you learnt", day.share === "card" ? "Shared a card" : day.share === "video" ? "Shared a video" : "Turn one thing from today into a card or a short video", <>
         <button type="button" className={styles.secondary} aria-pressed={day.share === "card"} onClick={() => set({ share: day.share === "card" ? "" : "card" })}>{day.share === "card" ? <CheckIcon strokeWidth={2.6} aria-hidden="true" /> : <ImageIcon aria-hidden="true" />}Write a card</button>
         <button type="button" className={styles.secondary} aria-pressed={day.share === "video"} onClick={() => set({ share: day.share === "video" ? "" : "video" })}>{day.share === "video" ? <CheckIcon strokeWidth={2.6} aria-hidden="true" /> : <VideoIcon aria-hidden="true" />}Record a video</button>
       </>),
-    online: box("online", 5, "Online ministry", day.online.length ? `Shared on ${day.online.join(", ")}` : "Where did you share the word online today?",
+    online: box("online", "Online ministry", day.online.length ? `Shared on ${day.online.join(", ")}` : "Where did you share the word online today?",
         <>{PLACES.map(place => {
           const on = day.online.includes(place);
           return <button key={place} type="button" className={styles.secondary} aria-pressed={on} onClick={() => set({ online: on ? day.online.filter(item => item !== place) : [...day.online, place] })}>{on ? <CheckIcon strokeWidth={2.6} aria-hidden="true" /> : null}{place}</button>;
         })}</>),
-    evangelism: box("evangelism", 6, "Evangelism", day.evangelism ? `${day.evangelism} ${day.evangelism === 1 ? "person" : "people"} reached` : "Who did you share the gospel with?",
+    evangelism: box("evangelism", "Evangelism", day.evangelism ? `${day.evangelism} ${day.evangelism === 1 ? "person" : "people"} reached` : "Who did you share the gospel with?",
         <button type="button" className={styles.secondary} onClick={() => set({ evangelism: day.evangelism + 1 })}>{day.evangelism ? "Add someone" : "Add people"}</button>),
-    discipleship: box("discipleship", 7, "Discipleship", day.discipleship ? `${day.discipleship} ${day.discipleship === 1 ? "person" : "people"} discipled` : "Who did you follow up today?",
+    discipleship: box("discipleship", "Discipleship", day.discipleship ? `${day.discipleship} ${day.discipleship === 1 ? "person" : "people"} discipled` : "Who did you follow up today?",
         <button type="button" className={styles.secondary} onClick={() => set({ discipleship: day.discipleship + 1 })}>{day.discipleship ? "Add someone" : "Add people"}</button>),
-    meetings: box("meetings", 8, "Meetings", day.meetings === "there" ? "Sunday service" : day.meetings === "nil" ? "No meeting today" : "A service or meeting you attended", <>
+    meetings: box("meetings", "Meetings", day.meetings === "there" ? "Sunday service" : day.meetings === "nil" ? "No meeting today" : "A service or meeting you attended", <>
         {toggle(day.meetings === "there", "I was there", "Attended", () => set({ meetings: day.meetings === "there" ? "none" : "there" }))}
         {day.meetings === "none" ? <button type="button" className={styles.quiet} onClick={() => set({ meetings: "nil" })}>No meeting today</button> : null}
       </>),
   };
   const assignmentBox = <li key="assignment" className={styles.box} style={tone("assignment")} data-done={day.assignment ? "" : undefined}>
-    <span className={styles.num} aria-hidden="true">{mark("assignment", null, day.assignment)}</span>
-    <span className={styles.copy}>{labels === "inside" ? <em className={styles.eyebrow}>If you’d like</em> : null}<b>Natural assignment</b><span>{day.assignment ? "Added for today" : "Your work or studies today"}</span></span>
+    <span className={styles.copy}>{labels === "inside" ? <em className={styles.eyebrow}>If you’d like</em> : null}<b>Natural assignment{day.assignment ? <i className={styles.tick} aria-label="Done"><CheckIcon strokeWidth={3.2} /></i> : null}</b><span>{day.assignment ? "Added for today" : "Your work or studies today"}</span></span>
     <div className={styles.body}>{toggle(day.assignment, "Add it", "Added", () => set({ assignment: !day.assignment }), false)}</div>
   </li>;
   // Prayer Watch stays out until all three watches are kept, so the rest can still be ticked.

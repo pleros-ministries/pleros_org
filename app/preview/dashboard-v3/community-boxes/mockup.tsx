@@ -1,11 +1,10 @@
 "use client";
 import { useState, type CSSProperties, type ReactNode } from "react";
-import { CheckIcon, ChevronDownIcon, ClipboardListIcon, InboxIcon, MessagesSquareIcon, NewspaperIcon, UsersIcon, type LucideIcon } from "lucide-react";
+import { CheckIcon, ChevronDownIcon } from "lucide-react";
 
 import base from "../home-tasks/tasks.module.css";
 import styles from "../home-boxes/boxes.module.css";
 
-const ICONS: Record<string, LucideIcon> = { reports: ClipboardListIcon, groups: UsersIcon, updates: MessagesSquareIcon, feed: NewspaperIcon, inbox: InboxIcon };
 /** Each item's colour: reports blue, groups lilac, updates sand, feed apricot, inbox sky. */
 const TONES: Record<string, [string, string]> = { reports: ["#e4ebfd", "#2331ae"], groups: ["#ece6fb", "#463783"], updates: ["#f0dcb4", "#5a3d0c"], feed: ["#fde6dc", "#8a4322"], inbox: ["#d4e8fc", "#16406e"] };
 type Item = { key: string; title: string; line: ReactNode; need?: boolean; done: boolean; action: string; primary?: boolean };
@@ -36,10 +35,8 @@ export function CommunityBoxesMockup() {
   ];
   const waiting = busy ? items.length : 0;
 
-  // Each item keeps its number in the day's order, wherever it sits.
-  const row = (item: Item) => { const index = items.indexOf(item); return <li key={item.key} className={styles.box} style={{ "--chip-bg": TONES[item.key]![0], "--chip-fg": TONES[item.key]![1] } as CSSProperties} data-done={item.done ? "" : undefined}>
-    <span className={styles.num} aria-hidden="true">{marks === "icons" ? (() => { const Icon = ICONS[item.key]!; return <><Icon strokeWidth={1.9} />{item.done ? <i className={styles.badge}><CheckIcon strokeWidth={3.4} /></i> : null}</>; })() : item.done ? <CheckIcon strokeWidth={3} /> : index + 1}</span>
-    <span className={styles.copy}><b>{item.title}</b><span className={item.need ? styles.need : undefined}>{item.line}</span></span>
+  const row = (item: Item) => { return <li key={item.key} className={styles.box} style={{ "--chip-bg": TONES[item.key]![0], "--chip-fg": TONES[item.key]![1] } as CSSProperties} data-done={item.done ? "" : undefined}>
+    <span className={styles.copy}><b>{item.title}{item.done ? <i className={styles.tick} aria-label="Done"><CheckIcon strokeWidth={3.2} /></i> : null}</b><span className={item.need ? styles.need : undefined}>{item.line}</span></span>
     <div className={styles.body}><a href="#" className={item.primary ? styles.primary : styles.secondary}>{item.action}</a></div>
   </li>; };
 

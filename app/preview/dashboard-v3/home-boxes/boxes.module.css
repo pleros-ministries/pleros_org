@@ -46,8 +46,8 @@
 
 .group { margin: 10px 2px 0; font-size: 12px; font-weight: 500; color: #8a919c; }
 
-/* One box per task: the number, the words, then what to do, each on its own line on phones. */
-.box { display: grid; grid-template-columns: 24px minmax(0, 1fr); column-gap: 12px; row-gap: 10px; padding: 14px; border: 1px solid var(--dashboard-panel-edge, #e2e5ea); border-radius: 12px; background: white; transition: border-color 200ms var(--ease-out), background 200ms var(--ease-out); }
+/* One box per task: the words, then what to do (user, 11 December 2026: no numbers or circles). */
+.box { display: grid; grid-template-columns: minmax(0, 1fr); row-gap: 10px; padding: 14px; border: 1px solid var(--dashboard-panel-edge, #e2e5ea); border-radius: 12px; background: white; transition: border-color 200ms var(--ease-out), background 200ms var(--ease-out); }
 /* Done (Insight Timer): the box settles into the cool inset grey with no edge; the tile keeps its colour.
    Never a pale family tint, because ministry's would be light green. */
 .box[data-done] { border-color: transparent; background: #f3f4f7; }
@@ -55,12 +55,15 @@
 .box[data-done] .num { border-color: #2056d6; background: #2056d6; color: white; animation: pop 260ms var(--ease-out); }
 .num svg { width: 12px; height: 12px; }
 .copy { display: grid; gap: 2px; min-width: 0; }
-.copy b { font-size: 14.5px; line-height: 20px; font-weight: 500; }
+.copy b { display: flex; align-items: center; gap: 7px; font-size: 14.5px; line-height: 20px; font-weight: 500; }
+/* Done: a small blue tick by the title, with the grey box and the fold into Done. */
+.tick { display: grid; flex: none; place-items: center; width: 17px; height: 17px; border-radius: 50%; background: #2056d6; color: white; animation: pop 260ms var(--ease-out); }
+.tick svg { width: 10px; height: 10px; }
 .copy span { font-size: 12.5px; line-height: 18px; color: var(--color-text-muted); }
 .copy .need { color: #a15c12; }
 .box[data-done] .copy b { color: #6b7280; }
 .body[data-full] { grid-column: 1 / -1; }
-.body { grid-column: 2; display: flex; flex-wrap: wrap; align-items: center; gap: 8px; min-width: 0; }
+.body { grid-column: 1; display: flex; flex-wrap: wrap; align-items: center; gap: 8px; min-width: 0; }
 
 /* Actions: one small solid button for the main thing, quiet ones beside it. */
 .primary, .secondary { display: inline-flex; align-items: center; gap: 6px; height: 32px; padding: 0 12px; border-radius: 10px; font: inherit; font-size: 12.5px; font-weight: 500; text-decoration: none; white-space: nowrap; cursor: pointer; }
@@ -100,4 +103,4 @@
 .box[data-done] .copy b { transition: color 200ms var(--ease-out); }
 
 @keyframes pop { 0% { transform: scale(.7); } 70% { transform: scale(1.1); } }
-@media (prefers-reduced-motion: reduce) { .badge, .box[data-done] .num, .watch[aria-pressed="true"] > i { animation: none; } .fold, .day, .num, .watch > i { transition: none; } }
+@media (prefers-reduced-motion: reduce) { .tick, .badge, .box[data-done] .num, .watch[aria-pressed="true"] > i { animation: none; } .fold, .day, .num, .watch > i { transition: none; } }
