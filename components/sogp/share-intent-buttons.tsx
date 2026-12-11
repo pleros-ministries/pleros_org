@@ -9,7 +9,7 @@ import type { PreSogpShareIntentPlatform } from "@/lib/sogp/share";
 import dashboardStyles from "./discipleship-v3.module.css";
 
 const shareButtonClassName =
-  "inline-flex min-h-8 items-center gap-1.5 rounded-full bg-[var(--color-brand-blue)] px-3 text-xs font-semibold text-white transition-transform duration-150 active:scale-[0.98]";
+  "inline-flex min-h-8 items-center gap-1.5 rounded-full bg-[var(--color-brand-blue)] px-3 text-xs font-medium text-white transition-transform duration-150 active:scale-[0.98]";
 
 type Glyph = ComponentType<SVGProps<SVGSVGElement>>;
 
