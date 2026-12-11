@@ -1,7 +1,7 @@
 /**
  * You Home as the day's tasks in God's purpose (Pastor, 11 December 2026): each task in its own
  * box under its family (Devotion, Learning, Ministry, Fellowship), ticked in place where it can be,
- * finished ones folding into Done. No numbers and no circles (user, 11 December 2026).
+ * finished ones ticked and greyed in place (user, 11 December 2026). No numbers and no circles.
  * Pure, so the page, the preview and the tests share it.
  */
 import { onlineLine } from "@/lib/community/online-ministry";
@@ -141,19 +141,17 @@ export function homeTasks({ day, card, today, month, reports, ministry, online, 
 }
 
 /**
- * What's left under each family, and what's done (Tiimo): a finished task folds into Done.
- * Prayer Watch stays until all three watches are kept, so the rest can still be ticked.
+ * Each family's tasks in the day's order, and how far it has got. Finished tasks stay in their
+ * place, ticked and greyed, so nothing moves (user, 11 December 2026: there's no Done fold).
  */
 export function groupTasks(tasks: HomeTask[]) {
-  const folded = (task: HomeTask) => task.done && !(task.watches && task.watches.length < 3);
   const counted = tasks.filter(task => task.counted);
   return {
     families: FAMILIES.map(family => {
       const mine = tasks.filter(task => task.family === family.key);
-      return { ...family, left: mine.filter(task => !folded(task)), done: mine.filter(task => task.counted && task.done).length, total: mine.filter(task => task.counted).length };
-    }).filter(family => family.left.length),
-    optional: tasks.filter(task => task.family === null && !folded(task)),
-    finished: tasks.filter(folded),
+      return { ...family, tasks: mine, done: mine.filter(task => task.counted && task.done).length, total: mine.filter(task => task.counted).length };
+    }).filter(family => family.tasks.length),
+    optional: tasks.filter(task => task.family === null),
     done: counted.filter(task => task.done).length,
     total: counted.length,
   };

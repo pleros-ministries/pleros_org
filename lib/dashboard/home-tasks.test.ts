@@ -48,13 +48,16 @@ describe("homeTasks", () => {
 });
 
 describe("groupTasks", () => {
-  it("folds finished tasks into Done, keeps Prayer Watch until all three watches, and counts only what counts", () => {
+  it("keeps finished tasks in their place under their family, and counts only what counts", () => {
     const tasks = homeTasks({ day, today: { ...today, teaching: { ...today.teaching, done: true } }, reports: [report("ministry", "Nil declared"), report("meetings", "Not reported")], assignment: { goals: 1 }, ministry: { evangelism: 0, discipleship: 0 },
       month: { key: "2026-12", name: "December", todayKey: day, daysLeft: 22, daysSoFar: 9, podcast: false, days: {}, devotion: { [day]: { prayerWatch: ["morning"], prayerTimes: [], bibleDay: { plan: null, reading: null, logged: null } } } }, minutesNow: 0 });
     const groups = groupTasks(tasks);
-    expect(groups.finished.map(task => task.key)).toEqual(["teaching", "evangelism", "discipleship", "assignment"]);
-    expect(groups.families.find(family => family.key === "devotion")?.left.map(task => task.key)).toEqual(["prayer", "bible"]);
-    expect(groups.families.find(family => family.key === "ministry")).toBeUndefined();
+    // Nothing moves when it's done (user, 11 December 2026): the order is the day's.
+    expect(groups.families.map(family => [family.key, family.tasks.map(task => task.key)])).toEqual([
+      ["devotion", ["prayer", "bible"]], ["learning", ["teaching", "share"]], ["ministry", ["evangelism", "discipleship"]], ["fellowship", ["meetings"]],
+    ]);
+    expect(groups.families.find(family => family.key === "ministry")).toMatchObject({ done: 2, total: 2 });
+    expect(groups.optional.map(task => [task.key, task.done])).toEqual([["assignment", true]]);
     expect([groups.done, groups.total]).toEqual([4, 6]);
   });
 });

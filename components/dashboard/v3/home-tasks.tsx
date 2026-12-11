@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { useEffect, useRef, useState, useTransition, type CSSProperties } from "react";
 import { useRouter } from "next/navigation";
-import { BriefcaseIcon, CheckIcon, ChevronDownIcon, ChevronRightIcon, GraduationCapIcon, HandHeartIcon, HeadphonesIcon, HeartHandshakeIcon, UsersIcon, type LucideIcon } from "lucide-react";
+import { BriefcaseIcon, CheckIcon, ChevronRightIcon, GraduationCapIcon, HandHeartIcon, HeadphonesIcon, HeartHandshakeIcon, UsersIcon, type LucideIcon } from "lucide-react";
 
 import { listOwnVenuesAction, saveMeetingAction, saveNoReasonAction } from "@/app/(site)/dashboard/community/_actions/report-answer-actions";
 import { logPlanReadingAction, saveOnlineMinistryAction } from "@/app/(site)/dashboard/community/_actions/report-popup-actions";
@@ -142,7 +142,8 @@ const DONE_DETAIL: Partial<Record<HomeTaskKey, string>> = { bible: "Read today",
 
 /**
  * Today's tasks on You Home (Pastor, 11 December 2026; mockup /preview/dashboard-v3/home-boxes):
- * the welcome, the week, the bars, then each task in its own box under its family. Every report
+ * the welcome, the week, the bars, then each task in its own box under its family, finished ones
+ * ticked and greyed in place. Every report
  * happens in place, ticked in the box or in the same sheets as My reports, so doing it here is the
  * report. A save shows straight away and rolls back with a message if it fails (user, 9 December 2026).
  */
@@ -153,7 +154,6 @@ export function HomeTasks({ data, name }: { data: DashboardHomeData; name?: stri
   const [watchesNow, setWatchesNow] = useState<string[] | null>(null);
   const [onlineNow, setOnlineNow] = useState<string[] | null>(null);
   const [error, setError] = useState<string | null>(null);
-  const [showDone, setShowDone] = useState(false);
   // The share dialog mounts the first time it opens, then stays so it can animate shut.
   const [shareMounted, setShareMounted] = useState(false);
   // Fresh data from the server takes over from what was shown; saves still running stay.
@@ -285,19 +285,11 @@ export function HomeTasks({ data, name }: { data: DashboardHomeData; name?: stri
     <div className={styles.track} aria-hidden="true">{Array.from({ length: groups.total }, (_, index) => <i key={index} data-on={index < groups.done ? "" : undefined} />)}</div>
 
     <ol className={boxes.list} aria-label="Today’s tasks" data-tour="home-today">
-      {groups.families.map(family => [heading(family.key, family.label, FAMILY_LOOK[family.key], family.total ? `${family.done} of ${family.total}` : undefined), ...family.left.map(box)])}
+      {groups.families.map(family => [heading(family.key, family.label, FAMILY_LOOK[family.key], family.total ? `${family.done} of ${family.total}` : undefined), ...family.tasks.map(box)])}
       {groups.optional.length ? [heading("optional", "If you’d like", FAMILY_LOOK.optional), ...groups.optional.map(box)] : null}
     </ol>
     {reporting.error || error ? <p role="alert" className={boxes.error}>{reporting.error ?? error}</p> : null}
 
-    {groups.finished.length ? <section className={boxes.doneWrap} aria-label="Done today">
-      <button type="button" className={boxes.doneToggle} aria-expanded={showDone} onClick={() => setShowDone(value => !value)}>
-        Done ({groups.finished.length})<ChevronDownIcon aria-hidden="true" />
-      </button>
-      <div className={boxes.fold} data-open={showDone ? "" : undefined} inert={!showDone || undefined}><div>
-        <ol className={boxes.list} style={{ marginTop: 10 }}>{groups.finished.map(box)}</ol>
-      </div></div>
-    </section> : null}
 
     {reporting.sheet}
     {open === "evangelism" ? <EvangelismSheet dateKey={data.day} contacts={contacts} onClose={close} onReport={onMinistry("evangelism")} /> : null}
