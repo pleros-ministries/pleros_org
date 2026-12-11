@@ -19,7 +19,8 @@ import { SogpQueryProvider } from "@/components/sogp/sogp-query-provider";
 import type { DashboardHomeData, HomeMonth } from "@/lib/dashboard/home";
 import { groupTasks, homeTasks, tasksLead, tasksTitle, type HomeFamily, type HomeTask, type HomeTaskKey } from "@/lib/dashboard/home-tasks";
 import type { MinistryContact } from "@/lib/community/reporting-v3";
-import { ONLINE_PLATFORMS, onlineLine } from "@/lib/community/online-ministry";
+import { onlineLine } from "@/lib/community/online-ministry";
+import { OnlineMinistrySheet } from "@/components/community/report/online-ministry-row";
 import boxes from "./home-boxes.module.css";
 import styles from "./home-tasks.module.css";
 
@@ -105,37 +106,6 @@ function Watches({ dateKey, kept, onChange, onError }: { dateKey: string; kept: 
   })}</div>;
 }
 
-/**
- * Where the word was shared online today (Pastor, 11 December 2026): each place ticks as it's tapped
- * and the day's set saves at once, rolled back with a message. Keyed by what the server holds.
- */
-function OnlinePlaces({ dateKey, saved, onChange, onError }: { dateKey: string; saved: string[]; onChange: (platforms: string[]) => void; onError: (message: string) => void }) {
-  const router = useRouter();
-  const [on, setOn] = useState(() => new Set(saved));
-  const current = useRef(on);
-  const [, start] = useTransition();
-  const set = (next: Set<string>) => { current.current = next; setOn(next); onChange([...next]); };
-  function toggle(key: string) {
-    const was = current.current.has(key);
-    const next = new Set(current.current); if (was) next.delete(key); else next.add(key);
-    set(next);
-    start(async () => {
-      const result = await saveOnlineMinistryAction({ dateKey, platforms: [...current.current] }).catch(() => ({ ok: false as const, error: "That couldn’t be saved. Check your connection and try again." }));
-      if (!result.ok) {
-        const back = new Set(current.current); if (was) back.add(key); else back.delete(key);
-        set(back); onError(result.error); return;
-      }
-      router.refresh();
-    });
-  }
-  return <>{ONLINE_PLATFORMS.map(platform => {
-    const ticked = on.has(platform.key);
-    return <button key={platform.key} type="button" className={boxes.secondary} aria-pressed={ticked} onClick={() => toggle(platform.key)}>
-      {ticked ? <CheckIcon strokeWidth={2.6} aria-hidden="true" /> : null}{platform.label}
-    </button>;
-  })}</>;
-}
-
 /** A report saved from a sheet, shown before the server confirms it. */
 type Shown = { state: "saving" | "saved"; detail: string } | { state: "cleared" };
 const DONE_DETAIL: Partial<Record<HomeTaskKey, string>> = { bible: "Read today", meetings: "Added for today", evangelism: "Added for today", discipleship: "Added for today" };
@@ -200,7 +170,7 @@ export function HomeTasks({ data, name }: { data: DashboardHomeData; name?: stri
     });
   const groups = groupTasks(tasks);
   const reporting = useDayReportSheet(month?.devotion, onDayReport);
-  const [open, setOpen] = useState<null | "evangelism" | "discipleship" | "meetings" | "meeting" | "noMeeting" | "share">(null);
+  const [open, setOpen] = useState<null | "evangelism" | "online" | "discipleship" | "meetings" | "meeting" | "noMeeting" | "share">(null);
   const [contacts, setContacts] = useState<MinistryContact[]>([]);
   const [venues, setVenues] = useState<string[]>([]);
 
@@ -223,6 +193,16 @@ export function HomeTasks({ data, name }: { data: DashboardHomeData; name?: stri
     void action().catch(() => ({ ok: false, error: undefined })).then(result => {
       if (result.ok) { report("meetings", "saved"); router.refresh(); }
       else report("meetings", "failed", result.error ?? "Couldn’t save your meeting. Check your connection and try again.");
+    });
+  };
+  // Evangelism online from its sheet: shown at once, saved behind, rolled back with a message.
+  const saveOnline = (platforms: string[]) => {
+    const before = onlineNow;
+    setOnlineNow(platforms);
+    setError(null);
+    void saveOnlineMinistryAction({ dateKey: data.day, platforms }).catch(() => ({ ok: false as const, error: "Couldn’t save that. Check your connection and try again." })).then(result => {
+      if (result.ok) router.refresh();
+      else { setOnlineNow(before); setError(result.error); }
     });
   };
   // Today's planned reading, logged with one tap.
@@ -251,13 +231,16 @@ export function HomeTasks({ data, name }: { data: DashboardHomeData; name?: stri
       <Watches key={(month?.devotion?.[data.day]?.prayerWatch ?? []).join(",")} dateKey={data.day} kept={task.watches} onChange={setWatchesNow} onError={setError} />
       {sheetButton(boxes.quiet)}
     </>;
-    // Evangelism's two halves (user, 11 December 2026): in person, then broadcast online.
-    if (task.key === "evangelism" && task.platforms) return <>
-      <div className={boxes.part}><small>In person</small>{sheetButton(boxes.secondary)}</div>
-      <div className={boxes.part}><small>Online</small><div className={boxes.chips}>
-        <OnlinePlaces key={(data.tasks?.online ?? []).join(",")} dateKey={data.day} saved={task.platforms} onChange={setOnlineNow} onError={setError} />
-      </div></div>
-    </>;
+    // Evangelism's two halves as two buttons only (user, 11 December 2026), each opening its sheet;
+    // a half with something in it shows a tick.
+    if (task.key === "evangelism" && task.platforms) {
+      const inPerson = shown.evangelism ? shown.evangelism.state !== "cleared" : (data.tasks?.ministry?.evangelism ?? 0) > 0;
+      const online = task.platforms.length > 0;
+      return <>
+        <button type="button" className={boxes.secondary} aria-pressed={inPerson} onClick={() => act(task)}>{inPerson ? <CheckIcon strokeWidth={2.6} aria-hidden="true" /> : null}In person</button>
+        <button type="button" className={boxes.secondary} aria-pressed={online} onClick={() => setOpen("online")}>{online ? <CheckIcon strokeWidth={2.6} aria-hidden="true" /> : null}Online</button>
+      </>;
+    }
     if (task.key === "bible" && task.reading) return <>
       <button type="button" className={boxes.secondary} onClick={readToday}>I’ve read it</button>
       {sheetButton(boxes.quiet)}
@@ -276,7 +259,7 @@ export function HomeTasks({ data, name }: { data: DashboardHomeData; name?: stri
       <b>{task.title}{task.done ? <i className={boxes.tick} aria-label="Done"><CheckIcon strokeWidth={3.2} /></i> : null}</b>
       <span>{task.detail}</span>
     </span>
-    <div className={boxes.body} data-full={task.watches || task.platforms ? "" : undefined}>{actions(task)}</div>
+    <div className={boxes.body} data-full={task.watches ? "" : undefined}>{actions(task)}</div>
   </li>;
   const heading = (key: string, label: string, look: (typeof FAMILY_LOOK)[keyof typeof FAMILY_LOOK], count?: string) => {
     const Icon = look.icon;
@@ -307,6 +290,7 @@ export function HomeTasks({ data, name }: { data: DashboardHomeData; name?: stri
 
     {reporting.sheet}
     {open === "evangelism" ? <EvangelismSheet dateKey={data.day} contacts={contacts} onClose={close} onReport={onMinistry("evangelism")} /> : null}
+    {open === "online" ? <OnlineMinistrySheet initial={onlineNow ?? data.tasks?.online ?? []} dayWord="today" onClose={close} onSave={saveOnline} /> : null}
     {open === "discipleship" ? <DiscipleshipSheet dateKey={data.day} contacts={contacts} onClose={close} onReport={onMinistry("discipleship")} /> : null}
     {open === "meetings" ? <ReportSheet title="Meetings" subtitle="Did you attend a meeting today?" onClose={close}>
       {() => <div className={styles.choices}>

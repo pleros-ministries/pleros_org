@@ -87,9 +87,3 @@
 .iconTile { display: grid; place-items: center; width: 34px; height: 34px; border-radius: 10px; }
 .iconTile svg { width: 17px; height: 17px; }
 
-/* Evangelism's two halves (user, 11 December 2026): a small label over each, in person then online. */
-.part { display: grid; gap: 6px; width: 100%; }
-.part + .part { padding-top: 10px; border-top: 1px solid #eef0f3; }
-.part > small { font-size: 11.5px; line-height: 16px; font-weight: 500; letter-spacing: .01em; color: var(--color-text-muted); }
-.part > button, .part > a { justify-self: start; }
-.chips { display: flex; flex-wrap: wrap; gap: 8px; }
