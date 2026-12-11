@@ -164,12 +164,11 @@ export function tasksTitle(done: number, total: number) {
   return total && done === total ? "You’re all done for today" : "It’s another day in God’s purpose";
 }
 
-/** The line under the title: what the day asks, then how far it has got. */
+/** The line under the title: the day's ask and the count in one (user, 11 December 2026), no pill. */
 export function tasksLead(done: number, total: number) {
   if (!total) return "";
-  if (!done) return total === 1 ? "You have this task to complete today" : "You have these tasks to complete today";
-  if (done === total) return `All ${total} done. Well done`;
-  return `${done} of ${total} done. Keep going`;
+  if (done === total) return `All ${total} of today’s tasks done. Well done`;
+  return `${total === 1 ? "You have this task" : "You have these tasks"} to complete today · ${done} of ${total} done`;
 }
 
 /** Lagos minutes since midnight (UTC+1, no daylight saving). */
