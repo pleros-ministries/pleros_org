@@ -88,7 +88,12 @@ export function HomeRowsMockup() {
 
       {pill("learning", `${[listened, answered].filter(Boolean).length} of 2`)}
       {row("teaching", "Hearing the word", listened ? "Listened · Biblical Origin and Ontology" : "Level 1 · Biblical Origin and Ontology · 52 min", listened,
-        control(listened ? "done" : "play", listened ? "Listen again" : "Listen", () => setListened(true)))}
+        // Listen, and beside it the same tick as every other task (user, 11 December 2026): mark it listened when
+        // it was heard somewhere else. Listening through the player still ticks it by itself.
+        <span className={styles.pair}>
+          {control("play", listened ? "Listen again" : "Listen", () => say("Opens the teaching to listen"))}
+          {control(listened ? "done" : "check", listened ? "Listened" : "Mark as listened", () => setListened(value => !value))}
+        </span>)}
       {row("assessment", "What did you learn today", answered ? "Answered" : "A few questions on today’s teaching", answered,
         control(answered ? "done" : "go", answered ? "View your answers" : "Answer", () => setAnswered(true)))}
       {row("share", "Share what you learnt", "A card or a short video from today", false,

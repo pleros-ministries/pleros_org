@@ -55,6 +55,10 @@
 .control[data-kind="more"] svg { transition: transform 220ms var(--ease-out); }
 .control[aria-expanded="true"] svg { transform: rotate(180deg); }
 
+/* Listen and its tick side by side: play first, the tick last, level with every other row's tick. */
+.pair { display: flex; flex: none; align-items: center; gap: 2px; }
+.row[data-done] .pair .control[data-kind="play"] > i { border: 1.5px solid #2056d6; background: white; color: #2056d6; }
+
 /* Sub-steps folding open under a row (Tiimo): the watches, or Evangelism in person and online. */
 .fold { display: grid; grid-template-rows: 0fr; transition: grid-template-rows 240ms var(--ease-out); }
 .fold[data-open] { grid-template-rows: 1fr; }
