@@ -1,6 +1,6 @@
 "use client";
 import { useState, type CSSProperties, type ReactNode } from "react";
-import { BookOpenIcon, BriefcaseIcon, CheckIcon, DoorOpenIcon, HandHeartIcon, HeadphonesIcon, MegaphoneIcon, PenLineIcon, Share2Icon, UsersIcon, type LucideIcon } from "lucide-react";
+import { BookOpenIcon, BriefcaseIcon, CheckIcon, ChevronDownIcon, DoorOpenIcon, HandHeartIcon, HeadphonesIcon, MegaphoneIcon, PenLineIcon, Share2Icon, UsersIcon, type LucideIcon } from "lucide-react";
 
 import base from "../home-tasks/tasks.module.css";
 import styles from "./boxes.module.css";
@@ -37,6 +37,11 @@ const TONES: Record<Key | "assignment", [string, string]> = {
   online: ["#dcefe3", "#1f6b45"], evangelism: ["#dcefe3", "#1f6b45"], discipleship: ["#dcefe3", "#1f6b45"],
   meetings: ["#f6d9de", "#7a2e45"], assignment: ["#f0dcb4", "#5a3d0c"],
 };
+/** Quiet labels over the list (Lovi); the numbers still run through in the day's order. */
+const FAMILIES: { label: string; keys: Key[] }[] = [
+  { label: "Devotion", keys: ["prayer", "bible"] }, { label: "Learning", keys: ["teaching", "assessment"] },
+  { label: "Ministry", keys: ["online", "evangelism", "discipleship"] }, { label: "Fellowship", keys: ["meetings"] },
+];
 const ORDER: Key[] = ["prayer", "bible", "teaching", "assessment", "online", "evangelism", "discipleship", "meetings"];
 
 export function HomeBoxesMockup() {
@@ -44,6 +49,7 @@ export function HomeBoxesMockup() {
   const [picked, setPicked] = useState(TODAY);
   const [range, setRange] = useState(false);
   const [marks, setMarks] = useState<"numbers" | "icons">("numbers");
+  const [showDone, setShowDone] = useState(false);
   const mark = (key: Key | "assignment", index: number | null, isDone: boolean) => { const Icon = ICONS[key]; if (marks === "icons") return <><Icon strokeWidth={1.9} />{isDone ? <i className={styles.badge}><CheckIcon strokeWidth={3.4} /></i> : null}</>; return isDone ? <CheckIcon strokeWidth={3} /> : index === null ? null : index + 1; };
   const tone = (key: Key | "assignment") => ({ "--chip-bg": TONES[key][0], "--chip-fg": TONES[key][1] }) as CSSProperties;
   const day = days[picked]!;
@@ -61,6 +67,53 @@ export function HomeBoxesMockup() {
   const toggle = (on: boolean, label: string, onLabel: string, flip: () => void, primary = false) =>
     <button type="button" className={on ? styles.secondary : primary ? styles.primary : styles.secondary} aria-pressed={on} onClick={flip}>{on ? <><CheckIcon strokeWidth={2.6} aria-hidden="true" />{onLabel}</> : label}</button>;
 
+  const boxes: Record<Key, ReactNode> = {
+    prayer: box("prayer", 0, "Prayer Watch", day.prayer.length ? `${day.prayer.length} of 3 watches kept` : "Tap each watch you kept",
+        <div className={styles.watches}>{WATCHES.map(watch => {
+          const on = day.prayer.includes(watch.key);
+          return <button key={watch.key} type="button" className={styles.watch} aria-pressed={on} onClick={() => set({ prayer: on ? day.prayer.filter(item => item !== watch.key) : [...day.prayer, watch.key] })}>
+            <i aria-hidden="true">{on ? <CheckIcon strokeWidth={3} /> : null}</i><span>{watch.label}<small>{watch.time}</small></span>
+          </button>;
+        })}</div>, true),
+    bible: box("bible", 1, "Bible reading", day.bible ? "Read Romans 5–6" : "Romans 5–6 · 2 chapters", <>
+        {toggle(day.bible, "I’ve read it", "Read", () => set({ bible: !day.bible }))}
+        <button type="button" className={styles.quiet} onClick={() => setRange(open => !open)}>{range ? "Done" : "I read something else"}</button>
+        <div className={styles.fold} data-open={range ? "" : undefined}><div>
+          <div className={styles.range}>
+            <label>Started at<input defaultValue="Romans 5" /></label>
+            <label>Finished at<input defaultValue="Romans 6" /></label>
+          </div>
+        </div></div>
+      </>),
+    teaching: box("teaching", 2, "Hearing the word", day.teaching ? "Listened · The Walk of Faith" : "Level 1 · The Walk of Faith · 52 min", <>
+        <a className={day.teaching ? styles.secondary : styles.primary} href="#"><HeadphonesIcon aria-hidden="true" />{day.teaching ? "Listen again" : "Listen"}</a>
+        {toggle(day.teaching, "I’ve listened", "Listened", () => set({ teaching: !day.teaching }))}
+      </>),
+    assessment: box("assessment", 3, "What did you learn today", day.assessment ? "Answered" : "Three questions and a few lines on today’s teaching",
+        toggle(day.assessment, "Answer", "Answered", () => set({ assessment: !day.assessment }))),
+    online: box("online", 4, "Online ministry", day.online.length ? `Shared on ${day.online.join(", ")}` : "Where did you share the word online today?",
+        <>{PLACES.map(place => {
+          const on = day.online.includes(place);
+          return <button key={place} type="button" className={styles.secondary} aria-pressed={on} onClick={() => set({ online: on ? day.online.filter(item => item !== place) : [...day.online, place] })}>{on ? <CheckIcon strokeWidth={2.6} aria-hidden="true" /> : null}{place}</button>;
+        })}<a className={styles.quiet} href="#">Share what you learnt</a></>),
+    evangelism: box("evangelism", 5, "Evangelism", day.evangelism ? `${day.evangelism} ${day.evangelism === 1 ? "person" : "people"} reached` : "Who did you share the gospel with?",
+        <button type="button" className={styles.secondary} onClick={() => set({ evangelism: day.evangelism + 1 })}>{day.evangelism ? "Add someone" : "Add people"}</button>),
+    discipleship: box("discipleship", 6, "Discipleship", day.discipleship ? `${day.discipleship} ${day.discipleship === 1 ? "person" : "people"} discipled` : "Who did you walk with today?",
+        <button type="button" className={styles.secondary} onClick={() => set({ discipleship: day.discipleship + 1 })}>{day.discipleship ? "Add someone" : "Add people"}</button>),
+    meetings: box("meetings", 7, "Meetings", day.meetings === "there" ? "Sunday service" : day.meetings === "nil" ? "No meeting today" : "A service or meeting you attended", <>
+        {toggle(day.meetings === "there", "I was there", "Attended", () => set({ meetings: day.meetings === "there" ? "none" : "there" }))}
+        {day.meetings === "none" ? <button type="button" className={styles.quiet} onClick={() => set({ meetings: "nil" })}>No meeting today</button> : null}
+      </>),
+  };
+  const assignmentBox = <li key="assignment" className={styles.box} style={tone("assignment")} data-done={day.assignment ? "" : undefined}>
+    <span className={styles.num} aria-hidden="true">{mark("assignment", null, day.assignment)}</span>
+    <span className={styles.copy}><b>Natural assignment</b><span>{day.assignment ? "Added for today" : "Your work or studies today"}</span></span>
+    <div className={styles.body}>{toggle(day.assignment, "Add it", "Added", () => set({ assignment: !day.assignment }), false)}</div>
+  </li>;
+  // Prayer Watch stays out until all three watches are kept, so the rest can still be ticked.
+  const folded = (key: Key) => key === "prayer" ? day.prayer.length === 3 : done(key, day);
+  const doneKeys = ORDER.filter(folded);
+
   return <div className={base.page}>
     <div className={base.switch} role="group" aria-label="Mark each task with">
       <button type="button" aria-pressed={marks === "numbers"} onClick={() => setMarks("numbers")}>Numbers</button>
@@ -77,7 +130,7 @@ export function HomeBoxesMockup() {
         return <button key={item.key} type="button" className={styles.day} aria-pressed={picked === item.key} disabled={later} onClick={() => setPicked(item.key)}
           data-today={item.key === TODAY ? "" : undefined} data-later={later ? "" : undefined} data-full={!later && n === ORDER.length ? "" : undefined} data-some={!later && n > 0 && n < ORDER.length ? "" : undefined}
           aria-label={later ? `${item.short} ${item.date}` : `${item.key === TODAY ? "Today" : item.long}: ${n} of ${ORDER.length} done`}>
-          <span>{item.short}</span><b>{item.date}</b><i aria-hidden="true" />
+          <span>{item.short}</span><b>{item.date}</b><em aria-hidden="true">{later ? null : FAMILIES.filter(family => family.keys.some(key => done(key, days[item.key]!))).map(family => <i key={family.label} style={{ background: TONES[family.keys[0]!][1] }} />)}</em>
         </button>;
       })}
     </div>
@@ -86,57 +139,27 @@ export function HomeBoxesMockup() {
     <div className={base.track} aria-hidden="true">{ORDER.map((key, index) => <i key={key} data-on={index < count ? "" : undefined} />)}</div>
 
     <ol className={styles.list} data-icons={marks === "icons" ? "" : undefined} aria-label={isToday ? "Today’s tasks" : `Tasks for ${pickedDay.long}`}>
-      {box("prayer", 0, "Prayer Watch", day.prayer.length ? `${day.prayer.length} of 3 watches kept` : "Tap each watch you kept",
-        <div className={styles.watches}>{WATCHES.map(watch => {
-          const on = day.prayer.includes(watch.key);
-          return <button key={watch.key} type="button" className={styles.watch} aria-pressed={on} onClick={() => set({ prayer: on ? day.prayer.filter(item => item !== watch.key) : [...day.prayer, watch.key] })}>
-            <i aria-hidden="true">{on ? <CheckIcon strokeWidth={3} /> : null}</i><span>{watch.label}<small>{watch.time}</small></span>
-          </button>;
-        })}</div>, true)}
-
-      {box("bible", 1, "Bible reading", day.bible ? "Read Romans 5–6" : "Romans 5–6 · 2 chapters", <>
-        {toggle(day.bible, "I’ve read it", "Read", () => set({ bible: !day.bible }))}
-        <button type="button" className={styles.quiet} onClick={() => setRange(open => !open)}>{range ? "Done" : "I read something else"}</button>
-        <div className={styles.fold} data-open={range ? "" : undefined}><div>
-          <div className={styles.range}>
-            <label>Started at<input defaultValue="Romans 5" /></label>
-            <label>Finished at<input defaultValue="Romans 6" /></label>
-          </div>
-        </div></div>
-      </>)}
-
-      {box("teaching", 2, "Hearing the word", day.teaching ? "Listened · The Walk of Faith" : "Level 1 · The Walk of Faith · 52 min", <>
-        <a className={day.teaching ? styles.secondary : styles.primary} href="#"><HeadphonesIcon aria-hidden="true" />{day.teaching ? "Listen again" : "Listen"}</a>
-        {toggle(day.teaching, "I’ve listened", "Listened", () => set({ teaching: !day.teaching }))}
-      </>)}
-
-      {box("assessment", 3, "What did you learn today", day.assessment ? "Answered" : "Three questions and a few lines on today’s teaching",
-        toggle(day.assessment, "Answer", "Answered", () => set({ assessment: !day.assessment })))}
-
-      {box("online", 4, "Online ministry", day.online.length ? `Shared on ${day.online.join(", ")}` : "Where did you share the word online today?",
-        <>{PLACES.map(place => {
-          const on = day.online.includes(place);
-          return <button key={place} type="button" className={styles.secondary} aria-pressed={on} onClick={() => set({ online: on ? day.online.filter(item => item !== place) : [...day.online, place] })}>{on ? <CheckIcon strokeWidth={2.6} aria-hidden="true" /> : null}{place}</button>;
-        })}<a className={styles.quiet} href="#">Share what you learnt</a></>)}
-
-      {box("evangelism", 5, "Evangelism", day.evangelism ? `${day.evangelism} ${day.evangelism === 1 ? "person" : "people"} reached` : "Who did you share the gospel with?",
-        <button type="button" className={styles.secondary} onClick={() => set({ evangelism: day.evangelism + 1 })}>{day.evangelism ? "Add someone" : "Add people"}</button>)}
-
-      {box("discipleship", 6, "Discipleship", day.discipleship ? `${day.discipleship} ${day.discipleship === 1 ? "person" : "people"} discipled` : "Who did you walk with today?",
-        <button type="button" className={styles.secondary} onClick={() => set({ discipleship: day.discipleship + 1 })}>{day.discipleship ? "Add someone" : "Add people"}</button>)}
-
-      {box("meetings", 7, "Meetings", day.meetings === "there" ? "Sunday service" : day.meetings === "nil" ? "No meeting today" : "A service or meeting you attended", <>
-        {toggle(day.meetings === "there", "I was there", "Attended", () => set({ meetings: day.meetings === "there" ? "none" : "there" }))}
-        {day.meetings === "none" ? <button type="button" className={styles.quiet} onClick={() => set({ meetings: "nil" })}>No meeting today</button> : null}
-      </>)}
-
-      <li aria-hidden="true"><p className={styles.group}>If you’d like</p></li>
-      <li className={styles.box} style={tone("assignment")} data-done={day.assignment ? "" : undefined}>
-        <span className={styles.num} aria-hidden="true">{mark("assignment", null, day.assignment)}</span>
-        <span className={styles.copy}><b>Natural assignment</b><span>{day.assignment ? "Added for today" : "Your work or studies today"}</span></span>
-        <div className={styles.body}>{toggle(day.assignment, "Add it", "Added", () => set({ assignment: !day.assignment }), false)}</div>
-      </li>
+      {/* What's left, under quiet family labels (Lovi); finished ones fold into Done (Tiimo). */}
+      {FAMILIES.map(family => {
+        const left = family.keys.filter(key => !folded(key));
+        if (!left.length) return null;
+        return [<li key={family.label} aria-hidden="true"><p className={styles.family} style={{ "--chip-bg": TONES[family.keys[0]!][0], "--chip-fg": TONES[family.keys[0]!][1] } as CSSProperties}>{family.label}</p></li>, ...left.map(key => boxes[key])];
+      })}
+      {!day.assignment ? [<li key="optional-label" aria-hidden="true"><p className={styles.group}>If you’d like</p></li>, assignmentBox] : null}
     </ol>
+
+    {doneKeys.length || day.assignment ? <section className={styles.doneWrap} aria-label="Done">
+      <button type="button" className={styles.doneToggle} aria-expanded={showDone} onClick={() => setShowDone(open => !open)}>
+        Done ({doneKeys.length + (day.assignment ? 1 : 0)})<ChevronDownIcon aria-hidden="true" />
+      </button>
+      <div className={styles.fold} data-open={showDone ? "" : undefined}><div>
+        <ol className={styles.list} data-icons={marks === "icons" ? "" : undefined} style={{ marginTop: 10 }}>
+          {doneKeys.map(key => boxes[key])}
+          {day.assignment ? assignmentBox : null}
+        </ol>
+      </div></div>
+    </section> : null}
+
 
     <p className={base.optional} style={{ marginTop: 24 }}>Below this, as now: Invite someone to Pleros, then the month’s leaderboard. In the real Home, Evangelism, Discipleship and the assessment open their sheets; here a tap only ticks them. Online ministry is a new report part and needs the Pastor’s list of places.</p>
   </div>;

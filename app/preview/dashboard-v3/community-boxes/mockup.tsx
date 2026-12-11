@@ -1,6 +1,6 @@
 "use client";
 import { useState, type CSSProperties, type ReactNode } from "react";
-import { CheckIcon, ClipboardListIcon, InboxIcon, MessagesSquareIcon, NewspaperIcon, UsersIcon, type LucideIcon } from "lucide-react";
+import { CheckIcon, ChevronDownIcon, ClipboardListIcon, InboxIcon, MessagesSquareIcon, NewspaperIcon, UsersIcon, type LucideIcon } from "lucide-react";
 
 import base from "../home-tasks/tasks.module.css";
 import styles from "../home-boxes/boxes.module.css";
@@ -19,6 +19,7 @@ export function CommunityBoxesMockup() {
   const [role, setRole] = useState<"leader" | "member">("leader");
   const [busy, setBusy] = useState(true);
   const [marks, setMarks] = useState<"numbers" | "icons">("numbers");
+  const [showDone, setShowDone] = useState(false);
   const leader = role === "leader";
 
   const items: Item[] = [
@@ -34,6 +35,13 @@ export function CommunityBoxesMockup() {
       line: busy ? "2 conversations with new messages" : "No new messages", action: busy ? "Reply" : "Start a chat" },
   ];
   const waiting = busy ? items.length : 0;
+
+  // Each item keeps its number in the day's order, wherever it sits.
+  const row = (item: Item) => { const index = items.indexOf(item); return <li key={item.key} className={styles.box} style={{ "--chip-bg": TONES[item.key]![0], "--chip-fg": TONES[item.key]![1] } as CSSProperties} data-done={item.done ? "" : undefined}>
+    <span className={styles.num} aria-hidden="true">{marks === "icons" ? (() => { const Icon = ICONS[item.key]!; return <><Icon strokeWidth={1.9} />{item.done ? <i className={styles.badge}><CheckIcon strokeWidth={3.4} /></i> : null}</>; })() : item.done ? <CheckIcon strokeWidth={3} /> : index + 1}</span>
+    <span className={styles.copy}><b>{item.title}</b><span className={item.need ? styles.need : undefined}>{item.line}</span></span>
+    <div className={styles.body}><a href="#" className={item.primary ? styles.primary : styles.secondary}>{item.action}</a></div>
+  </li>; };
 
   return <div className={base.page}>
     <div className={base.switch} role="group" aria-label="Sample person">
@@ -53,12 +61,16 @@ export function CommunityBoxesMockup() {
     <p className={base.lead}>{busy ? `${waiting} things need you across your communities` : "Nothing waiting across your communities"}</p>
 
     <ol className={styles.list} data-icons={marks === "icons" ? "" : undefined} aria-label="What to catch up on">
-      {items.map((item, index) => <li key={item.key} className={styles.box} style={{ "--chip-bg": TONES[item.key]![0], "--chip-fg": TONES[item.key]![1] } as CSSProperties} data-done={item.done ? "" : undefined}>
-        <span className={styles.num} aria-hidden="true">{marks === "icons" ? (() => { const Icon = ICONS[item.key]!; return <><Icon strokeWidth={1.9} />{item.done ? <i className={styles.badge}><CheckIcon strokeWidth={3.4} /></i> : null}</>; })() : item.done ? <CheckIcon strokeWidth={3} /> : index + 1}</span>
-        <span className={styles.copy}><b>{item.title}</b><span className={item.need ? styles.need : undefined}>{item.line}</span></span>
-        <div className={styles.body}><a href="#" className={item.primary ? styles.primary : styles.secondary}>{item.action}</a></div>
-      </li>)}
+      {items.filter(item => !item.done).map(row)}
     </ol>
+    {items.some(item => item.done) ? <section className={styles.doneWrap} aria-label="Done">
+      <button type="button" className={styles.doneToggle} aria-expanded={showDone} onClick={() => setShowDone(open => !open)}>
+        Done ({items.filter(item => item.done).length})<ChevronDownIcon aria-hidden="true" />
+      </button>
+      <div className={styles.fold} data-open={showDone ? "" : undefined}><div>
+        <ol className={styles.list} data-icons={marks === "icons" ? "" : undefined} style={{ marginTop: 10 }}>{items.filter(item => item.done).map(row)}</ol>
+      </div></div>
+    </section> : null}
 
     <p className={base.optional} style={{ marginTop: 24 }}>Below this, as now: the invitation row, then Who looks after you, The groups you look after, Other groups you’re part of and Who could you bring in? Updates from your groups is new: it counts posts in the groups you’re in since you last looked.</p>
   </div>;
