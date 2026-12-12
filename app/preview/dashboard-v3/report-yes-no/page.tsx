@@ -41,6 +41,9 @@ export default async function ReportYesNoPreview({ searchParams }: { searchParam
     <div className="mx-auto w-full max-w-[640px] px-4 pt-[18px] pb-7 [&_h1]:text-[21px] [&_h1]:leading-[28px] [&_h1]:font-medium">
       <DailyReportSections key={`${answered}-${used}`} preview inline enabled={false} today={today} days={reportableDateKeys(today)} selected={today}
         activities={activities} declarations={[]} meetingDetails={[]} pleros={[]}
+        devotion={{ prayerWatch: answered ? ["morning", "evening"] : [], prayerTimes: [], bible: answered ? { chapters: 2, book: "Romans", chapter: 6 } : null }}
+        week={Object.fromEntries(reportableDateKeys(today).map((key, index) => [key, index === 0 ? "partial" : index % 3 === 0 ? "partial" : "complete"]))}
+        assignment={{ goals: answered ? 1 : 0, todos: answered ? 3 : 0, done: answered ? 2 : 0 }}
         noReasons={answered ? { discipleship: "Travel reasons" } : {}}
         meetingReports={answered ? [{ activityId: 2, role: "led", startsAt: "18:00", endsAt: "19:30", workers: 3, members: 20, peopleBrought: 0 }] : []}
         venues={used ? SAMPLE_VENUES : []} />

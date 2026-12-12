@@ -2,8 +2,8 @@
 
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { useEffect, useRef, useState, useTransition, type ReactNode } from "react";
-import { BookOpenIcon, CheckIcon, ChevronRightIcon, HeartHandshakeIcon, ListChecksIcon, PlusIcon, UsersRoundIcon } from "lucide-react";
+import { useEffect, useRef, useState, useTransition, type CSSProperties, type ReactNode } from "react";
+import { CheckIcon, ChevronRightIcon, PlusIcon } from "lucide-react";
 
 import { declareDailyReport } from "@/app/(site)/dashboard/community/_actions/daily-report-actions";
 import { saveMeetingAction, saveNoReasonAction, updateMeetingAction } from "@/app/(site)/dashboard/community/_actions/report-answer-actions";
@@ -21,10 +21,13 @@ import type { BibleDay, TeachingReport } from "@/lib/db/queries/report-popups";
 import { ActivityCard } from "./activity-card";
 import { dayHref } from "./day-picker";
 import { BibleFreeSheet, BiblePlanSheet, BibleTodaySheet, PrayerWatchSheet, TeachingSheet } from "./devotion-sheets";
-import { MeetingSheet, NoRow, ReasonSheet, YesNoRow, type MeetingDraft, type MeetingInitial } from "./answer-sheets";
+import { MeetingSheet, ReasonSheet, type MeetingDraft, type MeetingInitial } from "./answer-sheets";
 import { DiscipleshipSheet, EvangelismSheet } from "./ministry-sheets";
 import { useReportAction } from "./use-report-action";
 import { OnlineMinistryRow } from "./online-ministry-row";
+import { FAMILY_LOOK } from "@/components/dashboard/v3/home-look";
+import rows from "@/components/dashboard/v3/home-rows.module.css";
+import type { HomeFamily } from "@/lib/dashboard/home-tasks";
 import styles from "./daily-report-sections.module.css";
 
 /** What a devotion save shows before the page refreshes; undefined fields fall back to the server's data. */
@@ -46,51 +49,42 @@ function numbersLine(activity: MemberActivity) {
   return activity.kind === "outreach" && !activity.peopleCount ? "reach not counted" : plural(activity.peopleCount, "person", "people");
 }
 
-type Tone = "ready" | "todo" | "nil";
-function Pill({ tone, children }: { tone: Tone; children: ReactNode }) {
-  return <span className={styles.pill} data-tone={tone}>{children}</span>;
-}
-
-/** A report card: its rows open pop-ups, so the page never sends you elsewhere to fill a part. */
-function Card({ icon, tone, title, status, statusTone, children, footer }: {
-  icon: ReactNode; tone: [string, string]; title: string; status: string; statusTone: Tone; children: ReactNode; footer?: ReactNode;
-}) {
-  return <section className={styles.card} aria-label={title}>
-    <div className={styles.cardHead}>
-      <span className={styles.icon} style={{ background: tone[0], color: tone[1] }} aria-hidden="true">{icon}</span>
-      <h2 className={styles.title}>{title}</h2>
-      <Pill tone={statusTone}>{status}</Pill>
-    </div>
-    {children}
-    {footer ? <div className={styles.cardFoot}>{footer}</div> : null}
-  </section>;
-}
-
-function Tick({ on }: { on: boolean }) {
-  return <span className={styles.tick} data-on={on ? "" : undefined} aria-hidden="true">{on ? <CheckIcon className="size-3" strokeWidth={3} /> : null}</span>;
+type ControlKind = "check" | "done" | "plus" | "go";
+const GLYPH: Record<ControlKind, ReactNode> = { check: null, done: <CheckIcon strokeWidth={3} />, plus: <PlusIcon strokeWidth={2.4} />, go: <ChevronRightIcon strokeWidth={2.4} /> };
+/** The one round control on a row, as on You Home: a button, a link, or a quiet tick when nothing can be done. */
+function Control({ kind, label, onClick, href }: { kind: ControlKind; label: string; onClick?: () => void; href?: string }) {
+  if (href) return <Link href={href} className={rows.control} data-kind={kind} aria-label={label}><i>{GLYPH[kind]}</i></Link>;
+  if (!onClick) return kind === "done" ? <span className={rows.control} data-kind="done" role="img" aria-label={label}><i>{GLYPH.done}</i></span> : null;
+  return <button type="button" className={rows.control} data-kind={kind} aria-label={label} onClick={onClick}><i>{GLYPH[kind]}</i></button>;
 }
 
 /**
- * One row of a card: the whole row opens its pop-up. `end` sits inside the tap
- * target (a chevron by default); `action` is a separate button beside it.
+ * A report part as You Home's row (user, 12 December 2026): its number in its group's colour, the title over
+ * one line, one round control; tapping the words opens its pop-up. `extra` sits under the words ("None today");
+ * `children` under the whole row (saved entries with Edit and Remove).
  */
-function Row({ tick, title, detail, end, action, onOpen, href }: {
-  tick?: boolean; title: string; detail: string; end?: ReactNode; action?: ReactNode; onOpen?: () => void; href?: string;
+function ReportRow({ number, family, title, line, done, control, onOpen, href, extra, children }: {
+  number: number; family: HomeFamily; title: string; line: string; done: boolean; control?: ReactNode; onOpen?: () => void; href?: string; extra?: ReactNode; children?: ReactNode;
 }) {
-  const body = <>
-    {tick === undefined ? null : <Tick on={tick} />}
-    <span className={styles.rowCopy}><span className={styles.rowTitle}>{title}</span><span className={styles.rowDetail}>{detail}</span></span>
-    {action ? null : end ?? (onOpen || href ? <ChevronRightIcon className={styles.chev} aria-hidden="true" /> : null)}
-  </>;
-  if (href) return <Link className={styles.row} href={href}>{body}</Link>;
-  return <div className={styles.row}>
-    <button type="button" className={styles.rowButton} onClick={onOpen} disabled={!onOpen}>{body}</button>
-    {action}
-  </div>;
+  const look = FAMILY_LOOK[family];
+  const words = <><b>{title}</b><span>{line}</span></>;
+  return <li className={rows.row} data-done={done ? "" : undefined}>
+    <div className={rows.main}>
+      <span className={rows.number} style={{ background: look.tile, color: look.number }} aria-hidden="true">{number}</span>
+      <div className={styles.words}>
+        {href ? <Link href={href} className={rows.words}>{words}</Link> : <button type="button" className={rows.words} onClick={onOpen} disabled={!onOpen}>{words}</button>}
+        {extra}
+      </div>
+      {control}
+    </div>
+    {children ? <div className={styles.under}>{children}</div> : null}
+  </li>;
 }
 
-function AddLabel() {
-  return <span className={styles.add} aria-hidden="true"><PlusIcon className="size-4" />Add</span>;
+/** A group's pill, as on You Home: its icon, name and how far it has got. */
+function GroupPill({ family, label, note }: { family: HomeFamily; label: string; note: string }) {
+  const look = FAMILY_LOOK[family], Icon = look.icon;
+  return <li aria-hidden="true" className={rows.pill} style={{ "--bg": look.bg, "--fg": look.fg } as CSSProperties}><Icon strokeWidth={2} />{label}<small>· {note}</small></li>;
 }
 
 type Popup = "biblePlan" | "bibleToday" | "prayerWatch" | "teaching" | "evangelism" | "discipleship" | "meeting";
@@ -98,8 +92,9 @@ const PART_KIND = { evangelism: "outreach", discipleship: "follow_up" } as const
 const MEETING_KIND_LABEL: Record<string, string> = { teaching_meeting: MEETING_LABEL.teaching, prayer_meeting: MEETING_LABEL.prayer, outreach_meeting: MEETING_LABEL.outreach };
 
 /**
- * My reports as one page (Pastor, 18 October workers' meeting): Devotion,
- * Ministry and Meetings are cards whose rows open pop-ups, never another page.
+ * My reports as one page (Pastor, 18 October workers' meeting), in You Home's numbered rows (user,
+ * 12 December 2026): each part a row under Devotion, Ministry or Natural assignment, opening its pop-up,
+ * never another page; the last eight days as rings to pick from.
  * Bible reading follows a chapter-a-day plan with a one-tap Done; Teaching
  * covers SOGP and the podcast; Evangelism is broadcast or one-to-one;
  * Discipleship is ticked. Evangelism, Discipleship and Meetings are answered
@@ -256,23 +251,6 @@ export function DailyReportSections({ today, days, selected, activities, edits =
     ...ministry.filter(row => row.kind === "follow_up").slice(0, 1).map(row => `Discipleship: ${numbersLine(row)}`),
   ].join(" · ") || null;
 
-  const statusFor = (key: DailyReportCategory): { label: string; tone: Tone } => {
-    if (key === "devotional") return statuses.devotional !== "missing" ? { label: "Confirmed", tone: "ready" } : { label: `${devotionDone} of 3`, tone: devotionDone === 3 ? "ready" : "todo" };
-    const answered = key === "ministry" ? ministryAnswered : meetingsAnswered;
-    const something = key === "ministry" ? ministry.length > 0 : meetings.length + drafts.length > 0;
-    if (!answered) return { label: "Not filled", tone: "todo" };
-    return something ? { label: "Ready", tone: "ready" } : { label: `Nothing ${dayWord}`, tone: "nil" };
-  };
-  /** Evangelism or discipleship: more of it, its No, or the question. */
-  const partRow = (part: "evangelism" | "discipleship") => {
-    const title = part === "evangelism" ? "Evangelism" : "Discipleship";
-    const reason = reasonOf(part);
-    if (ministry.some(row => row.kind === PART_KIND[part])) return writable ? <Row title={title} detail="Add another" onOpen={() => open(part)} end={<AddLabel />} /> : null;
-    if (reason || statuses.ministry === "nil") return <NoRow title={title} reason={reason ?? `Nothing ${dayWord}`} onOpen={writable ? () => setNoSheet(part) : undefined} />;
-    if (!writable) return <Row title={title} detail="Not answered" />;
-    return <YesNoRow title={title} question={part === "evangelism" ? `Did you do any evangelism ${dayWord}?` : `Did you disciple anyone ${dayWord}?`} onNo={() => setNoSheet(part)} onYes={() => open(part)} />;
-  };
-
   // ─── Devotion rows ─────────────────────────────────────────────────────────
   const plan = bibleDay?.plan ?? null, reading = bibleDay?.reading ?? null;
   const bibleLogged = bibleDay?.logged ?? devotion?.bible ?? null;
@@ -285,21 +263,61 @@ export function DailyReportSections({ today, days, selected, activities, edits =
     || (teaching ? `${teachingLabel(teaching.source, teaching.otherTitle)}${teaching.note ? " · note added" : ""}` : "SOGP, podcast or other"));
   const canFillDevotion = writable && Boolean(devotion);
   // Online ministry, where the word was shared online, right under Evangelism (Pastor and user, 11 December 2026). It never changes the Ministry status.
-  const onlineRow = online && !preview ? <OnlineMinistryRow key={selected} dateKey={selected} saved={online} writable={writable} dayWord={dayWord} /> : null;
 
-  return <div className={styles.page}>
-    <header className={styles.dayHeader}>
-      <div><h1>My reports</h1><p className={styles.meta}>{longDate(new Date(`${selected}T00:00:00Z`))}</p></div>
-      <Link href="/dashboard/community/report/history" className={styles.secondary}>History</Link>
+  // The parts in You Home's order, numbered as Home numbers them (user, 12 December 2026). The quiz isn't a
+  // report, so My reports has no Assessment; Natural assignment is optional and never counted.
+  const showOnline = online !== undefined && !preview;
+  const order = ["prayer", "bible", "teaching", ...(showOnline ? ["online"] : []), "evangelism", "discipleship", "meetings", ...(assignment ? ["assignment"] : [])];
+  const numberOf = (key: string) => order.indexOf(key) + 1;
+  const onlineDone = Boolean(online?.length);
+  const devotionCount = [prayerDone, bibleDone, teachingDone].filter(Boolean).length;
+  const ministryParts = [...(showOnline ? [onlineDone] : []), partAnswered("evangelism"), partAnswered("discipleship"), meetingsAnswered];
+  const ministryCount = ministryParts.filter(Boolean).length;
+  const reported = devotionCount + ministryCount, total = 3 + ministryParts.length;
+
+  /** Evangelism or discipleship: what was saved (with Edit and Remove), its No, or the question with None. */
+  const partRow = (part: "evangelism" | "discipleship") => {
+    const title = part === "evangelism" ? "Evangelism" : "Discipleship";
+    const saved = ministry.filter(row => row.kind === PART_KIND[part]);
+    const reason = reasonOf(part);
+    // A preview shows the controls but never saves (open() keeps its pop-ups shut).
+    const add = writable ? inline ? { onClick: () => open(part) } : { href: `${addHref}&category=ministry` } : null;
+    // Done shows as done, a tick, as on You Home; adding more is a quiet link under the words (user, 12 December 2026).
+    if (saved.length) return <ReportRow key={part} number={numberOf(part)} family="ministry" title={title} line={saved.map(numbersLine).join(" · ")} done
+      onOpen={add && "onClick" in add ? add.onClick : undefined} control={<Control kind="done" label="Reported" />}
+      extra={add ? "onClick" in add ? <button type="button" className={styles.none} onClick={add.onClick}>Add another</button> : <Link href={add.href} className={styles.none}>Add another</Link> : null}>
+      <ul className={styles.saved}>{saved.map(activity => <ActivityCard key={activity.id} activity={activity} today={today} canChange={writable && !preview} onEdit={inline && edits[activity.id] ? () => setEditing(edits[activity.id]) : undefined} />)}</ul>
+    </ReportRow>;
+    if (reason || statuses.ministry === "nil") return <ReportRow key={part} number={numberOf(part)} family="ministry" title={title} line={reason ?? `Nothing ${dayWord}`} done
+      onOpen={writable ? () => setNoSheet(part) : undefined} control={<Control kind="done" label="Nothing to report" />} />;
+    if (!writable) return <ReportRow key={part} number={numberOf(part)} family="ministry" title={title} line="Not answered" done={false} />;
+    return <ReportRow key={part} number={numberOf(part)} family="ministry" title={title} done={false}
+      line={part === "evangelism" ? `Who heard the gospel from you ${dayWord}?` : `Who did you follow up ${dayWord}?`}
+      onOpen={add && "onClick" in add ? add.onClick : undefined} control={add ? <Control kind="plus" label={part === "evangelism" ? "Add people reached" : "Add people followed up"} {...add} /> : null}
+      extra={<button type="button" className={styles.none} onClick={() => setNoSheet(part)}>None {dayWord}</button>} />;
+  };
+
+  const savedMeetings = meetings.length + drafts.length;
+  const meetingsLine = savedMeetings ? plural(savedMeetings, "meeting") : reasonOf("meetings") ?? (statuses.meetings === "nil" ? `Nothing ${dayWord}` : writable ? `A service or meeting you attended ${dayWord}` : "Not answered");
+  const legacyMeetings = meetings.filter(activity => !detailOf(activity.id) && activity.kind !== "outreach_meeting");
+  const detailedMeetings = meetings.filter(activity => detailOf(activity.id) || activity.kind === "outreach_meeting");
+
+  return <div className={`${styles.page} ${styles.rowsPage}`}>
+    <header className={styles.rowsHead}>
+      <h1>My reports</h1>
+      <Link href="/dashboard/community/report/history" className={styles.quiet}>History</Link>
     </header>
+    <p className={styles.lead}>{selected === today ? "Today, " : ""}{longDate(new Date(`${selected}T00:00:00Z`)).replace(",", "")} · {reported} of {total} reported</p>
 
-    {week ? <nav aria-label="Choose a day" className={styles.week}>
-      {days.slice().reverse().slice(-7).map(dateKey => {
+    {/* The last eight days as Home's week (user, 12 December 2026): each a ring of how much was reported, today solid. */}
+    {week ? <nav aria-label="Choose a day" className={`${rows.week} ${styles.days}`}>
+      {days.slice().reverse().map(dateKey => {
         const date = new Date(`${dateKey}T00:00:00Z`);
         const state = week[dateKey];
-        const tone = state === "complete" ? "var(--color-community-blue, #2056d6)" : state === "partial" ? "#d98a1f" : dateKey === today ? "#e2e5ea" : "#c94a4a";
-        return <Link key={dateKey} href={dayHref(dateKey, today)} aria-current={dateKey === selected ? "page" : undefined} aria-label={`${longDate(date)}: ${state ?? "not reported"}`}>
-          <span>{weekday.format(date).slice(0, 1)}</span><b>{date.getUTCDate()}</b><i style={{ background: tone }} aria-hidden="true" />
+        const share = state === "complete" ? 1 : state === "partial" ? .5 : 0;
+        return <Link key={dateKey} href={dayHref(dateKey, today)} className={`${rows.day} ${styles.day}`} data-today={dateKey === today ? "" : undefined}
+          aria-current={dateKey === selected ? "page" : undefined} style={{ "--share": share } as CSSProperties} aria-label={`${longDate(date)}: ${state ?? "not reported"}`}>
+          <span>{weekday.format(date).slice(0, 3)}</span><b><i>{date.getUTCDate()}</i></b>
         </Link>;
       })}
     </nav> : null}
@@ -307,63 +325,63 @@ export function DailyReportSections({ today, days, selected, activities, edits =
     {error ? <p role="alert" className={styles.error}>{error}</p> : null}
     {saveError ? <p role="alert" className={styles.error}>{saveError}</p> : null}
 
-    <Card icon={<BookOpenIcon className="size-4" strokeWidth={2} />} tone={["#e4ebfd", "#2331ae"]} title="Devotion"
-      status={statusFor("devotional").label} statusTone={statusFor("devotional").tone}
->
-      {/* Opens like every other row, with the same chevron (user, 2 December 2026); the one-tap Done is gone. */}
-      <Row tick={bibleDone} title="Bible reading" detail={bibleDetail} onOpen={canFillDevotion ? openBible : undefined} />
-      <Row tick={prayerDone} title="Prayer Watch" detail={prayerLine ? capitalise(prayerLine) : "Not recorded"} onOpen={canFillDevotion ? () => open("prayerWatch") : undefined} />
-      <Row tick={teachingDone} title="Teaching" detail={teachingDetail} onOpen={writable ? () => open("teaching") : undefined} />
-    </Card>
+    <ol className={rows.list} aria-label={`Your reports for ${longDate(new Date(`${selected}T00:00:00Z`))}`}>
+      <GroupPill family="devotion" label="Devotion" note={`${devotionCount} of 3`} />
+      <ReportRow number={numberOf("prayer")} family="devotion" title="Prayer Watch" done={prayerDone}
+        line={prayerLine ? capitalise(prayerLine) : canFillDevotion ? "Tick each watch you kept" : "Not recorded"}
+        onOpen={canFillDevotion ? () => open("prayerWatch") : undefined}
+        control={<Control kind={prayerDone ? "done" : "check"} label={prayerDone ? "Prayer Watch recorded" : "Report Prayer Watch"} onClick={canFillDevotion ? () => open("prayerWatch") : undefined} />} />
+      {/* Opens like every other row (user, 2 December 2026). */}
+      <ReportRow number={numberOf("bible")} family="devotion" title="Bible reading" done={bibleDone} line={bibleDetail}
+        onOpen={canFillDevotion ? openBible : undefined}
+        control={<Control kind={bibleDone ? "done" : "check"} label={bibleDone ? "Bible reading recorded" : "Report Bible reading"} onClick={canFillDevotion ? openBible : undefined} />} />
+      <ReportRow number={numberOf("teaching")} family="devotion" title="Hearing the word" done={teachingDone} line={teachingDetail}
+        onOpen={writable ? () => open("teaching") : undefined}
+        control={<Control kind={teachingDone ? "done" : "check"} label={teachingDone ? "Teaching recorded" : "Report what you heard"} onClick={writable ? () => open("teaching") : undefined} />} />
 
-    <Card icon={<HeartHandshakeIcon className="size-4" strokeWidth={2} />} tone={["#dcefe3", "#1f6b45"]} title="Ministry"
-      status={statusFor("ministry").label} statusTone={statusFor("ministry").tone}>
-      {ministry.length ? <ul className={styles.saved}>{ministry.map(activity => <ActivityCard key={activity.id} activity={activity} today={today} canChange={writable && !preview} onEdit={inline && edits[activity.id] ? () => setEditing(edits[activity.id]) : undefined} />)}</ul> : null}
-      {inline || !writable ? <>{partRow("evangelism")}{onlineRow}{partRow("discipleship")}</>
-        : <><Row title="Log ministry" detail="Evangelism or discipleship" href={`${addHref}&category=ministry`} end={<AddLabel />} />{onlineRow}</>}
-    </Card>
+      <GroupPill family="ministry" label="Ministry" note={`${ministryCount} of ${ministryParts.length}`} />
+      {/* Online ministry, apart from Evangelism (Pastor, 11 December 2026). It never changes the Ministry status. */}
+      {showOnline ? <OnlineMinistryRow key={selected} number={numberOf("online")} dateKey={selected} saved={online!} writable={writable} dayWord={dayWord} /> : null}
+      {partRow("evangelism")}
+      {partRow("discipleship")}
+      <ReportRow number={numberOf("meetings")} family="ministry" title="Meetings" done={meetingsAnswered} line={meetingsLine}
+        onOpen={writable ? savedMeetings || !(reasonOf("meetings") || statuses.meetings === "nil") ? () => open("meeting") : () => setNoSheet("meetings") : undefined}
+        control={meetingsAnswered ? <Control kind="done" label="Reported" /> : writable ? <Control kind="plus" label="Add a meeting" onClick={() => open("meeting")} /> : null}
+        extra={!writable ? null : savedMeetings ? <button type="button" className={styles.none} onClick={() => open("meeting")}>Add another</button>
+          : !(reasonOf("meetings") || statuses.meetings === "nil") ? <button type="button" className={styles.none} onClick={() => setNoSheet("meetings")}>No meeting {dayWord}</button> : null}>
+        {legacyMeetings.length || detailedMeetings.length || drafts.length ? <>
+          {legacyMeetings.length ? <ul className={styles.saved}>{legacyMeetings.map(activity => <ActivityCard key={activity.id} activity={activity} meetingDetails={meetingDetails.find(row => row.activityId === activity.id)} today={today} canChange={writable && !preview} />)}</ul> : null}
+          {detailedMeetings.map(activity => {
+            const detail = detailOf(activity.id);
+            return <div key={activity.id} className={styles.meeting}>
+              <span className={styles.rowCopy}>
+                <span className={styles.rowTitle}>{MEETING_KIND_LABEL[activity.kind] ?? "Meeting"}{detail ? detail.role === "led" ? " · you led it" : " · you attended" : ""}</span>
+                <span className={styles.rowDetail} style={{ whiteSpace: "normal" }}>{meetingEdits[activity.id] ? meetingEdits[activity.id] : detail ? meetingLine({ ...detail, brought: detail.peopleBrought, emphasis: activity.title, venue: activity.location }) : ministryLine ?? "From your ministry"}</span>
+              </span>
+              {writable && !preview ? <span className="flex shrink-0 gap-3.5">
+                {meetingInitial(activity) ? <button type="button" className={styles.quiet} disabled={pending} onClick={() => setEditingMeeting({ activityId: activity.id, initial: meetingInitial(activity)! })}>Edit</button> : null}
+                <button type="button" className={styles.quiet} disabled={pending} onClick={() => run(() => deleteMinistryActivity(activity.id))}>Remove</button>
+              </span> : null}
+            </div>;
+          })}
+          {drafts.map(draft => <div key={draft.id} className={styles.meeting}>
+            <span className={styles.rowCopy}>
+              <span className={styles.rowTitle}>{MEETING_LABEL[draft.kind]}{draft.kind === "outreach" ? "" : draft.led ? " · you led it" : " · you attended"}</span>
+              <span className={styles.rowDetail}>{preview ? draft.summary : `Saving… ${draft.summary}`}</span>
+            </span>
+          </div>)}
+        </> : null}
+      </ReportRow>
 
-    <Card icon={<UsersRoundIcon className="size-4" strokeWidth={2} />} tone={["#f6d9de", "#7a2e45"]} title="Meetings"
-      status={statusFor("meetings").label} statusTone={statusFor("meetings").tone}>
-      {meetings.filter(activity => !detailOf(activity.id) && activity.kind !== "outreach_meeting").length
-        ? <ul className={styles.saved}>{meetings.filter(activity => !detailOf(activity.id) && activity.kind !== "outreach_meeting").map(activity => <ActivityCard key={activity.id} activity={activity} meetingDetails={meetingDetails.find(row => row.activityId === activity.id)} today={today} canChange={writable && !preview} />)}</ul> : null}
-      {meetings.filter(activity => detailOf(activity.id) || activity.kind === "outreach_meeting").map(activity => {
-        const detail = detailOf(activity.id);
-        return <div key={activity.id} className={styles.row}>
-          <span className={styles.rowCopy} style={{ padding: "8px 0 8px 14px" }}>
-            <span className={styles.rowTitle}>{MEETING_KIND_LABEL[activity.kind] ?? "Meeting"}{detail ? detail.role === "led" ? " · you led it" : " · you attended" : ""}</span>
-            <span className={styles.rowDetail} style={{ whiteSpace: "normal" }}>{meetingEdits[activity.id] ? meetingEdits[activity.id] : detail ? meetingLine({ ...detail, brought: detail.peopleBrought, emphasis: activity.title, venue: activity.location }) : ministryLine ?? "From your ministry"}</span>
-          </span>
-          {writable && !preview ? <span className="flex shrink-0 gap-3.5" style={{ marginRight: 14 }}>
-            {meetingInitial(activity) ? <button type="button" className={styles.quiet} disabled={pending} onClick={() => setEditingMeeting({ activityId: activity.id, initial: meetingInitial(activity)! })}>Edit</button> : null}
-            <button type="button" className={styles.quiet} disabled={pending} onClick={() => run(() => deleteMinistryActivity(activity.id))}>Remove</button>
-          </span> : null}
-        </div>;
-      })}
-      {drafts.map(draft => <div key={draft.id} className={styles.row}>
-        <span className={styles.rowCopy} style={{ padding: "8px 14px" }}>
-          <span className={styles.rowTitle}>{MEETING_LABEL[draft.kind]}{draft.kind === "outreach" ? "" : draft.led ? " · you led it" : " · you attended"}</span>
-          <span className={styles.rowDetail}>{preview ? draft.summary : `Saving… ${draft.summary}`}</span>
-        </span>
-      </div>)}
-      {meetings.length || drafts.length
-        ? writable ? <Row title="Add another meeting" detail="Teaching, prayer or outreach" onOpen={() => open("meeting")} end={<AddLabel />} /> : null
-        : reasonOf("meetings") || statuses.meetings === "nil"
-          ? <NoRow title="Meetings" reason={reasonOf("meetings") ?? `Nothing ${dayWord}`} onOpen={writable ? () => setNoSheet("meetings") : undefined} />
-          : writable ? <YesNoRow title={`Did you attend a meeting ${dayWord}?`} question="Teaching, prayer or outreach" onNo={() => setNoSheet("meetings")} onYes={() => open("meeting")} />
-          : <Row title="Meetings" detail="Not answered" />}
-    </Card>
-
-    {/* Other reports (Pastor, 20 October): optional, never part of the daily report. */}
-    {assignment ? <section className={styles.card} aria-label="Other reports">
-      <div className={styles.cardHead}>
-        <span className={styles.icon} style={{ background: "#e4ebfd", color: "#2331ae" }} aria-hidden="true"><ListChecksIcon className="size-4" strokeWidth={2} /></span>
-        <h2 className={styles.title}>Other reports</h2>
-        <Pill tone="nil">Optional</Pill>
-      </div>
-      <Row title="Natural assignment" href={`/dashboard/community/report/assignment${selected === today ? "" : `?day=${selected}`}`}
-        detail={assignment.goals ? `${assignment.goals === 1 ? "1 goal" : `${assignment.goals} goals`} · ${assignment.done} of ${assignment.todos} to-dos done` : "Your goals, to-dos and deadlines for the day"} />
-    </section> : null}
+      {/* Natural assignment (Pastor, 20 October): optional, never part of the daily report. */}
+      {assignment ? <>
+        <GroupPill family="assignment" label="Natural assignment" note="optional" />
+        <ReportRow number={numberOf("assignment")} family="assignment" title="Natural assignment" done={assignment.goals > 0}
+          href={`/dashboard/community/report/assignment${selected === today ? "" : `?day=${selected}`}`}
+          line={assignment.goals ? `${assignment.goals === 1 ? "1 goal" : `${assignment.goals} goals`} · ${assignment.done} of ${assignment.todos} to-dos done` : "Your goals, to-dos and deadlines for the day"}
+          control={<Control kind={assignment.goals ? "done" : "plus"} label="Open your natural assignment" href={`/dashboard/community/report/assignment${selected === today ? "" : `?day=${selected}`}`} />} />
+      </> : null}
+    </ol>
 
     {writable ? <p className={styles.meta}>You can report up to 7 days back.</p> : null}
 

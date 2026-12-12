@@ -2,12 +2,13 @@
 
 import { useState } from "react";
 import { useRouter } from "next/navigation";
-import { CheckIcon, ChevronRightIcon } from "lucide-react";
+import { CheckIcon, PlusIcon } from "lucide-react";
 
 import { saveOnlineMinistryAction } from "@/app/(site)/dashboard/community/_actions/report-popup-actions";
 import { ONLINE_PLATFORMS, onlineLine } from "@/lib/community/online-ministry";
 import { ReportSheet, sheetStyles } from "./report-sheet";
-import styles from "./daily-report-sections.module.css";
+import { FAMILY_LOOK } from "@/components/dashboard/v3/home-look";
+import rows from "@/components/dashboard/v3/home-rows.module.css";
 
 /**
  * Online ministry: the places someone shared the word online on a day (Pastor and user, 11 December 2026),
@@ -30,10 +31,10 @@ export function OnlineMinistrySheet({ initial, dayWord, onClose, onSave }: { ini
 
 /**
  * Online ministry on My reports (Pastor and user, 11 December 2026): "Where did you share the word online?"
- * (WhatsApp, TikTok and the rest), as a row in the Ministry card opening a sheet of places.
- * A save shows at once and rolls back with a message if it fails. It never changes the Ministry status.
+ * (WhatsApp, TikTok and the rest), as You Home's numbered row (user, 12 December 2026) opening a sheet of
+ * places. A save shows at once and rolls back with a message if it fails. It never changes the Ministry status.
  */
-export function OnlineMinistryRow({ dateKey, saved, writable, dayWord }: { dateKey: string; saved: string[]; writable: boolean; dayWord: string }) {
+export function OnlineMinistryRow({ number, dateKey, saved, writable, dayWord }: { number: number; dateKey: string; saved: string[]; writable: boolean; dayWord: string }) {
   const router = useRouter();
   const [shown, setShown] = useState<{ from: string[]; value: string[] }>({ from: saved, value: saved });
   // Fresh data from the server takes over.
@@ -51,17 +52,18 @@ export function OnlineMinistryRow({ dateKey, saved, writable, dayWord }: { dateK
     });
   }
   const done = value.length > 0;
+  const look = FAMILY_LOOK.ministry;
 
-  return <>
-    <div className={styles.row}>
-      <button type="button" className={styles.rowButton} disabled={!writable} onClick={() => setOpen(true)}>
-        <span className={styles.tick} data-on={done ? "" : undefined} aria-hidden="true">{done ? <CheckIcon className="size-3" strokeWidth={3} /> : null}</span>
-        <span className={styles.rowCopy}><span className={styles.rowTitle}>Online ministry</span>
-          <span className={styles.rowDetail}>{onlineLine(value) ?? (writable ? `Where did you share the word online ${dayWord}?` : "Not answered")}</span></span>
-        {writable ? <ChevronRightIcon className={styles.chev} aria-hidden="true" /> : null}
+  return <li className={rows.row} data-done={done ? "" : undefined}>
+    <div className={rows.main}>
+      <span className={rows.number} style={{ background: look.tile, color: look.number }} aria-hidden="true">{number}</span>
+      <button type="button" className={rows.words} disabled={!writable} onClick={() => setOpen(true)}>
+        <b>Online ministry</b><span>{onlineLine(value) ?? (writable ? `Where did you share the word online ${dayWord}?` : "Not answered")}</span>
       </button>
+      {writable ? <button type="button" className={rows.control} data-kind={done ? "done" : "plus"} aria-label="Where you shared the word online" onClick={() => setOpen(true)}><i>{done ? <CheckIcon strokeWidth={3} /> : <PlusIcon strokeWidth={2.4} />}</i></button>
+        : done ? <span className={rows.control} data-kind="done" role="img" aria-label="Reported"><i><CheckIcon strokeWidth={3} /></i></span> : null}
     </div>
-    {error ? <p role="alert" className={styles.error}>{error}</p> : null}
+    {error ? <p role="alert" className={rows.error}>{error}</p> : null}
     {open ? <OnlineMinistrySheet initial={value} dayWord={dayWord} onClose={() => setOpen(false)} onSave={save} /> : null}
-  </>;
+  </li>;
 }

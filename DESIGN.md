@@ -272,14 +272,15 @@ Most of these classes come from `components/community/discipleship/discipleship-
 
 A name and one other box per row (Pastor, 6 December 2026): evangelism takes a phone number (optional), discipleship takes what you did as chips that open once a name is written. Empty rows are a bare field with no card; a filled discipleship row becomes a card. "Add another person" is a dashed 36px button. Never bring back steps, method pickers or outcome counts without the Pastor.
 
-### Report section colours (My reports)
+### My reports in You Home's rows
 
-- Devotion: blue (#e4ebfd on #2331ae).
-- Ministry: sage (#dcefe3 on #1f6b45).
-- Meetings: rose (#f6d9de on #7a2e45).
-- Other reports: blue checklist icon (`ListChecksIcon`; the target read oddly, user, 2 December 2026).
+My reports (Community Home → Your reports, `components/community/report/daily-report-sections.tsx`; mockup `/preview/dashboard-v3/my-reports-rows`, live component in `/preview/dashboard-v3/report-yes-no`) speaks You Home's language (user, 12 December 2026: it read as a different app):
 
-Never violet for Meetings, and never the status-pill amber for a section.
+- "My reports" with History as a quiet link, then "Today, Saturday 12 December · 4 of 6 reported".
+- The last eight days as Home's rings, eight across, each filling with how much of it was reported (all in, part, nothing), today solid blue, the day on show washed #eef2fd.
+- The parts as Home's numbered rows under group pills: Devotion (Prayer Watch, Bible reading, Hearing the word), Ministry (Online ministry, Evangelism, Discipleship, Meetings), then Natural assignment, "· optional", never counted. No Assessment: the quiz isn't a report. Each row's words and control open the same pop-up as before.
+- No Yes/No buttons: a part not yet answered has a plus to add and a quiet "None today" ("No meeting today") under its words, which opens the short reason sheet, as No did. Once a part has something saved it shows as done, the pale wash and a tick, with a quiet "Add another" under its words (user, 12 December 2026: a plus on a blue row read as selected); saved entries and meetings sit under their row with Edit and Remove.
+- Never section cards, status pills or amber on this page.
 
 ---
 
