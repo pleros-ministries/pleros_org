@@ -92,3 +92,24 @@ a.row { padding: 8px 14px; }
 .timeAdd input { flex: 1; min-width: 0; height: 38px; padding: 0 10px; border: 1px solid var(--color-line); border-radius: 10px; background: white; font: inherit; font-size: 16px; color: var(--color-text-strong); }
 .srOnly { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
 
+
+/* My reports in You Home's rows (user, 12 December 2026): the rows themselves come from home-rows.module.css. */
+.rowsPage { gap: 0; padding-top: 4px; }
+.rowsPage > .meta, .rowsPage > .error, .rowsPage > .sent { margin-top: 14px; }
+.rowsHead { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; }
+.rowsHead h1 { margin: 0; }
+.rowsHead .quiet { display: inline-flex; align-items: center; min-height: 36px; text-decoration: none; }
+.lead { margin: 2px 0 0 !important; font-size: 13.5px; line-height: 21px; color: var(--color-text-muted); font-variant-numeric: tabular-nums; }
+/* Eight days, not seven; the day on show gets a soft wash. */
+nav.days { grid-template-columns: repeat(8, minmax(0, 1fr)); }
+.day { padding: 4px 0; border-radius: 12px; }
+.day[aria-current="page"] { background: #eef2fd; }
+/* The words, then a quiet "None today" under them. */
+.words { display: grid; flex: 1; min-width: 0; justify-items: start; }
+.words > :first-child { width: 100%; }
+.none { min-height: 28px; margin-top: 2px; padding: 0; border: 0; background: none; color: var(--color-community-blue, #2056d6); font: inherit; font-size: 12.5px; font-weight: 500; cursor: pointer; }
+/* What was saved under a row: entries and meetings with Edit and Remove. */
+.under { display: grid; gap: 8px; margin: 0 12px 10px 62px; padding-top: 8px; border-top: 1px solid rgb(15 23 40 / 7%); }
+.under .saved { padding: 0; }
+.meeting { display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; padding: 4px 0; }
+.meeting .rowCopy { padding: 0; }
