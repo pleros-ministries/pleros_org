@@ -1,0 +1,20 @@
+/* My reports in You Home's language (user, 12 December 2026). Mockup only; rows from home-rows.module.css. */
+.page { width: 100%; max-width: 560px; margin: 0 auto; padding: 12px var(--dashboard-gutter, 16px) 48px; }
+.head { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; }
+.title { margin: 0; font-family: var(--font-dashboard-heading), "Sen", sans-serif; font-size: 21px; line-height: 28px; font-weight: 500; letter-spacing: var(--dashboard-tracking-heading, -0.02em); }
+.quiet { height: 36px; padding: 0; border: 0; background: none; color: var(--color-community-blue, #2056d6); font: inherit; font-size: 12.5px; font-weight: 500; cursor: pointer; }
+.lead { margin: 2px 0 0; font-size: 13.5px; line-height: 21px; color: var(--color-text-muted); font-variant-numeric: tabular-nums; }
+.note { margin: 18px 2px 0; font-size: 12px; line-height: 18px; color: var(--color-text-muted); }
+.mock { margin: 10px 2px 0; font-size: 12px; line-height: 18px; color: var(--color-text-muted); font-style: italic; }
+.toast { position: fixed; left: 50%; bottom: 24px; z-index: 20; transform: translateX(-50%); padding: 10px 14px; border-radius: 12px; background: #1f2430; color: white; font-size: 13px; box-shadow: 0 8px 24px rgb(10 15 40 / 22%); }
+
+/* Eight days, not seven: the picked one gets a soft wash behind it. */
+.days { grid-template-columns: repeat(8, minmax(0, 1fr)); }
+.day { border-radius: 12px; padding: 4px 0; }
+.day[aria-selected="true"]:not([data-today]) { background: #eef2fd; }
+.day[aria-selected="true"][data-today] { background: #eef2fd; }
+
+/* The words, then a quiet "None today" under them for a ministry part. */
+.words { display: grid; flex: 1; min-width: 0; justify-items: start; }
+.words > button:first-child { width: 100%; }
+.none { height: 28px; margin-top: 2px; padding: 0; border: 0; background: none; color: var(--color-community-blue, #2056d6); font: inherit; font-size: 12.5px; font-weight: 500; cursor: pointer; }
