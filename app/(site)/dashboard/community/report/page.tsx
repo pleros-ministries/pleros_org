@@ -25,6 +25,7 @@ import type { MemberActivity } from "@/lib/db/queries/ministry-activities";
 import { listPrayerOtherTimes } from "@/lib/db/queries/prayer-watch";
 import { getNaturalAssignmentSummary } from "@/lib/db/queries/natural-assignment";
 import { getOnlineMinistry } from "@/lib/db/queries/online-ministry";
+import { getActiveSogpJourney } from "@/lib/db/queries/sogp-journey";
 
 // Reads the session on every request (Cache Components).
 export const instant = false;
@@ -64,14 +65,15 @@ export default async function MinistryReportRoute({
   const inline = reportingV3Enabled() && days.includes(selected);
   const plerosRead = getDayActivity(ctx.userId, selected);
   const activitiesRead = listActivitiesForDay(ctx.userId, selected);
-  const [activities, edits, pleros, declarations, meetingDetails, sharedDetails, week, contacts, noReasons, meetingReports, venues, popupsReady, bibleDay, teaching, prayerTimes, assignment, online] = await Promise.all([
+  const [activities, edits, pleros, declarations, meetingDetails, sharedDetails, week, contacts, noReasons, meetingReports, venues, popupsReady, bibleDay, teaching, prayerTimes, assignment, online, journey] = await Promise.all([
     activitiesRead,
     inline ? activitiesRead.then(list => loadMinistryEdits(ctx.userId, list)).catch((): Record<number, MinistryEdit> => ({})) : Promise.resolve<Record<number, MinistryEdit>>({}),
     plerosRead,
     getOwnDailyDeclarations(ctx.userId, selected),
     getOwnMeetingDetails(ctx.userId, selected),
     getOwnSharedMeetingDetails(ctx.userId, selected),
-    getOwnReportWeek(ctx.userId, days.slice(0, 7)).catch(() => null),
+    // All eight reportable days, one ring each (user, 12 December 2026).
+    getOwnReportWeek(ctx.userId, days).catch(() => null),
     inline ? listReportContactChoices(ctx.userId).catch(() => []) : Promise.resolve([]),
     // Yes or No answers and the meetings pop-up (migration 0075).
     getOwnNoReasons(ctx.userId, selected).catch(() => ({})),
@@ -87,7 +89,11 @@ export default async function MinistryReportRoute({
     getNaturalAssignmentSummary(ctx.userId, selected).catch(() => undefined),
     // Online ministry (migration 0085); hidden if it can't be read.
     getOnlineMinistry(ctx.userId, selected).catch(() => undefined),
+    // The day's Doctrinal teaching and its quiz, for Hearing the word and Assessment as on You Home.
+    getActiveSogpJourney(ctx.userId).catch(() => null),
   ]);
+  const track = journey?.days.find(entry => entry.dateKey === selected)?.track ?? null;
+  const lesson = track?.accessible ? { lessonId: track.lessonId, title: track.title, href: `/dashboard/sogp/course/day/${track.dayNumber}`, heard: track.audioListened, assessed: track.assessmentComplete } : null;
 
   return (
     <DailyReportSections
@@ -112,6 +118,7 @@ export default async function MinistryReportRoute({
       teaching={teaching}
       assignment={assignment}
       online={online}
+      lesson={lesson}
     />
   );
 }

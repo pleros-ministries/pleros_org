@@ -2,11 +2,13 @@
 
 import { useState } from "react";
 import { useRouter } from "next/navigation";
-import { CheckIcon, PlusIcon } from "lucide-react";
+import { CheckIcon, ChevronDownIcon, PlusIcon, Share2Icon } from "lucide-react";
 
 import { saveOnlineMinistryAction } from "@/app/(site)/dashboard/community/_actions/report-popup-actions";
 import { ONLINE_PLATFORMS, onlineLine } from "@/lib/community/online-ministry";
 import { ReportSheet, sheetStyles } from "./report-sheet";
+import { ShareLearningProgressDialog } from "@/components/sogp/share-learning-progress-dialog";
+import { SogpQueryProvider } from "@/components/sogp/sogp-query-provider";
 import { FAMILY_LOOK } from "@/components/dashboard/v3/home-look";
 import rows from "@/components/dashboard/v3/home-rows.module.css";
 
@@ -30,22 +32,27 @@ export function OnlineMinistrySheet({ initial, dayWord, onClose, onSave }: { ini
 }
 
 /**
- * Online ministry on My reports (Pastor and user, 11 December 2026): "Where did you share the word online?"
- * (WhatsApp, TikTok and the rest), as You Home's numbered row (user, 12 December 2026) opening a sheet of
- * places. A save shows at once and rolls back with a message if it fails. It never changes the Ministry status.
+ * Online ministry on My reports as on You Home (Pastor and user, 11 December 2026; user, 12 December 2026: a
+ * replica of Home): it folds open to Share what you learnt (the card or video pop-up) and Report where you
+ * shared (the places sheet). A save shows at once and rolls back with a message if it fails. It never
+ * changes the Ministry status. A preview shows what's picked without saving.
  */
-export function OnlineMinistryRow({ number, dateKey, saved, writable, dayWord }: { number: number; dateKey: string; saved: string[]; writable: boolean; dayWord: string }) {
+export function OnlineMinistryRow({ number, dateKey, saved, writable, dayWord, canShare = false, preview = false }: { number: number; dateKey: string; saved: string[]; writable: boolean; dayWord: string; canShare?: boolean; preview?: boolean }) {
   const router = useRouter();
   const [shown, setShown] = useState<{ from: string[]; value: string[] }>({ from: saved, value: saved });
   // Fresh data from the server takes over.
   const value = shown.from === saved ? shown.value : saved;
-  const [open, setOpen] = useState(false);
+  const [open, setOpen] = useState<null | "report" | "share">(null);
+  const [unfolded, setUnfolded] = useState(false);
+  // The share pop-up mounts the first time it opens, then stays so it can animate shut.
+  const [shareMounted, setShareMounted] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
   function save(platforms: string[]) {
     const before = value;
     setShown({ from: saved, value: platforms });
     setError(null);
+    if (preview) return;
     void saveOnlineMinistryAction({ dateKey, platforms }).catch(() => ({ ok: false as const, error: "Couldn’t save that. Check your connection and try again." })).then(result => {
       if (result.ok) router.refresh();
       else { setShown({ from: saved, value: before }); setError(result.error); }
@@ -53,17 +60,28 @@ export function OnlineMinistryRow({ number, dateKey, saved, writable, dayWord }:
   }
   const done = value.length > 0;
   const look = FAMILY_LOOK.ministry;
+  const share = () => { setShareMounted(true); setOpen("share"); };
+  const folds = writable && canShare;
+  const icon = (kind: "done" | "plus" | "share" | "more") => kind === "done" ? <CheckIcon strokeWidth={3} /> : kind === "plus" ? <PlusIcon strokeWidth={2.4} /> : kind === "share" ? <Share2Icon strokeWidth={2.2} /> : <ChevronDownIcon strokeWidth={2.4} />;
+  const control = (kind: "done" | "plus" | "share" | "more", label: string, onClick: () => void, expanded?: boolean) =>
+    <button type="button" className={rows.control} data-kind={kind} aria-label={label} aria-expanded={expanded} onClick={onClick}><i>{icon(kind)}</i></button>;
 
   return <li className={rows.row} data-done={done ? "" : undefined}>
     <div className={rows.main}>
       <span className={rows.number} style={{ background: look.tile, color: look.number }} aria-hidden="true">{number}</span>
-      <button type="button" className={rows.words} disabled={!writable} onClick={() => setOpen(true)}>
-        <b>Online ministry</b><span>{onlineLine(value) ?? (writable ? `Where did you share the word online ${dayWord}?` : "Not answered")}</span>
+      <button type="button" className={rows.words} disabled={!writable} onClick={() => folds ? setUnfolded(value => !value) : setOpen("report")}>
+        <b>Online ministry</b><span>{onlineLine(value) ?? (writable ? "Share the word online, then say where" : "Not answered")}</span>
       </button>
-      {writable ? <button type="button" className={rows.control} data-kind={done ? "done" : "plus"} aria-label="Where you shared the word online" onClick={() => setOpen(true)}><i>{done ? <CheckIcon strokeWidth={3} /> : <PlusIcon strokeWidth={2.4} />}</i></button>
-        : done ? <span className={rows.control} data-kind="done" role="img" aria-label="Reported"><i><CheckIcon strokeWidth={3} /></i></span> : null}
+      {!writable ? done ? <span className={rows.control} data-kind="done" role="img" aria-label="Reported"><i>{icon("done")}</i></span> : null
+        : folds ? control("more", unfolded ? "Hide share and report" : "Show share and report", () => setUnfolded(value => !value), unfolded)
+        : control(done ? "done" : "plus", "Where you shared the word online", () => setOpen("report"))}
     </div>
+    {folds ? <div className={rows.fold} data-open={unfolded ? "" : undefined} inert={!unfolded || undefined}><div><ul className={rows.subs}>
+      <li className={rows.sub}><span>Share what you learnt<small>A card or a short video from {dayWord === "today" ? "today" : "that day"}</small></span>{control("share", "Share what you learnt", share)}</li>
+      <li className={rows.sub}><span>Report where you shared<small>{onlineLine(value) ?? "WhatsApp, TikTok and the rest"}</small></span>{control(done ? "done" : "plus", "Report where you shared", () => setOpen("report"))}</li>
+    </ul></div></div> : null}
     {error ? <p role="alert" className={rows.error}>{error}</p> : null}
-    {open ? <OnlineMinistrySheet initial={value} dayWord={dayWord} onClose={() => setOpen(false)} onSave={save} /> : null}
+    {open === "report" ? <OnlineMinistrySheet initial={value} dayWord={dayWord} onClose={() => setOpen(null)} onSave={save} /> : null}
+    {shareMounted ? <SogpQueryProvider><ShareLearningProgressDialog open={open === "share"} onOpenChange={next => { if (!next) setOpen(null); }} track="sogp" /></SogpQueryProvider> : null}
   </li>;
 }
