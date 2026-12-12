@@ -282,8 +282,10 @@ export function DailyReportSections({ today, days, selected, activities, edits =
     const reason = reasonOf(part);
     // A preview shows the controls but never saves (open() keeps its pop-ups shut).
     const add = writable ? inline ? { onClick: () => open(part) } : { href: `${addHref}&category=ministry` } : null;
+    // Done shows as done, a tick, as on You Home; adding more is a quiet link under the words (user, 12 December 2026).
     if (saved.length) return <ReportRow key={part} number={numberOf(part)} family="ministry" title={title} line={saved.map(numbersLine).join(" · ")} done
-      onOpen={add && "onClick" in add ? add.onClick : undefined} control={add ? <Control kind="plus" label={`Add more ${title.toLowerCase()}`} {...add} /> : <Control kind="done" label="Reported" />}>
+      onOpen={add && "onClick" in add ? add.onClick : undefined} control={<Control kind="done" label="Reported" />}
+      extra={add ? "onClick" in add ? <button type="button" className={styles.none} onClick={add.onClick}>Add another</button> : <Link href={add.href} className={styles.none}>Add another</Link> : null}>
       <ul className={styles.saved}>{saved.map(activity => <ActivityCard key={activity.id} activity={activity} today={today} canChange={writable && !preview} onEdit={inline && edits[activity.id] ? () => setEditing(edits[activity.id]) : undefined} />)}</ul>
     </ReportRow>;
     if (reason || statuses.ministry === "nil") return <ReportRow key={part} number={numberOf(part)} family="ministry" title={title} line={reason ?? `Nothing ${dayWord}`} done
@@ -344,8 +346,9 @@ export function DailyReportSections({ today, days, selected, activities, edits =
       {partRow("discipleship")}
       <ReportRow number={numberOf("meetings")} family="ministry" title="Meetings" done={meetingsAnswered} line={meetingsLine}
         onOpen={writable ? savedMeetings || !(reasonOf("meetings") || statuses.meetings === "nil") ? () => open("meeting") : () => setNoSheet("meetings") : undefined}
-        control={writable ? <Control kind={savedMeetings ? "plus" : meetingsAnswered ? "done" : "plus"} label={savedMeetings ? "Add another meeting" : "Add a meeting"} onClick={() => open("meeting")} /> : meetingsAnswered ? <Control kind="done" label="Reported" /> : null}
-        extra={writable && !savedMeetings && !(reasonOf("meetings") || statuses.meetings === "nil") ? <button type="button" className={styles.none} onClick={() => setNoSheet("meetings")}>No meeting {dayWord}</button> : null}>
+        control={meetingsAnswered ? <Control kind="done" label="Reported" /> : writable ? <Control kind="plus" label="Add a meeting" onClick={() => open("meeting")} /> : null}
+        extra={!writable ? null : savedMeetings ? <button type="button" className={styles.none} onClick={() => open("meeting")}>Add another</button>
+          : !(reasonOf("meetings") || statuses.meetings === "nil") ? <button type="button" className={styles.none} onClick={() => setNoSheet("meetings")}>No meeting {dayWord}</button> : null}>
         {legacyMeetings.length || detailedMeetings.length || drafts.length ? <>
           {legacyMeetings.length ? <ul className={styles.saved}>{legacyMeetings.map(activity => <ActivityCard key={activity.id} activity={activity} meetingDetails={meetingDetails.find(row => row.activityId === activity.id)} today={today} canChange={writable && !preview} />)}</ul> : null}
           {detailedMeetings.map(activity => {

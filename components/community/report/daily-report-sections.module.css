@@ -107,7 +107,7 @@ nav.days { grid-template-columns: repeat(8, minmax(0, 1fr)); }
 /* The words, then a quiet "None today" under them. */
 .words { display: grid; flex: 1; min-width: 0; justify-items: start; }
 .words > :first-child { width: 100%; }
-.none { min-height: 28px; margin-top: 2px; padding: 0; border: 0; background: none; color: var(--color-community-blue, #2056d6); font: inherit; font-size: 12.5px; font-weight: 500; cursor: pointer; }
+.none { display: inline-flex; align-items: center; min-height: 28px; text-decoration: none; margin-top: 2px; padding: 0; border: 0; background: none; color: var(--color-community-blue, #2056d6); font: inherit; font-size: 12.5px; font-weight: 500; cursor: pointer; }
 /* What was saved under a row: entries and meetings with Edit and Remove. */
 .under { display: grid; gap: 8px; margin: 0 12px 10px 62px; padding-top: 8px; border-top: 1px solid rgb(15 23 40 / 7%); }
 .under .saved { padding: 0; }
