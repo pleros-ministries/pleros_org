@@ -292,11 +292,14 @@ export function HomeTasks({ data, name }: { data: DashboardHomeData; name?: stri
   const close = () => setOpen(null);
 
   return <>
-    <div className={styles.heading}>
-      <h1 className={styles.title} data-dashboard-greeting>{name ? `Welcome, ${name}` : "Welcome"}<span>{tasksTitle(groups.done, groups.total)}</span></h1>
-      <p className={styles.lead}>{tasksLead(groups.done, groups.total)}</p>
+    {/* The greeting and the week together, so they can share one surface. */}
+    <div data-home-hero>
+      <div className={styles.heading}>
+        <h1 className={styles.title} data-dashboard-greeting>{name ? `Welcome, ${name}` : "Welcome"}<span>{tasksTitle(groups.done, groups.total)}</span></h1>
+        <p className={styles.lead}>{tasksLead(groups.done, groups.total)}</p>
+      </div>
+      {month ? <WeekStrip month={month} today={groups.total ? groups.done / groups.total : 0} /> : null}
     </div>
-    {month ? <WeekStrip month={month} today={groups.total ? groups.done / groups.total : 0} /> : null}
 
     <ol className={rows.list} aria-label="Today’s tasks" data-tour="home-today">
       {groups.families.map(family => [pill(family.key, family.label, family.total ? `${family.done} of ${family.total}` : family.key === "assignment" ? "optional" : undefined), ...family.tasks.map(row)])}

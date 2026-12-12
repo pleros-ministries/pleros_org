@@ -1,0 +1,8 @@
+/* Mockup (Pastor, 12 December 2026): a faint blue behind Home's greeting and week, for contrast. */
+.hero { --hero-blue: #eef3ff; }
+/* 1: a soft rounded panel around the greeting and the week; the week stays a white card inside it. */
+.hero[data-hero="panel"] :global([data-home-hero]) { margin: 0 -6px; padding: 16px 12px 12px; border-radius: 20px; background: var(--hero-blue); }
+/* 2: a band from edge to edge, rounded at its foot. */
+.hero[data-hero="band"] :global([data-home-hero]) { margin: -16px calc(var(--dashboard-gutter, 16px) * -1) 0; padding: 18px var(--dashboard-gutter, 16px) 16px; border-radius: 0 0 24px 24px; background: var(--hero-blue); }
+/* 3: a wash from the top that fades into the page, no edge at all. */
+.hero[data-hero="fade"] :global([data-home-hero]) { margin: -16px calc(var(--dashboard-gutter, 16px) * -1) 0; padding: 18px var(--dashboard-gutter, 16px) 18px; background: linear-gradient(to bottom, #e6eeff 0%, #eef3ff 55%, rgb(238 243 255 / 0%) 100%); }

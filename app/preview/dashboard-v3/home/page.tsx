@@ -1,4 +1,5 @@
 import { dashboardFont, dashboardHeadingFont } from "@/components/dashboard/v3/font";
+import heroStyles from "./hero.module.css";
 import styles from "@/components/dashboard/v3/dashboard.module.css";
 import { DashboardHomeView } from "@/components/dashboard/v3/home-view";
 import type { DashboardHomeData } from "@/lib/dashboard/home";
@@ -49,8 +50,10 @@ const leaderboard: DashboardHomeData["leaderboard"] = { month: "October", total:
 ] };
 
 /** Labelled sample data only. */
-export default async function HomePreview({ searchParams }: { searchParams: Promise<{ card?: string }> }) {
-  const { card = "start" } = await searchParams;
+const HERO_NAMES: Record<string, string> = { panel: "a soft panel", band: "a band to the edges", fade: "a wash that fades out" };
+
+export default async function HomePreview({ searchParams }: { searchParams: Promise<{ card?: string; hero?: string }> }) {
+  const { card = "start", hero } = await searchParams;
   const data: DashboardHomeData = { day: card === "start" ? "2026-10-16" : "2026-10-21", card: cards[card] ?? cards.start, sogp: card === "start" ? null : sogp, leaderboard,
     learning: { title: "", href: "#", action: "", completed: 0, total: 0, enrolled: card !== "start" },
     // Today's tasks for someone who reports (sample).
@@ -59,5 +62,7 @@ export default async function HomePreview({ searchParams }: { searchParams: Prom
       { category: "ministry", title: "Ministry", description: "", status: "Not reported", tone: "neutral" },
       { category: "meetings", title: "Meetings", description: "", status: "Not reported", tone: "neutral" },
     ] } };
-  return <div className={`${dashboardFont.className} ${dashboardHeadingFont.variable} ${styles.root}`} data-dashboard-v3><p className="px-4 py-2 text-xs text-(--color-text-muted)">Visual preview · sample data · nothing saved</p><DashboardHomeView name="Tolu" data={data} /></div>;
+  return <div className={`${dashboardFont.className} ${dashboardHeadingFont.variable} ${styles.root}`} data-dashboard-v3><p className="px-4 py-2 text-xs text-(--color-text-muted)">Visual preview · sample data · nothing saved{hero ? ` · faint blue: ${HERO_NAMES[hero] ?? hero}` : ""}</p>
+    {/* Mockup (Pastor, 12 December 2026): a faint blue behind the greeting and the week, for contrast. ?hero=panel|band|fade */}
+    <div className={heroStyles.hero} data-hero={hero}><DashboardHomeView name="Tolu" data={data} /></div></div>;
 }
