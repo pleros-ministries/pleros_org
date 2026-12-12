@@ -1,6 +1,7 @@
-import { NextResponse, type NextRequest } from "next/server";
+import type { NextRequest } from "next/server";
 
 import { getDiscipleshipInvite } from "@/lib/db/queries/sogp-discipleship";
+import { relativeRedirect } from "@/lib/http/relative-redirect";
 import {
   DISCIPLESHIP_INVITE_COOKIE,
   DISCIPLESHIP_INVITE_COOKIE_MAX_AGE,
@@ -13,18 +14,17 @@ import {
  * invite code; joining still needs an explicit confirmation afterwards.
  */
 export async function GET(
-  request: NextRequest,
+  _request: NextRequest,
   { params }: { params: Promise<{ code: string }> },
 ) {
   const { code } = await params;
-  const enrolUrl = new URL("/sogp/enrol", request.url);
-  if (!isValidInviteCode(code)) return NextResponse.redirect(enrolUrl);
+  if (!isValidInviteCode(code)) return relativeRedirect("/sogp/enrol");
 
   const invite = await getDiscipleshipInvite(code);
-  if (!invite || invite.status !== "active") return NextResponse.redirect(enrolUrl);
+  if (!invite || invite.status !== "active") return relativeRedirect("/sogp/enrol");
 
-  enrolUrl.searchParams.set("ref", invite.leaderReferralCode);
-  const response = NextResponse.redirect(enrolUrl);
+  const query = new URLSearchParams({ ref: invite.leaderReferralCode });
+  const response = relativeRedirect(`/sogp/enrol?${query}`);
   response.cookies.set(DISCIPLESHIP_INVITE_COOKIE, code, {
     httpOnly: true,
     sameSite: "lax",

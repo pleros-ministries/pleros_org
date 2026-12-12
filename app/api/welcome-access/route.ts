@@ -31,9 +31,10 @@ export async function POST(request: Request) {
     source,
   });
 
+  // Not request.url: behind Railway's proxy that is the container's 0.0.0.0 address.
   const dashboardUrl = new URL(
     "/login?returnTo=/dashboard/welcomepack",
-    request.url,
+    process.env.NEXT_PUBLIC_APP_URL || "https://pleros.org",
   ).toString();
 
   if (leadResult.created) {
