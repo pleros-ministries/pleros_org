@@ -3,14 +3,14 @@
 import Link from "next/link";
 import { setSogpListenedAction } from "@/app/_actions/sogp-learning-actions";
 import type { TeachingMark } from "@/lib/dashboard/home";
-import { useEffect, useRef, useState, useTransition, type CSSProperties } from "react";
+import { useEffect, useState, type CSSProperties } from "react";
 import { useRouter } from "next/navigation";
 import { CheckIcon, ChevronDownIcon, ChevronRightIcon, PlayIcon, PlusIcon, Share2Icon } from "lucide-react";
 
 import { listOwnVenuesAction, saveMeetingAction, saveNoReasonAction } from "@/app/(site)/dashboard/community/_actions/report-answer-actions";
 import { logPlanReadingAction, saveOnlineMinistryAction } from "@/app/(site)/dashboard/community/_actions/report-popup-actions";
 import { listSavedReportContactsAction } from "@/app/(site)/dashboard/community/_actions/reporting-v3-actions";
-import { togglePrayerWatchAttendanceAction } from "@/app/_actions/prayer-watch-actions";
+import { Watches } from "./home-watches";
 import { MeetingSheet, ReasonSheet, type MeetingDraft } from "@/components/community/report/answer-sheets";
 import { DiscipleshipSheet, EvangelismSheet, type MinistryReport } from "@/components/community/report/ministry-sheets";
 import { ReportSheet, sheetStyles } from "@/components/community/report/report-sheet";
@@ -35,7 +35,6 @@ function Control({ kind, label, onClick, href, expanded, disabled, tour }: { kin
   return <button type="button" className={rows.control} data-kind={kind} aria-label={label} aria-expanded={expanded} disabled={disabled} onClick={onClick} data-tour={tour}>{glyph}</button>;
 }
 
-const WATCHES = [{ id: "morning", label: "Morning", time: "5:30 am" }, { id: "afternoon", label: "Afternoon", time: "12:30 pm" }, { id: "evening", label: "Evening", time: "8:30 pm" }];
 const WEEKDAYS = ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"];
 const longDay = new Intl.DateTimeFormat("en-GB", { weekday: "long", day: "numeric", month: "long", timeZone: "UTC" });
 
@@ -71,39 +70,6 @@ function WeekStrip({ month, today: todayShare }: { month: HomeMonth; today: numb
   </div>;
 }
 
-/**
- * The three watches, each ticked as it's tapped (Pastor, 11 December 2026); shown at once, rolled back with a message.
- * Keyed by what the server holds, so fresh data starts it afresh.
- */
-function Watches({ dateKey, kept, onChange, onError }: { dateKey: string; kept: string[]; onChange: (kept: string[]) => void; onError: (message: string) => void }) {
-  const router = useRouter();
-  const [on, setOn] = useState(() => new Set(kept));
-  const current = useRef(on);
-  const [, start] = useTransition();
-  const set = (next: Set<string>) => { current.current = next; setOn(next); onChange([...next]); };
-  function toggle(id: string) {
-    const was = current.current.has(id);
-    const next = new Set(current.current); if (was) next.delete(id); else next.add(id);
-    set(next);
-    start(async () => {
-      const form = new FormData();
-      form.set("date", dateKey); form.set("session", id); form.set("attended", String(was));
-      const result = await togglePrayerWatchAttendanceAction({ error: null }, form).catch(() => ({ error: "That couldn’t be saved. Check your connection and try again." }));
-      if (result.error) {
-        const back = new Set(current.current); if (was) back.add(id); else back.delete(id);
-        set(back); onError(result.error); return;
-      }
-      router.refresh();
-    });
-  }
-  // The three watches side by side, each one tap (user, 11 December 2026): its tick over its name and time.
-  return <li className={rows.watches}>{WATCHES.map(watch => {
-    const ticked = on.has(watch.id);
-    return <button key={watch.id} type="button" className={rows.watch} aria-pressed={ticked} aria-label={ticked ? `${watch.label} kept` : `Tick ${watch.label}`} onClick={() => toggle(watch.id)}>
-      <i aria-hidden="true">{ticked ? <CheckIcon strokeWidth={3} /> : null}</i><b>{watch.label}</b><small>{watch.time}</small>
-    </button>;
-  })}</li>;
-}
 
 /** A report saved from a sheet, shown before the server confirms it. */
 type Shown = { state: "saving" | "saved"; detail: string } | { state: "cleared" };

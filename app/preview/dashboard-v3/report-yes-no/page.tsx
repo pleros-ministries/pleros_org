@@ -44,6 +44,9 @@ export default async function ReportYesNoPreview({ searchParams }: { searchParam
         devotion={{ prayerWatch: answered ? ["morning", "evening"] : [], prayerTimes: [], bible: answered ? { chapters: 2, book: "Romans", chapter: 6 } : null }}
         week={Object.fromEntries(reportableDateKeys(today).map((key, index) => [key, index === 0 ? "partial" : index % 3 === 0 ? "partial" : "complete"]))}
         assignment={{ goals: answered ? 1 : 0, todos: answered ? 3 : 0, done: answered ? 2 : 0 }}
+        online={answered ? ["whatsapp"] : []} popupsReady
+        lesson={{ lessonId: 1, title: "Biblical Origin and Ontology", href: "#", heard: answered, assessed: false }}
+        bibleDay={{ plan: { chaptersPerDay: 2, startBook: "Romans", startChapter: 1, startedOn: "2026-10-19", day: 3, readSince: 4 } as never, reading: { label: "Romans 5–6", chapters: 2, start: { book: "Romans", chapter: 5 } }, logged: null } as never}
         noReasons={answered ? { discipleship: "Travel reasons" } : {}}
         meetingReports={answered ? [{ activityId: 2, role: "led", startsAt: "18:00", endsAt: "19:30", workers: 3, members: 20, peopleBrought: 0 }] : []}
         venues={used ? SAMPLE_VENUES : []} />

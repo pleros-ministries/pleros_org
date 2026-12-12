@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useEffect, useRef, useState, useTransition, type CSSProperties, type ReactNode } from "react";
-import { CheckIcon, ChevronRightIcon, PlusIcon } from "lucide-react";
+import { CheckIcon, ChevronDownIcon, ChevronRightIcon, PlayIcon, PlusIcon } from "lucide-react";
 
 import { declareDailyReport } from "@/app/(site)/dashboard/community/_actions/daily-report-actions";
 import { saveMeetingAction, saveNoReasonAction, updateMeetingAction } from "@/app/(site)/dashboard/community/_actions/report-answer-actions";
@@ -26,6 +26,9 @@ import { DiscipleshipSheet, EvangelismSheet } from "./ministry-sheets";
 import { useReportAction } from "./use-report-action";
 import { OnlineMinistryRow } from "./online-ministry-row";
 import { FAMILY_LOOK } from "@/components/dashboard/v3/home-look";
+import { Watches } from "@/components/dashboard/v3/home-watches";
+import { markTeachingHeardAction } from "@/app/(site)/dashboard/library/_actions/library-actions";
+import { logPlanReadingAction } from "@/app/(site)/dashboard/community/_actions/report-popup-actions";
 import rows from "@/components/dashboard/v3/home-rows.module.css";
 import type { HomeFamily } from "@/lib/dashboard/home-tasks";
 import styles from "./daily-report-sections.module.css";
@@ -49,13 +52,13 @@ function numbersLine(activity: MemberActivity) {
   return activity.kind === "outreach" && !activity.peopleCount ? "reach not counted" : plural(activity.peopleCount, "person", "people");
 }
 
-type ControlKind = "check" | "done" | "plus" | "go";
-const GLYPH: Record<ControlKind, ReactNode> = { check: null, done: <CheckIcon strokeWidth={3} />, plus: <PlusIcon strokeWidth={2.4} />, go: <ChevronRightIcon strokeWidth={2.4} /> };
+type ControlKind = "check" | "done" | "plus" | "go" | "play" | "more";
+const GLYPH: Record<ControlKind, ReactNode> = { check: null, done: <CheckIcon strokeWidth={3} />, plus: <PlusIcon strokeWidth={2.4} />, go: <ChevronRightIcon strokeWidth={2.4} />, play: <PlayIcon />, more: <ChevronDownIcon strokeWidth={2.4} /> };
 /** The one round control on a row, as on You Home: a button, a link, or a quiet tick when nothing can be done. */
-function Control({ kind, label, onClick, href }: { kind: ControlKind; label: string; onClick?: () => void; href?: string }) {
+function Control({ kind, label, onClick, href, expanded }: { kind: ControlKind; label: string; onClick?: () => void; href?: string; expanded?: boolean }) {
   if (href) return <Link href={href} className={rows.control} data-kind={kind} aria-label={label}><i>{GLYPH[kind]}</i></Link>;
   if (!onClick) return kind === "done" ? <span className={rows.control} data-kind="done" role="img" aria-label={label}><i>{GLYPH.done}</i></span> : null;
-  return <button type="button" className={rows.control} data-kind={kind} aria-label={label} onClick={onClick}><i>{GLYPH[kind]}</i></button>;
+  return <button type="button" className={rows.control} data-kind={kind} aria-label={label} aria-expanded={expanded} onClick={onClick}><i>{GLYPH[kind]}</i></button>;
 }
 
 /**
@@ -63,8 +66,10 @@ function Control({ kind, label, onClick, href }: { kind: ControlKind; label: str
  * one line, one round control; tapping the words opens its pop-up. `extra` sits under the words ("None today");
  * `children` under the whole row (saved entries with Edit and Remove).
  */
-function ReportRow({ number, family, title, line, done, control, onOpen, href, extra, children }: {
+function ReportRow({ number, family, title, line, done, control, onOpen, href, extra, children, subs, unfolded }: {
   number: number; family: HomeFamily; title: string; line: string; done: boolean; control?: ReactNode; onOpen?: () => void; href?: string; extra?: ReactNode; children?: ReactNode;
+  /** Steps folding open under the row, as on You Home (the watches; share and report). */
+  subs?: ReactNode; unfolded?: boolean;
 }) {
   const look = FAMILY_LOOK[family];
   const words = <><b>{title}</b><span>{line}</span></>;
@@ -77,6 +82,7 @@ function ReportRow({ number, family, title, line, done, control, onOpen, href, e
       </div>
       {control}
     </div>
+    {subs ? <div className={rows.fold} data-open={unfolded ? "" : undefined} inert={!unfolded || undefined}><div><ul className={rows.subs}>{subs}</ul></div></div> : null}
     {children ? <div className={styles.under}>{children}</div> : null}
   </li>;
 }
@@ -101,7 +107,7 @@ const MEETING_KIND_LABEL: Record<string, string> = { teaching_meeting: MEETING_L
  * Yes or No, and No needs a reason (Pastor, 21 October). The report sends
  * itself once every part is answered (user, 2 December 2026): no review step.
  */
-export function DailyReportSections({ today, days, selected, activities, edits = {}, pleros, devotion, declarations, meetingDetails, enabled, week = null, inline, contacts = [], noReasons = {}, meetingReports = [], venues = [], bibleDay, teaching = null, popupsReady = false, assignment, online, preview = false }: {
+export function DailyReportSections({ today, days, selected, activities, edits = {}, pleros, devotion, declarations, meetingDetails, enabled, week = null, inline, contacts = [], noReasons = {}, meetingReports = [], venues = [], bibleDay, teaching = null, popupsReady = false, assignment, online, lesson = null, preview = false }: {
   today: string; days: string[]; selected: string; activities: MemberActivity[]; pleros: ActivityLine[];
   /** Saved evangelism and discipleship reports that reopen in their pop-up, by activity id. */
   edits?: Record<number, MinistryEdit>;
@@ -131,6 +137,8 @@ export function DailyReportSections({ today, days, selected, activities, edits =
   online?: string[];
   /** The day's natural assignment (migration 0073), for the Other reports card; undefined hides it. */
   assignment?: { goals: number; todos: number; done: number };
+  /** The day's Doctrinal teaching and quiz, for Hearing the word and Assessment as on You Home. */
+  lesson?: { lessonId: number; title: string; href: string; heard: boolean; assessed: boolean } | null;
 }) {
   const { run, pending, error } = useReportAction();
   const router = useRouter();
@@ -138,6 +146,9 @@ export function DailyReportSections({ today, days, selected, activities, edits =
   // Optimistic devotion (user request, 20 October): what was just saved shows at once, for this day only.
   const [override, setOverride] = useState<DevotionOverride>({ date: selected });
   const [saveError, setSaveError] = useState<string | null>(null);
+  const [heardNow, setHeardNow] = useState<{ date: string; value: boolean } | null>(null);
+  // Prayer Watch opens to its watches at first, as on Home.
+  const [unfolded, setUnfolded] = useState<Record<string, boolean>>({ prayer: true });
   const shown = override.date === selected ? override : { date: selected };
   const [, startSave] = useTransition();
   /** Shows the patch now, saves in the background, and puts the row back if the save fails. */
@@ -256,7 +267,7 @@ export function DailyReportSections({ today, days, selected, activities, edits =
   const bibleLogged = bibleDay?.logged ?? devotion?.bible ?? null;
   const bibleDetail = shown.bible ? shown.bible : bibleLogged
     ? `${plural(bibleLogged.chapters, "chapter")}, now at ${bibleLogged.book} ${bibleLogged.chapter}`
-    : reading ? `${selected === today ? "Today" : "This day"}: ${reading.label} · ${plan?.chaptersPerDay} a day plan`
+    : reading ? `${reading.label} · ${plural(reading.chapters, "chapter")}`
     : popupsReady ? "Choose a chapters-a-day plan" : "Not recorded";
   const openBible = () => open(plan && reading ? "bibleToday" : popupsReady ? "biblePlan" : "bibleToday");
   const teachingDetail = shown.teaching ?? ([sogpDetail ? `SOGP: ${sogpDetail}` : null, podcastDetail ? `podcast: ${podcastDetail}` : null].filter(Boolean).join(" · ")
@@ -264,16 +275,34 @@ export function DailyReportSections({ today, days, selected, activities, edits =
   const canFillDevotion = writable && Boolean(devotion);
   // Online ministry, where the word was shared online, right under Evangelism (Pastor and user, 11 December 2026). It never changes the Ministry status.
 
-  // The parts in You Home's order, numbered as Home numbers them (user, 12 December 2026). The quiz isn't a
-  // report, so My reports has no Assessment; Natural assignment is optional and never counted.
-  const showOnline = online !== undefined && !preview;
-  const order = ["prayer", "bible", "teaching", ...(showOnline ? ["online"] : []), "evangelism", "discipleship", "meetings", ...(assignment ? ["assignment"] : [])];
+  // A replica of You Home's rows for the day on show (user, 12 December 2026): the same tasks in Home's order,
+  // numbered as Home numbers them, each acting as it does there. Natural assignment is optional, never counted.
+  const showOnline = online !== undefined;
+  const order = ["prayer", "bible", "teaching", ...(lesson ? ["assessment"] : []), ...(showOnline ? ["online"] : []), "evangelism", "discipleship", "meetings", ...(assignment ? ["assignment"] : [])];
   const numberOf = (key: string) => order.indexOf(key) + 1;
   const onlineDone = Boolean(online?.length);
-  const devotionCount = [prayerDone, bibleDone, teachingDone].filter(Boolean).length;
+  // Hearing the word, ticked here as on Home: shown at once, saved behind, rolled back with a message.
+  const heard = heardNow?.date === selected ? heardNow.value : Boolean(lesson?.heard);
+  const hearingDone = teachingDone || heard;
+  const devotionParts = [prayerDone, bibleDone, hearingDone, ...(lesson ? [lesson.assessed] : [])];
+  const devotionCount = devotionParts.filter(Boolean).length;
   const ministryParts = [...(showOnline ? [onlineDone] : []), partAnswered("evangelism"), partAnswered("discipleship"), meetingsAnswered];
   const ministryCount = ministryParts.filter(Boolean).length;
-  const reported = devotionCount + ministryCount, total = 3 + ministryParts.length;
+  const reported = devotionCount + ministryCount, total = devotionParts.length + ministryParts.length;
+  const markHeard = (value: boolean) => {
+    if (!lesson) return;
+    const before = heardNow;
+    setHeardNow({ date: selected, value });
+    setSaveError(null);
+    if (preview) return;
+    void markTeachingHeardAction({ lessonId: lesson.lessonId, heard: value }).catch(() => ({ ok: false as const, error: "Couldn’t save that. Check your connection and try again." })).then(result => {
+      if (result.ok) router.refresh();
+      else { setHeardNow(before); setSaveError(result.error); }
+    });
+  };
+  // Today's planned reading, logged in one tap as on Home.
+  const readPlanned = () => optimisticSave({ bible: `Read ${reading?.label ?? ""}`.trim() }, () => preview ? Promise.resolve({ ok: true }) : logPlanReadingAction({ dateKey: selected }));
+  const kept = shown.prayer ?? devotion?.prayerWatch ?? [];
 
   /** Evangelism or discipleship: what was saved (with Edit and Remove), its No, or the question with None. */
   const partRow = (part: "evangelism" | "discipleship") => {
@@ -326,22 +355,36 @@ export function DailyReportSections({ today, days, selected, activities, edits =
     {saveError ? <p role="alert" className={styles.error}>{saveError}</p> : null}
 
     <ol className={rows.list} aria-label={`Your reports for ${longDate(new Date(`${selected}T00:00:00Z`))}`}>
-      <GroupPill family="devotion" label="Devotion" note={`${devotionCount} of 3`} />
+      <GroupPill family="devotion" label="Devotion" note={`${devotionCount} of ${devotionParts.length}`} />
+      {/* Prayer Watch as on Home: the three watches side by side, each ticked as it's tapped, then Another time. */}
       <ReportRow number={numberOf("prayer")} family="devotion" title="Prayer Watch" done={prayerDone}
-        line={prayerLine ? capitalise(prayerLine) : canFillDevotion ? "Tick each watch you kept" : "Not recorded"}
-        onOpen={canFillDevotion ? () => open("prayerWatch") : undefined}
-        control={<Control kind={prayerDone ? "done" : "check"} label={prayerDone ? "Prayer Watch recorded" : "Report Prayer Watch"} onClick={canFillDevotion ? () => open("prayerWatch") : undefined} />} />
-      {/* Opens like every other row (user, 2 December 2026). */}
+        line={kept.length ? `${kept.length} of 3 watches kept${(shown.times ?? devotion?.prayerTimes ?? []).length ? " · and other times" : ""}` : prayerLine ? capitalise(prayerLine) : canFillDevotion ? "Tap each watch you kept" : "Not recorded"}
+        onOpen={canFillDevotion ? () => setUnfolded(all => ({ ...all, prayer: !all.prayer })) : undefined}
+        control={canFillDevotion ? <Control kind="more" label={unfolded.prayer ? "Hide the watches" : "Show the watches"} expanded={Boolean(unfolded.prayer)} onClick={() => setUnfolded(all => ({ ...all, prayer: !all.prayer }))} /> : prayerDone ? <Control kind="done" label="Prayer Watch recorded" /> : null}
+        unfolded={Boolean(unfolded.prayer)} subs={canFillDevotion ? <>
+          <Watches key={`${selected}-${(devotion?.prayerWatch ?? []).join(",")}`} dateKey={selected} kept={kept} onChange={list => setOverride({ ...shown, prayer: list, date: selected })} onError={setSaveError} />
+          <li><button type="button" className={rows.subLink} onClick={() => open("prayerWatch")}>Another time</button></li>
+        </> : undefined} />
+      {/* Bible reading as on Home: the day's planned reading ticked in one tap; its words open the sheet. */}
       <ReportRow number={numberOf("bible")} family="devotion" title="Bible reading" done={bibleDone} line={bibleDetail}
         onOpen={canFillDevotion ? openBible : undefined}
-        control={<Control kind={bibleDone ? "done" : "check"} label={bibleDone ? "Bible reading recorded" : "Report Bible reading"} onClick={canFillDevotion ? openBible : undefined} />} />
-      <ReportRow number={numberOf("teaching")} family="devotion" title="Hearing the word" done={teachingDone} line={teachingDetail}
+        control={<Control kind={bibleDone ? "done" : "check"} label={bibleDone ? "Bible reading recorded" : plan && reading ? "I’ve read it" : "Report Bible reading"}
+          onClick={!canFillDevotion ? undefined : !bibleDone && plan && reading ? readPlanned : openBible} />} />
+      {/* Hearing the word as on Home: play, and a tick for a teaching heard somewhere else; the words open the Teaching sheet. */}
+      <ReportRow number={numberOf("teaching")} family="devotion" title="Hearing the word" done={hearingDone}
+        line={lesson ? heard ? `Listened · ${lesson.title}` : lesson.title : teachingDetail}
         onOpen={writable ? () => open("teaching") : undefined}
-        control={<Control kind={teachingDone ? "done" : "check"} label={teachingDone ? "Teaching recorded" : "Report what you heard"} onClick={writable ? () => open("teaching") : undefined} />} />
+        control={lesson ? <span className={rows.pair}>
+          <Control kind="play" label="Listen" href={lesson.href} />
+          {writable ? <Control kind={heard ? "done" : "check"} label={heard ? "Listened" : "Mark as listened"} onClick={() => markHeard(!heard)} /> : heard ? <Control kind="done" label="Listened" /> : null}
+        </span> : <Control kind={teachingDone ? "done" : "check"} label={teachingDone ? "Teaching recorded" : "Report what you heard"} onClick={writable ? () => open("teaching") : undefined} />} />
+      {lesson ? <ReportRow number={numberOf("assessment")} family="devotion" title="Assessment" done={lesson.assessed}
+        line={lesson.assessed ? "Answered" : `A few questions on ${selected === today ? "today’s" : "that day’s"} teaching`} href={lesson.href}
+        control={<Control kind={lesson.assessed ? "done" : "go"} label={lesson.assessed ? "View your answers" : "Answer"} href={lesson.href} />} /> : null}
 
       <GroupPill family="ministry" label="Ministry" note={`${ministryCount} of ${ministryParts.length}`} />
       {/* Online ministry, apart from Evangelism (Pastor, 11 December 2026). It never changes the Ministry status. */}
-      {showOnline ? <OnlineMinistryRow key={selected} number={numberOf("online")} dateKey={selected} saved={online!} writable={writable} dayWord={dayWord} /> : null}
+      {showOnline ? <OnlineMinistryRow key={selected} number={numberOf("online")} dateKey={selected} saved={online!} writable={writable} dayWord={dayWord} canShare={Boolean(lesson || teachingDone)} preview={preview} /> : null}
       {partRow("evangelism")}
       {partRow("discipleship")}
       <ReportRow number={numberOf("meetings")} family="ministry" title="Meetings" done={meetingsAnswered} line={meetingsLine}
