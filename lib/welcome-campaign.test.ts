@@ -123,7 +123,7 @@ describe("welcome campaign pages", () => {
       "utf8",
     );
 
-    expect(routeSource).toContain('new URL("/login", request.url)');
+    expect(routeSource).toContain("relativeRedirect(`/login?${query}`)");
     expect(routeSource).toContain("WELCOME_ACCESS_COOKIE_NAME");
     expect(routeSource).toContain("response.cookies.set");
     expect(routeSource).toContain("maxAge: 0");

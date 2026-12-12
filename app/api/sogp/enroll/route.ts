@@ -1,5 +1,5 @@
-import { NextResponse } from "next/server";
+import { relativeRedirect } from "@/lib/http/relative-redirect";
 
-export async function POST(request: Request) {
-  return NextResponse.redirect(new URL("/api/sogp/enrol", request.url), 308);
+export async function POST() {
+  return relativeRedirect("/api/sogp/enrol", 308);
 }
