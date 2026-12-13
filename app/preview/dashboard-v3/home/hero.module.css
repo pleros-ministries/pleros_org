@@ -6,3 +6,8 @@
 .hero[data-hero="band"] :global([data-home-hero]) { margin: -16px calc(var(--dashboard-gutter, 16px) * -1) 0; padding: 18px var(--dashboard-gutter, 16px) 16px; border-radius: 0 0 24px 24px; background: var(--hero-blue); }
 /* 3: a wash from the top that fades into the page, no edge at all. */
 .hero[data-hero="fade"] :global([data-home-hero]) { margin: -16px calc(var(--dashboard-gutter, 16px) * -1) 0; padding: 18px var(--dashboard-gutter, 16px) 18px; background: linear-gradient(to bottom, #e6eeff 0%, #eef3ff 55%, rgb(238 243 255 / 0%) 100%); }
+/* Shades for the band (user, 13 December 2026: band to the edges, a different shade). ?hero=band&shade=… */
+.hero[data-shade="periwinkle"] { --hero-blue: #e2e9fd; }
+.hero[data-shade="sky"] { --hero-blue: #e1eefb; }
+.hero[data-shade="mist"] { --hero-blue: #e8edf5; }
+.hero[data-shade="lavender"] { --hero-blue: #e8e7fb; }

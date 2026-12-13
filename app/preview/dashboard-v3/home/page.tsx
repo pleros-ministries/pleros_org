@@ -52,8 +52,8 @@ const leaderboard: DashboardHomeData["leaderboard"] = { month: "October", total:
 /** Labelled sample data only. */
 const HERO_NAMES: Record<string, string> = { panel: "a soft panel", band: "a band to the edges", fade: "a wash that fades out" };
 
-export default async function HomePreview({ searchParams }: { searchParams: Promise<{ card?: string; hero?: string }> }) {
-  const { card = "start", hero } = await searchParams;
+export default async function HomePreview({ searchParams }: { searchParams: Promise<{ card?: string; hero?: string; shade?: string }> }) {
+  const { card = "start", hero, shade } = await searchParams;
   const data: DashboardHomeData = { day: card === "start" ? "2026-10-16" : "2026-10-21", card: cards[card] ?? cards.start, sogp: card === "start" ? null : sogp, leaderboard,
     learning: { title: "", href: "#", action: "", completed: 0, total: 0, enrolled: card !== "start" },
     // Today's tasks for someone who reports (sample).
@@ -62,7 +62,7 @@ export default async function HomePreview({ searchParams }: { searchParams: Prom
       { category: "ministry", title: "Ministry", description: "", status: "Not reported", tone: "neutral" },
       { category: "meetings", title: "Meetings", description: "", status: "Not reported", tone: "neutral" },
     ] } };
-  return <div className={`${dashboardFont.className} ${dashboardHeadingFont.variable} ${styles.root}`} data-dashboard-v3><p className="px-4 py-2 text-xs text-(--color-text-muted)">Visual preview · sample data · nothing saved{hero ? ` · faint blue: ${HERO_NAMES[hero] ?? hero}` : ""}</p>
-    {/* Mockup (Pastor, 12 December 2026): a faint blue behind the greeting and the week, for contrast. ?hero=panel|band|fade */}
-    <div className={heroStyles.hero} data-hero={hero}><DashboardHomeView name="Tolu" data={data} /></div></div>;
+  return <div className={`${dashboardFont.className} ${dashboardHeadingFont.variable} ${styles.root}`} data-dashboard-v3><p className="px-4 py-2 text-xs text-(--color-text-muted)">Visual preview · sample data · nothing saved{hero ? ` · faint blue: ${HERO_NAMES[hero] ?? hero}${shade ? `, ${shade}` : ""}` : ""}</p>
+    {/* Mockup (Pastor, 12 December 2026): a faint blue behind the greeting and the week, for contrast. ?hero=panel|band|fade, &shade=periwinkle|sky|mist|lavender */}
+    <div className={heroStyles.hero} data-hero={hero} data-shade={shade}><DashboardHomeView name="Tolu" data={data} /></div></div>;
 }
