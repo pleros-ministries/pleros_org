@@ -1,0 +1,23 @@
+/* Mockup (Pastor, 12 December 2026): Library opens with three section cards you tap into. */
+.cards { display: grid; gap: 12px; margin-top: 18px; list-style: none; padding: 0; }
+/* A section card, in the Welcome Pack card's size: its learning-card field and object, the paper grain over both. */
+.card { --art-size: 124px; position: relative; isolation: isolate; display: grid; align-content: space-between; gap: 14px; min-height: 152px; padding: 16px; overflow: hidden; border-radius: var(--dashboard-card-radius, 16px); background: var(--field); color: var(--ink); text-decoration: none; }
+.card::after { content: ""; position: absolute; inset: 0; z-index: 0; background: url("/assets/dashboard/learning-cards/grain-384.webp") 0 0 / 192px; mix-blend-mode: overlay; opacity: .5; pointer-events: none; }
+.art { position: absolute; right: 0; bottom: 0; z-index: -1; width: var(--art-size); height: var(--art-size); background-image: image-set(var(--art-1x) 1x, var(--art-2x) 2x); background-size: cover; background-position: right bottom;
+  -webkit-mask-image: linear-gradient(to right, transparent, #000 32%), linear-gradient(to bottom, transparent, #000 32%); -webkit-mask-composite: source-in;
+  mask-image: linear-gradient(to right, transparent, #000 32%), linear-gradient(to bottom, transparent, #000 32%); mask-composite: intersect; }
+.top, .foot { position: relative; z-index: 1; display: grid; gap: 4px; max-width: calc(100% - var(--art-size) * .62); }
+.top b { font-family: var(--font-dashboard-heading), "Sen", sans-serif; font-size: 18px; line-height: 24px; font-weight: 500; letter-spacing: -0.02em; }
+.top span { font-size: 12.5px; line-height: 18px; opacity: .85; }
+.foot { gap: 6px; font-size: 12.5px; line-height: 16px; font-weight: 500; font-variant-numeric: tabular-nums; }
+/* Progress as a thin bar in the card's own ink. */
+.bar { display: block; width: min(180px, 100%); height: 4px; border-radius: 4px; background: color-mix(in srgb, var(--ink) 16%, transparent); overflow: hidden; }
+.bar i { display: block; width: var(--share); height: 100%; border-radius: inherit; background: var(--ink); }
+.soon { justify-self: start; display: inline-flex; align-items: center; height: 22px; padding: 0 8px; border-radius: 6px; background: rgb(255 255 255 / 62%); font-size: 11.5px; font-weight: 500; }
+.card:focus-visible { outline: 2px solid var(--color-brand-blue); outline-offset: 3px; }
+/* Other resources: the Welcome Pack card a little lower than the section cards. */
+.other { margin-top: 30px; }
+/* A section's own page. */
+.back { display: inline-flex; align-items: center; gap: 4px; min-height: 36px; margin: -4px 0 4px -4px; padding: 0 4px; border: 0; background: none; color: var(--color-community-blue, #2056d6); font: inherit; font-size: 12.5px; font-weight: 500; cursor: pointer; }
+.back svg { width: 15px; height: 15px; }
+.mockLabel { margin: 0; padding: 8px 16px; font-size: 12px; color: var(--color-text-muted); }
