@@ -133,7 +133,7 @@ export function homeTasks({ day, card, today, month, reports, ministry, online, 
       const set = assignment.goals > 0;
       // Optional, so it keeps its number but never counts towards the day (user, 12 December 2026).
       tasks.push({ key: "assignment", family: "assignment", title: "Natural assignment", done: set, counted: false, detail: set ? "Added for today" : "Your work or studies today",
-        action: { kind: "link", href: `/dashboard/community/report/assignment?day=${encodeURIComponent(day)}`, label: set ? "Edit" : "Add it" } });
+        action: { kind: "link", href: `/dashboard/assignment?day=${encodeURIComponent(day)}`, label: set ? "Edit" : "Add it" } });
     }
   }
   // Online ministry on its own (Pastor, 11 December 2026, second review): share what you learnt (the card

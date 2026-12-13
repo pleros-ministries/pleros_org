@@ -39,3 +39,11 @@
 .choices { display: grid; gap: 8px; }
 .action:disabled { opacity: .6; cursor: default; }
 @media (prefers-reduced-motion: reduce) { .task[data-done] .num { animation: none; } .track i, .num { transition: none; } }
+/* The greeting and the week on a sky band from edge to edge, rounded at its foot, for contrast against the canvas
+   (Pastor, 12 December 2026; shade chosen by the user, 13 December 2026, mockup /preview/dashboard-v3/home?hero=band&shade=sky).
+   It runs up to the top bar, so it takes back the page's 28px top padding and the gutters. */
+.hero { margin: -28px calc(var(--dashboard-gutter, 16px) * -1) 0; padding: 22px var(--dashboard-gutter, 16px) 16px; border-radius: 0 0 24px 24px; background: #e1eefb; }
+/* Desktop has a sidebar and a wider column: the same sky as a rounded panel. */
+@media (min-width: 64rem) {
+  .hero { margin: -8px -12px 0; padding: 18px 16px 14px; border-radius: 20px; }
+}
