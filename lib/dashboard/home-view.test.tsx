@@ -90,7 +90,7 @@ test("people who report get the nine tasks numbered under three groups, and nil 
   expect(html).toContain("Report where you shared<small>");
   expect(html).not.toContain(">In person<");
   expect(html).toContain("I was there");
-  expect(html).toContain('href="/dashboard/community/report/assignment?day=2026-10-16"');
+  expect(html).toContain('href="/dashboard/assignment?day=2026-10-16"');
   // No note under the list (user, 9 December 2026).
   expect(html).not.toContain("Reporting a task here files it in My reports");
 });

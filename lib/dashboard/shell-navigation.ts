@@ -114,6 +114,8 @@ const DASHBOARD_FOCUS: Array<[RegExp, (match: RegExpMatchArray) => DashboardFocu
   [/^\/dashboard\/(prayer-watch|pre-sogp)(\/.*)?$/, m => ({ title: m[1] === "pre-sogp" ? "Pre-SOGP" : "Prayer Watch", back: MY_SOGP })],
   // One board for everyone (Pastor, 25 November 2026), opened from Home and Learning.
   [/^\/dashboard\/leaderboard$/, () => ({ title: "Leaderboard", back: YOU })],
+  // Home's Natural assignment stays in You (Pastor, 12 December 2026); My reports keeps its own address.
+  [/^\/dashboard\/assignment$/, () => ({ title: "Natural assignment", back: YOU })],
   // An earlier day on its own page (Pastor, 11 December 2026), opened from Home's week.
   [/^\/dashboard\/day\/(\d{4}-\d{2}-\d{2})$/, m => ({ title: new Intl.DateTimeFormat("en-GB", { weekday: "long", day: "numeric", month: "long", timeZone: "UTC" }).format(new Date(`${m[1]}T00:00:00.000Z`)), back: YOU })],
   [/^\/dashboard\/discipleship-journey\/[^/]+$/, () => ({ title: "Discipleship journey", back: { href: "/dashboard/discipleship-journey", label: "Back to discipleship journey" } })],
