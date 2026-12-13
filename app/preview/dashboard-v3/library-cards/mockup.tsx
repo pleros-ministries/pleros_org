@@ -15,6 +15,8 @@ import type { DiscipleshipJourneySeriesCard } from "@/lib/discipleship-journey-c
 import styles from "./mockup.module.css";
 
 export type Section = "library" | "ppc" | "advanced";
+/** stack: three cards one under another; grid: two by two with the Welcome Pack fourth; lead: the course across the top, two beside each other under it. */
+export type Layout = "stack" | "grid" | "lead";
 
 /** Each section takes its learning-card field and object (DESIGN.md): the gem, the headphones in sky, the mountain path. */
 const art = (key: string, field: string, ink: string) => ({ "--field": field, "--ink": ink,
@@ -30,7 +32,7 @@ const SERIES_LINE: Record<string, string> = {
  * Mockup (Pastor, 12 December 2026 voice note): Library opens with three section cards, Pleros Perfecting Course,
  * Pleros Podcast and Advanced PPC, each going into its own page; then Other resources. Sample data, nothing saved.
  */
-export function LibraryCardsMockup({ levels, series, podcast, section: initial }: { levels: LibraryLevel[]; series: DiscipleshipJourneySeriesCard[]; podcast: { heard: number; total: number }; section: Section }) {
+export function LibraryCardsMockup({ levels, series, podcast, section: initial, layout = "stack" }: { levels: LibraryLevel[]; series: DiscipleshipJourneySeriesCard[]; podcast: { heard: number; total: number }; section: Section; layout?: Layout }) {
   const [section, setSection] = useState<Section>(initial);
   const [ticked, setTicked] = useState<Record<string, boolean>>({});
   const [open, setOpen] = useState<Record<number, boolean>>({ 2: true });
@@ -85,7 +87,7 @@ export function LibraryCardsMockup({ levels, series, podcast, section: initial }
     <h1 className={lib.title}>Library</h1>
     <p className={lib.lead}>All our resources in one place</p>
 
-    <ul className={styles.cards}>
+    <ul className={styles.cards} data-layout={layout}>
       <li><button type="button" className={styles.card} style={{ ...art("sogp", "#fcd9c7", "#6e2a17"), width: "100%", border: 0, font: "inherit", textAlign: "left", cursor: "pointer" }} onClick={() => go("ppc")}>
         <span className={styles.art} aria-hidden="true" />
         <span className={styles.top}><b>Pleros Perfecting Course</b><span>The teachings of SOGP, PPC 1 to 3</span></span>
@@ -101,15 +103,18 @@ export function LibraryCardsMockup({ levels, series, podcast, section: initial }
         <span className={styles.top}><b>Advanced PPC</b><span>PPC 5, for those who’ve finished PPC 1 to 3</span></span>
         <span className={styles.foot}><span className={styles.soon}>Coming soon</span></span>
       </button></li>
+      {layout === "grid" ? <li><Link href="/dashboard/welcomepack" className={`${styles.card} ${styles.welcomeSmall}`}>
+        <span className={styles.top}><b>Welcome Pack</b><span>Orientation, audiobook, gifts</span></span>
+      </Link></li> : null}
     </ul>
 
-    <section className={`${lib.section} ${styles.other}`} aria-labelledby="other-heading">
+    {layout === "grid" ? null : <section className={`${lib.section} ${styles.other}`} aria-labelledby="other-heading">
       <div className={lib.head}><h2 id="other-heading">Other resources</h2></div>
       <Link href="/dashboard/welcomepack" className={lib.welcome} style={{ marginTop: 0 }}>
         <b>Welcome Pack</b>
         <span>The orientation video, the audiobook and your gifts</span>
       </Link>
-    </section>
+    </section>}
 
     <section className={lib.section} aria-labelledby="foundations-heading">
       <div className={lib.head}><h2 id="foundations-heading">Discipleship foundations</h2><Link href="/dashboard/discipleship-journey" className={lib.seeAll}>See all {discipleshipFoundationsVideos.length}</Link></div>

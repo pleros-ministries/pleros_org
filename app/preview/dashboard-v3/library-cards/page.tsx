@@ -5,7 +5,7 @@ import { getDiscipleshipJourneySeriesCards } from "@/lib/discipleship-journey-co
 import { SOGP_LEVELS } from "@/lib/sogp/curriculum";
 import type { SogpDashboardTrack } from "@/lib/sogp/types";
 
-import { LibraryCardsMockup, type Section } from "./mockup";
+import { LibraryCardsMockup, type Layout, type Section } from "./mockup";
 import mock from "./mockup.module.css";
 
 // Reads searchParams (Cache Components).
@@ -23,13 +23,14 @@ const sample: SogpDashboardTrack[] = SOGP_LEVELS.flatMap(level => level.tracks).
 
 /**
  * Mockup (Pastor, 12 December 2026): Library as three section cards you tap into, then Other resources.
- * `?section=ppc` or `advanced` opens a section's page.
+ * `?section=ppc` or `advanced` opens a section's page; `?layout=grid` or `lead` arranges the cards differently.
  */
-export default async function LibraryCardsPreview({ searchParams }: { searchParams: Promise<{ section?: string }> }) {
-  const { section } = await searchParams;
+export default async function LibraryCardsPreview({ searchParams }: { searchParams: Promise<{ section?: string; layout?: string }> }) {
+  const { section, layout } = await searchParams;
+  const shape: Layout = layout === "grid" || layout === "lead" ? layout : "stack";
   const start: Section = section === "ppc" || section === "advanced" ? section : "library";
   return <div className={`${dashboardFont.className} ${dashboardHeadingFont.variable} ${styles.root}`} data-dashboard-v3 style={{ background: "var(--color-community-canvas)", minHeight: "100dvh" }}>
     <p className={mock.mockLabel}>Preview · sample data · nothing saved</p>
-    <LibraryCardsMockup levels={libraryLevels(sample)} series={getDiscipleshipJourneySeriesCards()} podcast={{ heard: 19, total: 64 }} section={start} />
+    <LibraryCardsMockup levels={libraryLevels(sample)} series={getDiscipleshipJourneySeriesCards()} podcast={{ heard: 19, total: 64 }} section={start} layout={shape} />
   </div>;
 }

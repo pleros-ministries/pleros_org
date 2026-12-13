@@ -21,3 +21,14 @@
 .back { display: inline-flex; align-items: center; gap: 4px; min-height: 36px; margin: -4px 0 4px -4px; padding: 0 4px; border: 0; background: none; color: var(--color-community-blue, #2056d6); font: inherit; font-size: 12.5px; font-weight: 500; cursor: pointer; }
 .back svg { width: 15px; height: 15px; }
 .mockLabel { margin: 0; padding: 8px 16px; font-size: 12px; color: var(--color-text-muted); }
+/* Grid layouts (user, 13 December 2026: why not two by two?). Half-width cards take a smaller object and title. */
+.cards[data-layout="grid"], .cards[data-layout="lead"] { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+.cards[data-layout="lead"] > li:first-child { grid-column: 1 / -1; }
+.cards[data-layout="grid"] .card, .cards[data-layout="lead"] > li:not(:first-child) .card { --art-size: 84px; min-height: 176px; padding: 14px; height: 100%; }
+.cards[data-layout="grid"] .top, .cards[data-layout="lead"] > li:not(:first-child) .top { max-width: 100%; }
+.cards[data-layout="grid"] .top b, .cards[data-layout="lead"] > li:not(:first-child) .top b { font-size: 15px; line-height: 20px; }
+.cards[data-layout="grid"] .top span, .cards[data-layout="lead"] > li:not(:first-child) .top span { font-size: 12px; line-height: 16px; }
+.cards[data-layout="grid"] .foot, .cards[data-layout="lead"] > li:not(:first-child) .foot { max-width: calc(100% - var(--art-size) * .55); font-size: 12px; }
+/* The Welcome Pack as the fourth card: its envelope on its warm field, the words in white. */
+.welcomeSmall { --ink: white; background: linear-gradient(to bottom, #f26e1f 34%, rgb(242 110 31 / 0%) 58%), linear-gradient(to right, #f26e1f 22%, rgb(242 110 31 / 0%) 48%), url("/site/home/assets/dashboard-cards/1-welcome-pack-bg.webp") right -46px bottom -34px / auto 128% no-repeat, #f26e1f; color: white; }
+.welcomeSmall::after { display: none; }
