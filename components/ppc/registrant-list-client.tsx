@@ -180,6 +180,7 @@ export function RegistrantListClient({
 
         <div className="relative">
           <select
+            data-select-chevron="external"
             aria-label="Filter by source"
             value={sourceFilter}
             onChange={(event) => setSourceFilter(event.target.value)}
@@ -197,6 +198,7 @@ export function RegistrantListClient({
 
         <div className="relative">
           <select
+            data-select-chevron="external"
             aria-label="Filter by account"
             value={accountFilter}
             onChange={(event) => setAccountFilter(event.target.value)}
