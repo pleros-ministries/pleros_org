@@ -1,5 +1,6 @@
 "use client";
 
+import { useMemo } from "react";
 import { useQuery } from "@tanstack/react-query";
 
 import { getAdminReviewData } from "@/app/admin/_actions/read-actions";
@@ -12,6 +13,17 @@ export function AdminReviewPageClient() {
     queryKey: ADMIN_QUERY_KEYS.review,
     queryFn: getAdminReviewData,
   });
+  // The server sends each lesson's prompt and guide once; every submission gets its lesson's back here.
+  const queue = useMemo(() => data ? {
+    currentStaffId: data.currentStaffId,
+    currentStaffRole: data.currentStaffRole,
+    staffOptions: data.staffOptions,
+    submissions: data.submissions.map((submission) => ({
+      ...submission,
+      responsePrompt: data.lessons[submission.lessonId]?.responsePrompt ?? null,
+      responseMarkingGuide: data.lessons[submission.lessonId]?.responseMarkingGuide ?? null,
+    })),
+  } : null, [data]);
 
   return (
     <div className="grid gap-6">
@@ -31,8 +43,8 @@ export function AdminReviewPageClient() {
           <div className="h-10 animate-pulse rounded-sm bg-zinc-100" />
           <div className="h-96 animate-pulse rounded-sm border border-zinc-200 bg-white" />
         </div>
-      ) : data ? (
-        <ReviewQueueClient {...data} />
+      ) : queue ? (
+        <ReviewQueueClient {...queue} />
       ) : null}
     </div>
   );
