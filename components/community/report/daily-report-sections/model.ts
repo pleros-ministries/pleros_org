@@ -86,6 +86,21 @@ export function numbersLine(activity: MemberActivity) {
   return activity.kind === "outreach" && !activity.peopleCount ? "reach not counted" : plural(activity.peopleCount, "person", "people");
 }
 
+/**
+ * A saved part's line, for the whole day (14 December 2026: pop-up reports read "0 people"): the people
+ * saved with it, or an older report's own counts. "2 people followed up", "3 people reached · 1 saved".
+ */
+export function partLine(part: MinistryPart, saved: MemberActivity[]) {
+  const sum = (count: (activity: MemberActivity) => number) => saved.reduce((total, activity) => total + count(activity), 0);
+  if (part === "discipleship") {
+    const people = sum(activity => Math.max(activity.peopleCount, activity.followUps));
+    return people ? `${plural(people, "person", "people")} followed up` : "Reported";
+  }
+  const reached = sum(activity => Math.max(activity.peopleCount, activity.reachedOnline + activity.reachedOffline));
+  const outcomes = (["saved", "filled", "healed"] as const).map(key => [key, sum(activity => activity[key])] as const).filter(([, n]) => n > 0).map(([key, n]) => `${n} ${key}`);
+  return [reached ? `${plural(reached, "person", "people")} reached` : "Reach not counted", ...outcomes].join(" · ");
+}
+
 const isMinistry = (activity: MemberActivity) => activity.kind === "outreach" || activity.kind === "follow_up";
 
 /** The day's evangelism and discipleship in a line, for the meetings pop-up; null when there's none. */
