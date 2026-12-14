@@ -555,9 +555,12 @@ describe("PastorFollowupView: selection and fullness", () => {
       "non_fullness",
     );
     expect(await screen.findByRole("alert")).toHaveTextContent("Couldn't save that tag.");
-    expect(
-      within(row("Chidi Eze")).queryByText("Non-Fullness", { selector: "span" }),
-    ).not.toBeInTheDocument();
+    // The rollback can render a moment after the message on CI's slower runner.
+    await vi.waitFor(() =>
+      expect(
+        within(row("Chidi Eze")).queryByText("Non-Fullness", { selector: "span" }),
+      ).not.toBeInTheDocument(),
+    );
     expect(invalidate).not.toHaveBeenCalled();
   });
 
