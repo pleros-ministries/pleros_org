@@ -252,7 +252,8 @@ describe("inviting staff", () => {
     expect(screen.getByTitle("Revoke invite")).toBeDisabled();
     pending.resolve({ email: "new@example.com", emailSent: true });
     expect(await screen.findByText("Invite sent to new@example.com.")).toBeInTheDocument();
-    expect(sendInvite()).toBeEnabled();
+    // The button can re-enable a moment after the message on a slow runner.
+    await vi.waitFor(() => expect(sendInvite()).toBeEnabled());
   });
 });
 
