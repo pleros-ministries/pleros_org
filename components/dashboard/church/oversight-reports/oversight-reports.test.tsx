@@ -59,7 +59,7 @@ describe("NotYetView", () => {
   test("lists only who hasn't reported, with their group and days missed", () => {
     render(<NotYetView view={VIEW} missed={false} />);
     const rows = screen.getAllByRole("button", { name: /Ibrahim|Obi|Ajayi|Eze|Adebayo|Okafor/ });
-    expect(rows.map(row => row.textContent)).toEqual(["COChinedu ObiCampus fellowship", "MIMusa IbrahimCampus fellowship · 3 days missed", "SASola AjayiThursday Bible study · 7 days or more missed"]);
+    expect(rows.map(row => row.textContent)).toEqual(["COChinedu ObiCampus fellowship", "MIMusa IbrahimCampus fellowship · 3 days missed", "SASola AjayiThursday Bible study · 7+ days missed"]);
   });
 
   test("with missed, only those away 3 days or more", () => {
@@ -70,7 +70,7 @@ describe("NotYetView", () => {
 });
 
 describe("GroupReportsView", () => {
-  const group = { ...VIEW, group: { id: 1, name: "Campus fellowship", leader: null, yours: true }, groups: [{ id: 9, name: "Tolu’s group", left: 1, total: 4 }] };
+  const group = { ...VIEW, group: { id: 1, name: "Campus fellowship", leader: null, yours: true }, groups: [{ id: 9, name: "Tolu’s group", left: 1, total: 4, leader: "Tolu Adebayo" }] };
 
   test("not yet first, then by time, with the filter and search", async () => {
     render(<GroupReportsView view={group} />);
@@ -82,7 +82,7 @@ describe("GroupReportsView", () => {
     await userEvent.click(screen.getByRole("tab", { name: "All 6" }));
     await userEvent.type(screen.getByRole("searchbox", { name: "Find someone by name" }), "ok");
     expect(names()).toEqual(["Kemi Okafor"]);
-    expect(screen.getByRole("link", { name: /Tolu’s group\s*1 yet to report/ })).toHaveAttribute("href", "/dashboard/community/oversight/reports/group/9");
+    expect(screen.getByRole("link", { name: /Tolu’s group\s*Led by Tolu Adebayo\s*1 yet to report/ })).toHaveAttribute("href", "/dashboard/community/oversight/reports/group/9");
   });
 
   test("a person opens over the list with their day", async () => {

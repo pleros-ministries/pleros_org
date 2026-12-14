@@ -64,7 +64,8 @@ export async function loadFinishedByDay(ids: string[], days: string[]): Promise<
   return byDay;
 }
 
-export type ReportsGroup = { id: number; name: string; left: number; total: number };
+/** `leader` names who leads a group your member leads, so two groups of one name tell apart. */
+export type ReportsGroup = { id: number; name: string; left: number; total: number; leader?: string | null };
 export type OversightReportsView = {
   role: GroupOversightData["role"];
   today: string; day: string;
@@ -80,8 +81,8 @@ export type OversightReportsView = {
   sub: string; updates: number;
 };
 
-const groupRows = (groups: Map<number, { name: string; members: Set<string> }>, finished: Map<string, string>) =>
-  [...groups].map(([id, group]) => ({ id, name: group.name, total: group.members.size, left: [...group.members].filter(userId => !finished.has(userId)).length }))
+const groupRows = (groups: Map<number, { name: string; leader: string | null; members: Set<string> }>, finished: Map<string, string>) =>
+  [...groups].map(([id, group]) => ({ id, name: group.name, leader: group.leader, total: group.members.size, left: [...group.members].filter(userId => !finished.has(userId)).length }))
     .sort((a, b) => b.left - a.left || a.name.localeCompare(b.name));
 
 /**
@@ -116,11 +117,11 @@ export async function getOversightReports(viewerId: string, options: { day?: str
 
   // Home lists the groups you lead; a group lists the groups its members lead.
   const leaders = groupId === null ? new Set([viewerId]) : new Set(ids);
-  const groups = new Map<number, { name: string; members: Set<string> }>();
-  if (groupId === null) for (const group of data.groups) groups.set(group.id, { name: group.name, members: new Set() });
+  const groups = new Map<number, { name: string; leader: string | null; members: Set<string> }>();
+  if (groupId === null) for (const group of data.groups) groups.set(group.id, { name: group.name, leader: null, members: new Set() });
   for (const person of tree) for (const item of person.memberships) {
     if (!leaders.has(item.overseerId) || item.groupId === groupId) continue;
-    const entry = groups.get(item.groupId) ?? { name: item.groupName ?? "Group", members: new Set<string>() };
+    const entry = groups.get(item.groupId) ?? { name: item.groupName ?? "Group", leader: item.overseerId === viewerId ? null : item.overseerName, members: new Set<string>() };
     entry.members.add(person.userId);
     groups.set(item.groupId, entry);
   }
