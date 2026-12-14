@@ -156,6 +156,7 @@ export function AdminControlsClient({
           {/* Dropdown */}
           <div className="relative">
             <select
+            data-select-chevron="external"
               aria-label="Student"
               value={selectedStudentId}
               onChange={(e) => setSelectedStudentId(e.target.value)}
@@ -303,6 +304,7 @@ export function AdminControlsClient({
           <UserPlus className="size-3.5 text-zinc-400" />
           <div className="relative flex-1 min-w-[140px]">
             <select
+            data-select-chevron="external"
               aria-label="Reviewer"
               value={newReviewerUserId}
               onChange={(e) => setNewReviewerUserId(e.target.value)}
@@ -319,6 +321,7 @@ export function AdminControlsClient({
           </div>
           <div className="relative">
             <select
+            data-select-chevron="external"
               aria-label="Reviewer level"
               value={newReviewerLevel}
               onChange={(e) => setNewReviewerLevel(e.target.value)}

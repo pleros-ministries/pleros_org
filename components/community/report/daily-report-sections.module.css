@@ -113,3 +113,30 @@ nav.days { grid-template-columns: repeat(8, minmax(0, 1fr)); }
 .under .saved { padding: 0; }
 .meeting { display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; padding: 4px 0; }
 .meeting .rowCopy { padding: 0; }
+/*
+ * Yes or No on a part not yet answered (Pastor, 14 December 2026: a report answers yes or no; You Home keeps its
+ * plus, since there it's a task). Compact actions, never pills; Yes in the blue, No quiet.
+ */
+.yesNo { display: inline-flex; flex-shrink: 0; gap: 6px; align-self: center; }
+.yn { display: inline-grid; place-items: center; min-width: 48px; height: 32px; padding: 0 12px; border: 1px solid var(--dashboard-panel-edge, #e2e5ea); border-radius: 10px; background: #fff; color: var(--color-text-strong); font: inherit; font-size: 13px; font-weight: 500; text-decoration: none; cursor: pointer; transition: background-color 150ms var(--ease-out), border-color 150ms var(--ease-out); }
+.yn:hover { background: #f6f7f9; }
+.yn[data-yes] { border-color: #c9d6f8; background: #eef2fd; color: var(--color-community-blue, #2056d6); }
+.yn[data-yes]:hover { background: #e2e9fc; }
+.yn:focus-visible { outline: 2px solid var(--color-brand-blue); outline-offset: 2px; }
+
+/* A saved part's names, folded under its row (user, 14 December 2026; mockup /preview/dashboard-v3/report-saved-people):
+   each person by full name, what was done, then Edit and Remove once per report. No card, no icon. */
+.report { display: grid; gap: 6px; padding-top: 10px; color: var(--color-text-strong); }
+.report + .report { margin-top: 4px; border-top: 1px solid rgb(15 23 40 / 7%); }
+.people { display: grid; gap: 8px; margin: 0; padding: 0; list-style: none; }
+.people li { display: flex; align-items: center; gap: 10px; min-width: 0; }
+.initials { display: grid; flex: none; place-items: center; width: 28px; height: 28px; border-radius: 50%; background: white; color: #1f7a4d; font-size: 11px; font-weight: 500; box-shadow: 0 0 0 1px rgb(15 23 40 / 6%); }
+.who { display: grid; min-width: 0; }
+.who b { overflow: hidden; font-size: 13.5px; line-height: 19px; font-weight: 500; text-overflow: ellipsis; white-space: nowrap; }
+.who span { font-size: 12px; line-height: 17px; color: var(--color-text-muted); }
+.did { margin: 0; font-size: 12.5px; line-height: 18px; color: var(--color-text-muted); }
+.entryActions { display: flex; gap: 16px; }
+.entryActions > * { display: inline-flex; align-items: center; min-height: 32px; padding: 0; border: 0; background: none; color: var(--color-community-blue, #2056d6); font: inherit; font-size: 12.5px; font-weight: 500; text-decoration: none; cursor: pointer; }
+.entryActions [data-quiet] { color: var(--color-text-muted); }
+.entryActions button:disabled { opacity: .6; cursor: default; }
+.entryError { margin: 0; font-size: 12.5px; color: #b42318; }

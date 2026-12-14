@@ -104,7 +104,7 @@ describe("groups as oversight navigation", () => {
   const oversightItems = (caps: DashboardCapabilities) => buildDashboardNavigation(caps).flatMap(section => section.items).filter(item => item.key === "church");
 
   test("a group leader with members gets Oversight inside Community", () => {
-    expect(oversightItems({ ...member, groupOversight: true })).toEqual([expect.objectContaining({ label: "Oversight", href: "/dashboard/community/oversight" })]);
+    expect(oversightItems({ ...member, groupOversight: true })).toEqual([expect.objectContaining({ label: "Oversight", href: "/dashboard/community/oversight/reports" })]);
   });
 
   test("an old church placement alone no longer adds a church page", () => {

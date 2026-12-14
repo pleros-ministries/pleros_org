@@ -8,8 +8,9 @@ import { useIdlePrefetch } from "@/lib/dashboard/use-idle-prefetch";
 export const OVERSIGHT_HOME = "/dashboard/community/oversight";
 
 const TABS = [
-  { href: OVERSIGHT_HOME, label: "Structure" },
+  // Reports first: Oversight opens on it (Pastor, 14 December 2026).
   { href: `${OVERSIGHT_HOME}/reports`, label: "Reports" },
+  { href: OVERSIGHT_HOME, label: "Structure" },
   { href: `${OVERSIGHT_HOME}/updates`, label: "Updates" },
 ] as const;
 

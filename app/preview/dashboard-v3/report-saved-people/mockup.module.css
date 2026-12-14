@@ -1,0 +1,30 @@
+.flag { margin: 0 0 14px; font-size: 12px; color: var(--color-text-muted); }
+.h1 { margin: 0; font-family: var(--font-dashboard-heading); font-size: 21px; line-height: 28px; font-weight: 500; letter-spacing: -0.02em; }
+.sub { margin: 4px 0 0; font-size: 13.5px; line-height: 21px; color: var(--color-text-muted); }
+.h2 { margin: 28px 0 -10px; font-size: 13px; font-weight: 500; color: var(--color-text-muted); }
+.note { margin: 10px 2px 0; font-size: 12.5px; line-height: 19px; color: var(--color-text-muted); }
+.points { display: grid; gap: 6px; margin: 28px 0 0; padding-left: 18px; font-size: 13px; line-height: 20px; color: var(--color-text); }
+
+/* The proposed list: one report's people, then its Edit and Remove. */
+.report { display: grid; gap: 6px; }
+.report + .report { padding-top: 10px; border-top: 1px solid rgb(15 23 40 / 7%); }
+.people { display: grid; gap: 8px; margin: 0; padding: 0; list-style: none; }
+.people li { display: flex; align-items: center; gap: 10px; min-width: 0; }
+.initials { display: grid; flex: none; place-items: center; width: 28px; height: 28px; border-radius: 50%; background: white; color: #1f7a4d; font-size: 11px; font-weight: 500; box-shadow: 0 0 0 1px rgb(15 23 40 / 6%); }
+.who { display: grid; min-width: 0; }
+.who b { font-size: 13.5px; line-height: 19px; font-weight: 500; color: var(--color-text-strong); }
+.who span { overflow: hidden; font-size: 12px; line-height: 17px; color: var(--color-text-muted); text-overflow: ellipsis; white-space: nowrap; }
+.actions { display: flex; gap: 16px; }
+.actions button { min-height: 28px; padding: 0; border: 0; background: none; color: var(--color-community-blue, #2056d6); font: inherit; font-size: 12.5px; font-weight: 500; cursor: pointer; }
+.actions button[data-quiet] { color: var(--color-text-muted); }
+
+/* A copy of today's card, for comparison. */
+.oldCard { display: grid; gap: 6px; padding: 16px; border: 1px solid #d4d7de; border-radius: 16px; background: white; box-shadow: 0 2px 6px rgb(15 23 40 / 8%); font-size: 13px; }
+.oldCard p { display: flex; align-items: center; gap: 10px; margin: 0; }
+.oldIcon { display: grid; place-items: center; width: 32px; height: 32px; border-radius: 50%; background: #e3f0fd; color: #011585; }
+.oldLinks { gap: 16px !important; }
+.oldLinks u { color: #011585; font-weight: 500; }
+.oldLinks u[data-red] { color: #b42318; }
+
+/* The names inside the fold, clear of the hairline. */
+.sub { display: grid; gap: 10px; padding-top: 10px; color: var(--color-text-strong); opacity: 1; }

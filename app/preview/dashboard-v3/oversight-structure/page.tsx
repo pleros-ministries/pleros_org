@@ -2,7 +2,7 @@ import Link from "next/link";
 
 import { dashboardFont, dashboardHeadingFont } from "@/components/dashboard/v3/font";
 import styles from "@/components/dashboard/v3/dashboard.module.css";
-import { OversightOtherGroups, OversightOtherReports, OversightReports, OversightStructure } from "@/components/dashboard/church/group-oversight-view";
+import { OversightOtherGroups, OversightOtherReports, OversightStructure } from "@/components/dashboard/church/group-oversight-view";
 
 import { sampleFor } from "./sample";
 
@@ -30,7 +30,7 @@ export default async function OversightStructurePreview({ searchParams }: { sear
     </div>
     <div className="mx-auto w-full max-w-[640px] px-4 pt-[18px] pb-7 [&_h1]:text-[21px] [&_h1]:leading-[28px] [&_h1]:font-medium">
       {page === "other" ? <OversightOtherGroups data={data} />
-        : page === "reports" ? <OversightReports data={data} updates={3} days={DAYS} today={DAYS[0]!} />
+        : page === "reports" ? <p className="text-sm">Reports moved to its own preview: <Link href="/preview/dashboard-v3/oversight-reports">/preview/dashboard-v3/oversight-reports</Link></p>
         : page === "reports-other" ? <OversightOtherReports data={data} days={DAYS} today={DAYS[0]!} />
         : <OversightStructure data={data} updates={3} />}
     </div>
