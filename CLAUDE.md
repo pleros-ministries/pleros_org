@@ -43,6 +43,7 @@ This file is loaded by every Claude session in this repo. Keep it short: the det
   - run lint before every push and fix what it reports (`npx eslint --cache --cache-location node_modules/.cache/eslint --cache-strategy content`, about 30s; user, 3 December), so CI never fails on lint;
   - don't run the full test or build suites unless asked;
   - run a focused vitest file for new pure logic.
+  - component tests use Testing Library: start the file with `// @vitest-environment happy-dom` (jest-dom matchers are loaded in `vitest.setup.ts`); pin a component's behaviour with tests before refactoring it (example: `components/dashboard/library/library-course.test.tsx`).
 - **Check the UI visually** at 375px with the in-app browser. Use the `/preview/**` pages when you can't sign in. Say plainly what you couldn't verify.
 - **Mockups first** for big new structures (`/preview/dashboard-v3/<name>`, sample data, labelled). Build the real thing only after the user approves.
 - **Optimistic updates** for anything a person saves: show it at once, roll back with a message.
