@@ -4,10 +4,9 @@ import type { MinistryEdit } from "@/lib/community/report-popups";
 import type { MemberActivity } from "@/lib/db/queries/ministry-activities";
 
 import { reasonForDay } from "../answer-sheets";
-import styles from "../daily-report-sections.module.css";
 import { type MinistryPart } from "./model";
 import { SavedPart } from "./saved-part";
-import { Control, QuietAction, ReportRow, YesNo } from "./report-row";
+import { Control, ReportRow, YesNo } from "./report-row";
 
 const TITLE: Record<MinistryPart, string> = { evangelism: "Evangelism", discipleship: "Discipleship" };
 // A report asks yes or no (Pastor, 14 December 2026; You Home asks "Who heard the gospel from you today?").
