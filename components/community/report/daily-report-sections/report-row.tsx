@@ -62,6 +62,14 @@ export function GroupPill({ family, label, note }: { family: HomeFamily; label: 
   return <li aria-hidden="true" className={rows.pill} style={{ "--bg": look.bg, "--fg": look.fg } as CSSProperties}><Icon strokeWidth={2} />{label}<small>· {note}</small></li>;
 }
 
+/** Yes or No for a part not yet answered: Yes opens its pop-up (or form), No asks for the reason. */
+export function YesNo({ label, onNo, onYes, yesHref }: { label: string; onNo: () => void; onYes?: () => void; yesHref?: string }) {
+  return <span className={styles.yesNo} role="group" aria-label={label}>
+    <button type="button" className={styles.yn} onClick={onNo}>No</button>
+    {yesHref ? <Link href={yesHref} className={styles.yn} data-yes="">Yes</Link> : <button type="button" className={styles.yn} data-yes="" onClick={onYes}>Yes</button>}
+  </span>;
+}
+
 /** A quiet link under a row's words ("Add another", "None today"). */
 export function QuietAction({ onClick, href, children }: { onClick?: () => void; href?: string; children: ReactNode }) {
   if (href) return <Link href={href} className={styles.none}>{children}</Link>;

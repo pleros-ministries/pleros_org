@@ -164,7 +164,7 @@ describe("DailyReportSections: what shows", () => {
     expect(screen.getByText("This day is view only. Reports can be changed for today and the previous seven days.")).toBeInTheDocument();
     expect(screen.queryByText("You can report up to 7 days back.")).not.toBeInTheDocument();
     expect(row("Evangelism")).toHaveTextContent("Not answered");
-    expect(screen.queryByRole("button", { name: "Add a meeting" })).not.toBeInTheDocument();
+    expect(within(row("Meetings")).queryByRole("button", { name: "Yes" })).not.toBeInTheDocument();
     expect(screen.queryByText(/None this day/)).not.toBeInTheDocument();
   });
 
@@ -187,7 +187,7 @@ describe("DailyReportSections: what shows", () => {
 
   test("not inline, adding evangelism goes to the step form", () => {
     render(<DailyReportSections {...base({ inline: false })} />);
-    expect(screen.getByRole("link", { name: "Add people reached" })).toHaveAttribute("href", "/dashboard/community/report/new?day=2026-12-14&category=ministry");
+    expect(within(row("Evangelism")).getByRole("link", { name: "Yes" })).toHaveAttribute("href", "/dashboard/community/report/new?day=2026-12-14&category=ministry");
   });
 });
 
@@ -333,25 +333,25 @@ describe("DailyReportSections: devotion", () => {
 });
 
 describe("DailyReportSections: ministry", () => {
-  test("the plus opens the evangelism and discipleship pop-ups", async () => {
+  test("Yes opens the evangelism and discipleship pop-ups", async () => {
     render(<DailyReportSections {...base()} />);
-    await userEvent.click(screen.getByRole("button", { name: "Add people reached" }));
+    await userEvent.click(within(row("Evangelism")).getByRole("button", { name: "Yes" }));
     expect(screen.getByTestId("EvangelismSheet")).toBeInTheDocument();
     await userEvent.click(screen.getByRole("button", { name: "EvangelismSheet: close" }));
-    await userEvent.click(screen.getByRole("button", { name: "Add people followed up" }));
+    await userEvent.click(within(row("Discipleship")).getByRole("button", { name: "Yes" }));
     expect(screen.getByTestId("DiscipleshipSheet")).toBeInTheDocument();
   });
 
   test("a preview keeps the ministry pop-ups shut", async () => {
     render(<DailyReportSections {...base({ preview: true })} />);
-    await userEvent.click(screen.getByRole("button", { name: "Add people reached" }));
+    await userEvent.click(within(row("Evangelism")).getByRole("button", { name: "Yes" }));
     expect(screen.queryByTestId("EvangelismSheet")).not.toBeInTheDocument();
   });
 
-  test("None today asks for a reason, shows it at once and saves it", async () => {
+  test("No asks for a reason, shows it at once and saves it", async () => {
     actions.saveNoReasonAction.mockResolvedValue({ ok: true });
     render(<DailyReportSections {...base()} />);
-    await userEvent.click(within(row("Evangelism")).getByRole("button", { name: "None today" }));
+    await userEvent.click(within(row("Evangelism")).getByRole("button", { name: "No" }));
     await userEvent.click(screen.getByRole("button", { name: "ReasonSheet: save" }));
     expect(row("Evangelism")).toHaveTextContent("Travel reasons");
     expect(within(row("Evangelism")).getByRole("img", { name: "Nothing to report" })).toBeInTheDocument();
@@ -362,15 +362,15 @@ describe("DailyReportSections: ministry", () => {
   test("a failed reason rolls back with a message", async () => {
     actions.saveNoReasonAction.mockResolvedValue({ ok: false, error: "Couldn’t save the reason." });
     render(<DailyReportSections {...base()} />);
-    await userEvent.click(within(row("Discipleship")).getByRole("button", { name: "None today" }));
+    await userEvent.click(within(row("Discipleship")).getByRole("button", { name: "No" }));
     await userEvent.click(screen.getByRole("button", { name: "ReasonSheet: save" }));
     expect(await screen.findByRole("alert")).toHaveTextContent("Couldn’t save the reason.");
-    expect(row("Discipleship")).toHaveTextContent("Who did you follow up today?");
+    expect(row("Discipleship")).toHaveTextContent("Did you disciple anyone today?");
   });
 
   test("Change to Yes in the reason sheet opens the part's pop-up", async () => {
     render(<DailyReportSections {...base()} />);
-    await userEvent.click(within(row("Discipleship")).getByRole("button", { name: "None today" }));
+    await userEvent.click(within(row("Discipleship")).getByRole("button", { name: "No" }));
     await userEvent.click(screen.getByRole("button", { name: "ReasonSheet: yes" }));
     expect(screen.queryByTestId("ReasonSheet")).not.toBeInTheDocument();
     expect(screen.getByTestId("DiscipleshipSheet")).toBeInTheDocument();
@@ -411,7 +411,7 @@ describe("DailyReportSections: meetings", () => {
     const save = deferred<{ ok: true }>();
     actions.saveMeetingAction.mockReturnValue(save.promise);
     render(<DailyReportSections {...base()} />);
-    await userEvent.click(screen.getByRole("button", { name: "Add a meeting" }));
+    await userEvent.click(within(row("Meetings")).getByRole("button", { name: "Yes" }));
     await userEvent.click(screen.getByRole("button", { name: "MeetingSheet: save" }));
     expect(row("Meetings")).toHaveTextContent("1 meeting");
     expect(row("Meetings")).toHaveTextContent("Teaching meeting · you led it");
@@ -424,25 +424,25 @@ describe("DailyReportSections: meetings", () => {
   test("a failed meeting goes with a message", async () => {
     actions.saveMeetingAction.mockResolvedValue({ ok: false, error: "Couldn’t save the meeting." });
     render(<DailyReportSections {...base()} />);
-    await userEvent.click(screen.getByRole("button", { name: "Add a meeting" }));
+    await userEvent.click(within(row("Meetings")).getByRole("button", { name: "Yes" }));
     await userEvent.click(screen.getByRole("button", { name: "MeetingSheet: save" }));
     expect(await screen.findByRole("alert")).toHaveTextContent("Couldn’t save the meeting.");
-    expect(row("Meetings")).toHaveTextContent("A service or meeting you attended today");
+    expect(row("Meetings")).toHaveTextContent("Did you attend a meeting today?");
   });
 
   test("a preview's meeting stays on screen without saving", async () => {
     render(<DailyReportSections {...base({ preview: true })} />);
-    await userEvent.click(screen.getByRole("button", { name: "Add a meeting" }));
+    await userEvent.click(within(row("Meetings")).getByRole("button", { name: "Yes" }));
     await userEvent.click(screen.getByRole("button", { name: "MeetingSheet: save" }));
     expect(row("Meetings")).toHaveTextContent("Faith that works · 18:00 to 19:30");
     expect(row("Meetings")).not.toHaveTextContent("Saving…");
     expect(actions.saveMeetingAction).not.toHaveBeenCalled();
   });
 
-  test("No meeting today asks for a reason", async () => {
+  test("No on Meetings asks for a reason", async () => {
     actions.saveNoReasonAction.mockResolvedValue({ ok: true });
     render(<DailyReportSections {...base()} />);
-    await userEvent.click(screen.getByRole("button", { name: "No meeting today" }));
+    await userEvent.click(within(row("Meetings")).getByRole("button", { name: "No" }));
     await userEvent.click(screen.getByRole("button", { name: "ReasonSheet: yes" }));
     expect(await screen.findByTestId("MeetingSheet")).toBeInTheDocument();
   });

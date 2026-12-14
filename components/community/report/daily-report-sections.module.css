@@ -113,3 +113,13 @@ nav.days { grid-template-columns: repeat(8, minmax(0, 1fr)); }
 .under .saved { padding: 0; }
 .meeting { display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; padding: 4px 0; }
 .meeting .rowCopy { padding: 0; }
+/*
+ * Yes or No on a part not yet answered (Pastor, 14 December 2026: a report answers yes or no; You Home keeps its
+ * plus, since there it's a task). Compact actions, never pills; Yes in the blue, No quiet.
+ */
+.yesNo { display: inline-flex; flex-shrink: 0; gap: 6px; align-self: center; }
+.yn { display: inline-grid; place-items: center; min-width: 48px; height: 32px; padding: 0 12px; border: 1px solid var(--dashboard-panel-edge, #e2e5ea); border-radius: 10px; background: #fff; color: var(--color-text-strong); font: inherit; font-size: 13px; font-weight: 500; text-decoration: none; cursor: pointer; transition: background-color 150ms var(--ease-out), border-color 150ms var(--ease-out); }
+.yn:hover { background: #f6f7f9; }
+.yn[data-yes] { border-color: #c9d6f8; background: #eef2fd; color: var(--color-community-blue, #2056d6); }
+.yn[data-yes]:hover { background: #e2e9fc; }
+.yn:focus-visible { outline: 2px solid var(--color-brand-blue); outline-offset: 2px; }
