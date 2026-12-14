@@ -8,7 +8,7 @@ import { ActivityCard } from "../activity-card";
 import { reasonForDay, type MeetingInitial } from "../answer-sheets";
 import styles from "../daily-report-sections.module.css";
 import { MEETING_KIND_LABEL, meetingInitial, plural, type DraftMeeting, type MeetingDetails } from "./model";
-import { Control, QuietAction, ReportRow } from "./report-row";
+import { Control, QuietAction, ReportRow, YesNo } from "./report-row";
 
 /** A meeting saved through the meetings pop-up: what it was, its line, then Edit and Remove. */
 function SavedMeeting({ activity, detail, edited, ministryLine, canChange, pending, onEdit, onRemove }: {
@@ -72,24 +72,25 @@ function meetingsLineOf({ saved, reason, nil, writable, dayWord }: { saved: numb
   if (saved) return plural(saved, "meeting");
   if (reason !== null) return reasonForDay(reason, dayWord);
   if (nil) return `Nothing ${dayWord}`;
-  return writable ? `A service or meeting you attended ${dayWord}` : "Not answered";
+  return writable ? `Did you attend a meeting ${dayWord}?` : "Not answered";
 }
 
-/** The quiet link under Meetings' words: Add another once there's one, No meeting until it's answered. */
-function MeetingsExtra({ saved, declined, dayWord, onAdd, onNone }: { saved: number; declined: boolean; dayWord: string; onAdd: () => void; onNone: () => void }) {
-  if (saved) return <QuietAction onClick={onAdd}>Add another</QuietAction>;
-  return declined ? null : <QuietAction onClick={onNone}>No meeting {dayWord}</QuietAction>;
+/** The quiet link under Meetings' words once there's a meeting: Add another. */
+function MeetingsExtra({ saved, onAdd }: { saved: number; onAdd: () => void }) {
+  return saved ? <QuietAction onClick={onAdd}>Add another</QuietAction> : null;
 }
 
-/** Meetings: what was saved (with Edit and Remove), its No, or the question with No meeting. */
+/** Meetings: what was saved (with Edit and Remove), its No, or the question with Yes and No. */
 export function MeetingsRow(props: MeetingsRowProps) {
   const { number, meetings, drafts, reason, nil, answered, writable, dayWord, onAdd, onNone } = props;
   const saved = meetings.length + drafts.length;
   const declined = Boolean(reason || nil);
-  const control = answered ? <Control kind="done" label="Reported" /> : writable ? <Control kind="plus" label="Add a meeting" onClick={onAdd} /> : null;
+  // Not answered yet: Yes or No, as a report asks (Pastor, 14 December 2026).
+  const control = answered ? <Control kind="done" label="Reported" />
+    : writable ? <YesNo label={`Did you attend a meeting ${dayWord}?`} onNo={onNone} onYes={onAdd} /> : null;
   return <ReportRow number={number} family="ministry" title="Meetings" done={answered} line={meetingsLineOf({ saved, reason, nil, writable, dayWord })}
     onOpen={writable ? saved || !declined ? onAdd : onNone : undefined} control={control}
-    extra={writable ? <MeetingsExtra saved={saved} declined={declined} dayWord={dayWord} onAdd={onAdd} onNone={onNone} /> : null}>
+    extra={writable ? <MeetingsExtra saved={saved} onAdd={onAdd} /> : null}>
     {saved ? <MeetingEntries {...props} /> : null}
   </ReportRow>;
 }

@@ -46,9 +46,10 @@ type DayWord = "today" | "this day";
 const noMeeting = (dayWord: DayWord) => `There was no meeting ${dayWord === "today" ? "today" : "that day"}`;
 const noTitle = (part: NoPart, dayWord: DayWord) => ({ evangelism: `Why no evangelism ${dayWord}?`, discipleship: `Why no discipleship ${dayWord}?`, meetings: `Why no meeting ${dayWord}?` })[part];
 const noExamples = (part: NoPart, dayWord: DayWord) => ({
-  // Plain reasons, not confessions (Pastor, 22 October; user, 23 October).
-  evangelism: ["Health reasons", "Travel reasons", "Not my outreach day"],
-  discipleship: ["Health reasons", "Travel reasons"],
+  // Plain reasons (Pastor, 22 October; user, 23 October). The most likely comes first, and discipleship offers
+  // an honest "Failed to engage" ahead of health and travel (Pastor, 14 December 2026).
+  evangelism: ["Not my outreach day", "Health reasons", "Travel reasons"],
+  discipleship: ["Failed to engage in discipleship", "Health reasons", "Travel reasons"],
   meetings: [noMeeting(dayWord), "I couldn’t attend"],
 })[part];
 
