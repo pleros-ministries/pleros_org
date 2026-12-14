@@ -10,9 +10,8 @@ import { cn } from "@/lib/utils";
 import { buttonPrimary, buttonSecondary, eyebrowText, focusRing, panel } from "./ui";
 
 /**
- * Welcome Pack presenters shared by the live pages
- * (`components/dashboard/welcome-pack-pages.tsx`) and the public demo
- * (`components/preview/pleros/destinations/welcome.tsx`).
+ * Welcome Pack presenters for the live pages
+ * (`components/dashboard/welcome-pack-pages.tsx`).
  *
  * They are pure: no hooks, no server actions, no auth, database or push
  * imports. Each caller resolves its own hrefs (live routes or preview links)
