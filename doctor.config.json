@@ -1,5 +1,10 @@
 {
   "ignore": {
-    "files": [".next/**", ".venv-pdf/**", "node_modules/**"]
+    "files": [
+      ".next/**",
+      ".venv-pdf/**",
+      "node_modules/**",
+      ".claude/**"
+    ]
   }
 }
