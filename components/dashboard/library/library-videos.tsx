@@ -28,7 +28,7 @@ export function LibraryVideos({ series }: { series: DiscipleshipJourneySeriesCar
     <p className={styles.lead}>Discipleship foundations and our teaching series</p>
     <div className={cards.grid} style={{ marginTop: 18 }}>
       <Link href="/dashboard/discipleship-journey" className={styles.videoCard} data-wide="">
-        <span className={styles.thumb}>{foundation ? <Thumb src={foundation.thumbnailSrc.replace(/=w\d+$/, "=w800")} sizes="(max-width: 560px) 100vw, 560px" /> : null}<i aria-hidden="true"><PlayIcon /></i></span>
+        <span className={styles.thumb} data-face="">{foundation ? <Thumb src={foundation.thumbnailSrc.replace(/=w\d+$/, "=w800")} sizes="(max-width: 560px) 100vw, 560px" /> : null}<i aria-hidden="true"><PlayIcon /></i></span>
         <span className={styles.cardBody}><b>Discipleship foundations</b><span>{discipleshipFoundationsVideos.length} videos · Salvation to the local church</span></span>
       </Link>
       {series.map((card, index) => <Link key={card.id} href={card.href} className={styles.videoCard} data-wide={index === 0 && series.length % 2 ? "" : undefined}>

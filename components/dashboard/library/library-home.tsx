@@ -53,15 +53,18 @@ export function LibraryHome({ course, enrolled, podcast, videoCount, links = { c
 
     {/* Two portrait cards (user, 14 December 2026): the Welcome Pack, in the blue audiobook card made for it,
         opening its books and gifts; and Video series, with every video behind it. */}
-    <ul className={styles.portraits}>
-      <li><Link href="/dashboard/welcomepack/gifts" className={styles.portraitCard}>
-        <span className={styles.cover}><Image src="/assets/dashboard/welcome-pack-main-gift/audiobook-purpose-welcome-card.png" alt="" fill sizes="(max-width: 560px) 50vw, 280px" /></span>
-        <span className={styles.cardBody}><b>Welcome Pack</b><span>Your books and gifts</span></span>
-      </Link></li>
-      <li><Link href={links.videos} className={styles.portraitCard}>
-        <span className={styles.cover}>{foundation ? <Thumb src={foundation.thumbnailSrc.replace(/=w\d+$/, "=w600")} sizes="(max-width: 560px) 50vw, 280px" /> : null}<i aria-hidden="true"><PlayIcon /></i></span>
-        <span className={styles.cardBody}><b>Video series</b><span>{videoCount} videos</span></span>
-      </Link></li>
-    </ul>
+    <section className={styles.section} aria-labelledby="other-heading">
+      <div className={styles.head}><h2 id="other-heading">Other resources</h2></div>
+      <ul className={styles.portraits}>
+        <li><Link href="/dashboard/welcomepack/gifts" className={styles.portraitCard}>
+          <span className={styles.cover}><Image src="/assets/dashboard/welcome-pack-main-gift/audiobook-purpose-welcome-card.png" alt="" fill sizes="(max-width: 560px) 50vw, 280px" /></span>
+          <span className={styles.cardBody}><b>Welcome Pack</b><span>Your books and gifts</span></span>
+        </Link></li>
+        <li><Link href={links.videos} className={styles.portraitCard}>
+          <span className={styles.cover}>{foundation ? <Thumb src={foundation.thumbnailSrc.replace(/=w\d+$/, "=w600")} sizes="(max-width: 560px) 50vw, 280px" /> : null}<i aria-hidden="true"><PlayIcon /></i></span>
+          <span className={styles.cardBody}><b>Video series</b><span>{videoCount} videos</span></span>
+        </Link></li>
+      </ul>
+    </section>
   </div>;
 }
