@@ -25,8 +25,6 @@ type AssignmentNotificationInput =
 
 type AssignmentNotificationOutput = {
   emailSubject: string;
-  pushTitle: string;
-  pushBody: string;
   url: string;
 };
 
@@ -45,21 +43,16 @@ export function getStaffAssignmentNotification(
     return null;
   }
 
-  const pushBody = `${input.studentName} · L${input.levelId}.${input.lessonNumber} ${input.lessonTitle}`;
 
   if (input.itemType === "review_submission") {
     return {
       emailSubject: `Assigned review: ${input.studentName} - "${input.lessonTitle}"`,
-      pushTitle: "New review assignment",
-      pushBody,
       url: `${input.appUrl}/admin/review`,
     };
   }
 
   return {
     emailSubject: `Assigned Q&A thread: "${input.threadSubject}"`,
-    pushTitle: "New Q&A assignment",
-    pushBody,
     url: `${input.appUrl}/admin/qa`,
   };
 }

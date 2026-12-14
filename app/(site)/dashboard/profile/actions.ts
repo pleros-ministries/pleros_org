@@ -5,8 +5,7 @@ import { eq } from "drizzle-orm";
 import { getAppSession } from "@/lib/app-session";
 import { betterAuthServer } from "@/lib/auth/better-auth";
 import { db } from "@/lib/db";
-import { users, dailyReportPreferences } from "@/lib/db/schema";
-import { reportRemindersEnabled } from "@/lib/db/queries/daily-report-preferences";
+import { users } from "@/lib/db/schema";
 
 export async function saveProfile(input: { name: string; image: string | null }) {
   const session = await getAppSession(); if (!session) return { ok: false as const, error: "Sign in to edit your profile." };
@@ -20,11 +19,4 @@ export async function saveProfile(input: { name: string; image: string | null })
   await db.update(users).set({ name }).where(eq(users.id, session.user.id));
   revalidatePath("/dashboard", "layout");
   return { ok: true as const };
-}
-export async function saveReportPushPreference(enabled: boolean) {
-  const session = await getAppSession(); if (!session) return { ok: false as const, error: "Sign in to change reminders." };
-  if (!reportRemindersEnabled()) return { ok: false as const, error: "Report reminders are not enabled yet." };
-  if (typeof enabled !== "boolean") return { ok: false as const, error: "Choose your reminder preference." };
-  await db.insert(dailyReportPreferences).values({ userId: session.user.id, pushEnabled: enabled }).onConflictDoUpdate({ target: dailyReportPreferences.userId, set: { pushEnabled: enabled, updatedAt: new Date() } });
-  revalidatePath("/dashboard/profile"); return { ok: true as const };
 }

@@ -18,7 +18,7 @@ Related: `CLAUDE.md` (how to work here), `docs/handover/2026-10-20-full-handover
 - **Language:** UK English and sentence case everywhere ("Groups you lead", not "Groups You Lead").
 - **Tone:** calm, warm and plain. No exclamation marks, no hype, no emoji in UI.
 - **Short labels:**
-  - actions: "Save", "Edit", "Done", "Open", "Remind", "See all";
+  - actions: "Save", "Edit", "Done", "Open", "See all";
   - states: "All in", "Not yet", "Not reported".
 - **People words:**
   - "members", not "disciples" (Pastor, 20 October);
@@ -31,7 +31,8 @@ Related: `CLAUDE.md` (how to work here), `docs/handover/2026-10-20-full-handover
 - **Display headings and short intros have no full stop.**
 - **Copy that must never appear:**
   - learner-facing text saying a leader can read their quiz answers or written work;
-  - push or notification text containing message, check-in, prayer, quiz or written-answer text: names and counts only.
+  - notification text containing message, check-in, prayer, quiz or written-answer text: names and counts only.
+- **No push notifications or reminders in the web app** (user, 14 December 2026): they wait for the mobile app. No Remind buttons, reminder settings or "turn on notifications" steps. The bell stays.
 
 ### Typography
 
@@ -108,7 +109,7 @@ Related: `CLAUDE.md` (how to work here), `docs/handover/2026-10-20-full-handover
 ### Controls are svelte, never fat
 
 - **Primary button:** 38px (`--dashboard-control-height`).
-- **Compact inline and header actions** (Post, Send, Join, View, Remind, Done): 32px tall, 10px corners, 12.5–13px text. They're never pills.
+- **Compact inline and header actions** (Post, Send, Join, View, Done): 32px tall, 10px corners, 12.5–13px text. They're never pills.
 - **Secondary buttons, chips, tabs, icon buttons and link hit areas:** 36px (`--dashboard-hit-size`).
 - **Fields:** 38–42px with 16px text.
 - **List rows:** about 40–48px; with an avatar, about 56–60px.

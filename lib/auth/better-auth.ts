@@ -6,7 +6,7 @@ import { twoFactor } from "better-auth/plugins/two-factor";
 
 import { db } from "@/lib/db";
 import * as authSchema from "@/lib/db/auth-schema";
-import { buildTrustedOrigins, resolveAuthBaseUrl } from "@/lib/auth/auth-env";
+import { buildTrustedOrigins, resolveAuthBaseUrl, resolveAuthSecret } from "@/lib/auth/auth-env";
 import { ensureAppUserRecord } from "@/lib/app-user";
 import {
   sendEmailVerification,
@@ -24,9 +24,7 @@ const googleConfigured =
 export const betterAuthServer = betterAuth({
   appName: "Pleros Ministries and Missions",
   baseURL: resolveAuthBaseUrl(process.env),
-  secret:
-    process.env.BETTER_AUTH_SECRET ??
-    "demo-only-better-auth-secret-change-in-production-12345",
+  secret: resolveAuthSecret(process.env),
   database: drizzleAdapter(db, {
     provider: "pg",
     schema: authSchema,

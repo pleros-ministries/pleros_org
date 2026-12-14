@@ -67,8 +67,6 @@ describe("staff assignment notifications", () => {
       }),
     ).toEqual({
       emailSubject: 'Assigned review: Ada Grace - "Faith foundations"',
-      pushTitle: "New review assignment",
-      pushBody: "Ada Grace · L1.1 Faith foundations",
       url: "https://ppc.pleros.org/admin/review",
     });
   });
@@ -89,8 +87,6 @@ describe("staff assignment notifications", () => {
       }),
     ).toEqual({
       emailSubject: 'Assigned Q&A thread: "Need help with the quiz"',
-      pushTitle: "New Q&A assignment",
-      pushBody: "Ada Grace · L1.1 Faith foundations",
       url: "https://ppc.pleros.org/admin/qa",
     });
   });

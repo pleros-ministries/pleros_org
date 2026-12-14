@@ -1,15 +1,13 @@
 import { afterAll, beforeAll, describe, expect, it, vi } from "vitest";
 import type { NodePgDatabase } from "drizzle-orm/node-postgres";
 import type * as Schema from "@/lib/db/schema";
-import { and, eq, sql } from "drizzle-orm";
+import { eq, sql } from "drizzle-orm";
 
 const runtime = vi.hoisted(() => ({
   db: null as unknown as NodePgDatabase<typeof Schema>,
   pool: null as unknown as { end(): Promise<void> },
-  push: vi.fn(async () => ({ delivered: 1, failed: 0, pruned: 0 })),
 }));
 vi.mock("server-only", () => ({}));
-vi.mock("@/lib/push/send", () => ({ sendPushToUser: runtime.push }));
 vi.mock("@/lib/db", async () => {
   const root = process.env.PLEROS_REHEARSAL_ROOT;
   if (!root?.startsWith("/tmp/pleros-rehearsal.")) throw new Error("Use the dedicated local rehearsal directory; never a production connection URL.");
@@ -29,7 +27,6 @@ describe.skipIf(!process.env.PLEROS_REHEARSAL_ROOT)("database-backed dashboard c
   let reports: typeof import("@/lib/db/queries/church-reports");
   let declarations: typeof import("@/lib/db/queries/daily-report-declarations");
   let activities: typeof import("@/lib/db/queries/ministry-activities");
-  let notifications: typeof import("@/lib/notifications/daily-report-dispatch");
   let schema: typeof Schema;
   const today = "2026-10-11";
   const numbers = { reachedOnline: 0, reachedOffline: 12, attendance: 0, saved: 1, notSaved: 11, filled: 0, healed: 0, followUps: 0 };
@@ -37,12 +34,11 @@ describe.skipIf(!process.env.PLEROS_REHEARSAL_ROOT)("database-backed dashboard c
   beforeAll(async () => {
     vi.useFakeTimers({ toFake: ["Date"] }); vi.setSystemTime(new Date("2026-10-11T20:00:00Z"));
     vi.stubEnv("DASHBOARD_DAILY_REPORTS_V2", "1"); vi.stubEnv("DASHBOARD_CHURCH_V2", "1");
-    [church, reports, declarations, activities, notifications, schema] = await Promise.all([
+    [church, reports, declarations, activities, schema] = await Promise.all([
       import("@/lib/db/queries/church-organisation"), import("@/lib/db/queries/church-reports"), import("@/lib/db/queries/daily-report-declarations"),
-      import("@/lib/db/queries/ministry-activities"), import("@/lib/notifications/daily-report-dispatch"), import("@/lib/db/schema"),
+      import("@/lib/db/queries/ministry-activities"), import("@/lib/db/schema"),
     ]);
     await runtime.db.execute(sql`truncate table ${schema.users}, ${schema.churchBranches} restart identity cascade`);
-    await runtime.db.execute(sql`truncate table ${schema.notificationCheckpoints}`);
     await runtime.db.insert(schema.users).values(["p", "b1", "b2", "l1", "l2", "w1", "w2", "unassigned"].map((id) => ({ id, name: `Synthetic ${id}`, email: `${id}@rehearsal.example.test`, role: "student" as const })));
     await church.assignChurchMember("p", { userId: "p", role: "pastor", branchId: null, unitId: null, supervisorId: null }, true);
     await church.createChurchPlace("p", { name: "Synthetic branch 1" }); await church.createChurchPlace("p", { name: "Synthetic branch 2" });
@@ -120,26 +116,5 @@ describe.skipIf(!process.env.PLEROS_REHEARSAL_ROOT)("database-backed dashboard c
     await expect(reports.getChurchReport("l1", "w2", today)).rejects.toThrow("outside your oversight");
     await expect(reports.getChurchReport("w1", "l1", today)).rejects.toThrow("outside your oversight");
     expect((await reports.getChurchRosterDay("l1", today))[0].statuses.meetings).toBe("reported");
-  });
-  it("shares manual/automatic daily caps atomically and keeps push consent off by default", async () => {
-    const outcomes = await Promise.all([
-      notifications.sendDailyReportReminder({ subjectId: "w2", source: "manual", viewerId: "l2", reportDate: "2026-10-10" }),
-      notifications.sendDailyReportReminder({ subjectId: "w2", source: "automatic", reportDate: today }),
-    ]);
-    expect(outcomes.filter((outcome) => outcome.sent)).toHaveLength(1);
-    expect(await runtime.db.select().from(schema.communityNotifications).where(and(eq(schema.communityNotifications.userId, "w2"), eq(schema.communityNotifications.kind, "daily_report_reminder")))).toHaveLength(1);
-    expect(runtime.push).not.toHaveBeenCalled();
-    await expect(notifications.sendDailyReportReminder({ subjectId: "w2", source: "manual", viewerId: "l1", reportDate: today })).rejects.toThrow("outside your oversight");
-    await runtime.db.insert(schema.dailyReportPreferences).values({ userId: "w1", pushEnabled: true });
-    expect((await notifications.sendDailyReportReminder({ subjectId: "w1", source: "manual", viewerId: "l1", reportDate: today })).sent).toBe(true);
-    expect(runtime.push).toHaveBeenCalledTimes(1);
-    expect(runtime.push.mock.calls[0]).toEqual(["w1", expect.objectContaining({ title: "Daily report reminder" }), { gate: "community" }]);
-  });
-  it("suppresses reminders after all three categories are submitted", async () => {
-    await declarations.declareOwnDailyReport("w2", { dateKey: "2026-10-09", category: "devotional", declaration: "confirmed" });
-    await declarations.declareOwnDailyReport("w2", { dateKey: "2026-10-09", category: "ministry", declaration: "nil" });
-    await declarations.declareOwnDailyReport("w2", { dateKey: "2026-10-09", category: "meetings", declaration: "nil" });
-    await runtime.db.delete(schema.notificationCheckpoints).where(eq(schema.notificationCheckpoints.key, "daily-report:w2:2026-10-11"));
-    expect((await notifications.sendDailyReportReminder({ subjectId: "w2", source: "manual", viewerId: "l2", reportDate: "2026-10-09" })).sent).toBe(false);
   });
 });

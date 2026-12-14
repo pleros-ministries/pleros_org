@@ -79,7 +79,6 @@ export default function PpcStudentDashboardPreviewPage() {
         progressPercent={progressPercent}
         dashboardFocus={dashboardFocus}
         pathwayRows={pathwayRows}
-        isPushConfigured={false}
       />
     </PpcShell>
   );

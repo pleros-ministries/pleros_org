@@ -18,7 +18,6 @@ import { ShareLearningProgressDialog } from "./share-learning-progress-dialog";
 import { SogpDailyRequirements } from "./sogp-daily-requirements";
 import { SogpLessonHeading } from "./sogp-lesson-heading";
 import { SogpLessonMedia } from "./sogp-lesson-media";
-import { SogpPushPanel } from "./sogp-push-panel";
 
 const queryKey = ["sogp", "preparation"] as const;
 
@@ -290,9 +289,7 @@ export function PreSogpPage({
 
               {preview ? (
                 <p className="rounded-sm border border-zinc-200 bg-white p-4 text-xs text-(--color-text-muted)">Preview mode · Completion changes stay in this preview.</p>
-              ) : (
-                <SogpPushPanel />
-              )}
+              ) : null}
             </main>
 
             <section

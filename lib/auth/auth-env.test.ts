@@ -3,6 +3,7 @@ import { describe, expect, test } from "vitest";
 import {
   buildTrustedOrigins,
   resolveAuthBaseUrl,
+  resolveAuthSecret,
 } from "./auth-env";
 
 describe("auth environment helpers", () => {
@@ -50,5 +51,20 @@ describe("auth environment helpers", () => {
       "https://ppc.pleros.org",
       "https://pleros-org.vercel.app",
     ]);
+  });
+});
+
+describe("auth secret", () => {
+  test("uses the configured secret", () => {
+    expect(resolveAuthSecret({ BETTER_AUTH_SECRET: " s3cret ", NODE_ENV: "production" })).toBe("s3cret");
+  });
+
+  test("refuses to run production without one", () => {
+    expect(() => resolveAuthSecret({ NODE_ENV: "production" })).toThrow("BETTER_AUTH_SECRET must be set in production.");
+    expect(() => resolveAuthSecret({ BETTER_AUTH_SECRET: "  ", NODE_ENV: "production" })).toThrow();
+  });
+
+  test("falls back to a local-only secret in development", () => {
+    expect(resolveAuthSecret({ NODE_ENV: "development" })).toMatch(/^local-development-only/);
   });
 });

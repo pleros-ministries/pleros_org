@@ -29,7 +29,7 @@ export function WelcomePackHubPage({
   setupComplete = false,
 }: {
   basePath?: string;
-  /** The learner has saved their reminders, so the setup card shows "Done". */
+  /** The learner has recorded the app as installed, so the setup card shows "Done". */
   setupComplete?: boolean;
 }) {
   const items = getWelcomePackHubCards(basePath).map((card) => ({
@@ -104,7 +104,7 @@ export function WelcomePackOrientationPage({
 }
 
 /**
- * Page frame for "App and reminders". The steps themselves are client
+ * Page frame for "Get the app". The steps themselves are client
  * components passed in as children, which keeps this file free of anything
  * that needs a browser or a database.
  */
@@ -116,7 +116,7 @@ export function WelcomePackSetupPage({
 }) {
   return (
     <DashboardPageFrame className="grid max-w-[46rem] gap-6">
-      <DashboardPageHeader title="Set up your app and reminders" />
+      <DashboardPageHeader title="Get the app" />
       {children}
     </DashboardPageFrame>
   );

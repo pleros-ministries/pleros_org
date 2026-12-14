@@ -147,6 +147,9 @@ export function TourOverlay() {
   // Tap steps: let the tap through to the page, then move on.
   useEffect(() => {
     if (!step || state.closed || (step.advance !== "tap" && step.advance !== "tap-nav")) return;
+    // Pending moves are cleared with the effect, so a late one can never skip the next step.
+    const timers: number[] = [];
+    const later = (run: () => void, ms: number) => { timers.push(window.setTimeout(run, ms)); };
     const onClick = (event: MouseEvent) => {
       const target = step.find?.();
       if (!target || !(event.target instanceof Node) || !target.contains(event.target)) return;
@@ -154,14 +157,14 @@ export function TourOverlay() {
         const card = (event.target as Element).closest('[class*="__slot"]');
         const picked = PATH_OF.find(([label]) => card?.textContent?.includes(label))?.[1];
         if (!picked) return;
-        setTimeout(() => setState(current => ({ ...current, path: picked, index: current.index + 1 })), 420);
+        later(() => setState(current => ({ ...current, path: picked, index: current.index + 1 })), 420);
         return;
       }
       if (step.id === "tabs") {
         const tab = (event.target as Element).closest('[role="tab"]');
         if (!tab) return;
         const mode: PlanMode = tab.textContent?.includes("Build my own") ? "own" : "suggested";
-        setTimeout(() => setState(current => ({ ...current, mode, index: current.index + 1 })), 420);
+        later(() => setState(current => ({ ...current, mode, index: current.index + 1 })), 420);
         return;
       }
       if (step.id === "pace" && !(event.target as Element).closest('[role="radio"]')) return;
@@ -171,10 +174,10 @@ export function TourOverlay() {
         go(step.to!); advance();
         return;
       }
-      setTimeout(advance, 420);
+      later(advance, 420);
     };
     document.addEventListener("click", onClick, true);
-    return () => document.removeEventListener("click", onClick, true);
+    return () => { document.removeEventListener("click", onClick, true); timers.forEach(window.clearTimeout); };
   }, [step, state.closed, go, advance]);
 
   useEffect(() => {

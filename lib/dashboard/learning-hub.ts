@@ -5,7 +5,7 @@ import { and, count, eq } from "drizzle-orm";
 import { db } from "@/lib/db";
 import { hasAdvancedSogpInterest } from "@/lib/db/queries/advanced-sogp-interest";
 import * as s from "@/lib/db/schema";
-import { getReminderPreferences } from "@/lib/db/queries/notification-preferences";
+import { getAppInstalledAt } from "@/lib/db/queries/app-install";
 import { getSogpDashboardData } from "@/lib/db/queries/sogp";
 import { getHomeDiscipleshipSummary } from "@/lib/db/queries/sogp-discipleship";
 import { getActiveSogpJourney } from "@/lib/db/queries/sogp-journey";
@@ -100,7 +100,7 @@ async function preSogpCounts(userId: string, cohortId: number) {
 export async function getLearningHubData(userId: string, state: SogpLearningState | null): Promise<LearningHubData | null> {
   const day = lagosToday();
   // Reads that need nothing else start at once (speed, 2 December 2026).
-  const welcomePackRead = getReminderPreferences(userId).then(prefs => prefs.remindersSavedAt !== null).catch(() => false);
+  const welcomePackRead = getAppInstalledAt(userId).then(at => at !== null).catch(() => false);
   const catalogueRead = isPlanPath(state?.path) && state?.plan ? getLearningCatalogue().catch(() => []) : Promise.resolve([]);
   // Certification facts are left to the readiness page: they repeat every read below.
   const [course, journey, group, advancedInterest] = await Promise.all([

@@ -21,8 +21,7 @@ Production then (measured 25 November): Postgres 33 MB on Neon, 552 accounts, 11
 |---|---|
 | `Postgres` | Railway Postgres 17 with a volume. The app reaches it at `postgres.railway.internal`. |
 | `web` | This repo, `main` branch only. No PR environments. |
-| `cron-reminders` | Image `alpine:3.20`, schedule `*/5 * * * *`, start command `sh -c 'wget -qO- -T 290 --header="Authorization: Bearer $CRON_SECRET" http://web.railway.internal:3000/api/cron/reminder-dispatch'`, variable `CRON_SECRET=${{web.CRON_SECRET}}` |
-| `cron-daily` | Same, schedule `20 4 * * *` (05:20 in Lagos), path `/api/cron/sogp-reminders` |
+| `cron-daily` | Image `alpine:3.20`, schedule `20 4 * * *` (05:20 in Lagos), start command `sh -c 'wget -qO- -T 290 --header="Authorization: Bearer $CRON_SECRET" http://web.railway.internal:3000/api/cron/sogp-reminders'`, variable `CRON_SECRET=${{web.CRON_SECRET}}`. The five-minute `cron-reminders` service went with the web app's reminders on 14 December 2026: delete it in Railway. |
 
 Usage limits are a $20 hard limit and a $15 email alert, under Workspace → Usage.
 

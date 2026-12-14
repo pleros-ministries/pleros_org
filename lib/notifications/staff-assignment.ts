@@ -1,5 +1,4 @@
 import { sendStaffAssignmentNotification } from "@/lib/email/send";
-import { sendPushToUser } from "@/lib/push/send";
 import { getStaffAssignmentNotification } from "@/lib/staff-assignment-notifications";
 
 type ReviewAssignmentInput = {
@@ -58,8 +57,7 @@ export async function notifyReviewAssignment(input: ReviewAssignmentInput) {
 
   const detail = `${input.studentName} submitted work for Level ${input.levelId}, Lesson ${input.lessonNumber}: ${input.lessonTitle}.`;
 
-  await Promise.allSettled([
-    sendStaffAssignmentNotification({
+  await Promise.allSettled([sendStaffAssignmentNotification({
       to: input.assignee.email,
       staffName: input.assignee.name,
       subject: notification.emailSubject,
@@ -68,15 +66,6 @@ export async function notifyReviewAssignment(input: ReviewAssignmentInput) {
       url: notification.url,
       ctaLabel: "Open review queue",
     }),
-    sendPushToUser(
-      input.assignee.id,
-      {
-        title: notification.pushTitle,
-        body: notification.pushBody,
-        url: notification.url,
-      },
-      { gate: "none" },
-    ),
   ]);
 
   return notification;
@@ -106,8 +95,7 @@ export async function notifyQaAssignment(input: QaAssignmentInput) {
 
   const detail = `${input.studentName} asked about Level ${input.levelId}, Lesson ${input.lessonNumber}: ${input.lessonTitle}. Subject: ${input.threadSubject}.`;
 
-  await Promise.allSettled([
-    sendStaffAssignmentNotification({
+  await Promise.allSettled([sendStaffAssignmentNotification({
       to: input.assignee.email,
       staffName: input.assignee.name,
       subject: notification.emailSubject,
@@ -116,15 +104,6 @@ export async function notifyQaAssignment(input: QaAssignmentInput) {
       url: notification.url,
       ctaLabel: "Open Q&A inbox",
     }),
-    sendPushToUser(
-      input.assignee.id,
-      {
-        title: notification.pushTitle,
-        body: notification.pushBody,
-        url: notification.url,
-      },
-      { gate: "none" },
-    ),
   ]);
 
   return notification;

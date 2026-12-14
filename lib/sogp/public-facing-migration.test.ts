@@ -18,13 +18,4 @@ describe("learner-facing PPC retirement", () => {
     const source = readFileSync(join(process.cwd(), relativePath), "utf8");
     expect(source).not.toMatch(/\bPPC\b|Pleros Perfecting Course|href=["']\/ppc/);
   });
-
-  test("uses SOGP language in student notification copy", () => {
-    const source = readFileSync(
-      join(process.cwd(), "lib", "ppc-notifications.ts"),
-      "utf8",
-    );
-    expect(source).toContain("SOGP course reminders");
-    expect(source).not.toContain("PPC course reminders");
-  });
 });

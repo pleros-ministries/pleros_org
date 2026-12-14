@@ -101,7 +101,7 @@ describe("welcome dashboard access", () => {
     expect(accessSource).toContain('redirect("/login?returnTo=/dashboard/welcomepack")');
     expect(joinSource).toContain("requireWelcomePackAccess");
     expect(giftsSource).toContain("requireWelcomePackAccess");
-    // The hub and the setup page read a learner's own reminder settings.
+    // The hub and the setup page read a learner's own install record.
     expect(
       source("app", "(site)", "dashboard", "welcomepack", "page.tsx"),
     ).toContain("requireWelcomePackAccess");
@@ -132,7 +132,7 @@ describe("welcome dashboard access", () => {
     expect(prayerActionsSource).toContain("getDashboardActionSession");
     expect(schoolActionsSource).toContain("getDashboardActionSession");
     expect(
-      source("app", "_actions", "notification-preferences-actions.ts"),
+      source("app", "_actions", "app-install-actions.ts"),
     ).toContain("getDashboardActionSession");
   });
 

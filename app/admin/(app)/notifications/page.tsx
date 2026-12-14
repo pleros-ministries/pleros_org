@@ -1,33 +1,23 @@
-import {
-  AlertCircle,
-  Bell,
-  CheckCircle2,
-  Clock3,
-  Mail,
-  MonitorSmartphone,
-} from "lucide-react";
+import { AlertCircle, Bell, CheckCircle2, Mail } from "lucide-react";
 
 import { PageHeader } from "@/components/ppc/page-header";
-import { PushSubscriptionPanel } from "@/components/ppc/push-subscription-panel";
 import { getPpcNotificationStatus } from "@/lib/ppc-notifications";
 import { cn } from "@/lib/utils";
 
 const channelIcons = {
   email: Mail,
-  push: MonitorSmartphone,
-  cron: Clock3,
 };
 
 const eventRows = [
   {
     label: "Review assignment",
-    channel: "Email + push",
+    channel: "Email",
     state: "wired",
     detail: "Sent when a staff member assigns a review item to another staff member.",
   },
   {
     label: "Q&A assignment",
-    channel: "Email + push",
+    channel: "Email",
     state: "wired",
     detail: "Sent when a staff member assigns a Q&A thread to another staff member.",
   },
@@ -42,12 +32,6 @@ const eventRows = [
     channel: "Email",
     state: "wired",
     detail: "Sent to students when staff confirms level graduation.",
-  },
-  {
-    label: "Inactivity reminder",
-    channel: "Email",
-    state: "cron",
-    detail: "Sent by the inactivity-reminders cron endpoint.",
   },
 ];
 
@@ -77,18 +61,13 @@ export default function AdminNotificationsPage() {
     EMAIL_FROM: process.env.EMAIL_FROM,
     NEXT_PUBLIC_APP_URL: process.env.NEXT_PUBLIC_APP_URL,
     BETTER_AUTH_URL: process.env.BETTER_AUTH_URL,
-    NEXT_PUBLIC_VAPID_PUBLIC_KEY: process.env.NEXT_PUBLIC_VAPID_PUBLIC_KEY,
-    VAPID_PRIVATE_KEY: process.env.VAPID_PRIVATE_KEY,
-    VAPID_SUBJECT: process.env.VAPID_SUBJECT,
-    CRON_SECRET: process.env.CRON_SECRET,
   });
-  const pushStatus = status.channels.find((channel) => channel.id === "push");
 
   return (
     <div className="grid gap-6">
       <PageHeader
         title="Notifications"
-        description="Operational status for learning email, push alerts, and reminder policy"
+        description="Operational status for learning email"
       />
 
       <section className="grid grid-cols-2 gap-3 sm:grid-cols-3">
@@ -118,7 +97,7 @@ export default function AdminNotificationsPage() {
         </div>
       </section>
 
-      <section className="grid gap-4 lg:grid-cols-[minmax(0,1fr)_20rem]">
+      <section className="grid gap-4">
         <article className="rounded-sm border border-zinc-200 bg-white p-4">
           <div className="flex items-center gap-2">
             <Bell className="size-4 text-zinc-500" />
@@ -174,7 +153,6 @@ export default function AdminNotificationsPage() {
           </div>
         </article>
 
-        <PushSubscriptionPanel isPushConfigured={pushStatus?.state === "ready"} />
       </section>
 
       <section className="grid gap-4 lg:grid-cols-2">

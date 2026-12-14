@@ -102,3 +102,18 @@ export function buildTrustedOrigins(env: AuthEnv): string[] {
 
   return Array.from(origins);
 }
+
+/** Development and tests only: never signs a real session. */
+const LOCAL_ONLY_AUTH_SECRET = "local-development-only-better-auth-secret-0000";
+
+/**
+ * The secret that signs sessions. Production must set BETTER_AUTH_SECRET: without
+ * it the server refuses to start, rather than signing sessions with a secret
+ * anyone can read in this repository (React Doctor, 14 December 2026).
+ */
+export function resolveAuthSecret(env: Partial<Record<"BETTER_AUTH_SECRET" | "NODE_ENV", string>>): string {
+  const secret = env.BETTER_AUTH_SECRET?.trim();
+  if (secret) return secret;
+  if (env.NODE_ENV === "production") throw new Error("BETTER_AUTH_SECRET must be set in production.");
+  return LOCAL_ONLY_AUTH_SECRET;
+}

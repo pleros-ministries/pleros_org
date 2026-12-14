@@ -1953,7 +1953,6 @@ export async function runDiscipleshipCron(now = new Date()) {
           recipientUserIds: [leaderUserId],
           actorUserId: null,
           actorFirstName: firstName,
-          pushBody: message,
           payload: { message },
         }).catch((error) => console.error("Discipleship alert failed:", error));
         alerts += 1;
@@ -2048,7 +2047,6 @@ export async function runDiscipleshipCron(now = new Date()) {
         recipientUserIds: [leaderUserId],
         actorUserId: null,
         actorFirstName: "",
-        pushBody: digest.body,
         payload: { message: digest.body },
       }).catch((error) => console.error("Discipleship digest failed:", error));
       digests += 1;

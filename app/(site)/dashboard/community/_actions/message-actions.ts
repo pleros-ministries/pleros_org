@@ -1,6 +1,5 @@
 "use server";
 
-import { after } from "next/server";
 import { revalidatePath } from "next/cache";
 
 import { canAccessCommunity, getCommunityContext } from "@/lib/community/context";
@@ -32,7 +31,6 @@ import {
   type DirectMessage,
 } from "@/lib/db/queries/community-messages";
 import { flagContent } from "@/lib/db/queries/community-posts";
-import { sendPushToUser } from "@/lib/push/send";
 
 async function requireCommunity(): Promise<CommunityContext> {
   const ctx = await getCommunityContext();
@@ -109,27 +107,12 @@ export async function sendDirectMessage(input: {
       await assertCanStartConversation(ctx.userId);
     }
 
-    const { message, notifyRecipient } = await sendMessage({
+    const { message } = await sendMessage({
       conversationId: input.conversationId,
       senderId: ctx.userId,
       recipientId,
       body: parsed.body,
     });
-
-    if (notifyRecipient) {
-      // Push text names the sender only — never the message itself.
-      after(() =>
-        sendPushToUser(
-          recipientId,
-          {
-            title: "New message",
-            body: `${check.senderFirstName} sent you a message.`,
-            url: `/dashboard/community/messages/${input.conversationId}`,
-          },
-          { gate: "community" },
-        ).catch((error) => console.error("Message push failed:", error)),
-      );
-    }
 
     return { message };
   });

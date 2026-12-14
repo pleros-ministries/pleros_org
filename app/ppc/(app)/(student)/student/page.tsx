@@ -13,7 +13,6 @@ import { StudentDashboardView } from "@/components/ppc/student-dashboard-view";
 import { db } from "@/lib/db";
 import { studentProgress } from "@/lib/db/schema";
 import { eq } from "drizzle-orm";
-import { getPpcNotificationStatus } from "@/lib/ppc-notifications";
 import {
   getCurrentLevelId,
   getDashboardFocus,
@@ -80,20 +79,6 @@ export default async function StudentDashboardPage() {
       : null,
   });
   const pathwayRows = getLevelJourneyRows(levels, graduatedIds, currentLevel);
-  const notificationStatus = getPpcNotificationStatus({
-    RESEND_API_KEY: process.env.RESEND_API_KEY,
-    EMAIL_FROM: process.env.EMAIL_FROM,
-    NEXT_PUBLIC_APP_URL: process.env.NEXT_PUBLIC_APP_URL,
-    BETTER_AUTH_URL: process.env.BETTER_AUTH_URL,
-    NEXT_PUBLIC_VAPID_PUBLIC_KEY: process.env.NEXT_PUBLIC_VAPID_PUBLIC_KEY,
-    VAPID_PRIVATE_KEY: process.env.VAPID_PRIVATE_KEY,
-    VAPID_SUBJECT: process.env.VAPID_SUBJECT,
-    CRON_SECRET: process.env.CRON_SECRET,
-  });
-  const pushStatus = notificationStatus.channels.find(
-    (channel) => channel.id === "push",
-  );
-
   return (
     <StudentDashboardView
       studentName={session.user.name}
@@ -104,7 +89,6 @@ export default async function StudentDashboardPage() {
       progressPercent={progressPercent}
       dashboardFocus={dashboardFocus}
       pathwayRows={pathwayRows}
-      isPushConfigured={pushStatus?.state === "ready"}
     />
   );
 }

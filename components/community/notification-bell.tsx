@@ -5,7 +5,7 @@ import { useEffect, useId, useRef, useState, type ReactNode } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import {
   BellIcon, BellOffIcon, CheckCheckIcon, ClipboardCheckIcon, HandHeartIcon, MegaphoneIcon, MessageCircleIcon,
-  MessageCircleQuestionIcon, SettingsIcon, ShieldCheckIcon, UsersRoundIcon, XIcon,
+  MessageCircleQuestionIcon, ShieldCheckIcon, UsersRoundIcon, XIcon,
 } from "lucide-react";
 
 import { communityKeys } from "@/lib/community/query-keys";
@@ -262,9 +262,6 @@ export function NotificationBell() {
           </section>)}
       </div>
 
-      <footer className={styles.foot}>
-        <Link href="/dashboard/profile/reminders" className={styles.textButton} onClick={close}><SettingsIcon className="size-4" strokeWidth={2} aria-hidden="true" />Notification settings</Link>
-      </footer>
     </div> : null}
   </div>;
 }
