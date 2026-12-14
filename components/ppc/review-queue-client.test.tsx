@@ -497,8 +497,10 @@ describe("ReviewQueueClient: approving and requesting revision", () => {
     const { user } = setup();
     await user.click(approve());
     await screen.findByText("Try again.");
+    // The first save must settle before the button takes a second tap (slow CI runners).
+    await vi.waitFor(() => expect(approve()).toBeEnabled(), { timeout: 3000 });
     await user.click(approve());
-    await vi.waitFor(() => expect(screen.queryByText("Try again.")).not.toBeInTheDocument());
+    await vi.waitFor(() => expect(screen.queryByText("Try again.")).not.toBeInTheDocument(), { timeout: 3000 });
   });
 
   test("actions are disabled while one is pending", async () => {
