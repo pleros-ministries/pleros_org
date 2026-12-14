@@ -231,6 +231,7 @@ function AddQuestionForm({
       <div className="grid gap-1.5">
         <div className="relative">
           <select
+            data-select-chevron="external"
             aria-label="Question type"
             value={form.type}
             onChange={(event) => form.setType(event.target.value as QuestionType)}

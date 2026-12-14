@@ -119,6 +119,7 @@ export function StudentListClient({
 
         <div className="relative">
           <select
+            data-select-chevron="external"
             aria-label="Filter by level"
             value={levelFilter}
             onChange={(e) => setLevelFilter(e.target.value)}

@@ -124,6 +124,7 @@ export function NativeSelect({
       <div className="relative">
         <select
           id={id}
+          data-select-chevron="external"
           name={id}
           autoComplete={autoComplete}
           value={value}

@@ -330,3 +330,15 @@ describe("SogpEnrollmentForm: sending", () => {
     expect(assign).not.toHaveBeenCalled();
   });
 });
+
+describe("dropdown arrows", () => {
+  test("each select draws one chevron: its own, with the app-wide arrow turned off", () => {
+    const { container } = renderForm();
+    for (const id of ["region", "birthYear", "referralSource"]) {
+      const select = container.querySelector(`select#${id}`);
+      if (!select) continue;
+      expect(select).toHaveAttribute("data-select-chevron", "external");
+      expect(select.parentElement!.querySelectorAll("svg")).toHaveLength(1);
+    }
+  });
+});
