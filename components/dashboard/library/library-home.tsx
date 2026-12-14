@@ -3,6 +3,7 @@ import Link from "next/link";
 import type { CSSProperties } from "react";
 import { PlayIcon } from "lucide-react";
 
+import { LIBRARY_COVER_VIDEO } from "@/lib/dashboard/library";
 import { discipleshipFoundationsVideos } from "@/lib/discipleship-foundations-content";
 
 import styles from "./library-home.module.css";
@@ -27,7 +28,7 @@ const Bar = ({ heard, total }: Totals) => <span className={styles.bar} style={{ 
 export function LibraryHome({ course, enrolled, podcast, videoCount, links = { course: "/dashboard/library/ppc", advanced: "/dashboard/library/advanced-ppc", videos: "/dashboard/library/videos" } }: {
   course: Totals; enrolled: boolean; podcast: Totals | null; videoCount: number; links?: { course: string; advanced: string; videos: string };
 }) {
-  const foundation = discipleshipFoundationsVideos[0];
+  const foundation = discipleshipFoundationsVideos.find(video => video.id === LIBRARY_COVER_VIDEO) ?? discipleshipFoundationsVideos[0];
 
   return <div className={styles.page}>
     <h1 className={styles.title}>Library</h1>

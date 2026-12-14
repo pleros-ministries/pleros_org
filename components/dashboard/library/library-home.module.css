@@ -24,8 +24,11 @@
 .thumb { position: relative; display: block; aspect-ratio: 16 / 10; background: #eceef2; }
 .videoCard[data-wide] .thumb { aspect-ratio: 16 / 8; }
 .thumb img { object-fit: cover; }
-/* A speaker filmed in portrait: keep the face in the wide crop. */
+/* A speaker: keep the face in the wide crop. */
 .thumb[data-face] img { object-position: 50% 22%; }
+/* A portrait video: a taller frame, so the crop shows head and shoulders rather than a close-up. */
+.videoCard[data-wide] .thumb[data-face="portrait"] { aspect-ratio: 4 / 3; }
+.thumb[data-face="portrait"] img { object-position: 50% 16%; }
 .thumb i { position: absolute; left: 10px; bottom: 10px; display: grid; place-items: center; width: 32px; height: 32px; border-radius: 50%; background: rgb(255 255 255 / 92%); color: #2056d6; box-shadow: 0 2px 8px rgb(10 15 40 / 18%); }
 .thumb i svg { width: 13px; height: 13px; margin-left: 2px; fill: currentColor; }
 .videoCard:focus-visible { outline: 2px solid var(--color-brand-blue); outline-offset: 3px; }
