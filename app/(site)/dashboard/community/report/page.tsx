@@ -27,7 +27,7 @@ import { getNaturalAssignmentSummary } from "@/lib/db/queries/natural-assignment
 import { getOnlineMinistry } from "@/lib/db/queries/online-ministry";
 import { getActiveSogpJourney } from "@/lib/db/queries/sogp-journey";
 import { getOwnSogpLearning } from "@/lib/db/queries/sogp-learning";
-import { todaysSogpTrack } from "@/lib/dashboard/home";
+import { homeSogpToday, todaysSogpTrack } from "@/lib/dashboard/home";
 import { isPlanPath } from "@/lib/sogp/learning-input";
 
 // Reads the session on every request (Cache Components).
@@ -102,7 +102,10 @@ export default async function MinistryReportRoute({
   const track = isPlanPath(learning?.path) ? null
     : selected === today ? (journey ? todaysSogpTrack(journey.days, today) : null)
     : journey?.days.find(entry => entry.dateKey === selected)?.track ?? null;
-  const lesson = track?.accessible ? { lessonId: track.lessonId, title: track.title, href: `/dashboard/sogp/course/day/${track.dayNumber}`, heard: track.audioListened, assessed: track.assessmentComplete } : null;
+  // Today, "heard" is Home's own answer: a catch-up teaching after the cohort counts once it's also been
+  // answered, so the two pages agree (14 December 2026: My reports showed 1 of 8, Home 0 of 8).
+  const homeTeaching = selected === today && journey && !isPlanPath(learning?.path) ? homeSogpToday(journey.days, today).teaching : null;
+  const lesson = track?.accessible ? { lessonId: track.lessonId, title: track.title, href: `/dashboard/sogp/course/day/${track.dayNumber}`, heard: homeTeaching?.done ?? track.audioListened, assessed: track.assessmentComplete } : null;
 
   return (
     <DailyReportSections
