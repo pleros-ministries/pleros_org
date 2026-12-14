@@ -256,7 +256,7 @@ describe("AdminPastorsPage", () => {
     actions.setAdminAsPastor.mockRejectedValue("nope");
     renderPage();
     await user.click(within(section("Admins")).getAllByRole("checkbox")[0]);
-    expect(await screen.findByText("Could not update that admin.")).toBeInTheDocument();
+    expect(await within(section("Admins")).findByText("Could not update that admin.")).toBeInTheDocument();
   });
 
   test("regions show their pastor and bulk-assign button states", () => {
@@ -301,7 +301,7 @@ describe("AdminPastorsPage", () => {
     renderPage();
     const abuja = within(screen.getByText("Abuja").closest("tr")!).getByRole("combobox");
     await user.selectOptions(abuja, "p1");
-    expect(await screen.findByText("Could not update that region.")).toBeInTheDocument();
+    expect(await within(section("Regions")).findByText("Could not update that region.")).toBeInTheDocument();
   });
 
   test("bulk assign shows how many were assigned", async () => {
@@ -335,8 +335,9 @@ describe("AdminPastorsPage", () => {
     renderPage();
     await user.click(screen.getByRole("button", { name: "Assign all 3 enrollees here" }));
     const message = await screen.findByText("Region is locked.");
-    // Every error shows in one place, above the enrollees table.
-    expect(within(section("SOGP enrollees")).getByText("Region is locked.")).toBe(message);
+    // An error shows in the section whose control failed.
+    expect(within(section("Regions")).getByText("Region is locked.")).toBe(message);
+    expect(within(section("SOGP enrollees")).queryByText("Region is locked.")).not.toBeInTheDocument();
     expect(screen.queryByText(/^Assigned \d/)).not.toBeInTheDocument();
   });
 

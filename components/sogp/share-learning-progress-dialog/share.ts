@@ -48,7 +48,8 @@ export async function submitShare(input: ShareInput): Promise<ShareResult> {
     headers: { "Content-Type": "application/json" },
     body: JSON.stringify(input),
   });
-  const fallback = "Could not save your reflection.";
+  // Says what failed: a video save used to read "reflection" (14 December 2026).
+  const fallback = input.kind === "video" ? "Could not save your video." : "Could not save your reflection.";
   if (!response.ok) {
     const failure = (await response.json().catch(() => null)) as { error?: string } | null;
     throw new Error(failure?.error ?? fallback);

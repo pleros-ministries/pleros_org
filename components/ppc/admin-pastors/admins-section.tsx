@@ -1,6 +1,6 @@
 import type { AdminForPastorFlag } from "@/lib/db/queries/pastor-followups";
 
-import { AdminSection, AdminTable, PersonCell } from "./admin-table";
+import { AdminSection, AdminTable, Banner, PersonCell } from "./admin-table";
 
 const columns = ["Admin", "Role", "Also a pastor"];
 
@@ -37,10 +37,12 @@ function AdminRow({
 
 export function AdminsSection({
   admins,
+  error,
   disabled,
   onTogglePastor,
 }: {
   admins: AdminForPastorFlag[];
+  error: string | null;
   disabled: boolean;
   onTogglePastor: (userId: string, isPastor: boolean) => void;
 }) {
@@ -54,6 +56,7 @@ export function AdminsSection({
         </>
       }
     >
+      <Banner tone="error">{error}</Banner>
       <AdminTable columns={columns} emptyText="No admins yet.">
         {admins.map((admin) => (
           <AdminRow

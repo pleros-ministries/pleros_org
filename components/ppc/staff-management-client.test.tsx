@@ -418,3 +418,10 @@ describe("granting access to an existing account", () => {
     expect(within(inviteForm()).getByText("Invite revoked.")).toBeInTheDocument();
   });
 });
+
+describe("account search accessibility", () => {
+  test("the search box is named by its caption alone, not by the results under it", async () => {
+    setup();
+    expect(screen.getByRole("textbox", { name: "Name or email" })).toBeInTheDocument();
+  });
+});
