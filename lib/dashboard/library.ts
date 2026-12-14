@@ -48,9 +48,9 @@ export function podcastProgress(episodeGuids: string[], listened: string[]) {
 
 /**
  * The still that stands for the discipleship foundations in Library (user, 14 December 2026: a more decent
- * still): Healing, the calmest of the ten Drive frames.
+ * still): the Healing video at rest, at its close (5:31), where every Drive thumbnail caught the speaker mid-word.
  */
-export const LIBRARY_COVER_VIDEO = "healing";
+export const FOUNDATIONS_STILL = "/assets/dashboard/library/discipleship-foundations-still.webp";
 
 /** Every video behind Library's Video series card: the discipleship foundations and each series' videos. */
 export function libraryVideoCount(foundations: number, series: { videoCount: number }[]) {
