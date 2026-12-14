@@ -37,6 +37,22 @@ export function courseTotals(levels: Pick<LibraryLevel, "heard" | "total">[]) {
 }
 
 /**
+ * Advanced PPC is PPC 5 (Pastor, 11 December 2026): the published lessons of level 5, which admins add at
+ * /admin/content. It opens as soon as one is published; until then its card and page say Coming soon.
+ */
+export const ADVANCED_PPC_LEVEL = 5;
+
+/** An Advanced PPC teaching in the Library, in its order; `heard` is the person's own listen. */
+export type AdvancedTeaching = { lessonId: number; title: string; heard: boolean };
+
+/** Where a teaching sits among the others, and the teachings either side of it. Null when it isn't one. */
+export function advancedPlace<T extends { lessonId: number }>(teachings: T[], lessonId: number) {
+  const index = teachings.findIndex(item => item.lessonId === lessonId);
+  if (index < 0) return null;
+  return { position: index + 1, total: teachings.length, previous: teachings[index - 1] ?? null, next: teachings[index + 1] ?? null };
+}
+
+/**
  * The podcast card's count (Pastor, 12 December 2026): the feed's episodes, each counted once, and how many
  * of them the person has listened to. Episodes that left the feed don't count.
  */

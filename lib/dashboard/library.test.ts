@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 
-import { courseTotals, levelLine, libraryLevels, libraryVideoCount, podcastProgress } from "./library";
+import { advancedPlace, courseTotals, levelLine, libraryLevels, libraryVideoCount, podcastProgress } from "./library";
 import type { SogpDashboardTrack } from "@/lib/sogp/types";
 
 const track = (id: number, level: number, order: number, title: string, extra: { heard?: boolean; open?: boolean; status?: "draft" | "published"; day?: number | null } = {}) => ({
@@ -59,5 +59,23 @@ describe("podcastProgress", () => {
 describe("libraryVideoCount", () => {
   it("adds the foundations to every series", () => {
     expect(libraryVideoCount(10, [{ videoCount: 5 }, { videoCount: 12 }, { videoCount: 7 }])).toBe(34);
+  });
+});
+
+describe("advancedPlace", () => {
+  const teachings = [{ lessonId: 7, title: "One" }, { lessonId: 3, title: "Two" }, { lessonId: 9, title: "Three" }];
+
+  it("places a teaching in the order given, with the ones either side", () => {
+    expect(advancedPlace(teachings, 3)).toEqual({ position: 2, total: 3, previous: teachings[0], next: teachings[2] });
+  });
+
+  it("has nothing before the first or after the last", () => {
+    expect(advancedPlace(teachings, 7)).toMatchObject({ position: 1, previous: null, next: teachings[1] });
+    expect(advancedPlace(teachings, 9)).toMatchObject({ position: 3, previous: teachings[1], next: null });
+  });
+
+  it("is null for a lesson that isn't one of them", () => {
+    expect(advancedPlace(teachings, 4)).toBeNull();
+    expect(advancedPlace([], 4)).toBeNull();
   });
 });
