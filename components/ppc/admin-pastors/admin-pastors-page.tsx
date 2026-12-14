@@ -36,6 +36,7 @@ export function AdminPastorsPage({
       <PastorActivitySection pastors={pastors} />
       <AdminsSection
         admins={admins}
+        error={actions.errorFor("admins")}
         disabled={actions.pending}
         onTogglePastor={actions.togglePastorFlag}
       />
@@ -43,6 +44,7 @@ export function AdminPastorsPage({
         regions={regions}
         pastors={pastors}
         notice={actions.notice}
+        error={actions.errorFor("regions")}
         disabled={actions.pending}
         onChangePastor={actions.changeRegionPastor}
         onBulkAssign={actions.bulkAssign}
@@ -50,7 +52,7 @@ export function AdminPastorsPage({
       <EnrolleesSection
         enrollees={enrollees}
         pastors={pastors}
-        error={actions.error}
+        error={actions.errorFor("enrollees")}
         disabled={actions.pending}
         onAssign={actions.assign}
       />

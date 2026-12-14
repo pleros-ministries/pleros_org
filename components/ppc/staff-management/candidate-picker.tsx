@@ -1,9 +1,9 @@
+import { useId } from "react";
 import { SearchIcon } from "lucide-react";
 
 import { getAppRoleLabel } from "@/lib/app-role";
 
 import type { StaffCandidate } from "./staff-management-model";
-import { FieldCaption } from "./staff-management-parts";
 import type { CandidateSearch } from "./use-candidate-search";
 
 /** The chosen account, with a way to pick someone else. */
@@ -71,15 +71,21 @@ function CandidateResults({
 
 /** The "Name or email" field: search for an account, or show the one chosen. */
 export function CandidateField({ search }: { search: CandidateSearch }) {
+  const inputId = useId();
+  // Only the caption is the label: results and "Change" sit outside it, so a screen reader doesn't read
+  // their names as part of the field's (14 December 2026).
   return (
-    <label className="grid gap-1">
-      <FieldCaption>Name or email</FieldCaption>
+    <div className="grid gap-1">
+      <label htmlFor={inputId} className="text-[11px] font-medium uppercase tracking-[0.08em] text-zinc-500">
+        Name or email
+      </label>
       {search.selected ? (
         <SelectedCandidate candidate={search.selected} onClear={search.clear} />
       ) : (
         <div className="relative">
           <SearchIcon className="pointer-events-none absolute left-2.5 top-1/2 size-3.5 -translate-y-1/2 text-zinc-400" />
           <input
+            id={inputId}
             type="text"
             value={search.query}
             onChange={(event) => search.setQuery(event.target.value)}
@@ -97,6 +103,6 @@ export function CandidateField({ search }: { search: CandidateSearch }) {
           ) : null}
         </div>
       )}
-    </label>
+    </div>
   );
 }

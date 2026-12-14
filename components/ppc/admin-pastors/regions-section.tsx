@@ -54,6 +54,7 @@ export function RegionsSection({
   regions,
   pastors,
   notice,
+  error,
   disabled,
   onChangePastor,
   onBulkAssign,
@@ -61,6 +62,7 @@ export function RegionsSection({
   regions: RegionWithPastor[];
   pastors: PastorSummary[];
   notice: string | null;
+  error: string | null;
   disabled: boolean;
   onChangePastor: (unitId: number, pastorUserId: string | null) => void;
   onBulkAssign: (unitId: number, pastorUserId: string) => void;
@@ -77,6 +79,7 @@ export function RegionsSection({
       }
     >
       <Banner tone="notice">{notice}</Banner>
+      <Banner tone="error">{error}</Banner>
       <AdminTable columns={columns} emptyText="No regions yet.">
         {regions.map((region) => (
           <RegionRow

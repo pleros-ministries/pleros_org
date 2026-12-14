@@ -522,13 +522,12 @@ describe("ShareLearningProgressDialog: recording a video", () => {
     expect(screen.getByTestId("recorder")).toBeInTheDocument();
   });
 
-  // The fallback comes from the shared save call, so it still says "reflection" for a video.
-  test("a failed video save with no readable reply falls back to the save call's plain message", async () => {
+  test("a failed video save with no readable reply says the video wasn't saved", async () => {
     routeFetch({ submit: async () => ({ ok: false, json: async () => null }) as unknown as Response });
     const { user } = renderDialog();
     await user.click(screen.getByRole("button", { name: "Record a video" }));
     await user.click(screen.getByRole("button", { name: "Finish webm" }));
-    expect(await screen.findByRole("alert")).toHaveTextContent("Could not save your reflection.");
+    expect(await screen.findByRole("alert")).toHaveTextContent("Could not save your video.");
   });
 
   test("a second recording revokes the first one's URL", async () => {
