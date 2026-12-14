@@ -158,6 +158,10 @@ Pastor, 19 October; plan in `docs/plans/groups-as-oversight.md`. Groups replace 
 - Admins pause/restore groups one at a time from `/admin/community`; a restore never reopens a closed group. Never post discipleship data to Telegram.
 - A leader's group page lists invites sent by name that haven't been answered, under the members ("Invited, not joined yet", user, 22 October), with when each was sent and Withdraw (optimistic, rolled back with a message). Link joins have no invite, so they aren't listed. Names only.
 
+### HTML from the content editor
+
+- Lesson notes, response prompts and marking guides are HTML written in the content editor. Render them only through `safeHtml` (`lib/safe-html.ts`, `isomorphic-dompurify`): never pass that HTML to `dangerouslySetInnerHTML` raw (user, 14 December 2026). Fixed icons and flag SVGs from the code are the only other uses.
+
 ### Notifications: the bell only, no push or reminders
 
 - **No push notifications and no reminders in the web app** (user, 14 December 2026): they arrive with the mobile app. Do not add web push, a service worker push handler, reminder schedules, reminder settings or Remind buttons. The bell (`community_notifications`, written by `notify()` in `lib/community/notify.ts`) and all emails stay.

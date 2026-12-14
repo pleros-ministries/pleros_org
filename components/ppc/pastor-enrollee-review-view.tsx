@@ -29,6 +29,7 @@ import {
 } from "@/lib/sogp/cohort-move";
 import { fullnessLabel, type FullnessMembership } from "@/lib/sogp/fullness";
 import { STUDENT_STATUS_META } from "@/lib/sogp/student-status";
+import { safeHtml } from "@/lib/safe-html";
 
 function digitsOnly(phone: string) {
   return phone.replace(/\D/g, "");
@@ -130,7 +131,7 @@ function SubmissionCard({
               <p className="mb-1 text-[11px] font-medium text-zinc-700">Prompt</p>
               <div
                 className="prose prose-sm max-w-none text-zinc-600"
-                dangerouslySetInnerHTML={{ __html: submission.responsePrompt }}
+                dangerouslySetInnerHTML={{ __html: safeHtml(submission.responsePrompt) }}
               />
             </div>
           ) : null}
@@ -139,7 +140,7 @@ function SubmissionCard({
               <p className="mb-1 text-[11px] font-medium text-amber-800">Marking guide</p>
               <div
                 className="prose prose-sm max-w-none text-amber-900"
-                dangerouslySetInnerHTML={{ __html: submission.responseMarkingGuide }}
+                dangerouslySetInnerHTML={{ __html: safeHtml(submission.responseMarkingGuide) }}
               />
             </div>
           ) : null}

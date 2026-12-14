@@ -26,6 +26,7 @@ import { CompletionSignals } from "@/components/ppc/completion-signals";
 import { LessonHubClient } from "@/components/ppc/lesson-hub-client";
 import { StatusBadge } from "@/components/ppc/status-badge";
 import { canStudentAccessLevel } from "@/lib/auth/student-lesson-access";
+import { safeHtml } from "@/lib/safe-html";
 
 export default async function LessonDetailPage({
   params,
@@ -163,7 +164,7 @@ export default async function LessonDetailPage({
                 </AccordionTrigger>
                 <AccordionContent>
                   <div className="prose prose-sm max-w-none text-zinc-700">
-                    <div dangerouslySetInnerHTML={{ __html: lesson.notesContent }} />
+                    <div dangerouslySetInnerHTML={{ __html: safeHtml(lesson.notesContent) }} />
                   </div>
                 </AccordionContent>
               </AccordionItem>

@@ -9,6 +9,7 @@ import { Breadcrumb } from "@/components/ppc/breadcrumb";
 import { PageHeader } from "@/components/ppc/page-header";
 import { WrittenResponseEditor } from "@/components/ppc/written-response-editor";
 import { canStudentAccessLevel } from "@/lib/auth/student-lesson-access";
+import { safeHtml } from "@/lib/safe-html";
 
 export default async function WrittenResponsePage({
   params,
@@ -77,7 +78,7 @@ export default async function WrittenResponsePage({
             </p>
             <div
               className="prose prose-sm max-w-none text-zinc-700"
-              dangerouslySetInnerHTML={{ __html: lesson.responsePrompt }}
+              dangerouslySetInnerHTML={{ __html: safeHtml(lesson.responsePrompt) }}
             />
           </div>
         ) : null}
