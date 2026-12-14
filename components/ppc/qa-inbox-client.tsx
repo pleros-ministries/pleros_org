@@ -1,5 +1,6 @@
 "use client";
 
+import { PhoneBack, usePhoneDetail } from "@/components/ppc/phone-detail";
 import type { QaInboxClientProps } from "@/components/ppc/qa-inbox/qa-inbox-model";
 import {
   QaInboxNoSelection,
@@ -18,6 +19,7 @@ export function QaInboxClient({
 }: QaInboxClientProps) {
   const inbox = useQaInbox({ threads, currentStaffId, staffOptions });
   const { filters, selection, selectedThread } = inbox;
+  const phone = usePhoneDetail();
 
   return (
     <div className="grid gap-3">
@@ -38,16 +40,20 @@ export function QaInboxClient({
       />
 
       <div className="grid gap-3 lg:grid-cols-[minmax(240px,1fr)_2fr]">
-        <div className="grid content-start gap-2">
+        <div className={["grid content-start gap-2", phone.listClass].filter(Boolean).join(" ")}>
           <QaInboxThreadList
             threads={filters.filtered}
             selectedId={selection.selectedId}
-            onSelect={selection.selectThread}
+            onSelect={(id) => {
+              selection.selectThread(id);
+              phone.show();
+            }}
             assigneeLabel={inbox.assigneeLabel}
           />
         </div>
 
-        <div className="rounded-sm border border-zinc-200 bg-white p-3">
+        <div className={`rounded-sm border border-zinc-200 bg-white p-3 ${phone.detailClass}`}>
+          <PhoneBack label="Back to the inbox" onBack={phone.back} />
           {selectedThread == null ? (
             <QaInboxNoSelection />
           ) : (
