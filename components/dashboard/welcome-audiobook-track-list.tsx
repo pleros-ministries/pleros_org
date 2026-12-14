@@ -1,22 +1,33 @@
 "use client";
 
+import { useSyncExternalStore } from "react";
 import { Download, Pause, Play, Share2 } from "lucide-react";
 
 import { CopyToClipboardButton } from "@/components/home/copy-to-clipboard-button";
 import { useWelcomeAudiobookPlayer } from "@/components/dashboard/welcome-audiobook-player-context";
 import { cn } from "@/lib/utils";
 
+// The page's own address doesn't change while it's open, so there's nothing to subscribe to.
+const subscribeToNothing = () => () => {};
+
+/** This page's address without its hash: empty on the server and while hydrating, so both renders agree. */
+function usePageUrl() {
+  return useSyncExternalStore(
+    subscribeToNothing,
+    () => `${window.location.origin}${window.location.pathname}`,
+    () => "",
+  );
+}
+
 export function WelcomeAudiobookTrackList() {
   const { tracks, currentTrack, isPlaying, playTrack } = useWelcomeAudiobookPlayer();
+  const pageUrl = usePageUrl();
 
   return (
     <ol className="divide-y divide-(--color-line) overflow-hidden rounded-[var(--radius-lg)] border border-(--color-line) bg-white">
       {tracks.map((track, index) => {
         const isActive = currentTrack?.id === track.id;
-        const shareValue =
-          typeof window !== "undefined"
-            ? `${window.location.origin}${window.location.pathname}#${track.id}`
-            : `#${track.id}`;
+        const shareValue = `${pageUrl}#${track.id}`;
 
         return (
           <li

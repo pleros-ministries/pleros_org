@@ -32,7 +32,7 @@ describe("Welcome Pack hub", () => {
         href: "/dashboard/welcomepack/gifts",
       }),
       expect.objectContaining({
-        title: "App and reminders",
+        title: "Get the app",
         href: "/dashboard/welcomepack/setup",
       }),
     ]);
@@ -57,7 +57,7 @@ describe("Welcome Pack hub", () => {
     expect(html).toContain("Welcome message");
     expect(html).toContain("Orientation");
     expect(html).toContain("Gifts");
-    expect(html).toContain("App and reminders");
+    expect(html).toContain("Get the app");
     expect(html).toContain("text-[24px]");
     expect(html).not.toContain("site-pathway-title");
     expect(html).not.toContain("font-bold");
@@ -68,7 +68,7 @@ describe("Welcome Pack hub", () => {
     expect(html).not.toContain(">Done<");
   });
 
-  test("marks the setup card once the learner has saved their reminders", () => {
+  test("marks the setup card once the learner has recorded the app as installed", () => {
     const html = renderToStaticMarkup(<WelcomePackHubPage setupComplete />);
     expect(html).toContain("Done");
     expect(html).not.toContain("font-bold");

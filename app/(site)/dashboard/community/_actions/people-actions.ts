@@ -89,16 +89,12 @@ export async function handOverEnrolleesAction(input: { enrollmentIds: number[]; 
       userIds: [input.newOwnerUserId],
       kind: "enrollee_handed_over",
       payload: { fromName, enrolleeName: moved.length === 1 ? first.enrolleeFirstName : `${moved.length} people`, enrollmentId: moved.length === 1 ? first.enrollmentId : null },
-      pushBody: moved.length === 1 ? `${fromName} handed ${first.enrolleeFirstName} over to you.` : `${fromName} handed ${moved.length} people over to you.`,
-      pushUrl: moved.length === 1 ? `/dashboard/community/enrollees/${first.enrollmentId}` : "/dashboard/community/enrollees",
       exclude: session.user.id,
     }).catch(error => console.error("Handover notice (new owner) failed:", error));
     await Promise.allSettled(moved.map(row => notify({
       userIds: [row.enrolleeUserId],
       kind: "follow_up_changed",
       payload: { ownerName },
-      pushBody: `${ownerName} will look after you now.`,
-      pushUrl: "/dashboard/sogp/follow-up/welcome",
     })));
   });
   return { ok: true, moved: moved.length, skipped: result.skipped };

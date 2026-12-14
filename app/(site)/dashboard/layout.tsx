@@ -6,7 +6,6 @@ import { after } from "next/server";
 import { CommunityQueryProvider } from "@/components/community/community-query-provider";
 import { DashboardFrameFallback } from "@/components/dashboard/shell/dashboard-frame-fallback";
 import { DashboardShell } from "@/components/dashboard/shell/dashboard-shell";
-import { PushBindingSync } from "@/components/push/push-binding-sync";
 import { LearningTour } from "@/components/dashboard/tour/learning-tour";
 import { getLearningTourStart } from "@/lib/db/queries/learning-tour";
 import { recordDashboardVisit } from "@/lib/db/queries/admin-analytics";
@@ -46,7 +45,6 @@ async function DashboardFrame({ children }: { children: React.ReactNode }) {
   // so a read message clears both. SOGP routes nest their own provider.
   return (
     <CommunityQueryProvider key={viewer.session.user.id}>
-      <PushBindingSync userId={viewer.session.user.id} />
       <DashboardShell
         viewer={{ name: viewer.session.user.name, roleLabel: viewer.roleLabel, image: viewer.session.user.image }}
         sections={viewer.navigation}

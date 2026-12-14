@@ -14,7 +14,6 @@ import type { GroupOversightData, GroupOversightPerson } from "@/lib/db/queries/
 import type { OversightUpdate } from "@/lib/db/queries/oversight-updates";
 
 import { OversightHeader } from "./oversight-nav";
-import { Remind } from "./remind-button";
 
 /**
  * Oversight as Structure, Reports and Updates (Pastor, 20 October; built from
@@ -97,7 +96,7 @@ function ReportLine({ person }: { person: GroupOversightPerson }) {
 }
 
 
-function PersonRow({ person, mode, day, remind, tab }: { person: GroupOversightPerson; mode: "structure" | "reports"; day: string; remind: boolean; tab: string }) {
+function PersonRow({ person, mode, day, tab }: { person: GroupOversightPerson; mode: "structure" | "reports"; day: string; tab: string }) {
   return <li><div className={`${styles.row} items-start`} style={{ paddingLeft: 30 }}>
     <Initials name={person.name} />
     <Link href={reportHref(person.userId, mode === "reports" ? day : undefined)} className={`${styles.rowCopy} gap-1 text-inherit no-underline`}>
@@ -107,12 +106,12 @@ function PersonRow({ person, mode, day, remind, tab }: { person: GroupOversightP
     </Link>
     {person.leadsMembers
       ? <Link href={withUnder(tab, person.userId, mode === "reports" ? `day=${day}` : "")} className={`${styles.quiet} inline-flex shrink-0 items-center gap-0.5 self-center`} aria-label={`Open ${person.name}’s groups`}>Their groups<ChevronRightIcon className="size-3.5" strokeWidth={2.2} aria-hidden="true" /></Link>
-      : mode === "reports" ? (!reported(person) && remind ? <Remind userId={person.userId} day={day} /> : null)
+      : mode === "reports" ? null
       : <span className="self-center"><Dot ok={reported(person)} label={reported(person) ? "Reported" : "Not yet"} /></span>}
   </div></li>;
 }
 
-function GroupBranch({ group, index, open: startOpen, mode, day, remind, tab }: { group: ViewGroup; index: number; open: boolean; mode: "structure" | "reports"; day: string; remind: boolean; tab: string }) {
+function GroupBranch({ group, index, open: startOpen, mode, day, tab }: { group: ViewGroup; index: number; open: boolean; mode: "structure" | "reports"; day: string; tab: string }) {
   const [open, setOpen] = useState(startOpen);
   return <li>
     <button type="button" className={`${styles.row} w-full text-left`} aria-expanded={open} onClick={() => setOpen(value => !value)}>
@@ -123,13 +122,13 @@ function GroupBranch({ group, index, open: startOpen, mode, day, remind, tab }: 
     </button>
     {open ? group.members.length
       ? <ul className={styles.list} style={{ borderTop: "1px solid var(--color-line, #e7e9ec)" }}>
-        {group.members.map(person => <PersonRow key={person.userId} person={person} mode={mode} day={day} remind={remind} tab={tab} />)}
+        {group.members.map(person => <PersonRow key={person.userId} person={person} mode={mode} day={day} tab={tab} />)}
       </ul>
       : <p className={`${styles.empty} border-t border-(--color-line)`}>No one in this group yet. Invite people from the group’s page.</p> : null}
   </li>;
 }
 
-function GroupList({ groups, offset = 0, openFirst = false, ...rest }: { groups: ViewGroup[]; offset?: number; openFirst?: boolean; mode: "structure" | "reports"; day: string; remind: boolean; tab: string }) {
+function GroupList({ groups, offset = 0, openFirst = false, ...rest }: { groups: ViewGroup[]; offset?: number; openFirst?: boolean; mode: "structure" | "reports"; day: string; tab: string }) {
   return <div className={styles.panel}><ul className={styles.list}>
     {groups.map((group, index) => <GroupBranch key={group.id} group={group} index={index + offset} open={openFirst && index === 0} {...rest} />)}
   </ul></div>;
@@ -314,7 +313,7 @@ export function OversightOtherGroups({ data }: { data: GroupOversightData }) {
   return <div className={styles.page}>
     <CrumbLabel href={OTHER_GROUPS_PATH} label={otherGroupsTitle(data)} />
     <div className={styles.heading}><div><h1>{otherGroupsTitle(data)}</h1><p className={styles.sub}>{plural(other.length, "group")} · {plural(people, "person")} · by leader</p></div></div>
-    {other.length ? <GroupList groups={other} mode="structure" day={data.day} remind={false} tab={OVERSIGHT_PATH} />
+    {other.length ? <GroupList groups={other} mode="structure" day={data.day} tab={OVERSIGHT_PATH} />
       : <p className={`${styles.panel} ${styles.empty}`}>No other groups yet. Groups appear here once their leaders invite people.</p>}
   </div>;
 }
@@ -335,10 +334,10 @@ function DayChips({ path, days, today, data }: { path: string; days: string[]; t
 /**
  * Reports (Pastor, 21 October; option A of two mockups): no groups to open.
  * The members of your groups in one list with the day's report, the ones
- * still to report first; leaders carry "Their groups", the unreported Remind.
+ * still to report first; leaders carry "Their groups".
  * Every other group is one panel opening its own page.
  */
-export function OversightReports({ data, updates, days, today, remind }: { data: GroupOversightData; updates: number; days: string[]; today: string; remind: boolean }) {
+export function OversightReports({ data, updates, days, today }: { data: GroupOversightData; updates: number; days: string[]; today: string }) {
   const { own, other } = groupsOf(data);
   const who = data.under ? first(data.under.name) : null;
   const members = data.people.filter(person => person.depth === 1).sort(missingFirst);
@@ -346,7 +345,6 @@ export function OversightReports({ data, updates, days, today, remind }: { data:
   const otherPeople = other.flatMap(group => group.members);
   const tab = `${OVERSIGHT_PATH}/reports`;
   const dayQuery = data.day === today ? "" : `day=${data.day}`;
-  const canRemind = remind && data.day === today;
   return <div className={styles.page}>
     <Header data={data} updates={updates} />
     <Trail data={data} tab={tab} extra={dayQuery} />
@@ -366,7 +364,7 @@ export function OversightReports({ data, updates, days, today, remind }: { data:
         </Link>
         {person.leadsMembers
           ? <Link href={withUnder(tab, person.userId, dayQuery)} className={`${styles.btn} ${styles.mini}`} aria-label={`Open ${person.name}’s groups`}>Their groups<ChevronRightIcon className="-mr-1 size-3.5" strokeWidth={2.2} aria-hidden="true" /></Link>
-          : !reported(person) && canRemind ? <Remind userId={person.userId} day={data.day} /> : null}
+          : null}
       </div></li>)}
     </ul></div> : <p className={`${styles.panel} ${styles.empty}`}>No one in {who ? `${who}’s` : "your"} groups yet. Invite people from {who ? "their" : "your"} group’s page.</p>}
     {!who && other.length ? <>
@@ -391,7 +389,7 @@ export function OversightOtherReports({ data, days, today }: { data: GroupOversi
     <CrumbLabel href={OTHER_REPORTS_PATH} label={otherGroupsTitle(data)} />
     <div className={styles.heading}><div><h1>{otherGroupsTitle(data)}</h1><p className={styles.sub}>{people.filter(reported).length} of {plural(people.length, "person")} reported · by leader</p></div></div>
     <DayChips path={OTHER_REPORTS_PATH} days={days} today={today} data={data} />
-    {other.length ? <GroupList key={data.day} groups={other} mode="reports" day={data.day} remind={false} tab={`${OVERSIGHT_PATH}/reports`} />
+    {other.length ? <GroupList key={data.day} groups={other} mode="reports" day={data.day} tab={`${OVERSIGHT_PATH}/reports`} />
       : <p className={`${styles.panel} ${styles.empty}`}>No other groups yet. Groups appear here once their leaders invite people.</p>}
   </div>;
 }
@@ -456,7 +454,7 @@ export function GroupOversightBranch({ data, branchId }: { data: GroupOversightD
       <div><h1>{branch.name} branch</h1><p className={styles.sub}>{[branch.pastors.join(", ") || "No branch pastor", plural(branch.people, "person"), `${branch.learners} in SOGP`].join(" · ")}</p></div>
     </div>
     {people.length
-      ? <div className={styles.panel}><ul className={styles.list}>{people.map(person => <PersonRow key={person.userId} person={person} mode="reports" day={data.day} remind={false} tab={`${OVERSIGHT_PATH}/reports`} />)}</ul></div>
+      ? <div className={styles.panel}><ul className={styles.list}>{people.map(person => <PersonRow key={person.userId} person={person} mode="reports" day={data.day} tab={`${OVERSIGHT_PATH}/reports`} />)}</ul></div>
       : <p className={`${styles.panel} ${styles.empty}`}>No one in this branch is in a group yet.</p>}
   </div>;
 }

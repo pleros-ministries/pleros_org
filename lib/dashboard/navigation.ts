@@ -171,7 +171,7 @@ export function buildDashboardNavigation(
     { key: "orientation", label: "Orientation", href: "/dashboard/welcomepack/orientation" },
     { key: "gifts", label: "Your gifts", href: "/dashboard/welcomepack/gifts" },
     { key: "audiobook", label: "Audiobook", href: "/dashboard/welcomepack/audiobook" },
-    { key: "setup", label: "App and reminders", href: "/dashboard/welcomepack/setup" },
+    { key: "setup", label: "Get the app", href: "/dashboard/welcomepack/setup" },
   ];
 
   const sections: DashboardNavSection[] = [

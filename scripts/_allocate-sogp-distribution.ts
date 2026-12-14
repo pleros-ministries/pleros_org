@@ -94,8 +94,6 @@ async function main() {
     await notify({
       userIds: [row.enrolee.userId], kind: "follow_up_changed",
       payload: { ownerName: firstName(row.leader.name) },
-      pushBody: `${firstName(row.leader.name)} will look after you now.`,
-      pushUrl: "/dashboard/sogp/follow-up/welcome",
     }).catch(error => console.error(`Follow-up notice for ${row.enrolee.id} failed`, error));
   }
   for (const [leaderId, entry] of byLeader) {
@@ -104,8 +102,6 @@ async function main() {
     await notify({
       userIds: [leader.userId], kind: "enrollee_handed_over",
       payload: { fromName, enrolleeName: `${entry.ownerChanges} people`, enrollmentId: null },
-      pushBody: `${fromName} handed ${entry.ownerChanges} people over to you.`,
-      pushUrl: "/dashboard/community/enrollees",
       exclude: actor.userId,
     }).catch(error => console.error(`Handover notice for leader ${leaderId} failed`, error));
   }

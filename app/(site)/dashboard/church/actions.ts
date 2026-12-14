@@ -39,14 +39,6 @@ export async function addChurchPlace(input: { name: string; branchId?: number })
   catch (error) { if (error instanceof CommunityError) return { ok: false as const, error: error.message }; throw error; }
 }
 
-export async function remindChurchMember(subjectId: string, day: string) {
-  try { const session = await actor(); const { sendDailyReportReminder } = await import("@/lib/notifications/daily-report-dispatch"); const result = await sendDailyReportReminder({ subjectId, reportDate: day, viewerId: session.user.id, source: "manual" }); return { ok: true as const, ...result }; }
-  catch (error) { if (error instanceof CommunityError) return { ok: false as const, error: error.message }; throw error; }
-}
-
-
-
-
 export async function renameChurchPlaceAction(input: { kind: "branch" | "unit"; id: number; name: string }) {
   try {
     const session = await actor();

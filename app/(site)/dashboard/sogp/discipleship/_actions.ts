@@ -181,8 +181,6 @@ export async function joinDiscipleshipGroupAction(input: {
     revalidatePath("/dashboard/sogp");
 
     const leaderUserId = result.invite?.leaderUserId;
-    // The leader may run several groups, so the push says which one. It is their own name for it.
-    const groupName = result.invite?.groupName;
     if (leaderUserId) {
       after(() =>
         notifyDiscipleship({
@@ -190,9 +188,6 @@ export async function joinDiscipleshipGroupAction(input: {
           recipientUserIds: [leaderUserId],
           actorUserId: learner.userId,
           actorFirstName: learner.firstName,
-          pushBody: groupName
-            ? `${learner.firstName} joined ${groupName}.`
-            : `${learner.firstName} joined your discipleship group.`,
         }).catch((error) => console.error("Discipleship join notify failed:", error)),
       );
     }
@@ -281,7 +276,6 @@ export async function createDiscipleshipPromptAction(input: {
         recipientUserIds,
         actorUserId: learner.userId,
         actorFirstName: learner.firstName,
-        pushBody: `${learner.firstName} sent your group a check-in question.`,
       }).catch((error) => console.error("Discipleship prompt notify failed:", error)),
     );
   });
@@ -308,7 +302,6 @@ export async function answerDiscipleshipPromptAction(input: {
           recipientUserIds: [leaderUserId],
           actorUserId: learner.userId,
           actorFirstName: learner.firstName,
-          pushBody: `${learner.firstName} answered your check-in.`,
         }).catch((error) => console.error("Discipleship answer notify failed:", error)),
       );
     }
@@ -334,7 +327,6 @@ export async function replyToDiscipleshipAnswerAction(input: {
         recipientUserIds: [discipleUserId],
         actorUserId: learner.userId,
         actorFirstName: learner.firstName,
-        pushBody: `${learner.firstName} replied to your check-in answer.`,
       }).catch((error) => console.error("Discipleship reply notify failed:", error)),
     );
   });
@@ -361,7 +353,6 @@ export async function sendNudgeAction(input: {
         recipientUserIds: [discipleUserId],
         actorUserId: learner.userId,
         actorFirstName: learner.firstName,
-        pushBody: message,
         payload: { message },
       }).catch((error) => console.error("Discipleship nudge notify failed:", error)),
     );
@@ -425,7 +416,6 @@ export async function createPrayerRequestAction(input: {
           recipientUserIds: [leaderUserId],
           actorUserId: learner.userId,
           actorFirstName: learner.firstName,
-          pushBody: `${learner.firstName} shared a prayer request with you.`,
         }).catch((error) => console.error("Prayer request notify failed:", error)),
       );
     }
@@ -448,7 +438,6 @@ export async function markPrayedAction(input: {
           recipientUserIds: [discipleUserId],
           actorUserId: learner.userId,
           actorFirstName: learner.firstName,
-          pushBody: `${learner.firstName} prayed for your request.`,
         }).catch((error) => console.error("Prayed notify failed:", error)),
       );
     }
@@ -473,7 +462,6 @@ export async function markAnsweredAction(input: {
           recipientUserIds: [leaderUserId],
           actorUserId: learner.userId,
           actorFirstName: learner.firstName,
-          pushBody: `${learner.firstName} shared that a prayer was answered.`,
         }).catch((error) => console.error("Answered prayer notify failed:", error)),
       );
     }
@@ -519,7 +507,6 @@ export async function askEpisodeQuestionAction(input: {
           recipientUserIds: [disciplerUserId],
           actorUserId: learner.userId,
           actorFirstName: learner.firstName,
-          pushBody: `${learner.firstName} asked you a question.`,
         }).catch((error) => console.error("Episode question notify failed:", error)),
       );
     }
@@ -541,7 +528,6 @@ export async function replyToEpisodeQuestionAction(input: {
           recipientUserIds: [askerUserId],
           actorUserId: learner.userId,
           actorFirstName: learner.firstName,
-          pushBody: `${learner.firstName} replied to your episode question.`,
         }).catch((error) => console.error("Episode reply notify failed:", error)),
       );
     }

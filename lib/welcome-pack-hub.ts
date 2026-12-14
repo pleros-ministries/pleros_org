@@ -39,9 +39,9 @@ export function getWelcomePackHubCards(
     },
     {
       id: "setup",
-      title: "App and reminders",
+      title: "Get the app",
       description:
-        "Install the app, turn on notifications and set your reminders.",
+        "Add Pleros to your home screen.",
       href: `${basePath}/setup`,
       imageSrc: "/site/home/assets/dashboard-cards/4-prayer-watch-bg.webp",
     },

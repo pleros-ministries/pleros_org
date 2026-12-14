@@ -64,7 +64,8 @@ This file is loaded by every Claude session in this repo. Keep it short: the det
   - people's full names in lists and rows, never a first name alone (user, 2 December).
 - **Privacy:**
   - never tell members their leader can read their quiz answers or written work;
-  - push and notification text carries names and counts only.
+  - notification text carries names and counts only.
+- **Notifications:** no push notifications or reminders in the web app; they arrive with the mobile app. The bell and emails stay (user, 14 December 2026).
 - **Search:** names only, never email; deduped; full matches first.
 - **Layout:**
   - one level of nesting at most;

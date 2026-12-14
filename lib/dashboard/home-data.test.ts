@@ -14,7 +14,7 @@ vi.mock("@/lib/db/queries/monthly-leaderboard", () => ({ getMonthlyLeaderboard: 
 vi.mock("@/lib/db/queries/sogp-discipleship", () => ({ getHomeDiscipleshipSummary: reads.group }));
 vi.mock("@/lib/sogp/daily-date", () => ({ lagosToday: () => "2026-10-13" }));
 vi.mock("@/lib/db/queries/natural-assignment", () => ({ getNaturalAssignmentSummary: async () => ({ goals: 0, todos: 0, done: 0 }) }));
-vi.mock("@/lib/db/queries/notification-preferences", () => ({ getReminderPreferences: async () => ({ remindersSavedAt: new Date("2026-10-01T00:00:00Z") }) }));
+vi.mock("@/lib/db/queries/app-install", () => ({ getAppInstalledAt: async () => new Date("2026-10-01T00:00:00Z") }));
 import { buildMonthlyLeaderboard, monthWindow } from "@/lib/leaderboard/monthly";
 import { getDashboardHomeData } from "./home-data";
 import { getTodayReports } from "./today-reports";

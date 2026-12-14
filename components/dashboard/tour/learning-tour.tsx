@@ -41,7 +41,7 @@ export function LearningTour({ start, routes = TOUR_ROUTES, onSave = saveProgres
   const index = state.active ? syncToRoute(steps, state.index, route) : state.index;
   const step = state.active ? steps[index] : undefined;
   // The spotlight and card size belong to one step; a stale one is ignored.
-  const [measured, setMeasured] = useState<{ id: string; rect: DOMRect | null; missing: boolean; card: number } | null>(null);
+  const [measured, setMeasured] = useState<{ id: string; rect: DOMRect | null; missing: boolean; card: number; viewport: number } | null>(null);
   const current = measured && step && measured.id === step.id ? measured : null;
   const rect = current?.rect ?? null, missing = current?.missing ?? false, cardHeight = current?.card ?? 180;
   const cardRef = useRef<HTMLDivElement>(null);
@@ -103,10 +103,10 @@ export function LearningTour({ start, routes = TOUR_ROUTES, onSave = saveProgres
       const card = cardRef.current?.offsetHeight ?? 180;
       if (found) {
         if (!scrolled) { found.scrollIntoView({ block: "center", behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "instant" : "smooth" }); scrolled = true; }
-        setMeasured({ id: step.id, rect: found.getBoundingClientRect(), missing: false, card });
+        setMeasured({ id: step.id, rect: found.getBoundingClientRect(), missing: false, card, viewport: window.innerHeight });
       } else if (performance.now() - started > 4000) {
         // Some targets only exist for some people (the leader banner, Home's days).
-        if (step.optional) latest.current.advance(); else setMeasured({ id: step.id, rect: null, missing: true, card });
+        if (step.optional) latest.current.advance(); else setMeasured({ id: step.id, rect: null, missing: true, card, viewport: window.innerHeight });
         return;
       }
       frame = requestAnimationFrame(measure);
@@ -118,6 +118,9 @@ export function LearningTour({ start, routes = TOUR_ROUTES, onSave = saveProgres
   // Tap steps: the tap does its real job; the tour moves on with it.
   useEffect(() => {
     if (!step || !onPage || step.advance === "next") return;
+    // Pending moves are cleared with the effect, so a late one can never skip the next step.
+    const timers: number[] = [];
+    const later = (run: () => void, ms: number) => { timers.push(window.setTimeout(run, ms)); };
     const onClick = (event: MouseEvent) => {
       const target = step.target ? document.querySelector(`[data-tour="${step.target}"]`) : null;
       const clicked = event.target instanceof Element ? event.target : null;
@@ -125,7 +128,7 @@ export function LearningTour({ start, routes = TOUR_ROUTES, onSave = saveProgres
       if (step.id === "pick") {
         const picked = clicked.closest("[data-tour-path]")?.getAttribute("data-tour-path") as TourPath | null;
         if (!picked) return;
-        setTimeout(() => {
+        later(() => {
           // Tapping the card that was already open closes it; open it again so its details show.
           document.querySelector<HTMLElement>(`[data-tour-path="${picked}"] button[aria-expanded="false"]`)?.click();
           setState(value => ({ ...value, path: picked, mode: null, index: index + 1 }));
@@ -135,15 +138,15 @@ export function LearningTour({ start, routes = TOUR_ROUTES, onSave = saveProgres
       if (step.id === "tabs") {
         const mode = clicked.closest("[data-tour-mode]")?.getAttribute("data-tour-mode") as TourMode | null;
         if (!mode) return;
-        setTimeout(() => setState(value => ({ ...value, mode, index: index + 1 })), 420);
+        later(() => setState(value => ({ ...value, mode, index: index + 1 })), 420);
         return;
       }
       if (step.id === "pace" && !clicked.closest('[role="radio"]')) return;
       if (step.advance === "tap-nav") { setTapped({ from: pathname, back: index }); latest.current.advance(); return; }
-      setTimeout(() => latest.current.advance(), 420);
+      later(() => latest.current.advance(), 420);
     };
     document.addEventListener("click", onClick, true);
-    return () => document.removeEventListener("click", onClick, true);
+    return () => { document.removeEventListener("click", onClick, true); timers.forEach(window.clearTimeout); };
   }, [step, onPage, pathname, index]);
 
   useEffect(() => {
@@ -181,7 +184,8 @@ export function LearningTour({ start, routes = TOUR_ROUTES, onSave = saveProgres
   if (!current) return null;
   const pad = 8;
   const hole = rect ? { top: rect.top - pad, left: rect.left - pad, width: rect.width + pad * 2, height: rect.height + pad * 2 } : null;
-  const vh = window.innerHeight;
+  // Measured with the target in the browser, never read during render.
+  const vh = current.viewport;
   const below = hole ? hole.top + hole.height + 12 + cardHeight < vh - 8 : true;
   const cardTop = hole ? (below ? hole.top + hole.height + 12 : Math.max(8, hole.top - 12 - cardHeight)) : vh - cardHeight - 16;
   const tapping = step.advance !== "next";

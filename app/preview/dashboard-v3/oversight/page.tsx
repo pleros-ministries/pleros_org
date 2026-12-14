@@ -56,7 +56,7 @@ export default async function OversightPreview({ searchParams }: { searchParams:
   return <div className={`${dashboardFont.className} ${styles.root}`} data-dashboard-v3>
     <p className="px-4 py-2 text-xs text-(--color-text-muted)">Preview · sample data · nothing saved</p>
     <div className="mx-auto w-full max-w-[640px] px-4 pt-[18px] pb-7">
-      {tab === "reports" ? <OversightReports data={DATA} updates={3} days={days} today={days[0]!} remind={false} />
+      {tab === "reports" ? <OversightReports data={DATA} updates={3} days={days} today={days[0]!} />
         : tab === "updates" ? <OversightUpdates data={DATA} updates={UPDATES} />
         : <OversightStructure data={DATA} updates={3} />}
     </div>

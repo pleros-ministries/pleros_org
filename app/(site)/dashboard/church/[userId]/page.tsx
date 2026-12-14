@@ -14,12 +14,10 @@ import { isDateKey, MINISTRY_FIELDS } from "@/lib/community/ministry-report";
 import { activityKindLabel } from "@/lib/community/ministry-activities";
 import { lagosToday, shiftDate } from "@/lib/sogp/daily-date";
 import { dateKeyLabel } from "@/lib/community/time";
-import { reportRemindersEnabled } from "@/lib/db/queries/daily-report-preferences";
 import styles from "@/components/community/discipleship/discipleship-group.module.css";
 import forms from "@/components/dashboard/church/church-forms.module.css";
 import { ChurchHeading, ChurchPage } from "@/components/dashboard/church/church-ui";
 import { Mark, short, Strip } from "@/components/dashboard/church/oversight-view";
-import { ChurchReminderButton } from "@/components/dashboard/church/reminder-button";
 
 // Reads the session on every request (Cache Components).
 export const instant = false;
@@ -64,6 +62,5 @@ export default async function ChurchReportPage({ params, searchParams }: { param
       <div className={styles.sectionTitle}><h2>Natural assignment</h2><span className={styles.rowMeta}>Optional</span></div>
       <NaturalAssignmentSummary day={assignment} />
     </> : null}
-    <ChurchReminderButton subjectId={userId} day={selected} enabled={reportRemindersEnabled()} />
   </ChurchPage>;
 }

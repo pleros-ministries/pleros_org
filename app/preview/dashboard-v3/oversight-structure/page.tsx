@@ -30,7 +30,7 @@ export default async function OversightStructurePreview({ searchParams }: { sear
     </div>
     <div className="mx-auto w-full max-w-[640px] px-4 pt-[18px] pb-7 [&_h1]:text-[21px] [&_h1]:leading-[28px] [&_h1]:font-medium">
       {page === "other" ? <OversightOtherGroups data={data} />
-        : page === "reports" ? <OversightReports data={data} updates={3} days={DAYS} today={DAYS[0]!} remind={false} />
+        : page === "reports" ? <OversightReports data={data} updates={3} days={DAYS} today={DAYS[0]!} />
         : page === "reports-other" ? <OversightOtherReports data={data} days={DAYS} today={DAYS[0]!} />
         : <OversightStructure data={data} updates={3} />}
     </div>

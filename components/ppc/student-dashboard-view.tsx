@@ -4,7 +4,6 @@ import { ArrowRight, BookOpen, GraduationCap, Lock } from "lucide-react";
 import { LevelBadge } from "@/components/ppc/level-badge";
 import { PageHeader } from "@/components/ppc/page-header";
 import { ProgressBar } from "@/components/ppc/progress-bar";
-import { PushSubscriptionPanel } from "@/components/ppc/push-subscription-panel";
 
 type StudentDashboardFocus = {
   eyebrow: string;
@@ -31,7 +30,6 @@ type StudentDashboardViewProps = {
   progressPercent: number;
   dashboardFocus: StudentDashboardFocus;
   pathwayRows: StudentPathwayRow[];
-  isPushConfigured: boolean;
 };
 
 export function StudentDashboardView({
@@ -43,7 +41,6 @@ export function StudentDashboardView({
   progressPercent,
   dashboardFocus,
   pathwayRows,
-  isPushConfigured,
 }: StudentDashboardViewProps) {
   const lessonsRemaining = Math.max(totalLessonCount - completedLessonCount, 0);
   const firstName = studentName.trim().split(/\s+/)[0] || "there";
@@ -128,11 +125,6 @@ export function StudentDashboardView({
                 </div>
               </div>
             </div>
-
-            <PushSubscriptionPanel
-              audience="student"
-              isPushConfigured={isPushConfigured}
-            />
           </div>
         </section>
       </div>

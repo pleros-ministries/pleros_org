@@ -7,7 +7,7 @@
 - Learner: `/dashboard/sogp`
 - Admin: `/admin/sogp`
 - Telegram webhook: `/api/telegram/sogp/webhook`
-- Crons: `/api/cron/sogp-reminders` (daily; discipleship and checkpoint pruning) and `/api/cron/reminder-dispatch` (every five minutes; learner push reminders)
+- Cron: `/api/cron/sogp-reminders` (daily; discipleship alerts and the Monday digest, in the bell). Learner push reminders left the web app on 14 December 2026.
 
 Old `school-of-purpose` route files are removed. Do not recreate aliases.
 
@@ -68,7 +68,7 @@ curl --request POST "https://api.telegram.org/bot$TELEGRAM_SOGP_BOT_TOKEN/setWeb
   --data-urlencode "secret_token=$TELEGRAM_SOGP_WEBHOOK_SECRET"
 ```
 
-Verify with `getWebhookInfo`. Admin `/admin/sogp` can preview and send one-off channel broadcasts. Scheduled work runs from two Vercel crons: the daily `/api/cron/sogp-reminders` at 04:20 UTC (05:20 WAT) for discipleship alerts, digests and checkpoint pruning, and `/api/cron/reminder-dispatch` every five minutes for learner push reminders. Channel broadcasts are sent from the admin composer, not on a schedule.
+Verify with `getWebhookInfo`. Admin `/admin/sogp` can preview and send one-off channel broadcasts. Scheduled work runs from one Railway cron: the daily `/api/cron/sogp-reminders` at 04:20 UTC (05:20 WAT) for discipleship alerts and digests. Channel broadcasts are sent from the admin composer, not on a schedule.
 
 Completed enrolments post a learner alert (running enrolment number, name, phone, country, state, year of birth, referral, cohort) to the private ops chat `TELEGRAM_SOGP_SIGNUP_CHAT_ID` via `lib/telegram/sogp-signup-alert.ts`. This is a separate chat from the public `TELEGRAM_SOGP_CHANNEL_ID` broadcast channel; the bot must be an administrator of it. Unset the var to disable the alert (enrolment is unaffected).
 
@@ -83,7 +83,7 @@ Completed enrolments post a learner alert (running enrolment number, name, phone
 7. Deploy webhook; start bot from enrolment link; verify identity link and private dashboard reply.
 8. Send one admin test broadcast, then delete test message in Telegram.
 9. Activate cohort only after readiness alert clears.
-10. Verify cron authorization and first reminder checkpoint.
+10. Verify cron authorization.
 11. Verify learner dashboard shows Morning Prayer Watch and podcast progress links.
 12. Verify certificate remains blocked below 80% of cohort mornings or below 28/28 podcast days.
 

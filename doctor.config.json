@@ -1,0 +1,5 @@
+{
+  "ignore": {
+    "files": [".next/**", ".venv-pdf/**", "node_modules/**"]
+  }
+}

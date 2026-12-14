@@ -1,9 +1,7 @@
 import { eq, inArray } from "drizzle-orm";
 
 import { db } from "@/lib/db";
-import { listUsersWithCommunityPushOff } from "@/lib/db/queries/notification-preferences";
 import * as schema from "@/lib/db/schema";
-import { sendPushToUser } from "@/lib/push/send";
 
 type Kind =
   | "official_post"
@@ -33,45 +31,15 @@ type Kind =
   | "unit_workers_added"
   | "group_invitation";
 
-const PUSH_COPY: Record<Kind, { title: string }> = {
-  official_post: { title: "New Pleros update" },
-  post_comment: { title: "New comment on your post" },
-  comment_reply: { title: "Someone replied to you" },
-  made_leader: { title: "You're now a unit leader" },
-  flag_resolved: { title: "Your report was reviewed" },
-  leader_nudge: { title: "A note from your unit leader" },
-  discipleship_joined: { title: "Someone joined your group" },
-  discipleship_prompt: { title: "New check-in from your discipler" },
-  discipleship_response: { title: "Someone answered your check-in" },
-  discipleship_reply: { title: "Your discipler replied" },
-  discipleship_nudge: { title: "A note from your discipler" },
-  discipleship_alert: { title: "Discipleship update" },
-  discipleship_digest: { title: "Your discipleship week" },
-  discipleship_prayer_request: { title: "New prayer request" },
-  discipleship_prayed: { title: "Someone prayed for you" },
-  discipleship_prayer_answered: { title: "A prayer was answered" },
-  discipleship_post: { title: "New in your group" },
-  discipleship_question: { title: "A question about an episode" },
-  discipleship_question_reply: { title: "Your discipler replied" },
-  group_join_request: { title: "Someone asked to join your group" },
-  group_join_approved: { title: "You're in" },
-  pleros_reply: { title: "Pleros replied" },
-  enrollee_handed_over: { title: "Someone new to look after" },
-  follow_up_changed: { title: "Someone new is looking after you" },
-  unit_workers_added: { title: "New workers in your unit" },
-  group_invitation: { title: "You're invited to a group" },
-};
-
 /**
- * Writes an in-app notification for each recipient and fires an opt-in push.
- * De-duplicates recipients and never notifies the actor.
+ * Writes an in-app notification (the bell) for each recipient. De-duplicates
+ * recipients and never notifies the actor. The web app sends no push: that waits
+ * for the mobile app (user, 14 December 2026).
  */
 export async function notify(input: {
   userIds: string[];
   kind: Kind;
   payload: Record<string, unknown>;
-  pushBody?: string;
-  pushUrl?: string;
   exclude?: string;
 }) {
   const recipients = [...new Set(input.userIds)].filter(
@@ -87,27 +55,6 @@ export async function notify(input: {
     })),
   );
 
-  if (input.pushBody) {
-    // The in-app notification above is written for everyone; only the push
-    // respects the learner's "community updates" preference. One lookup covers
-    // the whole fan-out, so each send goes out ungated.
-    const muted = await listUsersWithCommunityPushOff(recipients);
-    await Promise.allSettled(
-      recipients
-        .filter((userId) => !muted.has(userId))
-        .map((userId) =>
-          sendPushToUser(
-            userId,
-            {
-              title: PUSH_COPY[input.kind].title,
-              body: input.pushBody!,
-              url: input.pushUrl ?? "/dashboard/community",
-            },
-            { gate: "none" },
-          ),
-        ),
-    );
-  }
 }
 
 /** Fan a new global post out to every enrolled learner. */
@@ -123,8 +70,6 @@ export async function notifyGlobalPost(input: {
     userIds: rows.map((r) => r.userId),
     kind: "official_post",
     payload: { postId: input.postId, title: input.title },
-    pushBody: input.title ?? "Open the community to read it.",
-    pushUrl: "/dashboard/community",
     exclude: input.authorId,
   });
 }
@@ -141,10 +86,6 @@ export async function notifyPostComment(input: {
     userIds: [input.postAuthorId],
     kind: "post_comment",
     payload: { postId: input.postId, title: input.postTitle },
-    pushBody: input.postTitle
-      ? `On "${input.postTitle}"`
-      : "Someone commented on your post.",
-    pushUrl: `/dashboard/community/post/${input.postId}`,
     exclude: input.actorId,
   });
 }
@@ -161,10 +102,6 @@ export async function notifyCommentReply(input: {
     userIds: [input.parentAuthorId],
     kind: "comment_reply",
     payload: { postId: input.postId, title: input.postTitle },
-    pushBody: input.postTitle
-      ? `On "${input.postTitle}"`
-      : "Someone replied to your comment.",
-    pushUrl: `/dashboard/community/post/${input.postId}`,
     exclude: input.actorId,
   });
 }
@@ -183,7 +120,6 @@ export async function notifyMadeLeader(input: {
     userIds: [enrolment.userId],
     kind: "made_leader",
     payload: { unitName: input.unitName },
-    pushBody: `You now lead ${input.unitName}.`,
   });
 }
 
@@ -200,15 +136,13 @@ export async function notifyChurchUnitLeader(input: { userId: string; unitId: nu
     userIds: [input.userId],
     kind: "made_leader",
     payload: { unitName: unit.name, branchName: unit.branchName, church: true },
-    pushBody: `You now lead ${unit.name} in the ${unit.branchName} branch.`,
-    pushUrl: "/dashboard/church",
   });
 }
 
 /**
  * A group invitation (user request, 20 October: invitations had no notification).
  * The leader's first name and the group's name, which the invitation page shows
- * the recipient anyway; the push names the leader only.
+ * the recipient anyway.
  */
 export async function notifyGroupInvitation(input: { invitationId: number }) {
   const [row] = await db
@@ -228,8 +162,6 @@ export async function notifyGroupInvitation(input: { invitationId: number }) {
     userIds: [row.recipientUserId],
     kind: "group_invitation",
     payload: { invitationId: input.invitationId, name: leader, groupName: row.groupName },
-    pushBody: `${leader} invited you to join their group.`,
-    pushUrl: `/dashboard/sogp/invitations/${input.invitationId}`,
   });
 }
 
@@ -261,12 +193,8 @@ export async function notifyLeaderNudge(input: {
     userIds: rows.map((r) => r.userId),
     kind: "leader_nudge",
     payload: { unitName: input.unitName, message: input.message },
-    pushBody: input.message.slice(0, 120),
   });
 }
-
-// Opens the right group page (the one joined, else the first one led).
-const DISCIPLESHIP_URL = "/dashboard/community/discipleship";
 
 /**
  * Discipleship notifications. Payloads carry first names and preset copy only —
@@ -279,7 +207,6 @@ export async function notifyDiscipleship(input: {
   /** Null for system notifications (cron alerts and digests). */
   actorUserId: string | null;
   actorFirstName: string;
-  pushBody: string;
   /** Extra non-sensitive payload, e.g. a preset nudge's text. */
   payload?: Record<string, unknown>;
 }) {
@@ -287,8 +214,6 @@ export async function notifyDiscipleship(input: {
     userIds: input.recipientUserIds,
     kind: input.kind,
     payload: { name: input.actorFirstName, ...input.payload },
-    pushBody: input.pushBody,
-    pushUrl: DISCIPLESHIP_URL,
     exclude: input.actorUserId ?? undefined,
   });
 }
@@ -307,8 +232,6 @@ export async function notifyDiscipleshipPost(input: {
     userIds: input.recipientUserIds,
     kind: "discipleship_post",
     payload: { name: input.actorFirstName, postId: input.postId },
-    pushBody: `${input.actorFirstName} posted in your group.`,
-    pushUrl: `/dashboard/community/post/${input.postId}`,
     exclude: input.actorUserId,
   });
 }
@@ -329,8 +252,6 @@ export async function notifyGroupJoinRequest(input: {
       groupId: input.groupId,
       groupName: input.groupName,
     },
-    pushBody: `${input.requesterFirstName} asked to join ${input.groupName}.`,
-    pushUrl: `/dashboard/community/groups/${input.groupId}`,
     exclude: input.requesterUserId,
   });
 }
@@ -345,8 +266,6 @@ export async function notifyGroupJoinApproved(input: {
     userIds: [input.userId],
     kind: "group_join_approved",
     payload: { groupId: input.groupId, groupName: input.groupName },
-    pushBody: `You are now a member of ${input.groupName}.`,
-    pushUrl: `/dashboard/community/groups/${input.groupId}`,
   });
 }
 
@@ -362,7 +281,5 @@ export async function notifyPlerosReply(input: {
     userIds: [input.userId],
     kind: "pleros_reply",
     payload: { questionId: input.questionId },
-    pushBody: "Pleros has replied to your question.",
-    pushUrl: `/dashboard/community/ask/${input.questionId}`,
   });
 }

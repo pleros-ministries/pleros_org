@@ -507,40 +507,15 @@ export async function listMessages(
 }
 
 /**
- * Stores a message and moves the conversation forward atomically. Also reports
- * whether the recipient had nothing unread from the sender beforehand, so one
- * push covers a burst of messages.
+ * Stores a message and moves the conversation forward atomically.
  */
 export async function sendMessage(input: {
   conversationId: number;
   senderId: string;
   recipientId: string;
   body: string;
-}): Promise<{ message: DirectMessage; notifyRecipient: boolean }> {
+}): Promise<{ message: DirectMessage }> {
   return transactionDb.transaction(async (tx) => {
-    const [recipientState] = await tx
-      .select({ lastRead: schema.dmParticipants.lastReadMessageId })
-      .from(schema.dmParticipants)
-      .where(
-        and(
-          eq(schema.dmParticipants.conversationId, input.conversationId),
-          eq(schema.dmParticipants.userId, input.recipientId),
-        ),
-      )
-      .limit(1);
-
-    const [{ unread }] = await tx
-      .select({ unread: sql<number>`count(*)::int` })
-      .from(schema.dmMessages)
-      .where(
-        and(
-          eq(schema.dmMessages.conversationId, input.conversationId),
-          eq(schema.dmMessages.senderId, input.senderId),
-          eq(schema.dmMessages.status, "visible"),
-          gt(schema.dmMessages.id, recipientState?.lastRead ?? 0),
-        ),
-      );
-
     const [message] = await tx
       .insert(schema.dmMessages)
       .values({
@@ -569,10 +544,7 @@ export async function sendMessage(input: {
         ),
       );
 
-    return {
-      message: toDirectMessage(message, input.senderId),
-      notifyRecipient: unread === 0,
-    };
+    return { message: toDirectMessage(message, input.senderId) };
   });
 }
 
