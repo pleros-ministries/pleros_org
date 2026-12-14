@@ -117,3 +117,5 @@ Only Overview, Daily reports, My disciples, Church oversight and SOGP have worki
 ### Profile settings
 
 The desktop profile card and drawer header link to `/preview/pleros/profile`, preserving person/day. Name and photo edits apply only to synthetic tab state; photos are cropped/compressed locally, with no upload service or external request. Header/switcher avatars use the saved local photo. Password reset is explicitly not connected pending real account integration. These optional fixture fields preserve existing session state without a version reset.
+
+> **14 December 2026:** the `/preview/pleros` demo described in this folder was deleted (it was unused, and about 20 of its files carried React Doctor warnings). These notes are kept as history.
