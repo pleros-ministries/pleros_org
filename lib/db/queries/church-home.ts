@@ -44,12 +44,14 @@ async function structure(viewerId: string, viewer: ChurchAssignment): Promise<Ch
     getChurchRoster(viewerId),
     names([viewerId]),
   ]);
+  // Each branch pastor's branches, as a Set, built once for every branch below.
+  const branchPastors = roster.filter(member => member.role === "branch_pastor").map(member => ({ member, branchIds: new Set(churchBranchIds(member as ChurchAssignment)) }));
   const summaries = branches.map(branch => {
     const branchUnits = units.filter(row => row.branchId === branch.id).map(row => {
       const leader = roster.find(member => member.role === "unit_leader" && member.unitId === row.id);
       return { ...row, leader: leader ? { userId: leader.userId, name: leader.name } : null, workerCount: roster.filter(member => member.role === "worker" && member.unitId === row.id).length };
     });
-    const pastors = roster.filter(member => member.role === "branch_pastor" && churchBranchIds(member as ChurchAssignment).includes(branch.id)).map(member => ({ userId: member.userId, name: member.name }));
+    const pastors = branchPastors.filter(row => row.branchIds.has(branch.id)).map(({ member }) => ({ userId: member.userId, name: member.name }));
     if (limited && !pastors.some(row => row.userId === viewerId)) pastors.unshift({ userId: viewerId, name: me.get(viewerId) ?? "You" });
     return { id: branch.id, name: branch.name, pastors, units: branchUnits, workerCount: branchUnits.reduce((sum, row) => sum + row.workerCount, 0), leaderlessUnits: branchUnits.filter(row => !row.leader).length };
   });

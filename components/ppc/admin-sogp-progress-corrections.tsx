@@ -15,7 +15,7 @@ export function AdminSogpProgressCorrections({ data }: { data: AdminSogpData }) 
   const [enrollmentId, setEnrollmentId] = useState(data.enrollments[0]?.id ?? 0);
   const [preparationDayId, setPreparationDayId] = useState(data.preparationDays[0]?.id ?? 0);
   const [dateKey, setDateKey] = useState("");
-  const [liveClassId, setLiveClassId] = useState(data.liveClasses.find((item) => item.isRequired)?.id ?? 0);
+  const [liveClassId, setLiveClassId] = useState(() => data.liveClasses.find((item) => item.isRequired)?.id ?? 0);
   const refresh = () => queryClient.invalidateQueries({ queryKey: ADMIN_QUERY_KEYS.sogp });
   const preparationMutation = useMutation({ mutationFn: async (complete: boolean) => { const result = await correctSogpPreparationCompletion({ enrollmentId, preparationDayId, complete }); if (result.error) throw new Error(result.error); return result; }, onSuccess: refresh });
   const prayerMutation = useMutation({ mutationFn: async (complete: boolean) => { const result = await correctSogpPrayerCompletion({ enrollmentId, dateKey, complete }); if (result.error) throw new Error(result.error); return result; }, onSuccess: refresh });

@@ -191,22 +191,12 @@ export async function getStudentById(userId: string) {
 }
 
 export async function getDashboardStats() {
-  const [studentCount] = await db
-    .select({ count: count() })
-    .from(schema.users)
-    .where(eq(schema.users.role, "student"));
-
-  const [pendingReviews] = await db
-    .select({ count: count() })
-    .from(schema.writtenSubmissions)
-    .where(eq(schema.writtenSubmissions.status, "submitted"));
-
-  const [openQa] = await db
-    .select({ count: count() })
-    .from(schema.qaThreads)
-    .where(eq(schema.qaThreads.status, "open"));
-
-  const allProgress = await db.select().from(schema.studentProgress);
+  const [[studentCount], [pendingReviews], [openQa], allProgress] = await Promise.all([
+    db.select({ count: count() }).from(schema.users).where(eq(schema.users.role, "student")),
+    db.select({ count: count() }).from(schema.writtenSubmissions).where(eq(schema.writtenSubmissions.status, "submitted")),
+    db.select({ count: count() }).from(schema.qaThreads).where(eq(schema.qaThreads.status, "open")),
+    db.select().from(schema.studentProgress),
+  ]);
   const studentProgressMap = new Map<string, number[]>();
   for (const p of allProgress) {
     const arr = studentProgressMap.get(p.userId) || [];

@@ -11,7 +11,10 @@ export function churchBranchIds(assignment: ChurchAssignment | null): number[] {
 export function canReadChurchReport(viewer: ChurchAssignment | null, subject: ChurchAssignment | null): boolean {
   if (!viewer || !subject || viewer.userId === subject.userId) return false;
   if (viewer.role === "pastor") return true;
-  if (viewer.role === "branch_pastor") return churchBranchIds(viewer).some(id => churchBranchIds(subject).includes(id));
+  if (viewer.role === "branch_pastor") {
+    const subjectBranches = new Set(churchBranchIds(subject));
+    return churchBranchIds(viewer).some(id => subjectBranches.has(id));
+  }
   return viewer.role === "unit_leader" && viewer.branchId !== null && viewer.unitId !== null && subject.role === "worker" && subject.supervisorId === viewer.userId && subject.unitId === viewer.unitId && subject.branchId === viewer.branchId;
 }
 export function canManageChurchAssignments(viewer: ChurchAssignment | null): boolean {

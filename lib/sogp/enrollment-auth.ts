@@ -88,8 +88,10 @@ export async function replaceSogpCredentialPassword(
 ) {
   const { betterAuthServer } = await import("@/lib/auth/better-auth");
   const authContext = await betterAuthServer.$context;
-  const passwordHash = await authContext.password.hash(password);
-  const accounts = await authContext.internalAdapter.findAccounts(authUserId);
+  const [passwordHash, accounts] = await Promise.all([
+    authContext.password.hash(password),
+    authContext.internalAdapter.findAccounts(authUserId),
+  ]);
   const hasCredential = accounts.some(
     (account) => account.providerId === "credential",
   );

@@ -33,6 +33,13 @@ type QaThreadListProps = {
   initialThreads: Thread[];
 };
 
+// A fixed time zone keeps the server and client render identical.
+const shortDateFormat = new Intl.DateTimeFormat("en-US", {
+  month: "short",
+  day: "numeric",
+  timeZone: "Africa/Lagos",
+});
+
 export function QaThreadList({
   lessonId,
   userRole,
@@ -150,6 +157,7 @@ export function QaThreadList({
 
         <div className="space-y-2">
           <textarea
+            aria-label="Reply"
             value={replyText}
             onChange={(e) => setReplyText(e.target.value)}
             onKeyDown={handleReplyKeyDown}
@@ -193,6 +201,7 @@ export function QaThreadList({
       {showNewForm && (
         <div className="space-y-2 rounded-sm border border-zinc-200 bg-zinc-50 p-3">
           <input
+            aria-label="Subject"
             type="text"
             value={newSubject}
             onChange={(e) => setNewSubject(e.target.value)}
@@ -200,6 +209,7 @@ export function QaThreadList({
             className="w-full rounded-sm border border-zinc-200 bg-white px-3 py-1.5 text-sm text-zinc-900 placeholder:text-zinc-400 focus:border-zinc-400 focus:outline-none focus:ring-1 focus:ring-zinc-400/50 transition-colors"
           />
           <textarea
+            aria-label="Your question"
             value={newMessage}
             onChange={(e) => setNewMessage(e.target.value)}
             rows={3}
@@ -252,10 +262,7 @@ export function QaThreadList({
               <div className="min-w-0 flex-1">
                 <p className="truncate text-sm font-medium text-zinc-900">{thread.subject}</p>
                 <p className="text-[10px] text-zinc-400">
-                  {new Date(thread.createdAt).toLocaleDateString("en-US", {
-                    month: "short",
-                    day: "numeric",
-                  })}
+                  {shortDateFormat.format(new Date(thread.createdAt))}
                 </p>
               </div>
               <StatusBadge

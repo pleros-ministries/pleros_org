@@ -30,7 +30,8 @@ export function DoctrinalLevelsMockup() {
   const matches = (title: string) => !needle || title.toLowerCase().includes(needle);
   const hits = (level: (typeof LEVELS)[number]) => needle ? level.items.some(item => matches(item.title)) : true;
   const toggle = (id: string) => setChosen(list => list.includes(id) ? list.filter(item => item !== id) : [...list, id]);
-  const addLevel = (ids: string[]) => setChosen(list => ids.every(id => list.includes(id)) ? list.filter(id => !ids.includes(id)) : [...list, ...ids.filter(id => !list.includes(id))]);
+  const addLevel = (ids: string[]) => setChosen(list => { const have = new Set(list); const level = new Set(ids); return ids.every(id => have.has(id)) ? list.filter(id => !level.has(id)) : [...list, ...ids.filter(id => !have.has(id))]; });
+  const chosenSet = new Set(chosen);
 
   // Suggested: Level 1, then 2, then 3, a teaching a day, in order; it may run past the month.
   const blocks = LEVELS.map((level, index) => {
@@ -73,7 +74,7 @@ export function DoctrinalLevelsMockup() {
       </> : <>
         <div className={styles.box}>{LEVELS.filter(hits).map(level => {
           const ids = level.items.filter(item => item.ready).map(item => item.id);
-          const picked = ids.filter(id => chosen.includes(id)).length;
+          const picked = ids.filter(id => chosenSet.has(id)).length;
           const expanded = Boolean(needle) || open === level.level;
           return <div key={level.level} className={styles.series}>
             <div className={styles.seriesRow}>
@@ -87,7 +88,7 @@ export function DoctrinalLevelsMockup() {
             </div>
             <div className={styles.more} data-open={expanded} inert={!expanded}><div className={styles.moreInner}><div className={styles.items}>{level.items.map((item, n) => {
               if (!matches(item.title)) return null;
-              const on = chosen.includes(item.id);
+              const on = chosenSet.has(item.id);
               return <button key={item.id} type="button" className={styles.item} aria-pressed={on} disabled={!item.ready} onClick={() => toggle(item.id)}>
                 <span className={styles.tick} aria-hidden="true">{on ? <CheckIcon className="size-3" strokeWidth={3} /> : null}</span>
                 <span>{n + 1}. {item.title}</span><span className={styles.dur}>{item.ready ? "" : "Being recorded"}</span>

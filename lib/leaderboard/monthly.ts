@@ -179,7 +179,8 @@ export function buildMonthlyLeaderboard(input: {
   const breakdown = own?.breakdown ?? scoreMonth(counts);
   const hidden = own?.person.hidden ?? input.viewer.hidden;
   const rank = breakdown.total > 0
-    ? hidden ? denseRankFor(breakdown.total, visible.map((row) => row.points)) : ranked.find((row) => row.isMe)!.rank
+    // Someone shown with points is always ranked; the dense rank is only a fallback should they be missing.
+    ? (hidden ? undefined : ranked.find((row) => row.isMe)?.rank) ?? denseRankFor(breakdown.total, visible.map((row) => row.points))
     : null;
 
   return {

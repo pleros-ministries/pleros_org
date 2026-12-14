@@ -53,11 +53,14 @@ export function SignInForm({ returnTo }: SignInFormProps) {
     setError(null);
 
     startTransition(async () => {
-      const access = await previewPortalAccess(email);
-      const result = await authClient.signIn.email({
-        email,
-        password,
-      });
+      const [access, result] = await Promise.all([
+        // The role lookup only steers the redirect, so a failed lookup falls back to the default.
+        previewPortalAccess(email).catch(() => null),
+        authClient.signIn.email({
+          email,
+          password,
+        }),
+      ]);
 
       if (result.error) {
         setError(formatAuthErrorMessage(result.error.message, "sign_in"));

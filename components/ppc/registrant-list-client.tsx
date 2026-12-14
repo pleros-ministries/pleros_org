@@ -169,6 +169,7 @@ export function RegistrantListClient({
         <div className="relative min-w-[200px] flex-1">
           <Search className="pointer-events-none absolute left-2 top-1/2 size-3.5 -translate-y-1/2 text-zinc-400" />
           <input
+            aria-label="Search learners"
             type="text"
             placeholder="Search learners..."
             value={search}
@@ -179,6 +180,7 @@ export function RegistrantListClient({
 
         <div className="relative">
           <select
+            aria-label="Filter by source"
             value={sourceFilter}
             onChange={(event) => setSourceFilter(event.target.value)}
             className={cn(
@@ -195,6 +197,7 @@ export function RegistrantListClient({
 
         <div className="relative">
           <select
+            aria-label="Filter by account"
             value={accountFilter}
             onChange={(event) => setAccountFilter(event.target.value)}
             className={cn(

@@ -13,6 +13,17 @@ export function buildWeekdayReleaseDates(startsAt: Date, count: number) {
 
 const DAY_IN_MILLISECONDS = 24 * 60 * 60 * 1_000;
 
+const LAGOS_DATE_FORMAT = new Intl.DateTimeFormat("en-CA", {
+  timeZone: "Africa/Lagos",
+  year: "numeric",
+  month: "2-digit",
+  day: "2-digit",
+});
+const LAGOS_WEEKDAY_FORMAT = new Intl.DateTimeFormat("en-US", {
+  timeZone: "Africa/Lagos",
+  weekday: "short",
+});
+
 function addDays(date: Date, days: number) {
   return new Date(date.getTime() + days * DAY_IN_MILLISECONDS);
 }
@@ -24,12 +35,7 @@ function addDays(date: Date, days: number) {
 // schedule a day earlier, tripping `assertMondayCohortStart`. Resolve the
 // Lagos calendar date first, then anchor releases to 05:00 UTC that day.
 export function resolveFirstReleaseAt(startsAt: Date) {
-  const lagosDate = new Intl.DateTimeFormat("en-CA", {
-    timeZone: "Africa/Lagos",
-    year: "numeric",
-    month: "2-digit",
-    day: "2-digit",
-  }).format(startsAt);
+  const lagosDate = LAGOS_DATE_FORMAT.format(startsAt);
 
   return sogpReleaseInstant(lagosDate);
 }
@@ -44,10 +50,7 @@ export function sogpReleaseInstant(lagosDateKey: string) {
 }
 
 export function assertMondayCohortStart(startsAt: Date) {
-  const weekday = new Intl.DateTimeFormat("en-US", {
-    timeZone: "Africa/Lagos",
-    weekday: "short",
-  }).format(startsAt);
+  const weekday = LAGOS_WEEKDAY_FORMAT.format(startsAt);
 
   if (weekday !== "Mon") {
     throw new Error("SOGP cohorts must start on Monday.");

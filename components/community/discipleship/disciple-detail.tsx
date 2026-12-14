@@ -155,7 +155,7 @@ function DiscipleWorkView({ work, firstName }: { work: DiscipleWork; firstName: 
             <span className={styles.pill} data-tone={quiz.score >= 70 ? "ok" : "risk"}>{quiz.score}%</span>
           </summary>
           <ol className={styles.answers}>
-            {quiz.answers.map((answer, index) => <li key={index}>
+            {quiz.answers.map(answer => <li key={answer.question}>
               <p className={styles.workPrompt}>{answer.question}</p>
               <p className={styles.workBody} data-mark={answer.correct === null ? undefined : answer.correct ? "right" : "wrong"}>{answer.answer || "No answer"}</p>
               {answer.correct === false && answer.correctAnswer ? <p className={styles.rowMeta}>Correct answer: {answer.correctAnswer}</p> : null}

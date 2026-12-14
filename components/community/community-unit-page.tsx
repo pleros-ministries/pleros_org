@@ -207,6 +207,7 @@ function AdminLeaderControl({
       </h2>
       <div className="flex flex-wrap items-center gap-2">
         <select
+          aria-label="Group leader"
           value={selected}
           onChange={(event) => setSelected(event.target.value)}
           className="h-8 rounded-sm border border-[var(--color-community-edge)] px-2 text-xs"

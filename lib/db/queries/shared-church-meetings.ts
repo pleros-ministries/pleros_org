@@ -17,12 +17,15 @@ import { ownReportContacts } from "./ministry-report-v3";
 import { replaceReportContacts, writableReportDate, writeReportActivity } from "./reporting-v3-store";
 import type { Tx } from "./outreach-contacts";
 
+const LAGOS_DAY_FORMAT = new Intl.DateTimeFormat("en-CA", { timeZone: "Africa/Lagos" });
+
 function requireMeetingGate() {
   requireReportingV3();
   if (!churchOrganisationEnabled()) throw new CommunityError("Shared meetings require church assignments to be enabled.");
 }
 async function requireUnit(tx: Tx, userId: string, unitId: number) {
   reportId(unitId);
+  // Sequential on purpose: both reads share the one transaction connection.
   const actor = await loadChurchAssignmentForTransaction(tx, userId);
   const [unit] = await tx.select().from(s.churchUnits).where(eq(s.churchUnits.id, unitId));
   if (!unit || !canUseMeetingUnit(actor, unit)) throw new CommunityError("That church unit is not available to you.");
@@ -59,8 +62,7 @@ export async function createSharedChurchMeeting(userId: string, value: unknown) 
   const input = inputRecord(value), requestKey = reportRequestKey(input.requestKey), dateKey = writableReportDate(input.dateKey), unitId = reportId(input.unitId);
   const parsed = parseSharedMeeting(input);
   if (parsed.startsAt && parsed.endsAt) {
-    const day = (date: Date) => new Intl.DateTimeFormat("en-CA", { timeZone: "Africa/Lagos" }).format(date);
-    if (day(parsed.startsAt) !== dateKey) throw new CommunityError("The start must match the selected Lagos day.");
+    if (LAGOS_DAY_FORMAT.format(parsed.startsAt) !== dateKey) throw new CommunityError("The start must match the selected Lagos day.");
   }
   attendedValue(input); parseReportContacts(input.contacts);
   return transactionDb.transaction(async tx => {

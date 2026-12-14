@@ -73,14 +73,17 @@ export async function getLessonWithProgress(lessonId: number, userId: string) {
 }
 
 export async function getStudentLevelProgress(userId: string, levelId: number) {
-  const lessons = await getLessonsByLevel(levelId);
-  const progress = await db
-    .select()
-    .from(schema.studentProgress)
-    .where(eq(schema.studentProgress.userId, userId));
+  const [lessons, progress] = await Promise.all([
+    getLessonsByLevel(levelId),
+    db
+      .select()
+      .from(schema.studentProgress)
+      .where(eq(schema.studentProgress.userId, userId)),
+  ]);
+  const progressByLesson = new Map(progress.map((pr) => [pr.lessonId, pr]));
 
   return lessons.map((lesson) => {
-    const p = progress.find((pr) => pr.lessonId === lesson.id);
+    const p = progressByLesson.get(lesson.id);
     return {
       lesson,
       progress: p ?? null,
@@ -136,6 +139,9 @@ export async function renumberLessonsInLevel(
   levelId: number,
   lessonUpdates: Array<{ id: number; lessonNumber: number }>,
 ) {
+  // Sequential on purpose: every lesson moves to a temporary negative number
+  // first, then to its final one, so no two lessons share a number mid-way.
+  // The writes are kept one at a time so a long list never floods the pool.
   for (const [index, lesson] of lessonUpdates.entries()) {
     await db
       .update(schema.lessons)
@@ -158,6 +164,7 @@ export async function renumberLessonsInLevel(
 export async function renumberLevels(
   levelUpdates: Array<{ id: number; sortOrder: number }>,
 ) {
+  // One write at a time on purpose: a small admin list, kept off the shared pool's other work.
   for (const level of levelUpdates) {
     await db
       .update(schema.levels)

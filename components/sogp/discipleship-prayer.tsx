@@ -72,7 +72,9 @@ function LeaderPrayerItem({
   request: DiscipleshipPrayerRequest;
   preview: boolean;
 }) {
-  const [prayedAt, setPrayedAt] = useState(request.prayedAt);
+  // Marked here shows at once; the saved date takes over once the page refreshes.
+  const [prayedHere, setPrayedAt] = useState<string | null>(null);
+  const prayedAt = request.prayedAt ?? prayedHere;
   const { pending, error, run } = useDiscipleshipAction(preview);
 
   return (

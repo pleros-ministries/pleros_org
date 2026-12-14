@@ -63,6 +63,8 @@ export async function inviteIntoOwnersGroup(input: { enrollmentId: number; owner
  */
 export async function inviteIntoOwnersGroups(enrollmentIds: number[], ownerUserId: string, invitedBy?: string | null) {
   let sent = 0;
+  // One at a time on purpose: each call may create the owner's default group
+  // (ensureDiscipleshipGroups), so running them together would race to create it.
   for (const enrollmentId of enrollmentIds) {
     try { if (await inviteIntoOwnersGroup({ enrollmentId, ownerUserId, invitedBy })) sent += 1; }
     catch (error) { console.error("follow-up group invitation failed", error); }

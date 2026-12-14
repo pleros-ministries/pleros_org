@@ -7,8 +7,7 @@ import { AppointBranchPastor } from "@/components/dashboard/church/church-flows"
 export const instant = false;
 
 export default async function AppointBranchPastorPage({ params }: { params: Promise<{ branchId: string }> }) {
-  const { branchId } = await params;
-  const session = await getAppSession();
+  const [{ branchId }, session] = await Promise.all([params, getAppSession()]);
   if (!session) redirect(`/login?returnTo=/dashboard/church/branches/${branchId}/pastor`);
   const place = await getChurchPlace(session.user.id, { branchId: Number(branchId) });
   if (!place || place.viewerRole !== "pastor") notFound();

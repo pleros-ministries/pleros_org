@@ -17,7 +17,7 @@ type DataTableProps<T> = {
   data: T[];
   onRowClick?: (row: T) => void;
   emptyMessage?: string;
-  getRowKey?: (row: T) => string;
+  getRowKey: (row: T) => string;
 };
 
 export function DataTable<T extends Record<string, unknown>>({
@@ -64,32 +64,54 @@ export function DataTable<T extends Record<string, unknown>>({
             {columns.map((col) => (
               <th
                 key={col.key}
+                aria-sort={
+                  col.sortable && sortKey === col.key
+                    ? sortDir === "asc"
+                      ? "ascending"
+                      : "descending"
+                    : undefined
+                }
                 className={cn(
                   "px-3 py-2 text-[11px] font-medium uppercase tracking-wider text-zinc-400",
-                  col.sortable && "cursor-pointer select-none hover:text-zinc-600",
                   col.className,
                 )}
-                onClick={col.sortable ? () => handleSort(col.key) : undefined}
               >
-                <span className="flex items-center gap-1">
-                  {col.label}
-                  {col.sortable && (
-                    sortKey === col.key ? (
+                {col.sortable ? (
+                  <button
+                    type="button"
+                    onClick={() => handleSort(col.key)}
+                    className="flex cursor-pointer select-none items-center gap-1 uppercase tracking-wider hover:text-zinc-600"
+                  >
+                    {col.label}
+                    {sortKey === col.key ? (
                       sortDir === "asc" ? <ArrowUp className="size-3" /> : <ArrowDown className="size-3" />
                     ) : (
                       <ArrowUpDown className="size-3 opacity-30" />
-                    )
-                  )}
-                </span>
+                    )}
+                  </button>
+                ) : (
+                  <span className="flex items-center gap-1">{col.label}</span>
+                )}
               </th>
             ))}
           </tr>
         </thead>
         <tbody>
-          {sorted.map((row, i) => (
+          {sorted.map((row) => (
             <tr
-              key={getRowKey ? getRowKey(row) : i}
+              key={getRowKey(row)}
+              tabIndex={onRowClick ? 0 : undefined}
               onClick={onRowClick ? () => onRowClick(row) : undefined}
+              onKeyDown={
+                onRowClick
+                  ? (event) => {
+                      if (event.key === "Enter" || event.key === " ") {
+                        event.preventDefault();
+                        onRowClick(row);
+                      }
+                    }
+                  : undefined
+              }
               className={cn(
                 "border-b border-zinc-50 last:border-0",
                 onRowClick && "cursor-pointer hover:bg-zinc-50",

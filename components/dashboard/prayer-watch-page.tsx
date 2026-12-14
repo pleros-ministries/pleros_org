@@ -39,13 +39,17 @@ const WEEKDAY_LABELS = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"];
 const INITIAL_TOGGLE_STATE = { error: null as string | null };
 const INITIAL_READING_STATE = { error: null as string | null };
 
+// The date key is a calendar day, so it's formatted in UTC: the same on the server and in every browser.
+const dialogDateFormat = new Intl.DateTimeFormat("en-US", {
+  weekday: "long",
+  month: "long",
+  day: "numeric",
+  timeZone: "UTC",
+});
+
 function formatDialogDate(dateKey: string): string {
   const [year, month, day] = dateKey.split("-").map(Number);
-  return new Date(year, month - 1, day).toLocaleDateString("en-US", {
-    weekday: "long",
-    month: "long",
-    day: "numeric",
-  });
+  return dialogDateFormat.format(new Date(Date.UTC(year, month - 1, day)));
 }
 
 function cellClasses(cell: PrayerWatchCalendarCell): string {

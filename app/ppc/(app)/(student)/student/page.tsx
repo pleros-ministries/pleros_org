@@ -27,8 +27,11 @@ export default async function StudentDashboardPage() {
   }
 
   const userId = session.user.id;
-  const levels = await getLevels();
-  const graduations = await getGraduations(userId);
+  const [levels, graduations, progress] = await Promise.all([
+    getLevels(),
+    getGraduations(userId),
+    db.select().from(studentProgress).where(eq(studentProgress.userId, userId)),
+  ]);
   const graduatedIds = new Set(graduations.map((g) => g.levelId));
 
   const currentLevel = getCurrentLevelId(
@@ -40,13 +43,10 @@ export default async function StudentDashboardPage() {
     getAllLessonsByLevel(currentLevel),
     getLessonsByLevel(currentLevel),
   ]);
-  const progress = await db
-    .select()
-    .from(studentProgress)
-    .where(eq(studentProgress.userId, userId));
 
+  const progressByLesson = new Map(progress.map((pr) => [pr.lessonId, pr]));
   const currentProgress = currentLessons.map((lesson) => {
-    const p = progress.find((pr) => pr.lessonId === lesson.id);
+    const p = progressByLesson.get(lesson.id);
     return {
       lesson,
       completed: p

@@ -10,9 +10,9 @@ import type { MinistryContact } from "./reporting-v3";
 export function matchSavedNames(contacts: readonly MinistryContact[], term: string, taken: readonly string[] = [], limit = 4): MinistryContact[] {
   const words = term.trim().toLowerCase().split(/\s+/).filter(Boolean);
   if (!words.length) return [];
-  const seen = new Set<string>();
+  const seen = new Set<string>(), takenKeys = new Set(taken);
   return contacts
-    .filter(row => !taken.includes(row.key))
+    .filter(row => !takenKeys.has(row.key))
     .map(row => {
       const name = row.name.toLowerCase(), parts = name.split(/\s+/);
       const full = words.every(word => parts.some(part => part.startsWith(word)));
@@ -31,7 +31,8 @@ export function matchSavedNames(contacts: readonly MinistryContact[], term: stri
 export function exactSavedName(contacts: readonly MinistryContact[], name: string, taken: readonly string[] = []): MinistryContact | undefined {
   const wanted = name.replace(/\s+/g, " ").trim().toLowerCase();
   if (!wanted) return undefined;
-  return contacts.find(row => !taken.includes(row.key) && row.name.replace(/\s+/g, " ").trim().toLowerCase() === wanted);
+  const takenKeys = new Set(taken);
+  return contacts.find(row => !takenKeys.has(row.key) && row.name.replace(/\s+/g, " ").trim().toLowerCase() === wanted);
 }
 
 export type SimpleRow = { name: string; phone: string; savedKey?: string };

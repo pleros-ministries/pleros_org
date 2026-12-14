@@ -150,6 +150,13 @@ function TaskRow({
   );
 }
 
+// Date keys are calendar days, so they format in UTC.
+const weekdayDayFormat = new Intl.DateTimeFormat("en-NG", {
+  weekday: "long",
+  day: "numeric",
+  timeZone: "UTC",
+});
+
 const rowAction =
   "inline-flex h-8 shrink-0 items-center gap-1 whitespace-nowrap rounded-[9px] border border-[var(--dashboard-panel-edge,#e2e5ea)] bg-white px-2.5 text-[12.5px] font-medium text-[var(--color-community-blue,#2056d6)] transition-colors hover:bg-[#f8f9fb] active:scale-[0.98]";
 
@@ -305,11 +312,7 @@ export function SogpDailyTasks({
   // The podcast row has no date to finish by, so it never counts towards the day.
   const counted = tasks.filter((task) => task.key !== "podcast");
   const doneCount = counted.filter((task) => task.complete).length;
-  const weekdayDayLabel = new Intl.DateTimeFormat("en-NG", {
-    weekday: "long",
-    day: "numeric",
-    timeZone: "UTC",
-  }).format(new Date(`${selectedDay.dateKey}T00:00:00.000Z`));
+  const weekdayDayLabel = weekdayDayFormat.format(new Date(`${selectedDay.dateKey}T00:00:00.000Z`));
   const heading = isToday ? `Today, ${weekdayDayLabel}` : weekdayDayLabel;
 
   return (

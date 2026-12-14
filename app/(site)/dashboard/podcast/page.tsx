@@ -11,8 +11,7 @@ import { previewMonthlyLeaderboard } from "@/lib/leaderboard/monthly";
 export const instant = false;
 
 export default async function DashboardPodcastPage({ searchParams }: { searchParams: Promise<{ date?: string }> }) {
-  const { date } = await searchParams;
-  const appSession = await getAppSession();
+  const [{ date }, appSession] = await Promise.all([searchParams, getAppSession()]);
 
   if (!appSession) {
     redirect("/login?returnTo=/dashboard/podcast");

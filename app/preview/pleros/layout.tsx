@@ -35,12 +35,14 @@ export default async function PlerosDemoLayout({ children }: { children: React.R
   // The demo is built around the Lagos day of the request, never the build.
   await connection();
   const today = lagosToday();
+  // Worked out once on the server and handed down, so the browser never recomputes it.
+  const greeting = timeOfDayGreeting(new Date());
 
   return (
     <div className={`pleros-select-scope site-font-theme ${styles.fields}`} style={productType}>
       <div className="font-sans text-(--color-text)">
         <Suspense fallback={<DemoLoading />}>
-          <DemoProvider today={today} initialGreeting={timeOfDayGreeting(new Date())}>
+          <DemoProvider today={today} initialGreeting={greeting}>
             <DemoShell>{children}</DemoShell>
           </DemoProvider>
         </Suspense>

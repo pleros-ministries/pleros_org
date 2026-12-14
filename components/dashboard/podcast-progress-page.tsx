@@ -42,16 +42,18 @@ import { PodcastTrackPicker } from "./podcast-track-picker";
 
 const INITIAL_STATE = { error: null as string | null };
 
+const episodeDateFormat = new Intl.DateTimeFormat("en-US", {
+  month: "short",
+  day: "numeric",
+  year: "numeric",
+});
+
 function formatDate(isoDate: string): string {
   if (!isoDate) {
     return "";
   }
 
-  return new Intl.DateTimeFormat("en-US", {
-    month: "short",
-    day: "numeric",
-    year: "numeric",
-  }).format(new Date(isoDate));
+  return episodeDateFormat.format(new Date(isoDate));
 }
 
 function MarkAllAsListenedButton({
@@ -95,6 +97,7 @@ function EpisodeProgressCheckbox({
   return (
     <input
       type="checkbox"
+      aria-label={`Mark ${episode.title} as listened`}
       checked={listened}
       disabled={pending}
       onChange={(event) => {
@@ -447,7 +450,7 @@ export function PodcastProgressPage({
       const next = { ...current };
       for (const guid of episodeGuids) {
         if (!nextListened) delete next[guid];
-        else if (!localListenedGuids.includes(guid)) next[guid] = todayKey;
+        else if (!listened.has(guid)) next[guid] = todayKey;
       }
       return next;
     });
@@ -471,7 +474,8 @@ export function PodcastProgressPage({
         return [...new Set([...current, ...episodeGuids])];
       }
 
-      return current.filter((guid) => !episodeGuids.includes(guid));
+      const removed = new Set(episodeGuids);
+      return current.filter((guid) => !removed.has(guid));
     });
   }
 

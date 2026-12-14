@@ -46,14 +46,21 @@ function getSpreadsheetId(): string {
   return spreadsheetId;
 }
 
+const LAGOS_MARKER_FORMAT = new Intl.DateTimeFormat("en-GB", {
+  timeZone: "Africa/Lagos",
+  weekday: "long",
+  day: "numeric",
+  month: "long",
+  year: "numeric",
+});
+const LAGOS_TIMESTAMP_FORMAT = new Intl.DateTimeFormat("en-GB", {
+  timeZone: "Africa/Lagos",
+  dateStyle: "medium",
+  timeStyle: "short",
+});
+
 function getLagosDateMarker(now = new Date()): string {
-  const date = new Intl.DateTimeFormat("en-GB", {
-    timeZone: "Africa/Lagos",
-    weekday: "long",
-    day: "numeric",
-    month: "long",
-    year: "numeric",
-  }).format(now);
+  const date = LAGOS_MARKER_FORMAT.format(now);
 
   return `Date: ${date}`;
 }
@@ -99,11 +106,7 @@ export async function appendFirstTimeWorshipper(
       ? []
       : [[dateMarker, "", "", "", "", "", ""]]),
     [
-      new Intl.DateTimeFormat("en-GB", {
-        timeZone: "Africa/Lagos",
-        dateStyle: "medium",
-        timeStyle: "short",
-      }).format(new Date()),
+      LAGOS_TIMESTAMP_FORMAT.format(new Date()),
       protectSpreadsheetValue(values.fullName),
       protectSpreadsheetValue(values.phone),
       protectSpreadsheetValue(values.whatsappNumber),

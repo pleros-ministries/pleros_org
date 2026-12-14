@@ -422,7 +422,8 @@ export function canSeeOutreachContact(
   owner: { userId: string; unitIds: number[] },
 ): boolean {
   if (viewer.userId === owner.userId || viewer.isAdmin) return true;
-  return owner.unitIds.some((unitId) => viewer.managedUnitIds.includes(unitId));
+  const managed = new Set(viewer.managedUnitIds);
+  return owner.unitIds.some((unitId) => managed.has(unitId));
 }
 
 /**

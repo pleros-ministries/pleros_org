@@ -24,6 +24,7 @@ export function StepNumbers({
 }) {
   if (!draft.kind) return null;
   const rules = activityFields(draft.kind, draft.mode);
+  const requiredKeys = new Set(rules.required);
 
   return (
     <div className="grid gap-4">
@@ -36,7 +37,7 @@ export function StepNumbers({
         {rules.shown.map((key) => {
           const id = fieldId(`numbers.${key}`);
           const error = errors[`numbers.${key}`];
-          const required = rules.required.includes(key);
+          const required = requiredKeys.has(key);
           return (
             <Field
               key={key}

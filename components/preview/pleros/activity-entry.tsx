@@ -318,12 +318,13 @@ function MeetingNumbers({
 }) {
   if (!draft.kind) return null;
   const rules = activityFields(draft.kind, draft.mode);
+  const requiredKeys = new Set(rules.required);
   return (
     <div className="grid grid-cols-2 gap-3">
       {rules.shown.map((key) => {
         const id = fieldId(`numbers.${key}`);
         const error = errors[`numbers.${key}`];
-        const required = rules.required.includes(key);
+        const required = requiredKeys.has(key);
         const label = key === "attendance" && attendanceLabel ? attendanceLabel : ministryFieldLabel(key);
         return (
           <Field key={key} id={id} label={`${label}${required ? " *" : ""}`} error={error}>

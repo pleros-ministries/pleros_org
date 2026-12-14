@@ -158,6 +158,7 @@ export function AboutPageView() {
                   src="/assets/home/pastor.jpg"
                   alt={aboutPageMinisterFollow.name}
                   fill
+                  sizes="(min-width: 768px) 22rem, 100vw"
                   className="object-top object-cover"
                 />
               </div>

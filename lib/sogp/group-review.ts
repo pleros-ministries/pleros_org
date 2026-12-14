@@ -6,10 +6,10 @@ export function canCorrectReviewAttendance(confirmedAt: Date | string, now: Date
   if (!Number.isFinite(confirmed)) return false;
   return new Date(now).getTime() - confirmed <= REVIEW_CORRECTION_WINDOW_DAYS * 86_400_000;
 }
+const REVIEW_DATE_FORMAT = new Intl.DateTimeFormat("en-GB", { timeZone: "Africa/Lagos", weekday: "short", day: "numeric", month: "short", year: "numeric" });
+const REVIEW_CLOCK_FORMAT = new Intl.DateTimeFormat("en-GB", { timeZone: "Africa/Lagos", hour: "numeric", minute: "2-digit", hour12: true });
 export function groupReviewTimeLabel(startsAt: string, endsAt: string) {
-  const date = new Intl.DateTimeFormat("en-GB", { timeZone: "Africa/Lagos", weekday: "short", day: "numeric", month: "short", year: "numeric" });
-  const clock = new Intl.DateTimeFormat("en-GB", { timeZone: "Africa/Lagos", hour: "numeric", minute: "2-digit", hour12: true });
-  return `${date.format(new Date(startsAt))} · ${clock.format(new Date(startsAt))}–${clock.format(new Date(endsAt))}`;
+  return `${REVIEW_DATE_FORMAT.format(new Date(startsAt))} · ${REVIEW_CLOCK_FORMAT.format(new Date(startsAt))}–${REVIEW_CLOCK_FORMAT.format(new Date(endsAt))}`;
 }
 export function parseGroupReviewSchedule(raw: unknown, now = new Date()) {
   if (!raw || typeof raw !== "object" || Array.isArray(raw)) throw new Error("Complete the review details.");

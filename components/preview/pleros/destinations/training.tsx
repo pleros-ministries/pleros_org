@@ -96,7 +96,7 @@ function PreSogpJourney({ viewer, today }: { viewer: DemoPerson; today: string }
       ]),
     ) as Record<number, { lesson: boolean; prayer: boolean }>,
   );
-  const [selected, setSelected] = useState(seed.find((lesson) => !done[lesson.dayNumber]?.lesson || !done[lesson.dayNumber]?.prayer)?.dayNumber ?? 1);
+  const [selected, setSelected] = useState(() => seed.find((lesson) => !done[lesson.dayNumber]?.lesson || !done[lesson.dayNumber]?.prayer)?.dayNumber ?? 1);
   const lesson = seed.find((item) => item.dayNumber === selected) ?? seed[0]!;
   const status = done[lesson.dayNumber]!;
   const complete = seed.filter((item) => done[item.dayNumber]?.lesson && done[item.dayNumber]?.prayer).length;

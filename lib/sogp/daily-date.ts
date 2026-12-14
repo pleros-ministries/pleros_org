@@ -1,5 +1,7 @@
+const LAGOS_DATE_KEY_FORMAT = new Intl.DateTimeFormat("en-CA", { timeZone: "Africa/Lagos" });
+
 export function lagosToday(): string {
-  return new Intl.DateTimeFormat("en-CA", { timeZone: "Africa/Lagos" }).format(new Date());
+  return LAGOS_DATE_KEY_FORMAT.format(new Date());
 }
 
 export function shiftDate(dateKey: string, days: number): string {

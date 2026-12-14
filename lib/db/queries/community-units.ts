@@ -452,42 +452,46 @@ export async function mergeUnits(input: {
     .from(schema.unitMembers)
     .where(eq(schema.unitMembers.unitId, input.fromUnitId));
 
-  for (const member of members) {
-    // Skip enrolments already in the target unit.
-    const [clash] = await db
-      .select({ id: schema.unitMembers.id })
+  const enrollmentIds = members.map((member) => member.enrollmentId);
+  if (enrollmentIds.length > 0) {
+    // Enrolments already in the target unit are dropped from the source rather than moved.
+    const already = await db
+      .select({ enrollmentId: schema.unitMembers.enrollmentId })
       .from(schema.unitMembers)
       .where(
         and(
           eq(schema.unitMembers.unitId, input.toUnitId),
-          eq(schema.unitMembers.enrollmentId, member.enrollmentId),
+          inArray(schema.unitMembers.enrollmentId, enrollmentIds),
         ),
-      )
-      .limit(1);
-    if (clash) {
+      );
+    const clashing = new Set(already.map((row) => row.enrollmentId));
+    const clashIds = enrollmentIds.filter((id) => clashing.has(id));
+    const moveIds = enrollmentIds.filter((id) => !clashing.has(id));
+    if (clashIds.length > 0) {
       await db
         .delete(schema.unitMembers)
         .where(
           and(
             eq(schema.unitMembers.unitId, input.fromUnitId),
-            eq(schema.unitMembers.enrollmentId, member.enrollmentId),
+            inArray(schema.unitMembers.enrollmentId, clashIds),
           ),
         );
-      continue;
     }
-    await db
-      .update(schema.unitMembers)
-      .set({
-        unitId: input.toUnitId,
-        assignedBy: input.assignedBy,
-        role: "member",
-      })
-      .where(
-        and(
-          eq(schema.unitMembers.unitId, input.fromUnitId),
-          eq(schema.unitMembers.enrollmentId, member.enrollmentId),
-        ),
-      );
+    if (moveIds.length > 0) {
+      await db
+        .update(schema.unitMembers)
+        .set({
+          unitId: input.toUnitId,
+          assignedBy: input.assignedBy,
+          role: "member",
+        })
+        .where(
+          and(
+            eq(schema.unitMembers.unitId, input.fromUnitId),
+            inArray(schema.unitMembers.enrollmentId, moveIds),
+          ),
+        );
+    }
   }
 
   await setUnitStatus(input.fromUnitId, "archived");

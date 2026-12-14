@@ -37,7 +37,8 @@ export function pastDayTasks(input: PastDayInput): { tasks: PastDayTask[]; done:
   const add = (key: HomeTaskKey, family: HomeFamily, title: string, detail: string | null) => rows.push({ key, family, title, done: detail !== null, detail: detail ?? "Not recorded", counted: key !== "assignment" });
 
   if (input.prayer) {
-    const kept = ["morning", "afternoon", "evening"].filter(id => input.prayer!.watches.includes(id)).map(id => WATCH_NAMES[id]!);
+    const watches = new Set(input.prayer.watches);
+    const kept = ["morning", "afternoon", "evening"].filter(id => watches.has(id)).map(id => WATCH_NAMES[id]!);
     const others = input.prayer.otherTimes;
     const named = list(kept.map((name, index) => index ? name.toLowerCase() : name));
     const said = kept.length ? `${named} ${kept.length === 1 ? "watch" : "watches"} kept` : null;

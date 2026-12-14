@@ -140,7 +140,8 @@ export function PrayerWatchSheet({ dateKey, attended, times, onClose, onChange }
 
 /** Teaching (Pastor: a general Teaching report, SOGP, podcast or both, with optional extra details). */
 const PAGE = 8;
-const dayLabel = (dateKey: string) => new Intl.DateTimeFormat("en-GB", { weekday: "short", day: "numeric", month: "short", timeZone: "UTC" }).format(new Date(`${dateKey}T00:00:00Z`));
+const dayLabelFormat = new Intl.DateTimeFormat("en-GB", { weekday: "short", day: "numeric", month: "short", timeZone: "UTC" });
+const dayLabel = (dateKey: string) => dayLabelFormat.format(new Date(`${dateKey}T00:00:00Z`));
 
 /**
  * Pick the day's podcast episodes (Pastor, 20 October): every episode in

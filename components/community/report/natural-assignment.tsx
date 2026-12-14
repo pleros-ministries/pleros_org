@@ -122,16 +122,16 @@ export function NaturalAssignment({ initial, dateLabel, writable, initialStage }
         {!writable ? goal.outcome ? <p className="border-t border-(--color-line) px-3.5 py-3 text-[13.5px] leading-5 whitespace-pre-line">{goal.outcome}</p> : null
           : stage === "plan" ? <div className="grid gap-2 border-t border-(--color-line) p-3.5">
             <div className="grid grid-cols-[1fr_7.5rem] gap-2">
-              <Field label="Add a to-do"><input className={input} value={drafts[goal.id]?.text ?? ""} maxLength={200} placeholder="What will you do?" disabled={!saved}
+              <Field label="Add a to-do"><input className={input} value={drafts[goal.id]?.text ?? ""} maxLength={200} placeholder="What will you do?" aria-label="Add a to-do" disabled={!saved}
                 onChange={event => setDrafts(current => ({ ...current, [goal.id]: { deadline: current[goal.id]?.deadline ?? "", text: event.target.value } }))}
                 onKeyDown={event => { if (event.key === "Enter") { event.preventDefault(); addTodo(goal.id); } }} /></Field>
-              <Field label="By"><input className={input} type="time" value={drafts[goal.id]?.deadline ?? ""} disabled={!saved}
+              <Field label="By"><input className={input} type="time" aria-label="By" value={drafts[goal.id]?.deadline ?? ""} disabled={!saved}
                 onChange={event => setDrafts(current => ({ ...current, [goal.id]: { text: current[goal.id]?.text ?? "", deadline: event.target.value } }))} /></Field>
             </div>
             <button type="button" className={`${styles.btn} ${styles.mini} justify-self-start`} disabled={!saved || !drafts[goal.id]?.text?.trim()} onClick={() => addTodo(goal.id)}><PlusIcon className="size-3.5" strokeWidth={2.2} />Add to-do</button>
           </div>
           : <div className="border-t border-(--color-line) p-3.5">
-            <Field label="What happened?"><textarea className={`${input} h-auto min-h-[72px] py-2`} value={outcomes[goal.id] ?? ""} maxLength={1000} placeholder="What you did against this goal, and what’s left"
+            <Field label="What happened?"><textarea className={`${input} h-auto min-h-[72px] py-2`} value={outcomes[goal.id] ?? ""} maxLength={1000} placeholder="What you did against this goal, and what’s left" aria-label="What happened?"
               onChange={event => setOutcomes(current => ({ ...current, [goal.id]: event.target.value }))} /></Field>
           </div>}
       </section>;
@@ -140,7 +140,7 @@ export function NaturalAssignment({ initial, dateLabel, writable, initialStage }
     {!day.goals.length ? <p className={`${styles.panel} ${styles.empty}`}>{writable ? "No goals yet. Add the first thing you want to get done today." : "No goals for this day."}</p> : null}
 
     {writable && stage === "plan" ? <div className={`${styles.panel} grid gap-2 p-3.5`}>
-      <Field label="Add a goal"><input className={input} value={goalDraft} maxLength={200} placeholder="e.g. Prepare Sunday’s youth teaching"
+      <Field label="Add a goal"><input className={input} value={goalDraft} maxLength={200} placeholder="e.g. Prepare Sunday’s youth teaching" aria-label="Add a goal"
         onChange={event => setGoalDraft(event.target.value)} onKeyDown={event => { if (event.key === "Enter") { event.preventDefault(); addGoal(); } }} /></Field>
       <button type="button" className={`${styles.btn} ${styles.mini} justify-self-start`} disabled={!goalDraft.trim()} onClick={addGoal}><PlusIcon className="size-3.5" strokeWidth={2.2} />Add goal</button>
     </div> : null}

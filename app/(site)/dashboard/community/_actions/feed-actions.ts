@@ -283,9 +283,11 @@ export async function commentOnPost(input: {
   replyToId?: number | null;
 }) {
   const ctx = await requireCommunity();
-  const result = await addComment(ctx, input);
-
-  const meta = await getPostMeta(input.postId);
+  // The post's title (for notifications) loads alongside the write.
+  const [result, meta] = await Promise.all([
+    addComment(ctx, input),
+    getPostMeta(input.postId),
+  ]);
   // A discipleship post's title stays out of notifications and push text.
   const title = meta?.scope === "discipleship" ? null : (meta?.title ?? null);
   after(() =>
@@ -316,8 +318,10 @@ export async function commentOnPost(input: {
 
 export async function toggleCommentLike(commentId: number) {
   const ctx = await requireCommunity();
-  const result = await toggleCommentReaction({ commentId, userId: ctx.userId });
-  const postId = await commentPostId(commentId);
+  const [result, postId] = await Promise.all([
+    toggleCommentReaction({ commentId, userId: ctx.userId }),
+    commentPostId(commentId),
+  ]);
   if (postId != null) {
     revalidatePath(`/dashboard/community/post/${postId}`);
   }

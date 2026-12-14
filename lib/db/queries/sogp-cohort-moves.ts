@@ -223,6 +223,7 @@ export async function moveEnrollmentsToCohort(input: {
         ),
       );
     // One enrolment per user and per email in a cohort (unique indexes).
+    // Sequential on purpose: these reads share the move's transaction connection.
     const taken = await tx
       .select({ userId: schema.sogpEnrollments.userId, email: schema.sogpEnrollments.email })
       .from(schema.sogpEnrollments)

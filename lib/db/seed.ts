@@ -24,9 +24,8 @@ async function seed() {
     { id: "student-julia", name: "Julia Santos", email: "julia@pleros.test", role: "student" as const, startingLevel: 1, location: "São Paulo, BR" },
   ];
 
-  for (const user of userRows) {
-    await db.insert(schema.users).values(user).onConflictDoNothing();
-  }
+  // One multi-row insert per table instead of a write per row.
+  await db.insert(schema.users).values(userRows).onConflictDoNothing();
   console.log(`  ✓ ${userRows.length} users`);
 
   // ─── Levels ───────────────────────────────────────────────────────────────
@@ -38,9 +37,7 @@ async function seed() {
     { id: 5, title: "Level 5 – Mastery", description: "Comprehensive mastery and mentorship training.", lessonCount: 300, sortOrder: 5 },
   ];
 
-  for (const level of levelRows) {
-    await db.insert(schema.levels).values(level).onConflictDoNothing();
-  }
+  await db.insert(schema.levels).values(levelRows).onConflictDoNothing();
   console.log(`  ✓ ${levelRows.length} levels`);
 
   // ─── Lessons ──────────────────────────────────────────────────────────────
@@ -60,21 +57,22 @@ async function seed() {
     5: ["Advanced hermeneutics", "Systematic theology review", "Apologetics", "World religions survey", "Ethics in leadership", "Seminary-level exegesis", "Counselling foundations", "Organisational development", "Global missions strategy", "Capstone project"],
   };
 
-  let totalLessons = 0;
+  const lessonRows: (typeof schema.lessons.$inferInsert)[] = [];
   for (const set of lessonSets) {
-    const titles = lessonTitles[set.levelId]!;
+    const titles = lessonTitles[set.levelId] ?? [];
     for (let i = 0; i < set.count; i++) {
-      await db.insert(schema.lessons).values({
+      lessonRows.push({
         levelId: set.levelId,
         lessonNumber: i + 1,
         title: titles[i] ?? `Lesson ${i + 1}`,
         audioUrl: `https://placeholder.pleros.test/audio/level-${set.levelId}/lesson-${i + 1}.mp3`,
         notesContent: `# ${titles[i] ?? `Lesson ${i + 1}`}\n\nThis is the teaching content for this lesson. In production, this will contain rich markdown notes covering the key points of the audio teaching.\n\n## Key points\n\n- Point one: Understanding the foundational concept\n- Point two: Applying the teaching practically\n- Point three: Reflecting on personal growth\n\n## Scripture references\n\n- Reference passages will be listed here\n- Additional study material and context`,
         status: "published",
-      }).onConflictDoNothing();
-      totalLessons++;
+      });
     }
   }
+  await db.insert(schema.lessons).values(lessonRows).onConflictDoNothing();
+  const totalLessons = lessonRows.length;
   console.log(`  ✓ ${totalLessons} lessons`);
 
   // ─── Quiz questions ───────────────────────────────────────────────────────
@@ -91,8 +89,9 @@ async function seed() {
   const l1Lessons = l1l2Lessons.filter((l) => l.levelId === 1);
   const l2Lessons = l1l2Lessons.filter((l) => l.levelId === 2);
 
+  const progressRows: (typeof schema.studentProgress.$inferInsert)[] = [];
   for (const lesson of l1Lessons) {
-    await db.insert(schema.studentProgress).values({
+    progressRows.push({
       userId: "student-ada",
       lessonId: lesson.id,
       audioListened: true,
@@ -101,61 +100,59 @@ async function seed() {
       highestQuizScore: 90,
       writtenApproved: true,
       completedAt: new Date(),
-    }).onConflictDoNothing();
+    });
   }
 
-  for (let i = 0; i < 3; i++) {
-    if (l2Lessons[i]) {
-      await db.insert(schema.studentProgress).values({
-        userId: "student-ada",
-        lessonId: l2Lessons[i].id,
-        audioListened: true,
-        notesRead: true,
-        quizPassed: true,
-        highestQuizScore: 85,
-        writtenApproved: true,
-        completedAt: new Date(),
-      }).onConflictDoNothing();
-    }
+  for (const lesson of l2Lessons.slice(0, 3)) {
+    progressRows.push({
+      userId: "student-ada",
+      lessonId: lesson.id,
+      audioListened: true,
+      notesRead: true,
+      quizPassed: true,
+      highestQuizScore: 85,
+      writtenApproved: true,
+      completedAt: new Date(),
+    });
   }
 
   if (l2Lessons[3]) {
-    await db.insert(schema.studentProgress).values({
+    progressRows.push({
       userId: "student-ada",
       lessonId: l2Lessons[3].id,
       audioListened: true,
       notesRead: true,
       quizPassed: false,
       writtenApproved: false,
-    }).onConflictDoNothing();
+    });
   }
 
   // Ben: on L1 lesson 3
-  for (let i = 0; i < 2; i++) {
-    if (l1Lessons[i]) {
-      await db.insert(schema.studentProgress).values({
-        userId: "student-ben",
-        lessonId: l1Lessons[i].id,
-        audioListened: true,
-        notesRead: true,
-        quizPassed: true,
-        highestQuizScore: 80,
-        writtenApproved: true,
-        completedAt: new Date(),
-      }).onConflictDoNothing();
-    }
+  for (const lesson of l1Lessons.slice(0, 2)) {
+    progressRows.push({
+      userId: "student-ben",
+      lessonId: lesson.id,
+      audioListened: true,
+      notesRead: true,
+      quizPassed: true,
+      highestQuizScore: 80,
+      writtenApproved: true,
+      completedAt: new Date(),
+    });
   }
 
   if (l1Lessons[2]) {
-    await db.insert(schema.studentProgress).values({
+    progressRows.push({
       userId: "student-ben",
       lessonId: l1Lessons[2].id,
       audioListened: true,
       notesRead: false,
       quizPassed: false,
       writtenApproved: false,
-    }).onConflictDoNothing();
+    });
   }
+
+  if (progressRows.length) await db.insert(schema.studentProgress).values(progressRows).onConflictDoNothing();
 
   console.log("  ✓ student progress (Ada L2, Ben L1)");
 
@@ -176,19 +173,17 @@ async function seed() {
     { userId: "student-ben", lessonId: l1Lessons[1]?.id, content: "I need to revise my understanding of this topic...", status: "needs_revision" as const, reviewedBy: "instructor-1", reviewerNote: "Please expand on how this applies to daily life." },
   ];
 
-  for (const sub of submissionData) {
-    if (!sub.lessonId) continue;
-    await db.insert(schema.writtenSubmissions).values({
-      userId: sub.userId,
-      lessonId: sub.lessonId,
-      content: sub.content,
-      status: sub.status,
-      reviewedBy: sub.reviewedBy ?? null,
-      reviewerNote: sub.reviewerNote ?? null,
-      submittedAt: new Date(),
-      reviewedAt: sub.reviewedBy ? new Date() : null,
-    }).onConflictDoNothing();
-  }
+  const submissionRows = submissionData.flatMap((sub) => sub.lessonId ? [{
+    userId: sub.userId,
+    lessonId: sub.lessonId,
+    content: sub.content,
+    status: sub.status,
+    reviewedBy: sub.reviewedBy ?? null,
+    reviewerNote: sub.reviewerNote ?? null,
+    submittedAt: new Date(),
+    reviewedAt: sub.reviewedBy ? new Date() : null,
+  }] : []);
+  if (submissionRows.length) await db.insert(schema.writtenSubmissions).values(submissionRows).onConflictDoNothing();
   console.log(`  ✓ ${submissionData.length} written submissions`);
 
   // ─── Q&A threads + messages ───────────────────────────────────────────────
@@ -198,6 +193,7 @@ async function seed() {
     { userId: "student-chi", lessonId: l1Lessons[0]?.id, subject: "Application of the Gospel in daily life", message: "How do I practically apply the Gospel message in my workplace?" },
   ];
 
+  // One thread at a time on purpose: each first message needs its own thread's id.
   for (const t of threadData) {
     if (!t.lessonId) continue;
     const [thread] = await db.insert(schema.qaThreads).values({

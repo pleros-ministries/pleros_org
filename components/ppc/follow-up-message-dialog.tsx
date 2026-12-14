@@ -92,6 +92,7 @@ export function FollowUpMessageDialog({
         </DialogHeader>
 
         <textarea
+          aria-label="Message"
           value={message}
           onChange={(event) => setMessage(event.target.value)}
           rows={6}

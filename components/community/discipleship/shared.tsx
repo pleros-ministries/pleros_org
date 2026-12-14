@@ -167,6 +167,8 @@ export function InvitePanel({ group, leaderFirstName, empty, addByName = true }:
             void navigator.clipboard?.writeText(group.inviteUrl).then(() => {
               setCopied(true);
               window.setTimeout(() => setCopied(false), 2000);
+            }).catch(() => {
+              // Clipboard refused (permissions or an insecure page): the link stays on screen to copy by hand.
             });
           }}>
             {copied ? <CheckIcon className="size-3.5" strokeWidth={2.2} /> : <CopyIcon className="size-3.5" strokeWidth={2} />}

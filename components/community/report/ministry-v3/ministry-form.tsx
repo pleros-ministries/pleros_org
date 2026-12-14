@@ -143,6 +143,7 @@ export function MinistryFormV3({ dateKey, today, days, onDayChange, initialKind 
     } catch { setError("Your report could not be saved. Your entries are still here. Try again."); }
     finally { saveLock.current = false; setSaving(false); } });
   }
+  const hiddenOutcomes = new Set<string>(["attendance", "reachedOnline", "reachedOffline", "followUps", ...(kind === "follow_up" ? ["notSaved"] : [])]);
   return <div className={styles.form} aria-busy={saving}>
     <fieldset className={styles.controls} disabled={saving || saved || readOnly}><legend className={styles.srOnly}>Ministry report</legend>
     {embedded ? null : <>
@@ -185,7 +186,7 @@ export function MinistryFormV3({ dateKey, today, days, onDayChange, initialKind 
     </section>
     <details ref={outcomesDetails} className={styles.details}><summary><DashboardIcon name="circlecheck" /><span>Outcomes · optional</span><span className={styles.muted}>Saved, filled and healed</span><DashboardIcon name="right" size={16} /></summary>
       <p className={styles.muted}>Saved means a person believed the Gospel; filled means a person was filled with the Holy Ghost; healed means someone testified they were healed after prayer. Blank means none.</p>
-      {MINISTRY_FIELDS.filter(field => !["attendance", "reachedOnline", "reachedOffline", "followUps", ...(kind === "follow_up" ? ["notSaved"] : [])].includes(field.key)).map(field => <label className={styles.field} key={field.key} htmlFor={`ministry-${field.key}`}>{field.label}<input id={`ministry-${field.key}`} inputMode="numeric" value={outcomes[field.key] ?? ""} onChange={event => setOutcomes(current => ({ ...current, [field.key]: event.target.value }))} aria-invalid={outcomeError?.field === field.key || undefined} aria-describedby={outcomeError?.field === field.key ? `ministry-${field.key}-error` : undefined} />{outcomeError?.field === field.key ? <span className={styles.error} id={`ministry-${field.key}-error`}>{outcomeError.error}</span> : null}</label>)}
+      {MINISTRY_FIELDS.filter(field => !hiddenOutcomes.has(field.key)).map(field => <label className={styles.field} key={field.key} htmlFor={`ministry-${field.key}`}>{field.label}<input id={`ministry-${field.key}`} inputMode="numeric" value={outcomes[field.key] ?? ""} onChange={event => setOutcomes(current => ({ ...current, [field.key]: event.target.value }))} aria-invalid={outcomeError?.field === field.key || undefined} aria-describedby={outcomeError?.field === field.key ? `ministry-${field.key}-error` : undefined} />{outcomeError?.field === field.key ? <span className={styles.error} id={`ministry-${field.key}-error`}>{outcomeError.error}</span> : null}</label>)}
     </details>
     <details className={styles.note}><summary>Add an overall note</summary><label className={styles.field} htmlFor="ministry-note">Overall note (optional)<textarea id="ministry-note" rows={4} maxLength={MINISTRY_NOTE_MAX} value={note} onChange={event => setNote(event.target.value)} /></label></details>
     {error ? <p className={styles.error} role="alert">{error}</p> : null}

@@ -20,9 +20,8 @@ import { listOwnEnrollees } from "@/lib/db/queries/sogp-follow-up-routes";
 export const instant = false;
 
 export default async function CommunityGroupsRoute({ searchParams }: { searchParams: Promise<{ create?: string }> }) {
-  const { create } = await searchParams;
-  // Session and context load together instead of one roundtrip after the other.
-  const [session, ctx] = await Promise.all([getAppSession(), getCommunityContext()]);
+  // Params, session and context load together instead of one roundtrip after the other.
+  const [{ create }, session, ctx] = await Promise.all([searchParams, getAppSession(), getCommunityContext()]);
   if (!session) redirect("/login?returnTo=/dashboard/community/groups");
   if (!ctx || !canAccessCommunity(ctx)) redirect("/sogp/enrol");
 

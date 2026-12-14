@@ -9,6 +9,9 @@ import styles from "./learning-tools.module.css";
 
 const PREVIEW_COUNT = 5;
 
+// A fixed time zone, so the server and the browser print the same day.
+const joinedFormat = new Intl.DateTimeFormat("en-NG", { day: "numeric", month: "short", timeZone: "Africa/Lagos" });
+
 /** Invite someone (18 October retouch): link and code rows with inline Copy, a Share button, and who has joined. Sharing never assigns or invites by itself. */
 export function ShareReferral({ code, url, referredCount, referred = [] }: { code: string; url: string; referredCount: number; referred?: ReferralsDashboardData["referred"] }) {
   const [copied, setCopied] = useState<"code" | "link" | null>(null);
@@ -44,7 +47,7 @@ export function ShareReferral({ code, url, referredCount, referred = [] }: { cod
     {recent.length ? <div className={styles.panel}><ul className={styles.list}>
       {recent.map(person => <li key={`${person.firstName}-${person.joinedAt}`}><Link className={styles.row} href="/dashboard/community/enrollees">
         <span className={styles.avatar} aria-hidden="true">{person.firstName.slice(0, 1).toUpperCase()}</span>
-        <span className={styles.rowCopy}><span className={styles.rowTitle}>{person.firstName}</span><span className={styles.rowMeta}>Joined {new Intl.DateTimeFormat("en-NG", { day: "numeric", month: "short" }).format(new Date(person.joinedAt))} · {referralStageLabel(person.stage)}</span></span>
+        <span className={styles.rowCopy}><span className={styles.rowTitle}>{person.firstName}</span><span className={styles.rowMeta}>Joined {joinedFormat.format(new Date(person.joinedAt))} · {referralStageLabel(person.stage)}</span></span>
         <ChevronRightIcon className={`size-4 ${styles.chev}`} strokeWidth={2} />
       </Link></li>)}
     </ul></div> : <p className={styles.empty}>No one has joined with your link yet. When they do, they show here and in My enrollees.</p>}

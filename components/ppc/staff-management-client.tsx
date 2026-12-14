@@ -47,12 +47,16 @@ type StaffCandidate = {
   emailVerified: boolean;
 };
 
+// A fixed time zone keeps the server and client render identical.
+const dateFormat = new Intl.DateTimeFormat("en-US", {
+  month: "short",
+  day: "numeric",
+  year: "numeric",
+  timeZone: "Africa/Lagos",
+});
+
 function formatDate(value: string) {
-  return new Intl.DateTimeFormat("en-US", {
-    month: "short",
-    day: "numeric",
-    year: "numeric",
-  }).format(new Date(value));
+  return dateFormat.format(new Date(value));
 }
 
 function inviteStatusVariant(status: StaffInvite["status"]) {

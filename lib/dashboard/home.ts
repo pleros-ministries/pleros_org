@@ -91,6 +91,12 @@ export type TeachingMark = { kind: "day"; dayNumber: number } | { kind: "plan"; 
 export type TeachingHeard = { listened: boolean; finishes: boolean; mark: TeachingMark };
 export type HomePodcastTeaching = { title: string; href: string; done: boolean; plan?: { guids: string[]; revision: number } } | null;
 
+const REVIEW_DAY_FORMAT = new Intl.DateTimeFormat("en-GB", { weekday: "long", day: "numeric", month: "long", timeZone: "Africa/Lagos" });
+const SHORT_WEEKDAY_FORMAT = new Intl.DateTimeFormat("en-GB", { weekday: "short", timeZone: "UTC" });
+const SHORT_MONTH_FORMAT = new Intl.DateTimeFormat("en-GB", { month: "short", timeZone: "UTC" });
+const DAY_NUMBER_FORMAT = new Intl.DateTimeFormat("en-GB", { day: "numeric", timeZone: "UTC" });
+const LAGOS_KEY_FORMAT = new Intl.DateTimeFormat("en-CA", { timeZone: "Africa/Lagos" });
+
 /**
  * Today on Home: three things to tick, Teaching (listened), Prayer Watch, and
  * Assessment on the traditional path (done once the quiz and written response
@@ -109,7 +115,7 @@ export function homeSogpToday(days: JourneyDay[], todayKey: string, podcast?: Ho
   const reviewDay = today?.review ?? nextReview;
   const review = reviewDay ? {
     title: reviewDay.title,
-    when: today?.review ? "Today" : new Intl.DateTimeFormat("en-GB", { weekday: "long", day: "numeric", month: "long", timeZone: "Africa/Lagos" }).format(new Date(reviewDay.startsAt)),
+    when: today?.review ? "Today" : REVIEW_DAY_FORMAT.format(new Date(reviewDay.startsAt)),
     href: today?.review ? reviewDay.recordingUrl ?? reviewDay.liveUrl : null,
     complete: reviewDay.complete,
   } : null;
@@ -132,7 +138,7 @@ export function homeSogpToday(days: JourneyDay[], todayKey: string, podcast?: Ho
   return {
     dateKey: todayKey,
     // Short, so it sits beside the days left (user, 2 December 2026): "Wed Dec 2".
-    dateLabel: (() => { const at = new Date(`${todayKey}T00:00:00.000Z`), part = (o: Intl.DateTimeFormatOptions) => new Intl.DateTimeFormat("en-GB", { ...o, timeZone: "UTC" }).format(at); return `${part({ weekday: "short" })} ${part({ month: "short" })} ${part({ day: "numeric" })}`; })(),
+    dateLabel: (() => { const at = new Date(`${todayKey}T00:00:00.000Z`); return `${SHORT_WEEKDAY_FORMAT.format(at)} ${SHORT_MONTH_FORMAT.format(at)} ${DAY_NUMBER_FORMAT.format(at)}`; })(),
     teaching,
     prayerWatch,
     assessment,
@@ -144,7 +150,7 @@ export function homeSogpToday(days: JourneyDay[], todayKey: string, podcast?: Ho
 
 /** "Week 2 of 4" while the cohort runs; null before and after. */
 export function cohortWeekLabel(startsAt: string, endsAt: string, todayKey: string) {
-  const lagosKey = (iso: string) => new Intl.DateTimeFormat("en-CA", { timeZone: "Africa/Lagos" }).format(new Date(iso));
+  const lagosKey = (iso: string) => LAGOS_KEY_FORMAT.format(new Date(iso));
   const start = lagosKey(startsAt), end = lagosKey(endsAt);
   if (todayKey < start || todayKey > end) return null;
   const dayIndex = (key: string) => Math.round(new Date(`${key}T00:00:00.000Z`).getTime() / 86_400_000);

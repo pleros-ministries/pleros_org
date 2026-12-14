@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, useTransition } from "react";
+import { useId, useState, useTransition } from "react";
 import Link from "next/link";
 import { Eye, EyeOff } from "lucide-react";
 
@@ -34,6 +34,7 @@ export function StaffLoginPanel() {
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [showPassword, setShowPassword] = useState(false);
+  const passwordId = useId();
   const [error, setError] = useState<string | null>(null);
   const [portalNotice, setPortalNotice] = useState<{
     tone: "default" | "info" | "warning";
@@ -183,12 +184,16 @@ export function StaffLoginPanel() {
           </div>
         ) : null}
 
-        <label className="grid gap-1">
-          <span className="text-[11px] font-medium uppercase tracking-[0.08em] text-zinc-500">
+        <div className="grid gap-1">
+          <label
+            htmlFor={passwordId}
+            className="text-[11px] font-medium uppercase tracking-[0.08em] text-zinc-500"
+          >
             Password
-          </span>
+          </label>
           <div className="relative">
             <input
+              id={passwordId}
               type={showPassword ? "text" : "password"}
               required
               value={password}
@@ -205,7 +210,7 @@ export function StaffLoginPanel() {
               {showPassword ? <EyeOff className="size-3.5" /> : <Eye className="size-3.5" />}
             </button>
           </div>
-        </label>
+        </div>
 
         <Link
           href="/admin/forgot-password"

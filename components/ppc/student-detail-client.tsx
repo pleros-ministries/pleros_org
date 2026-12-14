@@ -65,6 +65,9 @@ type StudentDetailClientProps = {
   isAdmin: boolean;
 };
 
+// A fixed locale and time zone keep the server and client render identical.
+const joinedDateFormat = new Intl.DateTimeFormat("en-GB", { timeZone: "Africa/Lagos" });
+
 export function StudentDetailClient({
   student,
   levelProgress,
@@ -142,7 +145,7 @@ export function StudentDetailClient({
         <div className="mt-1 flex flex-wrap gap-2 text-[10px] text-zinc-400">
           <span>Role: {getAppRoleLabel(student.role)}</span>
           {student.location && <span>· {student.location}</span>}
-          <span>· Joined {new Date(student.createdAt).toLocaleDateString()}</span>
+          <span>· Joined {joinedDateFormat.format(new Date(student.createdAt))}</span>
         </div>
       </div>
 
@@ -263,6 +266,7 @@ export function StudentDetailClient({
                           </button>
                           <div className="flex flex-1 items-center gap-1.5 min-w-[200px]">
                             <input
+                              aria-label="Revision note"
                               type="text"
                               placeholder="Revision note…"
                               value={revisionNotes[sub.id] ?? ""}
@@ -339,6 +343,7 @@ export function StudentDetailClient({
             <div className="flex flex-wrap items-center gap-2">
               <span className="text-xs text-zinc-600">Override level:</span>
               <select
+                aria-label="Override level"
                 value={overrideLevel}
                 onChange={(e) => setOverrideLevel(e.target.value)}
                 className="h-7 rounded-sm border border-zinc-200 px-2 text-xs outline-none"

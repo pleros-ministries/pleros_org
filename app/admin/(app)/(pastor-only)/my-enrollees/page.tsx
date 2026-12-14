@@ -74,8 +74,8 @@ function ChurchSogpOversight({
                       {enrollee.branchName ? <span className="rounded-full bg-zinc-100 px-2.5 py-1 text-xs font-medium text-zinc-700">{enrollee.branchName}</span> : (
                         <form action={placeEnrolleeInBranchAction} className="flex gap-2">
                           <input type="hidden" name="enrollmentId" value={enrollee.enrollmentId} />
-                          <select name="branchId" required className="rounded-lg border border-zinc-300 px-2 py-1.5 text-xs"><option value="">Choose branch</option>{placementBranches.map((branch) => <option key={branch.id} value={branch.id}>{branch.name}</option>)}</select>
-                          <button className="rounded-full bg-zinc-900 px-3 py-1.5 text-xs font-medium text-white">Place</button>
+                          <select aria-label="Branch" name="branchId" required className="rounded-lg border border-zinc-300 px-2 py-1.5 text-xs"><option value="">Choose branch</option>{placementBranches.map((branch) => <option key={branch.id} value={branch.id}>{branch.name}</option>)}</select>
+                          <button type="submit" className="rounded-full bg-zinc-900 px-3 py-1.5 text-xs font-medium text-white">Place</button>
                         </form>
                       )}
                     </td>
@@ -88,16 +88,16 @@ function ChurchSogpOversight({
                           {enrollee.branchId ? (
                             <form action={assignEnrolleeAction} className="flex gap-2">
                               <input type="hidden" name="enrollmentId" value={enrollee.enrollmentId} />
-                              <select name="disciplerUserId" required className="min-w-0 flex-1 rounded-lg border border-zinc-300 px-2 py-1.5 text-xs"><option value="">Choose discipler</option>{eligible.map((person) => <option key={person.userId} value={person.userId}>{person.name}</option>)}</select>
-                              <button className="rounded-full bg-violet-700 px-3 py-1.5 text-xs font-medium text-white">Assign</button>
+                              <select aria-label="Discipler" name="disciplerUserId" required className="min-w-0 flex-1 rounded-lg border border-zinc-300 px-2 py-1.5 text-xs"><option value="">Choose discipler</option>{eligible.map((person) => <option key={person.userId} value={person.userId}>{person.name}</option>)}</select>
+                              <button type="submit" className="rounded-full bg-violet-700 px-3 py-1.5 text-xs font-medium text-white">Assign</button>
                             </form>
                           ) : null}
-                          {enrollee.disciplerUserId ? <form action={releaseEnrolleeAction}><input type="hidden" name="enrollmentId" value={enrollee.enrollmentId} /><button className="rounded-full border border-zinc-300 px-3 py-1.5 text-xs font-medium text-zinc-700">Release discipler</button></form> : null}
+                          {enrollee.disciplerUserId ? <form action={releaseEnrolleeAction}><input type="hidden" name="enrollmentId" value={enrollee.enrollmentId} /><button type="submit" className="rounded-full border border-zinc-300 px-3 py-1.5 text-xs font-medium text-zinc-700">Release discipler</button></form> : null}
                           {enrollee.branchId && transferBranches.length ? (
                             <form action={requestEnrolleeTransferAction} className="flex gap-2">
                               <input type="hidden" name="enrollmentId" value={enrollee.enrollmentId} />
-                              <select name="toBranchId" required className="min-w-0 flex-1 rounded-lg border border-zinc-300 px-2 py-1.5 text-xs"><option value="">Transfer to…</option>{transferBranches.map((branch) => <option key={branch.id} value={branch.id}>{branch.name}</option>)}</select>
-                              <button className="rounded-full border border-violet-300 px-3 py-1.5 text-xs font-medium text-violet-800">Transfer</button>
+                              <select aria-label="Transfer to branch" name="toBranchId" required className="min-w-0 flex-1 rounded-lg border border-zinc-300 px-2 py-1.5 text-xs"><option value="">Transfer to…</option>{transferBranches.map((branch) => <option key={branch.id} value={branch.id}>{branch.name}</option>)}</select>
+                              <button type="submit" className="rounded-full border border-violet-300 px-3 py-1.5 text-xs font-medium text-violet-800">Transfer</button>
                             </form>
                           ) : null}
                         </div>
@@ -133,10 +133,11 @@ export default async function PastorMyEnrolleesPage({
     return <ChurchSogpOversight enrollees={enrollees} branches={branches} placementBranches={placementBranches} disciplers={disciplers} notice={params.notice} />;
   }
 
-  await requirePastorOrAdmin();
+  const [, { pastorId: requested }] = await Promise.all([
+    requirePastorOrAdmin(),
+    searchParams,
+  ]);
   const isAdmin = hasAdminAccess(session.user.role);
-
-  const { pastorId: requested } = await searchParams;
   const [allPastors, moveTarget] = await Promise.all([
     isAdmin ? listPastors() : [],
     getCohortMoveTarget(),

@@ -13,8 +13,7 @@ export const instant = false;
 
 /** Share one of the viewer's group invite links with a private contact on WhatsApp. */
 export default async function WhatsAppInvitePage({ params, searchParams }: { params: Promise<{ contactId: string }>; searchParams: Promise<{ group?: string }> }) {
-  const [{ contactId }, { group }] = await Promise.all([params, searchParams]);
-  const session = await getAppSession();
+  const [{ contactId }, { group }, session] = await Promise.all([params, searchParams, getAppSession()]);
   if (!session) redirect(`/login?returnTo=/dashboard/community/contacts/${contactId}/invite`);
   const id = Number(contactId);
   if (!Number.isSafeInteger(id) || id <= 0) notFound();

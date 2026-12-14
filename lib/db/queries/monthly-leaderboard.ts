@@ -21,7 +21,11 @@ import { lagosRange, toLagosDateKey } from "@/lib/sogp/daily-participation";
 
 type CountRow = { user_id: string; n: number | string };
 
-const lagosDay = (column: string) => sql.raw(`(${column} at time zone 'Africa/Lagos')::date`);
+// sql.raw only ever takes constants here: the column names below (a closed list,
+// so no caller can pass anything else) and numeric constants from code. Every
+// value from a request goes through the sql`` template's parameter binding.
+type DayColumn = "listened_at" | "audio_listened_at" | "created_at" | "submitted_at" | "c.completed_at";
+const lagosDay = (column: DayColumn) => sql.raw(`(${column} at time zone 'Africa/Lagos')::date`);
 const LATE = sql.raw(String(LATE_RECORD_DAYS));
 
 /**

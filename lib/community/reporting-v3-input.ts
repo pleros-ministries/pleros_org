@@ -43,9 +43,9 @@ function parseActions(value: unknown): DiscipleshipAction[] {
 }
 function parseContactOutcomes(value: unknown, contacts: readonly string[]): ContactOutcomes {
   if (value == null) return {};
-  const record = inputRecord(value), parsed: ContactOutcomes = {};
+  const record = inputRecord(value), parsed: ContactOutcomes = {}, known = new Set(contacts);
   for (const [key, ticks] of Object.entries(record)) {
-    if (!contacts.includes(key) || !Array.isArray(ticks) || new Set(ticks).size !== ticks.length || ticks.some(tick => !(PERSON_OUTCOMES as readonly unknown[]).includes(tick))) throw new CommunityError("Choose saved, filled or healed for the people in this report.");
+    if (!known.has(key) || !Array.isArray(ticks) || new Set(ticks).size !== ticks.length || ticks.some(tick => !(PERSON_OUTCOMES as readonly unknown[]).includes(tick))) throw new CommunityError("Choose saved, filled or healed for the people in this report.");
     if (ticks.length) parsed[key] = ticks as ContactOutcomes[string];
   }
   return parsed;

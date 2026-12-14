@@ -81,6 +81,7 @@ export async function createStaffInviteAction(data: {
     expiresAt: getStaffInviteExpiry(),
   });
 
+  // Send only after the invite is saved, so the emailed link always works.
   const sendResult = await sendStaffInvite({
     to: email,
     role: data.role,

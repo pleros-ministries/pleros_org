@@ -52,6 +52,8 @@ export async function backfillCommunityUnits() {
 
   let assigned = 0;
   let failed = 0;
+  // One enrolment at a time on purpose: a full backfill touches every
+  // enrolment, and running them in parallel would flood the database pool.
   for (const { id } of enrollments) {
     try {
       await assignEnrollmentToUnit(id);
@@ -285,8 +287,8 @@ export async function restrictCommunityMember(input: {
   messaging?: boolean;
   reason?: string;
 }) {
-  const session = await requireAdmin();
   if (!input.userId) return;
+  const session = await requireAdmin();
   await restrictMember({ ...input, setBy: session.user.id });
   revalidatePath("/admin/community");
   revalidatePath("/dashboard/community");

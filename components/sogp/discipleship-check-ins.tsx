@@ -17,12 +17,14 @@ import {
   GENERIC_PROMPT_SUGGESTIONS,
 } from "@/lib/sogp/discipleship";
 
+const discipleshipDateFormat = new Intl.DateTimeFormat("en-GB", {
+  day: "numeric",
+  month: "short",
+  timeZone: "Africa/Lagos",
+});
+
 export function formatDiscipleshipDate(iso: string) {
-  return new Intl.DateTimeFormat("en-GB", {
-    day: "numeric",
-    month: "short",
-    timeZone: "Africa/Lagos",
-  }).format(new Date(iso));
+  return discipleshipDateFormat.format(new Date(iso));
 }
 
 /** Server action runner with pending/error state; the action revalidates the page. */

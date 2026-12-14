@@ -35,6 +35,7 @@ export function ReportDayView({
     selected === today ? "" : `?day=${selected}`
   }`;
   const count = activities.length;
+  const canChange = days.includes(selected);
 
   return (
     <div className="grid gap-4">
@@ -95,7 +96,7 @@ export function ReportDayView({
                 key={activity.id}
                 activity={activity}
                 today={today}
-                canChange={days.includes(selected)}
+                canChange={canChange}
               />
             ))}
           </ul>

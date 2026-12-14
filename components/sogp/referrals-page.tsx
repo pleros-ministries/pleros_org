@@ -34,13 +34,15 @@ async function fetchReferrals() {
   return response.json() as Promise<ReferralsDashboardData>;
 }
 
+const joinedFormat = new Intl.DateTimeFormat("en-GB", {
+  day: "numeric",
+  month: "short",
+  year: "numeric",
+  timeZone: "Africa/Lagos",
+});
+
 function formatJoined(iso: string) {
-  return new Intl.DateTimeFormat("en-GB", {
-    day: "numeric",
-    month: "short",
-    year: "numeric",
-    timeZone: "Africa/Lagos",
-  }).format(new Date(iso));
+  return joinedFormat.format(new Date(iso));
 }
 
 export function ReferralsPage({
@@ -140,9 +142,9 @@ export function ReferralsPage({
             </p>
           ) : (
             <ul className="grid gap-3">
-              {data.referred.map((person, index) => (
+              {data.referred.map((person) => (
                 <li
-                  key={`${person.firstName}-${index}`}
+                  key={`${person.firstName}-${person.joinedAt}`}
                   className="grid gap-1.5 rounded-sm border border-zinc-200 bg-white p-3"
                 >
                   <div className="flex items-center justify-between gap-3">

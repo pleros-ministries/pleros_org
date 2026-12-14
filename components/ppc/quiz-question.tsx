@@ -87,6 +87,7 @@ export function ShortTextQuestion({
         {questionText}
       </p>
       <textarea
+        aria-label="Your answer"
         value={value}
         onChange={(e) => onChange(e.target.value)}
         disabled={disabled}

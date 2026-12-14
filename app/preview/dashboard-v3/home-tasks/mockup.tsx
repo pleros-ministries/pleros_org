@@ -30,7 +30,8 @@ export function HomeTasksMockup() {
   const pick = (next: keyof typeof STATES) => { setState(next); setDone(STATES[next]); setAssignment(next === "done"); };
   const finish = (key: Key) => setDone(list => list.includes(key) ? list : [...list, key]);
   const report = (task: Task) => task.key === "ministry" ? setSheet("ministry") : finish(task.key);
-  const ordered = [...TASKS.filter(task => !done.includes(task.key)), ...TASKS.filter(task => done.includes(task.key))];
+  const doneSet = new Set(done);
+  const ordered = [...TASKS.filter(task => !doneSet.has(task.key)), ...TASKS.filter(task => doneSet.has(task.key))];
   const count = done.length;
 
   return <div className={styles.page}>
@@ -48,7 +49,7 @@ export function HomeTasksMockup() {
       {/* What's left comes first; finished tasks settle at the foot with a tick. */}
       <ol className={styles.list}>
         {ordered.map(task => {
-          const isDone = done.includes(task.key);
+          const isDone = doneSet.has(task.key);
           return <li key={task.key} className={styles.task} data-done={isDone ? "" : undefined}>
             <span className={styles.num} aria-hidden="true">{isDone ? <CheckIcon className="size-3" strokeWidth={3} /> : TASKS.indexOf(task) + 1}</span>
             <span className={styles.copy}><b>{task.title}</b>

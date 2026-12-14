@@ -52,6 +52,7 @@ function PastorAssignCell({
 }) {
   return (
     <select
+      aria-label="Pastor"
       value={currentPastorId ?? ""}
       disabled={disabled}
       onChange={(event) =>
@@ -90,6 +91,7 @@ function RegionRow({
       <td className="px-4 py-3">{region.enrolleeCount}</td>
       <td className="px-4 py-3">
         <select
+          aria-label="Regional pastor"
           value={region.pastorUserId ?? ""}
           disabled={disabled}
           onChange={(event) =>
@@ -388,6 +390,7 @@ export function AdminPastorsPage({
           </div>
           <div className="flex flex-wrap items-center gap-3 text-xs">
             <input
+              aria-label="Search name, email or phone"
               type="search"
               value={search}
               onChange={(event) => setSearch(event.target.value)}

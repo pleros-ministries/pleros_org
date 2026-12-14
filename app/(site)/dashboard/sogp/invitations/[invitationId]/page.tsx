@@ -7,8 +7,7 @@ import { InvitationResponse } from "@/components/sogp/follow-up-invitations";
 export const instant = false;
 
 export default async function GroupInvitationPage({ params }: { params: Promise<{ invitationId: string }> }) {
-  const { invitationId } = await params;
-  const session = await getAppSession();
+  const [{ invitationId }, session] = await Promise.all([params, getAppSession()]);
   if (!session) redirect(`/login?returnTo=/dashboard/sogp/invitations/${invitationId}`);
   const invitation = Number.isInteger(Number(invitationId)) ? await getOwnInvitation(session.user.id, Number(invitationId)) : null;
   if (!invitation) notFound();

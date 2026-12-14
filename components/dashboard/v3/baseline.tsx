@@ -2,7 +2,7 @@
 
 import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
-import { motion } from "motion/react";
+import { LazyMotion, domAnimation, m } from "motion/react";
 import type { DashboardArea } from "@/lib/dashboard/swipe-tabs";
 import { useTabSwipe } from "./use-tab-swipe";
 import { DashboardIcon, LearningCard, ReportRow, RootHeader } from "./primitives";
@@ -58,7 +58,8 @@ export function DashboardBaseline({ role = "learner" }: { role?: "learner" | "pa
       <RootHeader active={area} onMenu={() => setPanel("menu")} onNotifications={() => setPanel("notifications")} onTab={selectTab} />
       <main className={styles.content} {...swipeHandlers}>
         <div className={styles.swipeViewport} ref={viewportRef}>
-        <motion.div className={styles.swipeTrack} style={trackStyle} data-swipe-track>
+        <LazyMotion features={domAnimation}>
+        <m.div className={styles.swipeTrack} style={trackStyle} data-swipe-track>
         <div className={styles.swipePage} data-area="you" data-active={area === "you"} inert={area !== "you"} aria-hidden={area !== "you"}>
         <h1 className={styles.greeting}>Good morning, Tolu</h1>
         <section className={styles.learning} aria-label="Continue learning">
@@ -82,7 +83,8 @@ export function DashboardBaseline({ role = "learner" }: { role?: "learner" | "pa
           <p className={styles.previewNote}>{panels.community.copy}</p>
           <Link prefetch={false} href="/dashboard/community" className={styles.textAction}>Open signed-in community</Link>
         </section>
-        </motion.div>
+        </m.div>
+        </LazyMotion>
         </div>
       </main>
     </div>

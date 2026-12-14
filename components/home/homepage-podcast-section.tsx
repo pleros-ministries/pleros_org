@@ -8,13 +8,15 @@ type HomepagePodcastSectionProps = {
   episode: YoutubeEpisode | null;
 };
 
+const episodeDateFormat = new Intl.DateTimeFormat("en-US", {
+  month: "long",
+  day: "numeric",
+  year: "numeric",
+});
+
 function formatEpisodeDate(value: string) {
   try {
-    return new Intl.DateTimeFormat("en-US", {
-      month: "long",
-      day: "numeric",
-      year: "numeric",
-    }).format(new Date(value));
+    return episodeDateFormat.format(new Date(value));
   } catch {
     return "Latest episode";
   }

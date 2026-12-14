@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { ChevronLeftIcon, ChevronRightIcon } from "lucide-react";
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 
 import type { HomeCarouselSlide } from "../../lib/site-homepage-content";
 
@@ -16,7 +16,8 @@ type HomepageCarouselProps = {
 export function HomepageCarousel({ slides }: HomepageCarouselProps) {
   const [activeIndex, setActiveIndex] = useState(0);
   const [isPaused, setIsPaused] = useState(false);
-  const [swipeStartX, setSwipeStartX] = useState<number | null>(null);
+  // Only the swipe handlers read this, so a ref: no redraw on every touch.
+  const swipeStartX = useRef<number | null>(null);
 
   useEffect(() => {
     if (slides.length <= 1 || isPaused) return;
@@ -42,10 +43,10 @@ export function HomepageCarousel({ slides }: HomepageCarouselProps) {
   }
 
   function handleSwipeEnd(clientX: number) {
-    if (swipeStartX === null) return;
+    if (swipeStartX.current === null) return;
 
-    const deltaX = clientX - swipeStartX;
-    setSwipeStartX(null);
+    const deltaX = clientX - swipeStartX.current;
+    swipeStartX.current = null;
     setIsPaused(false);
 
     if (Math.abs(deltaX) < SWIPE_THRESHOLD_PX) return;
@@ -67,22 +68,22 @@ export function HomepageCarousel({ slides }: HomepageCarouselProps) {
       onMouseLeave={() => setIsPaused(false)}
       onTouchStart={(event) => {
         setIsPaused(true);
-        setSwipeStartX(event.touches[0]?.clientX ?? null);
+        swipeStartX.current = event.touches[0]?.clientX ?? null;
       }}
       onTouchEnd={(event) => {
-        handleSwipeEnd(event.changedTouches[0]?.clientX ?? swipeStartX ?? 0);
+        handleSwipeEnd(event.changedTouches[0]?.clientX ?? swipeStartX.current ?? 0);
       }}
       onPointerDown={(event) => {
         if (event.pointerType === "touch") return;
         setIsPaused(true);
-        setSwipeStartX(event.clientX);
+        swipeStartX.current = event.clientX;
       }}
       onPointerUp={(event) => {
         if (event.pointerType === "touch") return;
         handleSwipeEnd(event.clientX);
       }}
       onPointerCancel={() => {
-        setSwipeStartX(null);
+        swipeStartX.current = null;
         setIsPaused(false);
       }}
     >

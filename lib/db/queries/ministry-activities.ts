@@ -270,6 +270,8 @@ async function reconcilePeopleMet(
   const nowSaved: number[] = [];
   const wantFollowUp: number[] = [];
 
+  // These loops write inside the caller's transaction, which runs one query at a
+  // time on its single connection, so they stay sequential on purpose.
   for (const person of kept) {
     await tx
       .update(contacts)
@@ -371,6 +373,7 @@ export async function reconcileFollowUps(
     .where(eq(interactions.activityId, activityId));
   const byContact = new Map(existing.map((row) => [row.contactId, row.id]));
 
+  // Sequential on purpose: these writes share the caller's transaction connection.
   for (const row of followUps) {
     const current = byContact.get(row.contactId);
     if (current != null) {

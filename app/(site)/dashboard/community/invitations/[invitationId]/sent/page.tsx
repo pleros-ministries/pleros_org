@@ -8,8 +8,7 @@ import { InvitationSent } from "@/components/community/people/person-screens";
 export const instant = false;
 
 export default async function SentInvitationPage({ params }: { params: Promise<{ invitationId: string }> }) {
-  const { invitationId } = await params;
-  const session = await getAppSession();
+  const [{ invitationId }, session] = await Promise.all([params, getAppSession()]);
   if (!session) redirect(`/login?returnTo=/dashboard/community/invitations/${invitationId}/sent`);
   const leader = await getSogpEnrollmentByUserId(session.user.id);
   const invitation = leader && Number.isInteger(Number(invitationId)) ? await getSentInvitation(leader.id, Number(invitationId)) : null;

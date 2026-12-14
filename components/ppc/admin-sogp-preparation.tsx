@@ -24,13 +24,18 @@ const resourceTypes: SogpPreparationResourceType[] = [
 ];
 
 type ResourceDraft = {
+  /** Client-only key so rows keep their state when moved or removed. */
+  draftId: number;
   type: SogpPreparationResourceType;
   title: string;
   description: string;
   url: string;
 };
 
+let nextDraftId = 1;
+
 const emptyResource = (): ResourceDraft => ({
+  draftId: nextDraftId++,
   type: "teaching",
   title: "",
   description: "",
@@ -72,7 +77,12 @@ export function AdminSogpPreparation({
         publishDate,
         countdownLabel,
         introduction,
-        resources,
+        resources: resources.map((resource) => ({
+          type: resource.type,
+          title: resource.title,
+          description: resource.description,
+          url: resource.url,
+        })),
       });
       if (result.error) throw new Error(result.error);
       return result;
@@ -116,6 +126,7 @@ export function AdminSogpPreparation({
     setResources(
       day.resources.length
         ? day.resources.map((resource) => ({
+            draftId: nextDraftId++,
             type: resource.type,
             title: resource.title,
             description: resource.description ?? "",
@@ -197,16 +208,16 @@ export function AdminSogpPreparation({
           <div className="grid gap-2 border-t border-zinc-100 pt-3">
             <div className="flex items-center justify-between"><p className="text-xs font-semibold">Resources</p><button type="button" onClick={() => setResources((current) => [...current, emptyResource()])} className="inline-flex h-7 items-center gap-1 rounded-sm border border-zinc-200 px-2 text-[10px] font-medium"><Plus className="size-3" /> Add</button></div>
             {resources.map((resource, index) => (
-              <div key={index} className="grid gap-2 rounded-sm border border-zinc-200 p-3">
+              <div key={resource.draftId} className="grid gap-2 rounded-sm border border-zinc-200 p-3">
                 <div className="flex items-center gap-1">
-                  <select value={resource.type} onChange={(event) => updateResource(index, { type: event.target.value as SogpPreparationResourceType })} className="h-8 min-w-0 flex-1 rounded-sm border border-zinc-200 px-2 text-xs">{resourceTypes.map((type) => <option key={type} value={type}>{type}</option>)}</select>
+                  <select aria-label="Resource type" value={resource.type} onChange={(event) => updateResource(index, { type: event.target.value as SogpPreparationResourceType })} className="h-8 min-w-0 flex-1 rounded-sm border border-zinc-200 px-2 text-xs">{resourceTypes.map((type) => <option key={type} value={type}>{type}</option>)}</select>
                   <button type="button" aria-label="Move resource up" onClick={() => moveResource(index, -1)} className="grid size-8 place-items-center rounded-sm border border-zinc-200"><ArrowUp className="size-3" /></button>
                   <button type="button" aria-label="Move resource down" onClick={() => moveResource(index, 1)} className="grid size-8 place-items-center rounded-sm border border-zinc-200"><ArrowDown className="size-3" /></button>
                   <button type="button" aria-label="Remove resource" disabled={resources.length === 1} onClick={() => setResources((current) => current.filter((_, itemIndex) => itemIndex !== index))} className="grid size-8 place-items-center rounded-sm border border-rose-200 text-rose-700 disabled:opacity-40"><Trash2 className="size-3" /></button>
                 </div>
-                <input value={resource.title} onChange={(event) => updateResource(index, { title: event.target.value })} placeholder="Resource title" className="h-8 rounded-sm border border-zinc-200 px-2 text-xs" />
-                <input value={resource.url} onChange={(event) => updateResource(index, { url: event.target.value })} placeholder="https://… or /internal-path" className="h-8 rounded-sm border border-zinc-200 px-2 text-xs" />
-                <textarea value={resource.description} onChange={(event) => updateResource(index, { description: event.target.value })} placeholder="Optional description" rows={2} className="resize-y rounded-sm border border-zinc-200 p-2 text-xs" />
+                <input aria-label="Resource title" value={resource.title} onChange={(event) => updateResource(index, { title: event.target.value })} placeholder="Resource title" className="h-8 rounded-sm border border-zinc-200 px-2 text-xs" />
+                <input aria-label="Resource link" value={resource.url} onChange={(event) => updateResource(index, { url: event.target.value })} placeholder="https://… or /internal-path" className="h-8 rounded-sm border border-zinc-200 px-2 text-xs" />
+                <textarea aria-label="Resource description" value={resource.description} onChange={(event) => updateResource(index, { description: event.target.value })} placeholder="Optional description" rows={2} className="resize-y rounded-sm border border-zinc-200 p-2 text-xs" />
               </div>
             ))}
           </div>

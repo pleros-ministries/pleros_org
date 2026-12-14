@@ -2,7 +2,7 @@
 
 
 import Link from "next/link";
-import { useEffect, useState, useMemo, useTransition } from "react";
+import { useState, useMemo, useTransition } from "react";
 import { useQueryClient } from "@tanstack/react-query";
 import { CheckCircle2, RotateCcw, Search } from "lucide-react";
 import { cn } from "@/lib/utils";
@@ -61,6 +61,14 @@ const tabs: { key: TabKey; label: string }[] = [
   { key: "needs_revision", label: "Needs revision" },
 ];
 
+// Fixed locales and time zone keep the server and client render identical.
+const dateFormat = new Intl.DateTimeFormat("en-GB", { timeZone: "Africa/Lagos" });
+const shortDateFormat = new Intl.DateTimeFormat("en-US", {
+  month: "short",
+  day: "numeric",
+  timeZone: "Africa/Lagos",
+});
+
 export function ReviewQueueClient({
   submissions,
   currentStaffId,
@@ -69,6 +77,7 @@ export function ReviewQueueClient({
 }: ReviewQueueClientProps) {
   const queryClient = useQueryClient();
   const [submissionRecords, setSubmissionRecords] = useState(submissions);
+  const [syncedSubmissions, setSyncedSubmissions] = useState(submissions);
   const [activeTab, setActiveTab] = useState<TabKey>("all");
   const [assignmentScope, setAssignmentScope] = useState<AssignmentScope>("all");
   const [levelFilter, setLevelFilter] = useState("all");
@@ -79,9 +88,11 @@ export function ReviewQueueClient({
   const [isPending, startTransition] = useTransition();
   const [actionError, setActionError] = useState<string | null>(null);
 
-  useEffect(() => {
+  // Take fresh submissions from the server during render, not in an effect.
+  if (submissions !== syncedSubmissions) {
+    setSyncedSubmissions(submissions);
     setSubmissionRecords(submissions);
-  }, [submissions]);
+  }
 
   const counts = useMemo(
     () => getReviewQueueCounts(submissionRecords),
@@ -117,13 +128,23 @@ export function ReviewQueueClient({
       })
     : null;
 
-  useEffect(() => {
-    setSelectedId((current) => resolveNextSelectedSubmissionId(filtered, current));
-  }, [filtered]);
+  // Keep the selection on a visible submission, adjusted during render.
+  const nextSelectedId = resolveNextSelectedSubmissionId(filtered, selectedId);
+  if (nextSelectedId !== selectedId) {
+    setSelectedId(nextSelectedId);
+  }
 
-  useEffect(() => {
+  // Reset the assignment picker when the selected item or its assignee changes.
+  const assignmentKey = selectedSubmission
+    ? `${selectedSubmission.id}:${selectedSubmission.assignedToId ?? ""}`
+    : null;
+  const [syncedAssignmentKey, setSyncedAssignmentKey] = useState<
+    string | null | undefined
+  >(undefined);
+  if (assignmentKey !== syncedAssignmentKey) {
+    setSyncedAssignmentKey(assignmentKey);
     setAssignmentValue(selectedSubmission?.assignedToId ?? "");
-  }, [selectedSubmission?.id, selectedSubmission?.assignedToId]);
+  }
 
   const staffDirectory = useMemo(
     () =>
@@ -263,6 +284,7 @@ export function ReviewQueueClient({
           />
         </label>
         <select
+          aria-label="Filter by level"
           value={levelFilter}
           onChange={(event) => setLevelFilter(event.target.value)}
           className="h-8 rounded-sm border border-zinc-200 bg-zinc-50 px-2 text-xs outline-none focus:border-zinc-400"
@@ -275,6 +297,7 @@ export function ReviewQueueClient({
           ))}
         </select>
         <select
+          aria-label="Filter by assignment"
           value={assignmentScope}
           onChange={(event) =>
             setAssignmentScope(event.target.value as AssignmentScope)
@@ -329,7 +352,7 @@ export function ReviewQueueClient({
                         <p className="mt-2 text-[10px] text-zinc-400">
                           Submitted{" "}
                           {sub.submittedAt
-                            ? new Date(sub.submittedAt).toLocaleDateString()
+                            ? dateFormat.format(new Date(sub.submittedAt))
                             : "No date"}
                         </p>
                         <p className="mt-1 text-[10px] text-zinc-400">
@@ -376,7 +399,15 @@ export function ReviewQueueClient({
                     return (
                       <tr
                         key={sub.id}
+                        tabIndex={0}
+                        aria-selected={selectedId === sub.id}
                         onClick={() => setSelectedId(sub.id)}
+                        onKeyDown={(event) => {
+                          if (event.key === "Enter" || event.key === " ") {
+                            event.preventDefault();
+                            setSelectedId(sub.id);
+                          }
+                        }}
                         className={cn(
                           "cursor-pointer border-b border-zinc-50 last:border-0 hover:bg-zinc-50",
                           selectedId === sub.id && "bg-zinc-50",
@@ -401,10 +432,7 @@ export function ReviewQueueClient({
                         </td>
                         <td className="px-3 py-2 text-xs text-zinc-500">
                           {sub.submittedAt
-                            ? new Date(sub.submittedAt).toLocaleDateString("en-US", {
-                                month: "short",
-                                day: "numeric",
-                              })
+                            ? shortDateFormat.format(new Date(sub.submittedAt))
                             : "No date"}
                         </td>
                       </tr>
@@ -447,12 +475,12 @@ export function ReviewQueueClient({
                   <span>
                     Submitted{" "}
                     {selectedSubmission.submittedAt
-                      ? new Date(selectedSubmission.submittedAt).toLocaleDateString()
+                      ? dateFormat.format(new Date(selectedSubmission.submittedAt))
                       : "No date"}
                   </span>
                   {selectedSubmission.reviewedAt ? (
                     <span>
-                      Reviewed {new Date(selectedSubmission.reviewedAt).toLocaleDateString()}
+                      Reviewed {dateFormat.format(new Date(selectedSubmission.reviewedAt))}
                     </span>
                   ) : null}
                 </div>
@@ -471,6 +499,7 @@ export function ReviewQueueClient({
                     {currentStaffRole === "admin" ? (
                       <div className="flex flex-wrap items-center gap-2">
                         <select
+                          aria-label="Assign to"
                           value={assignmentValue}
                           onChange={(event) => setAssignmentValue(event.target.value)}
                           className="h-8 rounded-sm border border-zinc-200 bg-white px-2 text-xs outline-none focus:border-zinc-400"
@@ -641,6 +670,7 @@ export function ReviewQueueClient({
                     </div>
                     <div className="grid gap-2 sm:grid-cols-[minmax(0,1fr)_auto]">
                       <input
+                        aria-label="Revision note"
                         type="text"
                         placeholder="Revision note…"
                         value={revisionNotes[selectedSubmission.id] ?? ""}

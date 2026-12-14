@@ -108,6 +108,7 @@ export function StudentListClient({
         <div className="relative flex-1 min-w-[180px]">
           <Search className="pointer-events-none absolute left-2 top-1/2 size-3.5 -translate-y-1/2 text-zinc-400" />
           <input
+            aria-label="Search by name or email"
             type="text"
             placeholder="Search by name or email…"
             value={search}
@@ -118,6 +119,7 @@ export function StudentListClient({
 
         <div className="relative">
           <select
+            aria-label="Filter by level"
             value={levelFilter}
             onChange={(e) => setLevelFilter(e.target.value)}
             className={cn(

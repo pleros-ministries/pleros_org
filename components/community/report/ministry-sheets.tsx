@@ -1,7 +1,7 @@
 "use client";
 
 import { useRouter } from "next/navigation";
-import { useEffect, useRef, useState, useTransition } from "react";
+import { useRef, useState, useTransition } from "react";
 import { CheckIcon, PlusIcon, XIcon } from "lucide-react";
 
 import { createPrivateContactAction, saveUnifiedMinistryAction } from "@/app/(site)/dashboard/community/_actions/reporting-v3-actions";
@@ -54,13 +54,17 @@ function NameBox({ value, contacts, taken, label, onChange, onPick }: {
 function usePeopleRows(initialContacts: MinistryContact[], edit: MinistryEdit | undefined, startRows: () => Row[], onPreviewSave?: PreviewSave, onReport?: MinistryReport) {
   const router = useRouter();
   const [contacts, setContacts] = useState(() => withSaved(initialContacts, edit?.contacts));
-  // The sheet opens at once; saved people that arrive afterwards join the suggestions.
-  useEffect(() => {
+  // The sheet opens at once; saved people that arrive afterwards join the suggestions
+  // (adjusted while rendering, not in an effect, so there's no extra pass).
+  const [seenContacts, setSeenContacts] = useState(initialContacts);
+  if (seenContacts !== initialContacts) {
+    setSeenContacts(initialContacts);
     setContacts(current => {
-      const fresh = initialContacts.filter(contact => !current.some(known => known.key === contact.key));
+      const known = new Set(current.map(contact => contact.key));
+      const fresh = initialContacts.filter(contact => !known.has(contact.key));
       return fresh.length ? [...current, ...fresh] : current;
     });
-  }, [initialContacts]);
+  }
   const [rows, setRows] = useState<Row[]>(startRows);
   const [pending, start] = useTransition();
   const [error, setError] = useState<string | null>(null);
@@ -180,7 +184,8 @@ export function EvangelismSheet({ dateKey, contacts: initialContacts, initial, o
       return { ...common, style: "broadcast", method: edit.method, context: edit.context, platform: edit.platform, platformOther: edit.platformOther, outcomes: edit.outcomes, onlineCount: String(total - offline), offlineCount: String(offline) };
     }
     // An older one-to-one keeps the saved, filled and healed ticks of the people still in it.
-    const contactOutcomes = Object.fromEntries(Object.entries(edit?.contactOutcomes ?? {}).filter(([key]) => keys.includes(key)));
+    const kept = new Set(keys);
+    const contactOutcomes = Object.fromEntries(Object.entries(edit?.contactOutcomes ?? {}).filter(([key]) => kept.has(key)));
     return { ...common, style: "direct", method: edit?.style === "direct" ? edit.method : "In person", context: edit?.style === "direct" ? edit.context : "", contactOutcomes };
   }, close);
 

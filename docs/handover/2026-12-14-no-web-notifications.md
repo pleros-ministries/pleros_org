@@ -25,3 +25,10 @@ The user decided that notifications and reminders arrive with the mobile app, no
 - The audiobook track list no longer renders different links on the server and client.
 - The guided tour's pending timers are cleared when the step changes, so a late one can't skip a step.
 - `doctor.config.json` keeps `.next` and `.venv-pdf` out of React Doctor's scans.
+
+## React Doctor warnings (14 December 2026, second pass)
+
+- 417 warnings were fixed or checked across about 165 files: field and control labels, keyboard access on clickable rows, Intl formatters hoisted (dates now pinned to Africa/Lagos and `en-GB` where they were browser-dependent), independent awaits run together, Set lookups in loops, prop-to-state syncing done during render, and a real index-key bug in the SOGP preparation editor. Loops that must stay sequential (transactions, ordering, the pool of 10) say why in a comment.
+- Left on purpose: structural rules (high complexity, giant components, non-component exports, duplicated JSX), autoplay on media people tap to hear, `preventDefault` on optimistic client forms, and Drive iframes that still need a sandbox check in the browser.
+- **Open item:** `components/ppc/pastor-enrollee-review-view.tsx` renders admin-written CMS HTML with `dangerouslySetInnerHTML`. Sanitising it needs a library choice (e.g. DOMPurify).
+- Score: 28 at the start, 37 after the first pass, 41 now. Structural warnings hold the rest.

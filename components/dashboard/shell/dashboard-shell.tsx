@@ -5,7 +5,7 @@ import Image from "next/image";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { flushSync, useFormStatus } from "react-dom";
-import { motion } from "motion/react";
+import { LazyMotion, domAnimation, m } from "motion/react";
 import { LoaderCircleIcon, LogOutIcon, PanelLeftCloseIcon, PanelLeftOpenIcon } from "lucide-react";
 
 import { signOutDashboardAction } from "@/app/_actions/auth-actions";
@@ -349,13 +349,15 @@ export function DashboardShell({ viewer, sections, children, notificationControl
       {focusedLearning ? <Breadcrumbs pathname={pathname} title={focusedLearning} back={focus!.back} /> : null}
       <main id="dashboard-main" className={frame.routeMain} {...swipeHandlers}>
         <div ref={viewportRef} className={frame.routeViewport} data-route-origin={routedArea}>
-          <motion.div className={v3.swipeTrack} style={trackStyle}>
+          <LazyMotion features={domAnimation}>
+          <m.div className={v3.swipeTrack} style={trackStyle}>
             {(["you", "community"] as const).map(pageArea => <div key={pageArea} className={cn(v3.swipePage, frame.routePage)}
               data-area={pageArea} data-active={pageArea === area} inert={pageArea !== area} aria-hidden={pageArea !== area}>
               {pageArea === routedArea ? children : <DashboardLoading />}
               {pageArea === "you" && routedArea === "you" ? <YouBottomBar learningHref={learningHref} /> : null}
             </div>)}
-          </motion.div>
+          </m.div>
+          </LazyMotion>
         </div>
       </main>
     </div>

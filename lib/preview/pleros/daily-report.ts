@@ -58,7 +58,8 @@ export function isReportCategory(value: unknown): value is ReportCategory {
 }
 
 export function categoryLabel(category: ReportCategory): string {
-  return REPORT_CATEGORIES.find((item) => item.key === category)!.label;
+  // Every category has a row; the key is only a fallback for a value outside the type.
+  return REPORT_CATEGORIES.find((item) => item.key === category)?.label ?? category;
 }
 
 /** Ministry offers exactly these two stored kinds: evangelism and discipleship. */
@@ -100,7 +101,8 @@ export const MEETING_ROLES: ReadonlyArray<{
 ];
 
 export function meetingRoleLabel(role: MeetingRole): string {
-  return MEETING_ROLES.find((item) => item.key === role)!.label;
+  // Every role has a row; the key is only a fallback for a value outside the type.
+  return MEETING_ROLES.find((item) => item.key === role)?.label ?? role;
 }
 
 /** Lagos date keys for a tracker, oldest first, ending on `endKey`. */

@@ -87,7 +87,8 @@ function Picker({ groups, chosen, setChosen, max, perDay, unit, searchLabel, onR
   const full = chosen.length >= max;
   const days = Math.ceil(chosen.length / perDay);
   const toggle = (guid: string) => setChosen(list => list.includes(guid) ? list.filter(item => item !== guid) : list.length >= max ? list : [...list, guid]);
-  const addGroup = (guids: string[]) => setChosen(list => guids.every(guid => list.includes(guid)) ? list.filter(guid => !guids.includes(guid)) : [...list, ...guids.filter(guid => !list.includes(guid))].slice(0, max));
+  const addGroup = (guids: string[]) => setChosen(list => { const have = new Set(list); const group = new Set(guids); return guids.every(guid => have.has(guid)) ? list.filter(guid => !group.has(guid)) : [...list, ...guids.filter(guid => !have.has(guid))].slice(0, max); });
+  const chosenSet = new Set(chosen);
   const needle = query.trim().toLowerCase();
   const visible = groups.map(group => {
     const groupHit = group.title.toLowerCase().includes(needle);
@@ -98,7 +99,7 @@ function Picker({ groups, chosen, setChosen, max, perDay, unit, searchLabel, onR
     <label className={styles.search} data-tour="plan-search"><SearchIcon className="size-4" strokeWidth={2} aria-hidden="true" /><input type="search" placeholder={searchLabel} value={query} onChange={event => setQuery(event.target.value)} aria-label={searchLabel} /></label>
     <div className={styles.box}>{visible.map(({ group, groupHit, items }) => {
       const guids = group.items.map(item => item.guid);
-      const picked = guids.filter(guid => chosen.includes(guid)).length;
+      const picked = guids.filter(guid => chosenSet.has(guid)).length;
       const expanded = open === group.id || (needle !== "" && !groupHit);
       return <div key={group.id} className={styles.series}>
         <div className={styles.seriesRow}>
@@ -111,7 +112,7 @@ function Picker({ groups, chosen, setChosen, max, perDay, unit, searchLabel, onR
           </button>
         </div>
         <div className={styles.more} data-open={expanded} inert={!expanded}><div className={styles.moreInner}><div className={styles.items}>{items.map(item => {
-          const on = chosen.includes(item.guid);
+          const on = chosenSet.has(item.guid);
           return <button key={item.guid} type="button" className={styles.item} aria-pressed={on} disabled={!on && full} onClick={() => toggle(item.guid)}>
             <span className={styles.tick} aria-hidden="true">{on ? <CheckIcon className="size-3" strokeWidth={3} /> : null}</span>
             <span>{seriesOf(item.title) && seriesKey(seriesOf(item.title)!) === seriesKey(group.title) ? partOf(item.title) : item.title}</span><span className={styles.dur}>{item.duration ? clock(item.duration) : ""}</span>

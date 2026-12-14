@@ -1,7 +1,7 @@
 "use client";
 
 
-import { useEffect, useRef, useState, useTransition } from "react";
+import { useId, useRef, useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
 import {
   AlertCircle,
@@ -131,7 +131,9 @@ export function ContentCmsClient({
   const createAudioInputRef = useRef<HTMLInputElement | null>(null);
   const editAudioInputRef = useRef<HTMLInputElement | null>(null);
 
+  const fieldId = useId();
   const [levelRecords, setLevelRecords] = useState(levels);
+  const [syncedLevels, setSyncedLevels] = useState(levels);
   const [activeLevelId, setActiveLevelId] = useState<number | null>(
     levels[0]?.id ?? null,
   );
@@ -198,6 +200,7 @@ export function ContentCmsClient({
 
   const [questions, setQuestions] =
     useState<Record<number, QuizQuestion[]>>(initialQuestions);
+  const [syncedQuestions, setSyncedQuestions] = useState(initialQuestions);
 
   const [newQType, setNewQType] = useState<"multiple_choice" | "short_text">(
     "multiple_choice",
@@ -230,6 +233,9 @@ export function ContentCmsClient({
   });
 
   const activeLevel = levelRecords.find((l) => l.id === activeLevelId);
+  const [syncedActiveLevel, setSyncedActiveLevel] = useState<
+    typeof activeLevel | null
+  >(null);
   const selectedLesson = activeLevel?.lessons.find(
     (l) => l.id === selectedLessonId,
   );
@@ -339,24 +345,28 @@ export function ContentCmsClient({
     };
   };
 
-  useEffect(() => {
+  // Resync local copies when the server sends fresh props, during render
+  // rather than in an effect, so the old values never paint.
+  if (levels !== syncedLevels) {
+    setSyncedLevels(levels);
     setLevelRecords(levels);
-  }, [levels]);
+  }
 
-  useEffect(() => {
+  if (initialQuestions !== syncedQuestions) {
+    setSyncedQuestions(initialQuestions);
     setQuestions(initialQuestions);
-  }, [initialQuestions]);
+  }
 
-  useEffect(() => {
-    if (!activeLevel) {
-      return;
+  // Load the chosen level into the edit form whenever it changes.
+  if (activeLevel !== syncedActiveLevel) {
+    setSyncedActiveLevel(activeLevel);
+    if (activeLevel) {
+      setEditLevelTitle(activeLevel.title);
+      setEditLevelDescription(activeLevel.description ?? "");
+      setEditLevelSortOrder(String(activeLevel.sortOrder));
+      setDeleteConfirmLevelId(null);
     }
-
-    setEditLevelTitle(activeLevel.title);
-    setEditLevelDescription(activeLevel.description ?? "");
-    setEditLevelSortOrder(String(activeLevel.sortOrder));
-    setDeleteConfirmLevelId(null);
-  }, [activeLevel]);
+  }
 
   const clearSelectedLessonState = () => {
     setSelectedLessonId(null);
@@ -1227,6 +1237,7 @@ export function ContentCmsClient({
                   </div>
                 ) : null}
                 <input
+                  aria-label="Level title"
                   type="text"
                   value={newLevelTitle}
                   onChange={(event) => setNewLevelTitle(event.target.value)}
@@ -1234,6 +1245,7 @@ export function ContentCmsClient({
                   className="h-8 rounded-sm border border-zinc-200 bg-white px-2 text-xs outline-none placeholder:text-zinc-300 focus:border-zinc-400"
                 />
                 <textarea
+                  aria-label="Level description"
                   value={newLevelDescription}
                   onChange={(event) => setNewLevelDescription(event.target.value)}
                   rows={3}
@@ -1273,10 +1285,11 @@ export function ContentCmsClient({
                 </div>
                 <div className="grid gap-2 sm:grid-cols-[88px_minmax(0,1fr)]">
                   <div>
-                    <label className="mb-0.5 block text-[10px] text-zinc-400">
+                    <label htmlFor={`${fieldId}-level-order`} className="mb-0.5 block text-[10px] text-zinc-400">
                       Order
                     </label>
                     <input
+                      id={`${fieldId}-level-order`}
                       type="number"
                       min={1}
                       step={1}
@@ -1288,10 +1301,11 @@ export function ContentCmsClient({
                     />
                   </div>
                   <div>
-                    <label className="mb-0.5 block text-[10px] text-zinc-400">
+                    <label htmlFor={`${fieldId}-level-title`} className="mb-0.5 block text-[10px] text-zinc-400">
                       Title
                     </label>
                     <input
+                      id={`${fieldId}-level-title`}
                       type="text"
                       value={editLevelTitle}
                       onChange={(event) => setEditLevelTitle(event.target.value)}
@@ -1300,10 +1314,11 @@ export function ContentCmsClient({
                   </div>
                 </div>
                 <div>
-                  <label className="mb-0.5 block text-[10px] text-zinc-400">
+                  <label htmlFor={`${fieldId}-level-description`} className="mb-0.5 block text-[10px] text-zinc-400">
                     Description
                   </label>
                   <textarea
+                    id={`${fieldId}-level-description`}
                     value={editLevelDescription}
                     onChange={(event) =>
                       setEditLevelDescription(event.target.value)
@@ -1385,6 +1400,7 @@ export function ContentCmsClient({
                   </div>
                 ) : null}
                 <input
+                  aria-label="Lesson title"
                   type="text"
                   value={newLessonTitle}
                   onChange={(event) => setNewLessonTitle(event.target.value)}
@@ -1392,6 +1408,7 @@ export function ContentCmsClient({
                   className="h-8 rounded-sm border border-zinc-200 bg-white px-2 text-xs outline-none placeholder:text-zinc-300 focus:border-zinc-400"
                 />
                 <input
+                  aria-label="Audio URL"
                   type="text"
                   value={newLessonAudioUrl}
                   onChange={(event) =>
@@ -1499,6 +1516,7 @@ export function ContentCmsClient({
                   ) : null}
                 </div>
                 <textarea
+                  aria-label="Starter notes"
                   value={newLessonNotes}
                   onChange={(event) => setNewLessonNotes(event.target.value)}
                   rows={4}
@@ -1506,6 +1524,7 @@ export function ContentCmsClient({
                   className="rounded-sm border border-zinc-200 bg-white px-2 py-1.5 text-xs outline-none placeholder:text-zinc-300 focus:border-zinc-400"
                 />
                 <textarea
+                  aria-label="Written response prompt"
                   value={newLessonResponsePrompt}
                   onChange={(event) => setNewLessonResponsePrompt(event.target.value)}
                   rows={4}
@@ -1513,6 +1532,7 @@ export function ContentCmsClient({
                   className="rounded-sm border border-zinc-200 bg-white px-2 py-1.5 text-xs outline-none placeholder:text-zinc-300 focus:border-zinc-400"
                 />
                 <textarea
+                  aria-label="Admin marking guide"
                   value={newLessonMarkingGuide}
                   onChange={(event) => setNewLessonMarkingGuide(event.target.value)}
                   rows={4}
@@ -1668,10 +1688,11 @@ export function ContentCmsClient({
 
                   <div className="grid gap-2">
                     <div>
-                      <label className="mb-0.5 block text-[10px] text-zinc-400">
+                      <label htmlFor={`${fieldId}-lesson-lesson-number`} className="mb-0.5 block text-[10px] text-zinc-400">
                         Lesson number
                       </label>
                       <input
+                        id={`${fieldId}-lesson-lesson-number`}
                         type="number"
                         min={1}
                         step={1}
@@ -1683,10 +1704,11 @@ export function ContentCmsClient({
                       />
                     </div>
                     <div>
-                      <label className="mb-0.5 block text-[10px] text-zinc-400">
+                      <label htmlFor={`${fieldId}-lesson-title`} className="mb-0.5 block text-[10px] text-zinc-400">
                         Title
                       </label>
                       <input
+                        id={`${fieldId}-lesson-title`}
                         type="text"
                         value={editTitle}
                         onChange={(event) => setEditTitle(event.target.value)}
@@ -1694,10 +1716,11 @@ export function ContentCmsClient({
                       />
                     </div>
                     <div>
-                      <label className="mb-0.5 block text-[10px] text-zinc-400">
+                      <label htmlFor={`${fieldId}-lesson-audio-url`} className="mb-0.5 block text-[10px] text-zinc-400">
                         Audio URL
                       </label>
                       <input
+                        id={`${fieldId}-lesson-audio-url`}
                         type="text"
                         value={editAudioUrl}
                         onChange={(event) =>
@@ -1808,10 +1831,11 @@ export function ContentCmsClient({
                       ) : null}
                     </div>
                     <div>
-                      <label className="mb-0.5 block text-[10px] text-zinc-400">
+                      <label htmlFor={`${fieldId}-lesson-notes`} className="mb-0.5 block text-[10px] text-zinc-400">
                         Notes
                       </label>
                       <textarea
+                        id={`${fieldId}-lesson-notes`}
                         value={editNotes}
                         onChange={(event) => setEditNotes(event.target.value)}
                         rows={7}
@@ -1819,10 +1843,11 @@ export function ContentCmsClient({
                       />
                     </div>
                     <div>
-                      <label className="mb-0.5 block text-[10px] text-zinc-400">
+                      <label htmlFor={`${fieldId}-lesson-written-response-prompt`} className="mb-0.5 block text-[10px] text-zinc-400">
                         Written response prompt
                       </label>
                       <textarea
+                        id={`${fieldId}-lesson-written-response-prompt`}
                         value={editResponsePrompt}
                         onChange={(event) => setEditResponsePrompt(event.target.value)}
                         rows={5}
@@ -1830,10 +1855,11 @@ export function ContentCmsClient({
                       />
                     </div>
                     <div>
-                      <label className="mb-0.5 block text-[10px] text-zinc-400">
+                      <label htmlFor={`${fieldId}-lesson-admin-marking-guide`} className="mb-0.5 block text-[10px] text-zinc-400">
                         Admin marking guide
                       </label>
                       <textarea
+                        id={`${fieldId}-lesson-admin-marking-guide`}
                         value={editMarkingGuide}
                         onChange={(event) => setEditMarkingGuide(event.target.value)}
                         rows={5}
@@ -1950,6 +1976,7 @@ export function ContentCmsClient({
                                 </div>
                               ) : null}
                               <input
+                                aria-label="Question text"
                                 type="text"
                                 value={editQText}
                                 onChange={(event) =>
@@ -1959,6 +1986,7 @@ export function ContentCmsClient({
                               />
                               {q.questionType === "multiple_choice" ? (
                                 <textarea
+                                  aria-label="Answer options"
                                   value={editQOptions}
                                   onChange={(event) =>
                                     setEditQOptions(event.target.value)
@@ -1969,6 +1997,7 @@ export function ContentCmsClient({
                                 />
                               ) : null}
                               <input
+                                aria-label="Correct answer"
                                 type="text"
                                 value={editQAnswer}
                                 onChange={(event) =>
@@ -2041,12 +2070,14 @@ export function ContentCmsClient({
                                   <ArrowDown className="size-2.5" />
                                 </button>
                                 <button
+                                  aria-label="Edit question"
                                   onClick={() => handleEditQuestion(q.id)}
                                   className="flex h-6 items-center gap-1 rounded-sm border border-zinc-200 px-1.5 text-[10px] text-zinc-500 hover:bg-zinc-50"
                                 >
                                   <PencilLine className="size-2.5" />
                                 </button>
                                 <button
+                                  aria-label="Delete question"
                                   onClick={() => handleDeleteQuestion(q.id)}
                                   disabled={isPending}
                                   className="flex h-6 items-center gap-1 rounded-sm border border-red-200 px-1.5 text-[10px] text-red-500 hover:bg-red-50 disabled:opacity-50"
@@ -2079,6 +2110,7 @@ export function ContentCmsClient({
                     <div className="grid gap-1.5">
                       <div className="relative">
                         <select
+                          aria-label="Question type"
                           value={newQType}
                           onChange={(event) =>
                             setNewQType(
@@ -2095,6 +2127,7 @@ export function ContentCmsClient({
                         <ChevronDown className="pointer-events-none absolute right-1.5 top-1/2 size-3 -translate-y-1/2 text-zinc-400" />
                       </div>
                       <input
+                        aria-label="Question text"
                         type="text"
                         value={newQText}
                         onChange={(event) => setNewQText(event.target.value)}
@@ -2103,6 +2136,7 @@ export function ContentCmsClient({
                       />
                       {newQType === "multiple_choice" ? (
                         <textarea
+                          aria-label="Answer options"
                           value={newQOptions}
                           onChange={(event) =>
                             setNewQOptions(event.target.value)
@@ -2113,6 +2147,7 @@ export function ContentCmsClient({
                         />
                       ) : null}
                       <input
+                        aria-label="Correct answer"
                         type="text"
                         value={newQAnswer}
                         onChange={(event) => setNewQAnswer(event.target.value)}

@@ -84,6 +84,8 @@ export async function handOverEnrollees(callerUserId: string, rawIds: unknown, n
   if (ids.length > HANDOVER_BATCH_MAX) throw new CommunityError(`Hand over up to ${HANDOVER_BATCH_MAX} people at a time.`);
   const moved: Awaited<ReturnType<typeof handOverEnrollee>>[] = [];
   let skipped = 0;
+  // One at a time on purpose: an error about the new owner stops the batch before
+  // any further moves, and each guarded write stays small on the shared pool.
   for (const id of ids) {
     try { moved.push(await handOverEnrollee(callerUserId, id, newOwnerUserId)); }
     catch (error) {

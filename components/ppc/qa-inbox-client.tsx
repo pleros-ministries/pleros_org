@@ -78,6 +78,13 @@ function parseMessages(
   }));
 }
 
+// A fixed time zone keeps the server and client render identical.
+const shortDateFormat = new Intl.DateTimeFormat("en-US", {
+  month: "short",
+  day: "numeric",
+  timeZone: "Africa/Lagos",
+});
+
 export function QaInboxClient({
   threads,
   currentStaffId,
@@ -86,6 +93,7 @@ export function QaInboxClient({
 }: QaInboxClientProps) {
   const queryClient = useQueryClient();
   const [threadRecords, setThreadRecords] = useState(threads);
+  const [syncedThreads, setSyncedThreads] = useState(threads);
   const [activeTab, setActiveTab] = useState<TabKey>("open");
   const [assignmentScope, setAssignmentScope] = useState<AssignmentScope>("all");
   const [levelFilter, setLevelFilter] = useState("all");
@@ -98,9 +106,11 @@ export function QaInboxClient({
   const [assignmentValue, setAssignmentValue] = useState("");
   const [isPending, startTransition] = useTransition();
 
-  useEffect(() => {
+  // Take fresh threads from the server during render, not in an effect.
+  if (threads !== syncedThreads) {
+    setSyncedThreads(threads);
     setThreadRecords(threads);
-  }, [threads]);
+  }
 
   const counts = useMemo(() => getQaInboxCounts(threadRecords), [threadRecords]);
 
@@ -126,18 +136,25 @@ export function QaInboxClient({
 
   const selectedThread = threadRecords.find((t) => t.id === selectedId);
 
-  useEffect(() => {
-    const nextSelectedId = resolveNextSelectedThreadId(filtered, selectedId);
-    if (nextSelectedId !== selectedId) {
-      setSelectedId(nextSelectedId);
-      setReplyText("");
-      setFeedback(null);
-    }
-  }, [filtered, selectedId]);
+  // Keep the selection on a visible thread, adjusted during render.
+  const nextSelectedId = resolveNextSelectedThreadId(filtered, selectedId);
+  if (nextSelectedId !== selectedId) {
+    setSelectedId(nextSelectedId);
+    setReplyText("");
+    setFeedback(null);
+  }
 
-  useEffect(() => {
+  // Reset the assignment picker when the selected item or its assignee changes.
+  const assignmentKey = selectedThread
+    ? `${selectedThread.id}:${selectedThread.assignedToId ?? ""}`
+    : null;
+  const [syncedAssignmentKey, setSyncedAssignmentKey] = useState<
+    string | null | undefined
+  >(undefined);
+  if (assignmentKey !== syncedAssignmentKey) {
+    setSyncedAssignmentKey(assignmentKey);
     setAssignmentValue(selectedThread?.assignedToId ?? "");
-  }, [selectedThread?.id, selectedThread?.assignedToId]);
+  }
 
   const staffDirectory = useMemo(
     () =>
@@ -167,16 +184,20 @@ export function QaInboxClient({
     setFeedback(null);
   }, []);
 
+  // Clear the old thread's messages as soon as the selection changes.
+  const [messagesThreadId, setMessagesThreadId] = useState<number | null>(null);
+  if (selectedId !== messagesThreadId) {
+    setMessagesThreadId(selectedId);
+    setMessages([]);
+    setLoadingMessages(selectedId != null);
+  }
+
   useEffect(() => {
     if (selectedId == null) {
-      setMessages([]);
-      setLoadingMessages(false);
       return;
     }
 
     let isCancelled = false;
-    setMessages([]);
-    setLoadingMessages(true);
 
     fetchThreadMessages(selectedId).then((result) => {
       if (isCancelled) {
@@ -333,6 +354,7 @@ export function QaInboxClient({
           />
         </label>
         <select
+          aria-label="Filter by level"
           value={levelFilter}
           onChange={(event) => setLevelFilter(event.target.value)}
           className="h-8 rounded-sm border border-zinc-200 bg-zinc-50 px-2 text-xs outline-none focus:border-zinc-400"
@@ -345,6 +367,7 @@ export function QaInboxClient({
           ))}
         </select>
         <select
+          aria-label="Filter by assignment"
           value={assignmentScope}
           onChange={(event) =>
             setAssignmentScope(event.target.value as AssignmentScope)
@@ -425,7 +448,15 @@ export function QaInboxClient({
                     {filtered.map((t) => (
                       <tr
                         key={t.id}
+                        tabIndex={0}
+                        aria-selected={selectedId === t.id}
                         onClick={() => selectThread(t.id)}
+                        onKeyDown={(event) => {
+                          if (event.key === "Enter" || event.key === " ") {
+                            event.preventDefault();
+                            selectThread(t.id);
+                          }
+                        }}
                         className={cn(
                           "cursor-pointer border-b border-zinc-50 last:border-0 hover:bg-zinc-50",
                           selectedId === t.id && "bg-zinc-50",
@@ -456,10 +487,7 @@ export function QaInboxClient({
                         </td>
                         <td className="px-3 py-2 text-xs text-zinc-500">
                           {t.createdAt
-                            ? new Date(t.createdAt).toLocaleDateString("en-US", {
-                                month: "short",
-                                day: "numeric",
-                              })
+                            ? shortDateFormat.format(new Date(t.createdAt))
                             : "No date"}
                         </td>
                       </tr>
@@ -508,6 +536,7 @@ export function QaInboxClient({
                   {currentStaffRole === "admin" ? (
                     <div className="flex flex-wrap items-center gap-2">
                       <select
+                        aria-label="Assign to"
                         value={assignmentValue}
                         onChange={(event) => setAssignmentValue(event.target.value)}
                         className="h-8 rounded-sm border border-zinc-200 bg-white px-2 text-xs outline-none focus:border-zinc-400"
@@ -583,6 +612,7 @@ export function QaInboxClient({
               {selectedThread.status !== "closed" ? (
                 <div className="grid max-w-md gap-2">
                   <textarea
+                    aria-label="Reply"
                     placeholder="Write a reply…"
                     value={replyText}
                     onChange={(e) => setReplyText(e.target.value)}

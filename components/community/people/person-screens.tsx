@@ -210,7 +210,7 @@ export function InvitePerson({ person, groups, leaderFirstName, initialGroupId }
         })} style={{ border: 0 }}>{pending ? "Sending…" : "Send invitation in Pleros"}</button>
         {whatsapp ? <a href={whatsapp} target="_blank" rel="noopener noreferrer" className={styles.btn} style={{ height: 38, justifyContent: "center" }}>Also tell them on WhatsApp</a> : null}
       </> : whatsapp ? <a href={whatsapp} target="_blank" rel="noopener noreferrer" className={styles.share} onClick={() => {
-          void recordContactInviteAction({ privateContactId: person.privateContactId, groupId }).then(() => router.refresh());
+          void recordContactInviteAction({ privateContactId: person.privateContactId, groupId }).then(() => router.refresh()).catch(() => undefined);
           void logFollowUpAction({ privateContactId: person.privateContactId, kind: "whatsapp", note: `Invited to ${group?.name ?? "a group"}` });
         }}>Share on WhatsApp</a>
         : <button type="button" className={styles.share} style={{ border: 0 }} onClick={() => {

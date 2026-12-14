@@ -638,6 +638,7 @@ export function PastorFollowupView({
         <div className="flex flex-wrap items-center justify-between gap-3 border-b border-zinc-100 px-4 py-3 text-xs">
           <div className="flex flex-wrap items-center gap-2">
             <input
+              aria-label="Search name, email or phone"
               type="search"
               value={search}
               onChange={(event) => {

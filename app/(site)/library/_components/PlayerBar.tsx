@@ -34,6 +34,19 @@ export function PlayerBar() {
     seek((e.clientX - rect.left) / rect.width);
   }
 
+  // Arrow keys step 5% through the track; Home and End jump to either end.
+  function handleProgressKey(e: React.KeyboardEvent<HTMLDivElement>) {
+    const step = 0.05;
+    let next: number | null = null;
+    if (e.key === "ArrowRight" || e.key === "ArrowUp") next = progress + step;
+    else if (e.key === "ArrowLeft" || e.key === "ArrowDown") next = progress - step;
+    else if (e.key === "Home") next = 0;
+    else if (e.key === "End") next = 1;
+    if (next === null) return;
+    e.preventDefault();
+    seek(Math.min(1, Math.max(0, next)));
+  }
+
   return (
     <div
       role="region"
@@ -48,6 +61,8 @@ export function PlayerBar() {
       <div
         className="h-[3px] w-full shrink-0 cursor-pointer bg-[#f1f1f5] md:hidden"
         onClick={handleProgressClick}
+        onKeyDown={handleProgressKey}
+        tabIndex={0}
         role="slider"
         aria-label="Seek"
         aria-valuenow={Math.round(progress * 100)}
@@ -167,6 +182,8 @@ export function PlayerBar() {
             <div
               className="group relative flex-1 cursor-pointer"
               onClick={handleProgressClick}
+              onKeyDown={handleProgressKey}
+              tabIndex={0}
               role="slider"
               aria-label="Seek"
               aria-valuenow={Math.round(progress * 100)}
@@ -206,7 +223,7 @@ export function PlayerBar() {
               href={currentTrack.audioUrl}
               download={`${currentTrack.title}.mp3`}
               aria-label="Download"
-              className="flex h-[34px] items-center gap-1.5 rounded-lg border-[1.5px] border-[#d4d4de] px-3.5 text-[12px] font-[600] text-[#444450] transition-all hover:border-[#2563eb] hover:bg-[#eff4ff] hover:text-[#2563eb]"
+              className="flex h-[34px] items-center gap-1.5 rounded-lg border-[1.5px] border-[#d4d4de] px-3.5 text-[12px] font-[600] text-[#444450] transition-colors hover:border-[#2563eb] hover:bg-[#eff4ff] hover:text-[#2563eb]"
             >
               <DownloadIcon className="size-3.5" />
               Download

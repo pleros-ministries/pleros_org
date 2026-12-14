@@ -287,6 +287,13 @@ function formatAudioFileSize(fileSize: number | null) {
   return `${(fileSize / (1024 * 1024)).toFixed(1)} MB`;
 }
 
+const AUDIO_UPLOAD_DATE_FORMAT = new Intl.DateTimeFormat("en-US", {
+  month: "short",
+  day: "numeric",
+  year: "numeric",
+  timeZone: "UTC",
+});
+
 function formatAudioUploadDate(uploadedAt: string | null) {
   if (!uploadedAt) {
     return null;
@@ -297,12 +304,7 @@ function formatAudioUploadDate(uploadedAt: string | null) {
     return null;
   }
 
-  return new Intl.DateTimeFormat("en-US", {
-    month: "short",
-    day: "numeric",
-    year: "numeric",
-    timeZone: "UTC",
-  }).format(date);
+  return AUDIO_UPLOAD_DATE_FORMAT.format(date);
 }
 
 export function getLessonAudioDraftSummary(

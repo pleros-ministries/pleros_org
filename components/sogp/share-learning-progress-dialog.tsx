@@ -127,6 +127,7 @@ export function ShareLearningProgressDialog({
         });
         if (!response.ok) throw new Error("Image could not be generated.");
         const blob = await response.blob();
+        if (objectUrlRef.current) URL.revokeObjectURL(objectUrlRef.current);
         const url = URL.createObjectURL(blob);
         objectUrlRef.current = url;
         setImageBlob(blob);

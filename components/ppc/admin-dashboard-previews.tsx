@@ -37,15 +37,19 @@ type QaInboxPreviewProps = {
   currentStaffId: string;
 };
 
+// A fixed time zone keeps the server and client render identical.
+const shortDateFormat = new Intl.DateTimeFormat("en-US", {
+  month: "short",
+  day: "numeric",
+  timeZone: "Africa/Lagos",
+});
+
 function formatShortDate(value: string | Date | null) {
   if (!value) {
     return "No date";
   }
 
-  return new Date(value).toLocaleDateString("en-US", {
-    month: "short",
-    day: "numeric",
-  });
+  return shortDateFormat.format(new Date(value));
 }
 
 export function ReviewQueuePreview({

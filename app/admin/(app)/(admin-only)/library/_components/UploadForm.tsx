@@ -1,7 +1,7 @@
 "use client";
 
 import { useRouter } from "next/navigation";
-import { useRef, useState } from "react";
+import { useId, useRef, useState } from "react";
 import { UploadCloudIcon, CheckCircle2Icon, AlertCircleIcon } from "lucide-react";
 
 import { useUploadThing } from "@/lib/upload/uploadthing-client";
@@ -29,7 +29,10 @@ export function UploadForm({ nextSn, existingSeries }: Props) {
   const [series, setSeries] = useState(SERIES_OPTIONS[0]);
   const [customSeries, setCustomSeries] = useState("");
   const [date, setDate] = useState("");
-  const [sn, setSn] = useState(nextSn);
+  // What's typed in the serial number field; null until edited, so it follows nextSn.
+  const [snInput, setSnInput] = useState<string | null>(null);
+  const snValue = snInput ?? String(nextSn);
+  const fieldId = useId();
   const [selectedFile, setSelectedFile] = useState<File | null>(null);
 
   const [uploading, setUploading] = useState(false);
@@ -52,6 +55,8 @@ export function UploadForm({ nextSn, existingSeries }: Props) {
     e.preventDefault();
     setError(null);
 
+    const sn = Number.parseInt(snValue, 10);
+    if (!Number.isInteger(sn) || sn < 1) return setError("Enter a serial number of 1 or more.");
     if (!title.trim()) return setError("Title is required.");
     if (!resolvedSeries.trim()) return setError("Series is required.");
     if (!selectedFile) return setError("Please select an audio file.");
@@ -117,12 +122,13 @@ export function UploadForm({ nextSn, existingSeries }: Props) {
 
       {/* S/N */}
       <div className="grid gap-1.5">
-        <label className="text-[0.8125rem] font-medium">Serial Number</label>
+        <label htmlFor={`${fieldId}-sn`} className="text-[0.8125rem] font-medium">Serial Number</label>
         <input
+          id={`${fieldId}-sn`}
           type="number"
           min={1}
-          value={sn}
-          onChange={(e) => setSn(parseInt(e.target.value, 10))}
+          value={snValue}
+          onChange={(e) => setSnInput(e.target.value)}
           className="rounded-lg border border-input bg-background px-3 py-2.5 text-[0.9375rem] focus:outline-none focus:ring-2 focus:ring-[var(--color-focus)]"
           required
         />
@@ -130,8 +136,9 @@ export function UploadForm({ nextSn, existingSeries }: Props) {
 
       {/* Title */}
       <div className="grid gap-1.5">
-        <label className="text-[0.8125rem] font-medium">Title</label>
+        <label htmlFor={`${fieldId}-title`} className="text-[0.8125rem] font-medium">Title</label>
         <input
+          id={`${fieldId}-title`}
           type="text"
           value={title}
           onChange={(e) => setTitle(e.target.value)}
@@ -143,8 +150,9 @@ export function UploadForm({ nextSn, existingSeries }: Props) {
 
       {/* Series */}
       <div className="grid gap-1.5">
-        <label className="text-[0.8125rem] font-medium">Series</label>
+        <label htmlFor={`${fieldId}-series`} className="text-[0.8125rem] font-medium">Series</label>
         <select
+          id={`${fieldId}-series`}
           value={series}
           onChange={(e) => setSeries(e.target.value)}
           className="rounded-lg border border-input bg-background px-3 py-2.5 text-[0.9375rem] focus:outline-none focus:ring-2 focus:ring-[var(--color-focus)]"
@@ -157,6 +165,7 @@ export function UploadForm({ nextSn, existingSeries }: Props) {
         </select>
         {series === "__new__" && (
           <input
+            aria-label="New series name"
             type="text"
             value={customSeries}
             onChange={(e) => setCustomSeries(e.target.value)}
@@ -168,10 +177,11 @@ export function UploadForm({ nextSn, existingSeries }: Props) {
 
       {/* Date */}
       <div className="grid gap-1.5">
-        <label className="text-[0.8125rem] font-medium">
+        <label htmlFor={`${fieldId}-date`} className="text-[0.8125rem] font-medium">
           Date <span className="font-normal text-muted-foreground">(optional)</span>
         </label>
         <input
+          id={`${fieldId}-date`}
           type="text"
           value={date}
           onChange={(e) => setDate(e.target.value)}
@@ -182,33 +192,35 @@ export function UploadForm({ nextSn, existingSeries }: Props) {
 
       {/* Audio file */}
       <div className="grid gap-1.5">
-        <label className="text-[0.8125rem] font-medium">Audio File</label>
-        <div
+        <label htmlFor={`${fieldId}-audio`} className="text-[0.8125rem] font-medium">Audio File</label>
+        <button
+          type="button"
           onClick={() => fileInputRef.current?.click()}
-          className="cursor-pointer rounded-xl border-2 border-dashed border-[var(--color-line-strong)] bg-[var(--color-surface-muted)] px-6 py-8 text-center transition-colors hover:border-[var(--color-brand-blue)] hover:bg-blue-50/40"
+          className="block w-full cursor-pointer rounded-xl border-2 border-dashed border-[var(--color-line-strong)] bg-[var(--color-surface-muted)] px-6 py-8 text-center transition-colors hover:border-[var(--color-brand-blue)] hover:bg-blue-50/40"
         >
           <UploadCloudIcon className="mx-auto mb-2 size-8 text-[var(--color-text-muted)]" />
           {selectedFile ? (
             <>
-              <p className="text-[0.875rem] font-medium text-[var(--color-text-strong)]">
+              <span className="block text-[0.875rem] font-medium text-[var(--color-text-strong)]">
                 {selectedFile.name}
-              </p>
-              <p className="text-[0.75rem] text-[var(--color-text-muted)]">
+              </span>
+              <span className="block text-[0.75rem] text-[var(--color-text-muted)]">
                 {(selectedFile.size / (1024 * 1024)).toFixed(1)} MB
-              </p>
+              </span>
             </>
           ) : (
             <>
-              <p className="text-[0.875rem] font-medium text-[var(--color-text-muted)]">
+              <span className="block text-[0.875rem] font-medium text-[var(--color-text-muted)]">
                 Click to choose an audio file
-              </p>
-              <p className="text-[0.75rem] text-[var(--color-text-muted)]">
+              </span>
+              <span className="block text-[0.75rem] text-[var(--color-text-muted)]">
                 MP3, M4A, WAV, OGG — up to 512 MB
-              </p>
+              </span>
             </>
           )}
-        </div>
+        </button>
         <input
+          id={`${fieldId}-audio`}
           ref={fileInputRef}
           type="file"
           accept="audio/*"
@@ -226,7 +238,7 @@ export function UploadForm({ nextSn, existingSeries }: Props) {
           </div>
           <div className="h-1.5 overflow-hidden rounded-full bg-[var(--color-line)]">
             <div
-              className="h-full rounded-full bg-[var(--color-brand-blue)] transition-all duration-300"
+              className="h-full rounded-full bg-[var(--color-brand-blue)] transition-[width] duration-300"
               style={{ width: `${uploadProgress}%` }}
             />
           </div>

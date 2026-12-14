@@ -64,7 +64,9 @@ export function DiscipleFollowUp({
   preview: boolean;
 }) {
   const [panel, setPanel] = useState<"encourage" | "log" | null>(null);
-  const [sentToday, setSentToday] = useState(disciple.nudgedToday);
+  // Sent here shows at once; the saved state takes over once the page refreshes.
+  const [sentHere, setSentToday] = useState(false);
+  const sentToday = disciple.nudgedToday || sentHere;
 
   return (
     <div className="grid gap-2">

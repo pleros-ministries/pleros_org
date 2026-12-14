@@ -50,6 +50,7 @@ export function StepReview({
   const kind = draft.kind;
   const numbers = draftNumbers(draft);
   const rules = activityFields(kind, draft.mode);
+  const requiredKeys = new Set(rules.required);
   const where = activityWhere({
     mode: draft.mode,
     platform:
@@ -89,7 +90,7 @@ export function StepReview({
       label: "Numbers",
       value:
         rules.shown
-          .filter((key) => rules.required.includes(key) || numbers[key] > 0)
+          .filter((key) => requiredKeys.has(key) || numbers[key] > 0)
           .map((key) => `${ministryFieldLabel(key)}: ${numbers[key]}`)
           .join(" · ") || activityKeyNumbers({ ...numbers, kind }),
       step: "numbers",
