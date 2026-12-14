@@ -601,3 +601,47 @@ describe("ReviewQueueClient: assignment", () => {
     );
   });
 });
+
+describe("ReviewQueueClient: on a phone", () => {
+  test("tapping a submission shows its detail alone, and Back returns to the queue", async () => {
+    const scrollTo = vi.fn();
+    vi.stubGlobal("scrollTo", scrollTo);
+    setup();
+    const detail = screen.getByRole("button", { name: "Back to the queue" }).parentElement as HTMLElement;
+    const listWrap = detail.previousElementSibling as HTMLElement;
+    // The first submission is chosen for the desktop pane, but a phone still starts on the list.
+    expect(listWrap.getAttribute("class")).toBeNull();
+    expect(detail.className).toContain("hidden lg:block");
+    await userEvent.click(within(listWrap).getAllByRole("button")[0]!);
+    expect(listWrap.className).toBe("hidden lg:grid");
+    expect(detail.className).not.toContain("hidden");
+    expect(scrollTo).toHaveBeenCalledWith({ top: 0 });
+    await userEvent.click(within(detail).getByRole("button", { name: "Back to the queue" }));
+    expect(listWrap.getAttribute("class")).toBeNull();
+    expect(detail.className).toContain("hidden lg:block");
+    vi.unstubAllGlobals();
+  });
+});
+
+describe("ReviewQueueClient: a long queue", () => {
+  const many = Array.from({ length: 120 }, (_, index) => submission({ id: index + 1, studentName: `Student ${index + 1}` }));
+
+  test("shows 50 at a time, then the rest as asked", async () => {
+    setup({ submissions: many });
+    expect(tableStudents()).toHaveLength(50);
+    await userEvent.click(screen.getByRole("button", { name: "Show 50 more · 70 left" }));
+    expect(tableStudents()).toHaveLength(100);
+    await userEvent.click(screen.getByRole("button", { name: "Show 20 more · 20 left" }));
+    expect(tableStudents()).toHaveLength(120);
+    expect(screen.queryByRole("button", { name: /more ·/ })).not.toBeInTheDocument();
+  });
+
+  test("search covers every submission and starts again at 50", async () => {
+    setup({ submissions: many });
+    await userEvent.click(screen.getByRole("button", { name: "Show 50 more · 70 left" }));
+    await userEvent.type(search(), "Student 119");
+    expect(tableStudents()).toEqual(["Student 119"]);
+    await userEvent.clear(search());
+    expect(tableStudents()).toHaveLength(50);
+  });
+});
