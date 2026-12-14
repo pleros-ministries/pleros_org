@@ -1,4 +1,4 @@
--- Not applied yet: waiting for the user's yes. Once applied, note the date here and do not run it again.
+-- Applied to production on 14 December 2026 in one transaction (user approved). Kept as a record; do not run again.
 -- Advanced PPC (PPC 5) opens in Library as soon as level 5 has a published lesson (user, 14 December 2026).
 -- Level 5's ten rows are placeholders seeded on 13 March 2026 ("Advanced study 1" to "10", audio on
 -- example.com), and all ten are published, so they would show in Library as real teachings.
