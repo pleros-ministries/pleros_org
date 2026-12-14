@@ -3,11 +3,9 @@ import Link from "next/link";
 import type { CSSProperties } from "react";
 import { PlayIcon } from "lucide-react";
 
-import { LIBRARY_COVER_VIDEO } from "@/lib/dashboard/library";
-import { discipleshipFoundationsVideos } from "@/lib/discipleship-foundations-content";
+import { FOUNDATIONS_STILL } from "@/lib/dashboard/library";
 
 import styles from "./library-home.module.css";
-import { Thumb } from "./library-thumb";
 
 type Totals = { heard: number; total: number };
 
@@ -28,7 +26,6 @@ const Bar = ({ heard, total }: Totals) => <span className={styles.bar} style={{ 
 export function LibraryHome({ course, enrolled, podcast, videoCount, links = { course: "/dashboard/library/ppc", advanced: "/dashboard/library/advanced-ppc", videos: "/dashboard/library/videos" } }: {
   course: Totals; enrolled: boolean; podcast: Totals | null; videoCount: number; links?: { course: string; advanced: string; videos: string };
 }) {
-  const foundation = discipleshipFoundationsVideos.find(video => video.id === LIBRARY_COVER_VIDEO) ?? discipleshipFoundationsVideos[0];
 
   return <div className={styles.page}>
     <h1 className={styles.title}>Library</h1>
@@ -62,7 +59,7 @@ export function LibraryHome({ course, enrolled, podcast, videoCount, links = { c
           <span className={styles.cardBody}><b>Welcome Pack</b><span>Your books and gifts</span></span>
         </Link></li>
         <li><Link href={links.videos} className={styles.portraitCard}>
-          <span className={styles.cover}>{foundation ? <Thumb src={foundation.thumbnailSrc.replace(/=w\d+$/, "=w600")} sizes="(max-width: 560px) 50vw, 280px" /> : null}<i aria-hidden="true"><PlayIcon /></i></span>
+          <span className={styles.cover}><Image src={FOUNDATIONS_STILL} alt="" fill sizes="(max-width: 560px) 50vw, 280px" /><i aria-hidden="true"><PlayIcon /></i></span>
           <span className={styles.cardBody}><b>Video series</b><span>{videoCount} videos</span></span>
         </Link></li>
       </ul>
