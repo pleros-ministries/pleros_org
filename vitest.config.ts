@@ -9,6 +9,7 @@ export default defineConfig({
     },
   },
   test: {
+    setupFiles: ["./vitest.setup.ts"],
     // Local-only agent worktrees (gitignored) hold stale checkouts; never run their copies.
     // Otherwise the vitest defaults.
     exclude: [
