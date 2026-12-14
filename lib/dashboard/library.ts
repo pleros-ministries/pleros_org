@@ -56,12 +56,13 @@ export const FOUNDATIONS_STILL = "/assets/dashboard/library/discipleship-foundat
 /**
  * The Video series page's own stills (user, 14 December 2026: the faces there read oddly). The wide foundations
  * card takes a frame a second earlier (lips at rest, eyes on the camera), since the smile above reads as a smirk
- * when it's that large. Most Important Questions takes its first frame, lightly retouched with agy to close his lips,
- * with the logo and captions out; every frame of that video catches him mid-word.
+ * when it's that large. Most Important Questions takes the Salvation video at 1:01 (open hands over the open book,
+ * user, 14 December 2026), retouched with Nano Banana in AI Studio to settle his mouth into a warm smile and brighten
+ * the tone, then lifted a little more here; every frame of those videos catches him mid-word.
  */
 export const FOUNDATIONS_WIDE_STILL = "/assets/dashboard/library/discipleship-foundations-wide.webp";
 export const SERIES_STILLS: Record<string, string> = {
-  "most-important-questions": "/assets/dashboard/library/most-important-questions-calm.webp",
+  "most-important-questions": "/assets/dashboard/library/most-important-questions-open.webp",
 };
 
 /** Every video behind Library's Video series card: the discipleship foundations and each series' videos. */
