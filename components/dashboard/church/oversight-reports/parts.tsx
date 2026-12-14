@@ -52,12 +52,12 @@ export function Status({ person }: { person: ReportPerson }) {
 export function GroupRows({ groups, day, today }: { groups: ReportsGroup[]; day: string; today: string }) {
   return <ul className={styles.panel}>
     {groups.map(group => <li key={group.id}><Link href={withDay(groupPath(group.id), day, today)} className={styles.row}>
-      <span className={styles.words}><b>{group.name}</b><span><Waiting group={group} /></span></span>
+      <span className={styles.words}><b>{group.name}</b>{group.leader ? <small>Led by {group.leader}</small> : null}<span><Waiting group={group} /></span></span>
       <ChevronRightIcon className={styles.go} aria-hidden="true" />
     </Link></li>)}
   </ul>;
 }
 
 export const initials = (name: string) => name.trim().split(/\s+/).slice(0, 2).map(word => word[0]?.toUpperCase() ?? "").join("");
-/** "3 days missed", "7 days or more". */
-export const missedWords = (missed: number) => missed >= 7 ? "7 days or more missed" : `${missed} days missed`;
+/** "3 days missed", "7+ days missed" (one line on a phone, user 14 December 2026). */
+export const missedWords = (missed: number) => missed >= 7 ? "7+ days missed" : `${missed} days missed`;
