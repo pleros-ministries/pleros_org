@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 
-import { courseTotals, levelLine, libraryLevels, podcastProgress } from "./library";
+import { courseTotals, levelLine, libraryLevels, libraryWelcomeCards, podcastProgress } from "./library";
 import type { SogpDashboardTrack } from "@/lib/sogp/types";
 
 const track = (id: number, level: number, order: number, title: string, extra: { heard?: boolean; open?: boolean; status?: "draft" | "published"; day?: number | null } = {}) => ({
@@ -53,5 +53,13 @@ describe("courseTotals", () => {
 describe("podcastProgress", () => {
   it("counts each feed episode once and ignores episodes that left the feed", () => {
     expect(podcastProgress(["a", "b", "b", "c", " "], ["a", "a", "gone", "c "])).toEqual({ heard: 2, total: 3 });
+  });
+});
+
+describe("libraryWelcomeCards", () => {
+  it("leaves out the orientation video and marks setup done once reminders are saved", () => {
+    const hub = [{ id: "join" }, { id: "orientation" }, { id: "gifts" }, { id: "setup" }];
+    expect(libraryWelcomeCards(hub, true)).toEqual([{ id: "join", done: false }, { id: "gifts", done: false }, { id: "setup", done: true }]);
+    expect(libraryWelcomeCards(hub, false).some(card => card.done)).toBe(false);
   });
 });

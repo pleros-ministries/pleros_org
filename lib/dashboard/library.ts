@@ -45,3 +45,11 @@ export function podcastProgress(episodeGuids: string[], listened: string[]) {
   const heard = new Set(listened.map(guid => guid.trim()).filter(guid => feed.has(guid)));
   return { heard: heard.size, total: feed.size };
 }
+
+/**
+ * The Welcome Pack's parts in Library (user, 14 December 2026): its hub cards without the orientation video,
+ * App and reminders marked done once reminders are saved.
+ */
+export function libraryWelcomeCards<T extends { id: string }>(hub: T[], setupComplete: boolean) {
+  return hub.filter(card => card.id !== "orientation").map(card => ({ ...card, done: card.id === "setup" && setupComplete }));
+}

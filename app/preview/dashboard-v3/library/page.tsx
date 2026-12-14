@@ -3,9 +3,10 @@ import styles from "@/components/dashboard/v3/dashboard.module.css";
 import { LibraryAdvanced } from "@/components/dashboard/library/library-advanced";
 import { LibraryCourse } from "@/components/dashboard/library/library-course";
 import { LibraryHome } from "@/components/dashboard/library/library-home";
-import { courseTotals, libraryLevels } from "@/lib/dashboard/library";
+import { courseTotals, libraryLevels, libraryWelcomeCards } from "@/lib/dashboard/library";
 import { getDiscipleshipJourneySeriesCards } from "@/lib/discipleship-journey-content";
 import { SOGP_LEVELS } from "@/lib/sogp/curriculum";
+import { getWelcomePackHubCards } from "@/lib/welcome-pack-hub";
 import type { SogpDashboardTrack } from "@/lib/sogp/types";
 
 // Reads searchParams (Cache Components).
@@ -34,7 +35,7 @@ export default async function LibraryPreview({ searchParams }: { searchParams: P
     <p className="px-4 py-2 text-xs text-(--color-text-muted)">Preview · sample data · nothing saved</p>
     {section === "ppc" ? <LibraryCourse levels={levels} enrolled={enrolled} preview />
       : section === "advanced" ? <LibraryAdvanced registered={false} />
-      : <LibraryHome course={courseTotals(levels)} enrolled={enrolled} podcast={{ heard: 19, total: 64 }} series={getDiscipleshipJourneySeriesCards()}
+      : <LibraryHome course={courseTotals(levels)} enrolled={enrolled} podcast={{ heard: 19, total: 64 }} welcome={libraryWelcomeCards(getWelcomePackHubCards(), true)} series={getDiscipleshipJourneySeriesCards()}
         links={{ course: `/preview/dashboard-v3/library?section=ppc${keep}`, advanced: "/preview/dashboard-v3/library?section=advanced" }} />}
   </div>;
 }

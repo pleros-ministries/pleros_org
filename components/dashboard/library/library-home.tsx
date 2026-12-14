@@ -3,13 +3,12 @@
 import Image from "next/image";
 import Link from "next/link";
 import { useState, type CSSProperties } from "react";
-import { PlayIcon } from "lucide-react";
+import { CheckIcon, PlayIcon } from "lucide-react";
 
-import { Dialog, DialogContent, DialogTitle } from "@/components/ui/dialog";
 import cards from "@/components/sogp/learning/learning-cards.module.css";
 import { discipleshipFoundationsVideos } from "@/lib/discipleship-foundations-content";
-import type { DiscipleshipJourneySeriesCard, DiscipleshipJourneyVideoItem } from "@/lib/discipleship-journey-content";
-import { beVietnamPro, sen } from "@/lib/fonts";
+import type { DiscipleshipJourneySeriesCard } from "@/lib/discipleship-journey-content";
+import type { WelcomePackHubCard } from "@/lib/welcome-pack-hub";
 
 import styles from "./library-home.module.css";
 
@@ -42,14 +41,14 @@ const Bar = ({ heard, total }: Totals) => <span className={styles.bar} style={{ 
 /**
  * Library (Pastor, 12 December 2026 voice note; user, 14 December 2026 chose the course across the top):
  * three section cards you tap into, the Pleros Perfecting Course across the top and the Pleros Podcast and
- * Advanced PPC side by side under it, each opening its own page; then Other resources (the Welcome Pack),
- * the discipleship foundations and the other video series. `links` points the course and Advanced PPC
+ * Advanced PPC side by side under it, each opening its own page; then the Welcome Pack's parts and the
+ * video series, Discipleship foundations first, each behind a card. `links` points the course and Advanced PPC
  * cards somewhere else (the preview).
  */
-export function LibraryHome({ course, enrolled, podcast, series, links = { course: "/dashboard/library/ppc", advanced: "/dashboard/library/advanced-ppc" } }: {
-  course: Totals; enrolled: boolean; podcast: Totals | null; series: DiscipleshipJourneySeriesCard[]; links?: { course: string; advanced: string };
+export function LibraryHome({ course, enrolled, podcast, welcome, series, links = { course: "/dashboard/library/ppc", advanced: "/dashboard/library/advanced-ppc" } }: {
+  course: Totals; enrolled: boolean; podcast: Totals | null; welcome: (WelcomePackHubCard & { done: boolean })[]; series: DiscipleshipJourneySeriesCard[]; links?: { course: string; advanced: string };
 }) {
-  const [video, setVideo] = useState<DiscipleshipJourneyVideoItem | null>(null);
+  const foundation = discipleshipFoundationsVideos[0];
 
   return <div className={styles.page}>
     <h1 className={styles.title}>Library</h1>
@@ -73,44 +72,32 @@ export function LibraryHome({ course, enrolled, podcast, series, links = { cours
       </Link></li>
     </ul>
 
-    <section className={styles.section} aria-labelledby="other-heading">
-      <div className={styles.head}><h2 id="other-heading">Other resources</h2></div>
-      <Link href="/dashboard/welcomepack" className={styles.welcome}>
-        <b>Welcome Pack</b>
-        <span>The orientation video, the audiobook and your gifts</span>
-      </Link>
+    {/* The Welcome Pack's parts as cards (user, 14 December 2026), the orientation video left out; each
+        opens its own Welcome Pack page. */}
+    <section className={styles.section} aria-labelledby="welcome-heading">
+      <div className={styles.head}><h2 id="welcome-heading">Welcome Pack</h2></div>
+      <div className={cards.grid}>
+        {welcome.map((item, index) => <Link key={item.id} href={item.href} className={styles.videoCard} data-wide={index === 0 ? "" : undefined}>
+          <span className={styles.thumb}><Image src={item.imageSrc} alt="" fill sizes="(max-width: 560px) 100vw, 560px" />{item.done ? <em className={styles.done}><CheckIcon strokeWidth={2.6} aria-hidden="true" />Done</em> : null}</span>
+          <span className={styles.cardBody}><b>{item.title}</b><span>{item.description}</span></span>
+        </Link>)}
+      </div>
     </section>
 
-    {/* The ten discipleship foundation videos (Pastor and user, 11 December 2026), each playing here. */}
-    <section className={styles.section} aria-labelledby="foundations-heading">
-      <div className={styles.head}><h2 id="foundations-heading">Discipleship foundations</h2><Link href="/dashboard/discipleship-journey" className={styles.seeAll}>See all {discipleshipFoundationsVideos.length}</Link></div>
-      <ol className={styles.strip}>
-        {discipleshipFoundationsVideos.map((item, index) => <li key={item.id}><button type="button" className={styles.tileVideo} onClick={() => setVideo(item)}>
-          <span className={styles.portrait}><Thumb src={item.thumbnailSrc.replace(/=w\d+$/, "=w400")} /><i aria-hidden="true"><PlayIcon /></i></span>
-          <b>{index + 1}. {item.title}</b>
-        </button></li>)}
-      </ol>
-    </section>
-
-    {series.length ? <section className={styles.section} aria-labelledby="series-heading">
+    {/* Discipleship foundations behind a card too (user, 14 December 2026), first of the video series. */}
+    <section className={styles.section} aria-labelledby="series-heading">
       <div className={styles.head}><h2 id="series-heading">Video series</h2></div>
       <div className={cards.grid}>
-        {series.map((card, index) => <Link key={card.id} href={card.href} className={styles.videoCard} data-wide={index === 0 ? "" : undefined}>
+        <Link href="/dashboard/discipleship-journey" className={styles.videoCard} data-wide="">
+          <span className={styles.thumb}>{foundation ? <Thumb src={foundation.thumbnailSrc.replace(/=w\d+$/, "=w800")} /> : null}<i aria-hidden="true"><PlayIcon /></i></span>
+          <span className={styles.cardBody}><b>Discipleship foundations</b><span>{discipleshipFoundationsVideos.length} videos · Salvation to the local church</span></span>
+        </Link>
+        {series.map((card, index) => <Link key={card.id} href={card.href} className={styles.videoCard} data-wide={index === 0 && series.length % 2 ? "" : undefined}>
           <span className={styles.thumb}>{card.thumbnailSrc ? <Image src={card.thumbnailSrc} alt="" fill sizes="(max-width: 560px) 100vw, 560px" unoptimized /> : null}<i aria-hidden="true"><PlayIcon /></i></span>
           <span className={styles.cardBody}><b>{card.title.replace(" (Simple Version)", "")}</b><span>{card.videoCount} videos{SERIES_LINE[card.id] ? ` · ${SERIES_LINE[card.id]}` : ""}</span></span>
         </Link>)}
       </div>
-    </section> : null}
+    </section>
 
-    <Dialog open={Boolean(video)} onOpenChange={next => { if (!next) setVideo(null); }}>
-      <DialogContent className="gap-3 p-4" style={beVietnamPro.style}>
-        <DialogTitle className="text-[17px] font-medium leading-[24px] tracking-[-0.02em]" style={sen.style}>{video?.title ?? ""}</DialogTitle>
-        {video ? <div className={styles.player} data-portrait={video.orientation === "portrait" ? "" : undefined}>
-          {/\.(mp4|webm|ogg)(\?|$)/i.test(video.href) || video.href.includes(".ufs.sh/f/")
-            ? <video src={video.href} title={video.title} controls autoPlay playsInline preload="metadata" />
-            : <iframe src={video.href} title={video.title} allow="autoplay; fullscreen" allowFullScreen />}
-        </div> : null}
-      </DialogContent>
-    </Dialog>
   </div>;
 }
