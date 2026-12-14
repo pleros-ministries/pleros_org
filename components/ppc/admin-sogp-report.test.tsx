@@ -785,15 +785,16 @@ describe("AdminSogpReport: prayer watch", () => {
     );
   });
 
-  test("keeps the chosen date when switching cohort", async () => {
+  test("switching cohort starts the date again inside the new cohort's dates", async () => {
     renderReport();
     await userEvent.selectOptions(await screen.findByLabelText("Cohort"), "1");
     const input = screen.getByLabelText("Date");
-    expect(input).toHaveValue("2026-12-14");
+    // Today is after March, so the date clamps to the cohort's last day.
+    expect(input).toHaveValue("2026-03-31");
     expect(input).toHaveAttribute("min", "2026-03-01");
     expect(input).toHaveAttribute("max", "2026-03-31");
     await vi.waitFor(() =>
-      expect(actions.getAdminSogpPrayerWatchRoster).toHaveBeenLastCalledWith(1, "2026-12-14", undefined),
+      expect(actions.getAdminSogpPrayerWatchRoster).toHaveBeenLastCalledWith(1, "2026-03-31", undefined),
     );
   });
 

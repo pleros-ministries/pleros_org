@@ -74,7 +74,8 @@ function ReportBody({
         </div>
       ) : null}
 
-      {selectedCohort ? <PrayerWatchSection cohort={selectedCohort} pastorId={pastorId} /> : null}
+      {/* Keyed by cohort so a new cohort starts its date again inside its own dates (14 December 2026). */}
+      {selectedCohort ? <PrayerWatchSection key={selectedCohort.id} cohort={selectedCohort} pastorId={pastorId} /> : null}
 
       <SignupGrowthSection points={view.signupPoints} label={selectedCohort ? selectedCohort.title : "all cohorts"} />
 
