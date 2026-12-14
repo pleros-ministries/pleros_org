@@ -108,6 +108,7 @@ export function WrittenResponseEditor({
       )}
 
       <textarea
+        aria-label="Your response"
         value={content}
         onChange={(e) => handleChange(e.target.value)}
         disabled={!canEdit}

@@ -28,7 +28,7 @@ export function ProfileSettings({ initialName, initialImage, canReplayTour = fal
         </div>
       </div>
       <label className="grid gap-1.5 text-[13px] font-medium" htmlFor="profile-name">Name<input id="profile-name" required minLength={2} maxLength={100} autoComplete="name" value={name} onChange={(event) => setName(event.target.value)} className={inputClass} /></label>
-      <div className="flex items-center gap-3"><button disabled={pending || isUploading} className={`${primaryButton} w-fit`}>{pending ? "Saving…" : "Save"}</button>{message ? <p role="status" className="m-0 text-[12.5px] text-(--color-text-muted)">{message}</p> : null}</div>
+      <div className="flex items-center gap-3"><button type="submit" disabled={pending || isUploading} className={`${primaryButton} w-fit`}>{pending ? "Saving…" : "Save"}</button>{message ? <p role="status" className="m-0 text-[12.5px] text-(--color-text-muted)">{message}</p> : null}</div>
     </form>
     <h2 className="m-0 mt-2 text-[15px] font-medium">Settings</h2>
     <ul className={`${panel} m-0 list-none overflow-hidden p-0`}>

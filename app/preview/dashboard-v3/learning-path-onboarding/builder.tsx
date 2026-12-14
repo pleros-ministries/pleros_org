@@ -30,7 +30,8 @@ export function BuilderMock({ pace }: { pace: 1 | 2 }) {
   const full = chosen.length >= slots;
 
   const toggle = (guid: string) => setChosen(list => list.includes(guid) ? list.filter(item => item !== guid) : list.length >= slots ? list : [...list, guid]);
-  const addSeries = (guids: string[]) => setChosen(list => { const all = guids.every(guid => list.includes(guid)); if (all) return list.filter(guid => !guids.includes(guid)); return [...list, ...guids.filter(guid => !list.includes(guid))].slice(0, slots); });
+  const addSeries = (guids: string[]) => setChosen(list => { const have = new Set(list); const series = new Set(guids); const all = guids.every(guid => have.has(guid)); if (all) return list.filter(guid => !series.has(guid)); return [...list, ...guids.filter(guid => !have.has(guid))].slice(0, slots); });
+  const chosenSet = new Set(chosen);
 
   if (step === "review") return <Review pace={pace} initial={plan} onBack={() => setStep("pick")} />;
 
@@ -64,7 +65,7 @@ export function BuilderMock({ pace }: { pace: 1 | 2 }) {
       {chosen.length === 0 ? <button type="button" className={`${styles.addBtn} justify-self-start`} onClick={() => setChosen(suggested)}>Start from the suggested plan</button> : null}
       <div className={styles.panel}>{visible.map(item => {
         const guids = item.episodes.map(episode => episode.guid);
-        const picked = guids.filter(guid => chosen.includes(guid)).length;
+        const picked = guids.filter(guid => chosenSet.has(guid)).length;
         const expanded = open === item.id;
         return <div key={item.id} className={styles.series}>
           <div className={styles.seriesRow}>
@@ -77,7 +78,7 @@ export function BuilderMock({ pace }: { pace: 1 | 2 }) {
             </button>
           </div>
           {expanded ? <div className={styles.episodes}>{item.episodes.map(episode => {
-            const on = chosen.includes(episode.guid);
+            const on = chosenSet.has(episode.guid);
             return <button key={episode.guid} type="button" className={styles.episode} aria-pressed={on} disabled={!on && full} onClick={() => toggle(episode.guid)}>
               <span className={styles.box} aria-hidden="true">{on ? <CheckIcon className="size-3" strokeWidth={3} /> : null}</span>
               <span>Part {episode.part}</span><span className={styles.dur}>{episode.duration}</span>

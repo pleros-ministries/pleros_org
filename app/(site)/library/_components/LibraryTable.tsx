@@ -279,7 +279,8 @@ export function LibraryTable({ teachings, initialSeries, compact = false }: Prop
                 value={searchQuery}
                 onChange={(e) => setSearchQuery(e.target.value)}
                 placeholder="Search teachings or series…"
-                className="h-10 w-full rounded-xl border-[1.5px] border-[#e8e8ee] bg-[#f9f9fb] pl-10 pr-4 text-[13px] text-[var(--color-text-strong)] placeholder:text-[var(--color-text-muted)] outline-none transition-all focus:border-[var(--color-brand-blue)] focus:bg-white focus:shadow-[0_0_0_3px_rgba(5,20,128,0.1)]"
+                aria-label="Search teachings or series"
+                className="h-10 w-full rounded-xl border-[1.5px] border-[#e8e8ee] bg-[#f9f9fb] pl-10 pr-4 text-[13px] text-[var(--color-text-strong)] placeholder:text-[var(--color-text-muted)] outline-none transition-[border-color,background-color,box-shadow] focus:border-[var(--color-brand-blue)] focus:bg-white focus:shadow-[0_0_0_3px_rgba(5,20,128,0.1)]"
               />
             </div>
 
@@ -312,14 +313,14 @@ export function LibraryTable({ teachings, initialSeries, compact = false }: Prop
             <thead className={compact ? "sr-only" : undefined}>
               <tr className="border-b-2 border-[#d4d4de]">
                 {[
-                  { label: "#", cls: "w-8 px-1.5 text-center md:w-12 md:px-3" },
-                  { label: "Teaching", cls: "px-2 md:px-3" },
-                  { label: "Series", cls: "hidden w-40 px-3 md:table-cell" },
-                  { label: "Year", cls: "hidden w-[68px] px-3 text-center md:table-cell" },
-                  { label: "", cls: "w-11 px-1.5 text-right md:w-[120px] md:px-3" },
-                ].map(({ label, cls }, i) => (
+                  { key: "sn", label: "#", cls: "w-8 px-1.5 text-center md:w-12 md:px-3" },
+                  { key: "teaching", label: "Teaching", cls: "px-2 md:px-3" },
+                  { key: "series", label: "Series", cls: "hidden w-40 px-3 md:table-cell" },
+                  { key: "year", label: "Year", cls: "hidden w-[68px] px-3 text-center md:table-cell" },
+                  { key: "actions", label: "", cls: "w-11 px-1.5 text-right md:w-[120px] md:px-3" },
+                ].map(({ key, label, cls }) => (
                   <th
-                    key={i}
+                    key={key}
                     className={`bg-[#f9f9fb] py-3.5 font-(family-name:--font-sen) text-[10px] font-[700] uppercase tracking-[1.5px] text-[#8888a0] ${cls}`}
                   >
                     {label}

@@ -33,9 +33,11 @@ export type LeaderTab = "disciples" | "discussion" | "checkins" | "prayer";
 
 export const groupPath = (groupId: number) => `/dashboard/community/discipleship/${groupId}`;
 
+const lastActiveFormat = new Intl.DateTimeFormat("en-GB", { day: "numeric", month: "short", timeZone: "Africa/Lagos" });
+
 function discipleMeta(disciple: DiscipleSummary) {
   if (statusOf(disciple.status)?.tone === "off") {
-    return disciple.lastActiveAt ? `Last active ${new Intl.DateTimeFormat("en-GB", { day: "numeric", month: "short", timeZone: "Africa/Lagos" }).format(new Date(disciple.lastActiveAt))}` : "No activity yet";
+    return disciple.lastActiveAt ? `Last active ${lastActiveFormat.format(new Date(disciple.lastActiveAt))}` : "No activity yet";
   }
   const parts = [
     disciple.averageQuizScore !== null ? `quiz avg ${disciple.averageQuizScore}%` : null,

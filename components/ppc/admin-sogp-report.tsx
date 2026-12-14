@@ -50,13 +50,15 @@ const STATUS_COLORS: Record<string, string> = {
   withdrawn: "#f43f5e",
 };
 
+const dateFormat = new Intl.DateTimeFormat("en-NG", {
+  day: "numeric",
+  month: "short",
+  year: "numeric",
+  timeZone: "Africa/Lagos",
+});
+
 function formatDate(value: string) {
-  return new Intl.DateTimeFormat("en-NG", {
-    day: "numeric",
-    month: "short",
-    year: "numeric",
-    timeZone: "Africa/Lagos",
-  }).format(new Date(value));
+  return dateFormat.format(new Date(value));
 }
 
 function pct(value: number) {
@@ -590,7 +592,14 @@ function PastorBreakdownSection({
             {rows.map((row) => (
               <tr
                 key={row.pastorId ?? "unassigned"}
+                tabIndex={0}
                 onClick={() => onSelectPastor(row.pastorId)}
+                onKeyDown={(event) => {
+                  if (event.key === "Enter" || event.key === " ") {
+                    event.preventDefault();
+                    onSelectPastor(row.pastorId);
+                  }
+                }}
                 className="cursor-pointer hover:bg-zinc-50"
               >
                 <td className="px-4 py-3 font-medium text-zinc-900">{row.pastorName}</td>

@@ -98,6 +98,7 @@ export function LeaderReportView({
         </h1>
         {unitOptions.length > 1 ? (
           <select
+            aria-label="Group"
             defaultValue={String(report.unitId)}
             onChange={(event) =>
               router.push(
@@ -308,6 +309,7 @@ export function LeaderReportView({
               {report.atRisk.map((m) => m.firstName).join(", ")}
             </p>
             <textarea
+              aria-label="Message to the members at risk"
               value={message}
               onChange={(event) => setMessage(event.target.value)}
               rows={2}

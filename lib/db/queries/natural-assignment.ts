@@ -146,6 +146,8 @@ export function removeNaturalAssignmentTodo(userId: string, todoId: number) {
 export function saveNaturalAssignmentOutcomes(userId: string, input: { date: string; outcomes: Array<{ goalId: number; outcome: string }> }) {
   return write(userId, () => input.date, async () => {
     requireWritableDate(input.date);
+    // One at a time on purpose: an over-long answer stops the save before the
+    // goals after it, and a handful of small writes stays light on the pool.
     for (const entry of input.outcomes.slice(0, NATURAL_ASSIGNMENT_GOALS_MAX)) {
       const outcome = entry.outcome.trim();
       if (outcome.length > 1000) throw new CommunityError("Keep each answer under 1,000 characters.");

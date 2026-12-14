@@ -26,7 +26,8 @@ export function JourneyMock({ library }: { library: LibrarySeries[] }) {
   const titles = new Map(library.flatMap(group => group.teachings.map(item => [item.id, { ...item, series: group.series }] as const)));
   const full = chosen.length >= MAX;
   const toggle = (id: string) => setChosen(list => list.includes(id) ? list.filter(item => item !== id) : full ? list : [...list, id]);
-  const addSeries = (ids: string[]) => setChosen(list => ids.every(id => list.includes(id)) ? list.filter(id => !ids.includes(id)) : [...list, ...ids.filter(id => !list.includes(id))].slice(0, MAX));
+  const addSeries = (ids: string[]) => setChosen(list => { const have = new Set(list); const series = new Set(ids); return ids.every(id => have.has(id)) ? list.filter(id => !series.has(id)) : [...list, ...ids.filter(id => !have.has(id))].slice(0, MAX); });
+  const chosenSet = new Set(chosen);
 
   if (step === "review") return <Review order={chosen} setOrder={setChosen} titles={titles} onBack={() => setStep("pick")} />;
 
@@ -41,7 +42,7 @@ export function JourneyMock({ library }: { library: LibrarySeries[] }) {
     <div className="flex items-baseline justify-between"><h2 className="text-[15px] font-medium">Teachings Library</h2><span className={styles.dur}>{library.length} series</span></div>
     <div className={styles.panel}>{visible.map(group => {
       const ids = group.teachings.map(item => item.id);
-      const picked = ids.filter(id => chosen.includes(id)).length;
+      const picked = ids.filter(id => chosenSet.has(id)).length;
       const expanded = open === group.series || (needle !== "" && !group.seriesHit);
       const rows = needle && !group.seriesHit ? group.matches : group.teachings;
       return <div key={group.series} className={styles.series}>
@@ -55,7 +56,7 @@ export function JourneyMock({ library }: { library: LibrarySeries[] }) {
           </button>
         </div>
         <div className={styles.more} data-open={expanded} inert={!expanded}><div className={styles.moreInner}><div className={styles.episodes}>{rows.map(item => {
-          const on = chosen.includes(item.id);
+          const on = chosenSet.has(item.id);
           return <button key={item.id} type="button" className={styles.episode} aria-pressed={on} disabled={!on && full} onClick={() => toggle(item.id)}>
             <span className={styles.box} aria-hidden="true">{on ? <CheckIcon className="size-3" strokeWidth={3} /> : null}</span>
             <span>{item.title}</span><span className={styles.dur}>{item.duration}</span>

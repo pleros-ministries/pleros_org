@@ -90,12 +90,13 @@ export function getReviewQueueCounts(
   submissions: readonly Pick<ReviewSubmission, "status">[],
 ) {
   return submissions.reduce<Record<ReviewStatus, number>>(
-    (counts, submission) => ({
-      ...counts,
-      [submission.status as Exclude<ReviewStatus, "all">]:
-        (counts[submission.status as Exclude<ReviewStatus, "all">] ?? 0) + 1,
-      all: counts.all + 1,
-    }),
+    (counts, submission) => {
+      const all = counts.all + 1;
+      const status = submission.status as Exclude<ReviewStatus, "all">;
+      counts[status] = (counts[status] ?? 0) + 1;
+      counts.all = all;
+      return counts;
+    },
     {
       all: 0,
       pending_review: 0,
@@ -203,12 +204,13 @@ export function filterReviewQueue<T extends ReviewSubmission>(
 
 export function getQaInboxCounts(threads: readonly Pick<QaThread, "status">[]) {
   return threads.reduce<Record<QaStatus, number>>(
-    (counts, thread) => ({
-      ...counts,
-      [thread.status as Exclude<QaStatus, "all">]:
-        (counts[thread.status as Exclude<QaStatus, "all">] ?? 0) + 1,
-      all: counts.all + 1,
-    }),
+    (counts, thread) => {
+      const all = counts.all + 1;
+      const status = thread.status as Exclude<QaStatus, "all">;
+      counts[status] = (counts[status] ?? 0) + 1;
+      counts.all = all;
+      return counts;
+    },
     {
       all: 0,
       open: 0,

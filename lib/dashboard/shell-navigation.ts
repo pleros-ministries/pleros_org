@@ -48,6 +48,7 @@ const GROUPS: DashboardParent = { href: "/dashboard/community/groups", label: "B
 const MY_SOGP: DashboardParent = { href: "/dashboard/sogp", label: "Back to Learning" };
 const LIBRARY: DashboardParent = { href: "/dashboard/library", label: "Back to Library" };
 const REPORTS: DashboardParent = { href: "/dashboard/community/report", label: "Back to My reports" };
+const DAY_TITLE_FORMAT = new Intl.DateTimeFormat("en-GB", { weekday: "long", day: "numeric", month: "long", timeZone: "UTC" });
 
 /**
  * The You bottom bar's tabs (Home, Learning, Library, Partner, Profile). They
@@ -120,7 +121,7 @@ const DASHBOARD_FOCUS: Array<[RegExp, (match: RegExpMatchArray) => DashboardFocu
   // Home's Natural assignment stays in You (Pastor, 12 December 2026); My reports keeps its own address.
   [/^\/dashboard\/assignment$/, () => ({ title: "Natural assignment", back: YOU })],
   // An earlier day on its own page (Pastor, 11 December 2026), opened from Home's week.
-  [/^\/dashboard\/day\/(\d{4}-\d{2}-\d{2})$/, m => ({ title: new Intl.DateTimeFormat("en-GB", { weekday: "long", day: "numeric", month: "long", timeZone: "UTC" }).format(new Date(`${m[1]}T00:00:00.000Z`)), back: YOU })],
+  [/^\/dashboard\/day\/(\d{4}-\d{2}-\d{2})$/, m => ({ title: DAY_TITLE_FORMAT.format(new Date(`${m[1]}T00:00:00.000Z`)), back: YOU })],
   [/^\/dashboard\/discipleship-journey\/[^/]+$/, () => ({ title: "Discipleship journey", back: { href: "/dashboard/discipleship-journey", label: "Back to discipleship journey" } })],
   [/^\/dashboard\/welcomepack\/([^/]+)/, m => ({ title: ({ join: "Join", setup: "Get the app", gifts: "Your gifts", orientation: "Orientation video", audiobook: "Audiobook" } as Record<string, string>)[m[1]] ?? "Welcome Pack", back: { href: "/dashboard/welcomepack", label: "Back to Welcome Pack" } })],
   [/^\/dashboard\/(welcomepack|discipleship-journey)(\/.*)?$/, m => ({

@@ -16,7 +16,7 @@ export function Breadcrumb({ items }: BreadcrumbProps) {
       {items.map((item, i) => {
         const isLast = i === items.length - 1;
         return (
-          <span key={i} className="flex items-center gap-1">
+          <span key={`${item.href ?? ""}:${item.label}`} className="flex items-center gap-1">
             {i > 0 && <ChevronRight className="size-3 text-zinc-300" />}
             {item.href && !isLast ? (
               <Link href={item.href} className="hover:text-zinc-900 transition-colors">

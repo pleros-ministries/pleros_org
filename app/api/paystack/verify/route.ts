@@ -27,7 +27,8 @@ export async function POST(request: Request) {
       },
     );
 
-    const json = (await response.json().catch(() => null)) as {
+    // An HTTP error from Paystack never counts as a verified payment.
+    const json = (response.ok ? await response.json().catch(() => null) : null) as {
       status?: boolean;
       data?: { status?: string; amount?: number; currency?: string; paid_at?: string | null };
     } | null;

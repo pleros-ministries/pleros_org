@@ -6,6 +6,12 @@ import {
   type HomeInstagramReel,
 } from "../../lib/site-homepage-content";
 
+const postDateFormat = new Intl.DateTimeFormat("en-US", {
+  month: "long",
+  day: "numeric",
+  year: "numeric",
+});
+
 type HomepageSocialSectionProps = {
   posts: HomeInstagramReel[];
 };
@@ -60,11 +66,7 @@ export function HomepageSocialSection({ posts }: HomepageSocialSectionProps) {
                       Pleros Ministries
                     </p>
                     <p className="mt-1 text-[0.6875rem] leading-none font-medium tracking-[0.01em] text-[rgba(6,16,86,0.62)]">
-                      {new Intl.DateTimeFormat("en-US", {
-                        month: "long",
-                        day: "numeric",
-                        year: "numeric",
-                      }).format(new Date(post.takenAt * 1000))}
+                      {postDateFormat.format(new Date(post.takenAt * 1000))}
                     </p>
                   </div>
                 </div>

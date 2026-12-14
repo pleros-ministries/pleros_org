@@ -54,6 +54,7 @@ export function ReportHistoryView({
   week: Period;
   month: Period;
 }) {
+  const openDays = new Set(reportable);
   const weeks: HistoryDay[][] = [];
   for (let index = 0; index < days.length; index += 7) weeks.push(days.slice(index, index + 7));
   const label = (chunk: HistoryDay[], index: number) => index === 0 ? "Last 7 days"
@@ -92,7 +93,7 @@ export function ReportHistoryView({
                 <span className="min-w-0 flex-1 truncate text-[13px]">{rangeDay.format(date)}{kinds ? <span className="text-(--color-text-muted)"> · {kinds}</span> : null}</span>
                 <span className="shrink-0 rounded-full px-2 text-[11px] font-medium leading-5" style={{ background: state === "complete" ? "#e4ebfd" : state === "partial" ? "#f7e4cd" : "#eceef2", color: state === "complete" ? "#2331ae" : state === "partial" ? "#92400e" : "var(--color-text-muted)" }}>{state === "complete" ? "Complete" : state === "partial" ? "Partly" : day.dateKey === today ? "Not yet" : "Missed"}</span>
               </>;
-              return <li key={day.dateKey} className="border-t border-(--color-line) first:border-t-0">{reportable.includes(day.dateKey)
+              return <li key={day.dateKey} className="border-t border-(--color-line) first:border-t-0">{openDays.has(day.dateKey)
                 ? <Link href={dayHref(day.dateKey, today)} className="flex items-center gap-2 px-3.5 py-2.5 text-inherit no-underline hover:bg-[#f8f9fb]">{body}</Link>
                 : <div className="flex items-center gap-2 px-3.5 py-2.5">{body}</div>}</li>;
             })}

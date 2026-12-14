@@ -12,6 +12,8 @@ function StatusPill({ children, tone }: { children: ReactNode; tone: "blue" | "g
   return <span className={styles.pill} data-tone={tone === "amber" ? "todo" : tone === "blue" || tone === "green" ? "done" : undefined}>{children}</span>;
 }
 
+const sentAtFormat = new Intl.DateTimeFormat("en-GB", { timeZone: "Africa/Lagos", day: "numeric", month: "short", hour: "numeric", minute: "2-digit", hour12: true });
+
 export function FollowUpRequest({ data, preview = false }: { data: FollowUpView; preview?: boolean }) {
   const [reason, setReason] = useState("");
   const [error, setError] = useState<string | null>(null);
@@ -42,7 +44,7 @@ export function FollowUpRequest({ data, preview = false }: { data: FollowUpView;
     </header>
     <article className={styles.requestCard}>
       <p className={styles.meta}>Your request</p><p className={styles.reason}>{data.request.reason}</p>
-      <p className={styles.meta}>Sent {new Intl.DateTimeFormat("en-GB", { timeZone: "Africa/Lagos", day: "numeric", month: "short", hour: "numeric", minute: "2-digit", hour12: true }).format(new Date(data.request.createdAt))} (Lagos)</p>
+      <p className={styles.meta}>Sent {sentAtFormat.format(new Date(data.request.createdAt))} (Lagos)</p>
       <div className={styles.ownerRow}><span className={styles.meta}>Current follow-up person</span><strong>{data.currentName ?? "Not yet assigned"}</strong></div>
     </article>
     <section className={styles.steps}><h2>What happens next</h2><ol><li><span>1</span>A coordinator reviews your request.</li><li><span>2</span>Your updated follow-up assignment will appear here.</li></ol></section>

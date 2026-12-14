@@ -56,5 +56,7 @@ export function decideOversight(input: {
   if (viewer.userId === subjectId) return false;
   if (viewer.isAdmin || viewer.isPastor) return true;
   if (input.subjectAncestors.includes(viewer.userId)) return true;
-  return viewer.branchIds.length > 0 && input.subjectBranchIds.some(id => viewer.branchIds.includes(id));
+  if (viewer.branchIds.length === 0) return false;
+  const viewerBranches = new Set(viewer.branchIds);
+  return input.subjectBranchIds.some(id => viewerBranches.has(id));
 }

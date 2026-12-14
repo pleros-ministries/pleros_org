@@ -97,6 +97,13 @@ type Popup = "biblePlan" | "bibleToday" | "prayerWatch" | "teaching" | "evangeli
 const PART_KIND = { evangelism: "outreach", discipleship: "follow_up" } as const;
 const MEETING_KIND_LABEL: Record<string, string> = { teaching_meeting: MEETING_LABEL.teaching, prayer_meeting: MEETING_LABEL.prayer, outreach_meeting: MEETING_LABEL.outreach };
 
+// Stable empty defaults, so children that compare props don't redraw for nothing.
+const NO_EDITS: Record<number, MinistryEdit> = {};
+const NO_CONTACTS: MinistryContact[] = [];
+const NO_REASONS: NoReasons = {};
+const NO_MEETING_REPORTS: OwnMeetingDetail[] = [];
+const NO_VENUES: string[] = [];
+
 /**
  * My reports as one page (Pastor, 18 October workers' meeting), in You Home's numbered rows (user,
  * 12 December 2026): each part a row under Devotion, Ministry or Natural assignment, opening its pop-up,
@@ -107,7 +114,7 @@ const MEETING_KIND_LABEL: Record<string, string> = { teaching_meeting: MEETING_L
  * Yes or No, and No needs a reason (Pastor, 21 October). The report sends
  * itself once every part is answered (user, 2 December 2026): no review step.
  */
-export function DailyReportSections({ today, days, selected, activities, edits = {}, pleros, devotion, declarations, meetingDetails, enabled, week = null, inline, contacts = [], noReasons = {}, meetingReports = [], venues = [], bibleDay, teaching = null, popupsReady = false, assignment, online, lesson = null, preview = false }: {
+export function DailyReportSections({ today, days, selected, activities, edits = NO_EDITS, pleros, devotion, declarations, meetingDetails, enabled, week = null, inline, contacts = NO_CONTACTS, noReasons = NO_REASONS, meetingReports = NO_MEETING_REPORTS, venues = NO_VENUES, bibleDay, teaching = null, popupsReady = false, assignment, online, lesson = null, preview = false }: {
   today: string; days: string[]; selected: string; activities: MemberActivity[]; pleros: ActivityLine[];
   /** Saved evangelism and discipleship reports that reopen in their pop-up, by activity id. */
   edits?: Record<number, MinistryEdit>;

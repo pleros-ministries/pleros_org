@@ -17,14 +17,15 @@ export async function isLevelGraduated(userId: string, levelId: number) {
 }
 
 export async function checkGraduationReadiness(userId: string, levelId: number) {
-  const lessons = await db.query.lessons.findMany({
-    where: (l, { eq: eq2 }) => eq2(l.levelId, levelId),
-  });
-
-  const progress = await db
-    .select()
-    .from(schema.studentProgress)
-    .where(eq(schema.studentProgress.userId, userId));
+  const [lessons, progress] = await Promise.all([
+    db.query.lessons.findMany({
+      where: (l, { eq: eq2 }) => eq2(l.levelId, levelId),
+    }),
+    db
+      .select()
+      .from(schema.studentProgress)
+      .where(eq(schema.studentProgress.userId, userId)),
+  ]);
 
   const completedIds = new Set(
     progress

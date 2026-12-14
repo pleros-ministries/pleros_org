@@ -1,5 +1,5 @@
 "use client";
-import { useRef, useState, useTransition } from "react";
+import { useRef, useState, useSyncExternalStore, useTransition } from "react";
 import { useRouter } from "next/navigation";
 import { offerReviewMakeup, confirmReviewMakeup } from "@/app/_actions/sogp-group-review-actions";
 import { DashboardIcon } from "@/components/dashboard/v3/primitives";
@@ -7,20 +7,38 @@ import { groupReviewTimeLabel } from "@/lib/sogp/group-review";
 import type { LeadMakeUpContext } from "@/lib/db/queries/sogp-review-makeups";
 import styles from "./group-reviews.module.css";
 
+// The browser's clock, read after hydration and ticking each minute, so a
+// replacement that ends while the page is open becomes confirmable. The server
+// renders with no clock (buttons stay disabled until the page hydrates).
+let clientNow = 0;
+function subscribeClock(onChange: () => void) {
+  const timer = window.setInterval(() => { clientNow = Date.now(); onChange(); }, 60_000);
+  return () => window.clearInterval(timer);
+}
+function readClock() {
+  if (!clientNow) clientNow = Date.now();
+  return clientNow;
+}
+const serverClock = () => null;
+
 export function GroupReviewMakeUpOffer({ data }: { data: LeadMakeUpContext }) {
   const eligible = data.sheet.learners.filter(learner=>learner.status==="missed"&&!data.offers.some(offer=>offer.enrollmentId===learner.enrollmentId&&offer.status==="attended"));
   const [learnerId,setLearnerId]=useState(eligible[0]?.enrollmentId??0);
   const [date,setDate]=useState(""),[startTime,setStart]=useState(""),[endTime,setEnd]=useState(""),[venue,setVenue]=useState("");
-  const [requestKey,setRequestKey]=useState(()=>crypto.randomUUID());
+  // Idempotency key for the next offer; never shown, so a ref rather than state.
+  const requestKey=useRef<string|null>(null);
+  const now=useSyncExternalStore(subscribeClock,readClock,serverClock);
+  const notEnded=(endsAt:string)=>now===null||new Date(endsAt).getTime()>now;
   const [error,setError]=useState<string|null>(null),[notice,setNotice]=useState("");
   const [saving,startSave]=useTransition();
   const form=useRef<HTMLFormElement>(null);const router=useRouter();
   function offer() {
     if(!learnerId||!date||!startTime||!endTime||!venue.trim()){setError("Choose a learner and complete the replacement date, times and venue.");form.current?.querySelector<HTMLInputElement>('input[data-makeup-field]:placeholder-shown')?.focus();return;}
     startSave(async()=>{try{
-      const result=await offerReviewMakeup({reviewId:data.sheet.id,enrollmentId:learnerId,date,startTime,endTime,venue,requestKey});
+      requestKey.current??=crypto.randomUUID();
+      const result=await offerReviewMakeup({reviewId:data.sheet.id,enrollmentId:learnerId,date,startTime,endTime,venue,requestKey:requestKey.current});
       if(!result.ok){setError(result.error);return;}
-      setError(null);setNotice("Replacement offered. The learner can choose it; attendance is still unconfirmed.");setRequestKey(crypto.randomUUID());router.refresh();
+      setError(null);setNotice("Replacement offered. The learner can choose it; attendance is still unconfirmed.");requestKey.current=null;router.refresh();
     }catch{setError("The replacement could not be offered. Your details are still here; try again.");}});
   }
   function confirm(makeUpId:number,status:"attended"|"missed") {
@@ -46,7 +64,7 @@ export function GroupReviewMakeUpOffer({ data }: { data: LeadMakeUpContext }) {
     <section className={styles.section}><h2>Offered replacements</h2>{data.offers.length?data.offers.map(offer=><article key={offer.id} className={styles.reviewCard}>
       <h3>{offer.name}</h3><p>{groupReviewTimeLabel(offer.startsAt,offer.endsAt)}</p><p className={styles.meta}>{offer.venue}</p>
       <span className={styles.pill} data-tone={offer.status==="attended"?"done":offer.status==="offered"?undefined:"todo"}>{offer.status==="attended"?"Make-up completed":offer.status==="missed"?"Replacement missed":offer.status==="chosen"?"Chosen · Unconfirmed":"Offered · not chosen"}</span>
-      {offer.status==="chosen"?<div className={styles.attendanceChoices}><button type="button" disabled={saving||new Date(offer.endsAt)>new Date()} onClick={()=>confirm(offer.id,"attended")}>Confirm attended</button><button type="button" disabled={saving||new Date(offer.endsAt)>new Date()} onClick={()=>confirm(offer.id,"missed")}>Confirm missed</button></div>:null}
+      {offer.status==="chosen"?<div className={styles.attendanceChoices}><button type="button" disabled={saving||notEnded(offer.endsAt)} onClick={()=>confirm(offer.id,"attended")}>Confirm attended</button><button type="button" disabled={saving||notEnded(offer.endsAt)} onClick={()=>confirm(offer.id,"missed")}>Confirm missed</button></div>:null}
     </article>):<p className={styles.meta}>No replacements offered yet.</p>}</section>
   </section>;
 }

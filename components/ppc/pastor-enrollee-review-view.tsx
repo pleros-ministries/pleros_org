@@ -178,6 +178,7 @@ function SubmissionCard({
           </div>
           <div className="grid gap-2 sm:grid-cols-[minmax(0,1fr)_auto]">
             <input
+              aria-label="Revision note"
               type="text"
               placeholder="Revision note…"
               value={note}

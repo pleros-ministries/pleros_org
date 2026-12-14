@@ -40,8 +40,10 @@ export default async function QuizPage({
     redirect(`/ppc/student/level/${levelId}`);
   }
 
-  const questions = await getQuizQuestions(lessonId);
-  const bestScore = await getBestQuizScore(userId, lessonId);
+  const [questions, bestScore] = await Promise.all([
+    getQuizQuestions(lessonId),
+    getBestQuizScore(userId, lessonId),
+  ]);
 
   return (
     <div className="space-y-4">

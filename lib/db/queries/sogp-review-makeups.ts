@@ -117,6 +117,7 @@ export async function confirmOwnReviewMakeUp(userId:string,raw:unknown) {
   return transactionDb.transaction(async tx=>{
     const [initial]=await tx.select().from(s.sogpReviewMakeups).where(eq(s.sogpReviewMakeups.id,Number(input.makeUpId)));
     if(!initial)throw new CommunityError("This replacement is not available.");
+    // Sequential on purpose: the lead check runs first, and both share the transaction's one connection.
     const review=await missedForLead(tx,userId,initial.reviewId,initial.enrollmentId);
     const [offer]=await tx.select().from(s.sogpReviewMakeups).where(eq(s.sogpReviewMakeups.id,initial.id)).for("update");
     if(offer.status === "attended" || offer.status === "missed") {

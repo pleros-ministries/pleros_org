@@ -30,13 +30,15 @@ async function joinCohort(cohortId: number) {
   return payload;
 }
 
+const cohortStartFormat = new Intl.DateTimeFormat("en-GB", {
+  day: "numeric",
+  month: "long",
+  year: "numeric",
+  timeZone: "Africa/Lagos",
+});
+
 function formatCohortStart(startsAt: string) {
-  return new Intl.DateTimeFormat("en-GB", {
-    day: "numeric",
-    month: "long",
-    year: "numeric",
-    timeZone: "Africa/Lagos",
-  }).format(new Date(startsAt));
+  return cohortStartFormat.format(new Date(startsAt));
 }
 
 export function SogpJoinCohortBanner({

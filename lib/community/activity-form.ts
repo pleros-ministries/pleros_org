@@ -307,11 +307,12 @@ export function validateStep(step: StepId, draft: ActivityDraft): StepErrors {
 
   if (step === "numbers") {
     const rules = activityFields(draft.kind, draft.mode);
+    const required = new Set(rules.required);
     for (const key of rules.shown) {
       const value = draft.numbers[key].trim();
       const label = ministryFieldLabel(key);
       if (value === "") {
-        if (rules.required.includes(key)) {
+        if (required.has(key)) {
           errors[`numbers.${key}`] = `Enter a number for "${label}". Use 0 if there were none.`;
         }
         continue;

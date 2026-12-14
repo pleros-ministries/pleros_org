@@ -186,7 +186,9 @@ export function monthLabel(dateKey: string): string {
   return monthFormat.format(new Date(`${dateKey}T00:00:00.000Z`));
 }
 
+const joinMonthFormat = new Intl.DateTimeFormat("en-GB", { month: "short", year: "numeric", timeZone: "UTC" });
+
 /** "Joined Sep 2026": peers see a join month, never a date. */
 export function joinMonth(dateKey: string): string {
-  return `Joined ${new Intl.DateTimeFormat("en-GB", { month: "short", year: "numeric", timeZone: "UTC" }).format(new Date(`${dateKey}T00:00:00.000Z`))}`;
+  return `Joined ${joinMonthFormat.format(new Date(`${dateKey}T00:00:00.000Z`))}`;
 }

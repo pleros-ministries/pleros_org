@@ -138,8 +138,8 @@ export async function getGroupOversight(viewerId: string, options: { under?: str
   const branchOf = role === "branch_pastor" && !under ? await branchRead : null;
   if (branchOf && role === "branch_pastor" && !under) {
     // A branch pastor's wider view is their branches; their own tree stays whole.
-    const own = new Set(descendants.map(edge => edge.userId));
-    ids = ids.filter(id => own.has(id) || viewerBranches.includes(branchOf.get(id) ?? -1));
+    const own = new Set(descendants.map(edge => edge.userId)), branches = new Set(viewerBranches);
+    ids = ids.filter(id => own.has(id) || branches.has(branchOf.get(id) ?? -1));
   }
   ids = ids.slice(0, PEOPLE_LIMIT);
   if (!ids.length && role === "leader") {

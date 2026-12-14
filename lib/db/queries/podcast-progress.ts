@@ -141,8 +141,10 @@ export async function setReportPodcastEpisodes(userId: string, dateKey: string, 
   const add = uniqueEpisodeGuids(input.add).slice(0, 50);
   const remove = uniqueEpisodeGuids(input.remove).slice(0, 50);
   if (!add.length && !remove.length) return;
-  const { lagosToday } = await import("@/lib/sogp/daily-date");
-  const { toLagosDateKey } = await import("@/lib/sogp/formation-progress");
+  const [{ lagosToday }, { toLagosDateKey }] = await Promise.all([
+    import("@/lib/sogp/daily-date"),
+    import("@/lib/sogp/formation-progress"),
+  ]);
   // Today keeps the real time; an earlier day is recorded at midday Lagos.
   const listenedAt = dateKey === lagosToday() ? new Date() : new Date(`${dateKey}T12:00:00+01:00`);
   // The same queries run on the HTTP client or inside the learning lock's transaction.

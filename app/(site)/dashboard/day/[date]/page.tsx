@@ -14,8 +14,7 @@ export const metadata: Metadata = { title: "Your day" };
 
 /** An earlier day on its own page (Pastor, 11 December 2026), opened from Home's week. */
 export default async function PastDayPage({ params }: { params: Promise<{ date: string }> }) {
-  const { date } = await params;
-  const viewer = await getDashboardViewer();
+  const [{ date }, viewer] = await Promise.all([params, getDashboardViewer()]);
   if (!viewer) redirect(`/login?returnTo=${encodeURIComponent(`/dashboard/day/${date}`)}`);
   // Only real earlier days: today and later are Home.
   if (!/^\d{4}-\d{2}-\d{2}$/.test(date) || Number.isNaN(Date.parse(`${date}T00:00:00Z`)) || date >= lagosToday()) redirect("/dashboard");

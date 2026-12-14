@@ -2,8 +2,10 @@
 
 import {
   createContext,
+  useCallback,
   useContext,
   useEffect,
+  useMemo,
   useState,
   useSyncExternalStore,
   type ReactNode,
@@ -138,11 +140,12 @@ export function DemoProvider({ today, initialGreeting, children }: { today: stri
       ? requestedDay
       : today;
 
-  function notify(message: string, tone: Toast["tone"] = "success") {
+  // Stable callbacks and a memoised value, so readers of the context only redraw when something changed.
+  const notify = useCallback((message: string, tone: Toast["tone"] = "success") => {
     setToast({ id: Date.now(), message, tone });
-  }
+  }, []);
 
-  function run(transition: (current: DemoState) => Outcome) {
+  const run = useCallback((transition: (current: DemoState) => Outcome) => {
     const outcome = transition(store.getSnapshot());
     if (outcome.ok) {
       store.set(outcome.state);
@@ -151,11 +154,12 @@ export function DemoProvider({ today, initialGreeting, children }: { today: stri
       notify(outcome.error, "error");
     }
     return outcome;
-  }
+  }, [store, notify]);
 
-  function href(path: string, params: Record<string, string | null | undefined> = {}) {
+  const viewerPersonId = viewer.id;
+  const href = useCallback((path: string, params: Record<string, string | null | undefined> = {}) => {
     const query = new URLSearchParams();
-    const as = params.as === undefined ? viewer.id : params.as;
+    const as = params.as === undefined ? viewerPersonId : params.as;
     if (as && as !== DEFAULT_PERSON_ID) query.set("as", as);
     const nextDay = params.day === undefined ? day : params.day;
     if (nextDay && nextDay !== today) query.set("day", nextDay);
@@ -166,17 +170,17 @@ export function DemoProvider({ today, initialGreeting, children }: { today: stri
     const target = path.startsWith("/") ? path : `${DEMO_BASE}${path ? `/${path}` : ""}`;
     const search = query.toString();
     return search ? `${target}?${search}` : target;
-  }
+  }, [viewerPersonId, day, today]);
 
-  function setDay(nextDay: string) {
+  const setDay = useCallback((nextDay: string) => {
     const query = new URLSearchParams(searchParams.toString());
     if (nextDay === today) query.delete("day");
     else query.set("day", nextDay);
     const search = query.toString();
     router.replace(search ? `${pathname}?${search}` : pathname, { scroll: false });
-  }
+  }, [searchParams, today, router, pathname]);
 
-  function switchPerson(personId: string, path?: string, params: Record<string, string> = {}) {
+  const switchPerson = useCallback((personId: string, path?: string, params: Record<string, string> = {}) => {
     const query = new URLSearchParams();
     if (personId !== DEFAULT_PERSON_ID) query.set("as", personId);
     if (day !== today) query.set("day", day);
@@ -184,9 +188,9 @@ export function DemoProvider({ today, initialGreeting, children }: { today: stri
     const search = query.toString();
     const target = path ?? pathname;
     router.push(search ? `${target}?${search}` : target, { scroll: false });
-  }
+  }, [day, today, pathname, router]);
 
-  function reset() {
+  const reset = useCallback(() => {
     try {
       window.sessionStorage.removeItem(storageKey(today));
     } catch {
@@ -194,12 +198,15 @@ export function DemoProvider({ today, initialGreeting, children }: { today: stri
     }
     store.set(buildDemoState(today), false);
     notify("Reset complete.");
-  }
+  }, [store, today, notify]);
+
+  const value = useMemo(
+    () => ({ state, today, greeting, viewer, day, run, reset, href, setDay, switchPerson, toast, notify }),
+    [state, today, greeting, viewer, day, run, reset, href, setDay, switchPerson, toast, notify],
+  );
 
   return (
-    <DemoContext.Provider
-      value={{ state, today, greeting, viewer, day, run, reset, href, setDay, switchPerson, toast, notify }}
-    >
+    <DemoContext.Provider value={value}>
       {children}
     </DemoContext.Provider>
   );

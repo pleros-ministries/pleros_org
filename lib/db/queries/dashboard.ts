@@ -15,20 +15,11 @@ export type DashboardStats = {
 };
 
 export async function getDashboardStats(): Promise<DashboardStats> {
-  const [{ total: activeStudents }] = await db
-    .select({ total: count() })
-    .from(users)
-    .where(eq(users.role, "student"));
-
-  const [{ total: pendingReviews }] = await db
-    .select({ total: count() })
-    .from(writtenSubmissions)
-    .where(eq(writtenSubmissions.status, "submitted"));
-
-  const [{ total: pendingQa }] = await db
-    .select({ total: count() })
-    .from(qaThreads)
-    .where(eq(qaThreads.status, "open"));
+  const [[{ total: activeStudents }], [{ total: pendingReviews }], [{ total: pendingQa }]] = await Promise.all([
+    db.select({ total: count() }).from(users).where(eq(users.role, "student")),
+    db.select({ total: count() }).from(writtenSubmissions).where(eq(writtenSubmissions.status, "submitted")),
+    db.select({ total: count() }).from(qaThreads).where(eq(qaThreads.status, "open")),
+  ]);
 
   return {
     activeStudents,

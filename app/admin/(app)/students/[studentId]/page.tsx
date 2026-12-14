@@ -89,14 +89,20 @@ export default async function AdminStudentDetailPage({
     );
   }
 
-  const allLevels = await getLevels();
+  const [allLevels, allSubmissions, rawThreads] = await Promise.all([
+    getLevels(),
+    getReviewQueue(),
+    getThreadsByUser(student.id),
+  ]);
   const levelIds =
     allLevels.length > 0 ? allLevels.map((level) => level.id) : [1, 2, 3, 4, 5];
 
   const levelProgress = await Promise.all(
     levelIds.map(async (levelId) => {
-      const lessonProgress = await getStudentLevelProgress(student.id, levelId);
-      const graduated = await isLevelGraduated(student.id, levelId);
+      const [lessonProgress, graduated] = await Promise.all([
+        getStudentLevelProgress(student.id, levelId),
+        isLevelGraduated(student.id, levelId),
+      ]);
 
       return {
         levelId,
@@ -117,7 +123,6 @@ export default async function AdminStudentDetailPage({
     }),
   );
 
-  const allSubmissions = await getReviewQueue();
   const studentSubmissions = allSubmissions
     .filter((submission) => submission.userId === student.id)
     .map((submission) => ({
@@ -134,7 +139,6 @@ export default async function AdminStudentDetailPage({
       submittedAt: serializeDate(submission.submittedAt),
     }));
 
-  const rawThreads = await getThreadsByUser(student.id);
   const threads = rawThreads.map((thread) => ({
     id: thread.id,
     subject: thread.subject,

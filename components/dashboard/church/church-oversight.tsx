@@ -17,7 +17,7 @@ const CATEGORIES = [["devotional", "Devotion"], ["ministry", "Ministry"], ["meet
 export function ChurchOversight({ rows, day, dayLabel, scope, header, note = "You see whether each part was reported, never what was written." }: { rows: OversightRow[]; day: string; dayLabel: string; scope: string;
   /** Inside Oversight: its shared header replaces this page's own heading. */
   header?: React.ReactNode; note?: string }) {
-  const needs = rows.filter(row => Object.values(row.statuses).includes("missing"));
+  const needs = rows.filter(row => Object.values(row.statuses).some(status => status === "missing"));
   const [filter, setFilter] = useState<"needs" | "all">(needs.length ? "needs" : "all");
   const visible = filter === "needs" ? needs : rows;
   const tab = "inline-flex h-8 items-center justify-center rounded-[7px] text-[13px] font-medium transition-colors";

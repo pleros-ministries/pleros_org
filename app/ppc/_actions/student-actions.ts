@@ -13,14 +13,20 @@ export async function overrideStudentLevel(userId: string, newLevel: number) {
     .from(schema.levelGraduations)
     .where(eq(schema.levelGraduations.userId, userId));
 
+  const graduatedLevels = new Set(currentGrads.map((g) => g.levelId));
+  const missingLevels: number[] = [];
   for (let level = 1; level < newLevel; level++) {
-    const exists = currentGrads.find((g) => g.levelId === level);
-    if (!exists) {
-      await db
-        .insert(schema.levelGraduations)
-        .values({ userId, levelId: level, isOverride: true })
-        .onConflictDoNothing();
-    }
+    if (!graduatedLevels.has(level)) missingLevels.push(level);
+  }
+
+  if (missingLevels.length > 0) {
+    // One insert for every missing level.
+    await db
+      .insert(schema.levelGraduations)
+      .values(
+        missingLevels.map((levelId) => ({ userId, levelId, isOverride: true })),
+      )
+      .onConflictDoNothing();
   }
 
   revalidatePath("/ppc", "layout");

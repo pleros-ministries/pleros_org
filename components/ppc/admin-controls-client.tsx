@@ -144,6 +144,7 @@ export function AdminControlsClient({
           <div className="relative">
             <Search className="pointer-events-none absolute left-2 top-1/2 size-3.5 -translate-y-1/2 text-zinc-400" />
             <input
+              aria-label="Search students"
               type="text"
               placeholder="Search students…"
               value={studentSearch}
@@ -155,6 +156,7 @@ export function AdminControlsClient({
           {/* Dropdown */}
           <div className="relative">
             <select
+              aria-label="Student"
               value={selectedStudentId}
               onChange={(e) => setSelectedStudentId(e.target.value)}
               className={cn(
@@ -183,6 +185,7 @@ export function AdminControlsClient({
               <div className="flex flex-wrap items-center gap-2">
                 <span className="text-xs text-zinc-500">Set level:</span>
                 <select
+                  aria-label="Set level"
                   value={overrideLevel}
                   onChange={(e) => setOverrideLevel(e.target.value)}
                   className="h-7 rounded-sm border border-zinc-200 px-2 text-xs outline-none"
@@ -300,6 +303,7 @@ export function AdminControlsClient({
           <UserPlus className="size-3.5 text-zinc-400" />
           <div className="relative flex-1 min-w-[140px]">
             <select
+              aria-label="Reviewer"
               value={newReviewerUserId}
               onChange={(e) => setNewReviewerUserId(e.target.value)}
               className="h-7 w-full appearance-none rounded-sm border border-zinc-200 pl-2 pr-6 text-xs outline-none"
@@ -315,6 +319,7 @@ export function AdminControlsClient({
           </div>
           <div className="relative">
             <select
+              aria-label="Reviewer level"
               value={newReviewerLevel}
               onChange={(e) => setNewReviewerLevel(e.target.value)}
               className="h-7 appearance-none rounded-sm border border-zinc-200 pl-2 pr-6 text-xs outline-none"

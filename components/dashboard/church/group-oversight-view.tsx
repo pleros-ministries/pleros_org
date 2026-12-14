@@ -318,8 +318,9 @@ export function OversightOtherGroups({ data }: { data: GroupOversightData }) {
   </div>;
 }
 
+const dayChipFormat = new Intl.DateTimeFormat("en-GB", { weekday: "short", day: "numeric", timeZone: "UTC" });
 const dayChip = (day: string, today: string, index: number) => index === 0 ? "Today" : index === 1 ? "Yesterday"
-  : new Intl.DateTimeFormat("en-GB", { weekday: "short", day: "numeric", timeZone: "UTC" }).format(new Date(`${day}T00:00:00Z`)).replace(",", "");
+  : dayChipFormat.format(new Date(`${day}T00:00:00Z`)).replace(",", "");
 
 export const OTHER_REPORTS_PATH = `${OVERSIGHT_PATH}/reports/other-groups`;
 const missingFirst = (a: GroupOversightPerson, b: GroupOversightPerson) => Number(reported(a)) - Number(reported(b)) || a.name.localeCompare(b.name);

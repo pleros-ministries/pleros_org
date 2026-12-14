@@ -13,10 +13,18 @@ type Props = {
 
 export function TeachingRow({ teaching, onDelete, onUpdate }: Props) {
   const [editing, setEditing] = useState(false);
-  const [title, setTitle] = useState(teaching.title);
-  const [series, setSeries] = useState(teaching.series);
-  const [date, setDate] = useState(teaching.date ?? "");
+  // Drafts for the edit form, filled from the latest teaching when editing starts.
+  const [title, setTitle] = useState("");
+  const [series, setSeries] = useState("");
+  const [date, setDate] = useState("");
   const [busy, setBusy] = useState(false);
+
+  function startEditing() {
+    setTitle(teaching.title);
+    setSeries(teaching.series);
+    setDate(teaching.date ?? "");
+    setEditing(true);
+  }
 
   async function handleSave() {
     setBusy(true);
@@ -46,6 +54,7 @@ export function TeachingRow({ teaching, onDelete, onUpdate }: Props) {
         <td className="px-4 py-2 text-[0.8125rem] text-muted-foreground">{teaching.sn}</td>
         <td className="px-4 py-2">
           <input
+            aria-label="Title"
             value={title}
             onChange={(e) => setTitle(e.target.value)}
             className="w-full rounded border border-input bg-white px-2 py-1 text-[0.875rem]"
@@ -53,6 +62,7 @@ export function TeachingRow({ teaching, onDelete, onUpdate }: Props) {
         </td>
         <td className="px-4 py-2">
           <input
+            aria-label="Series"
             value={series}
             onChange={(e) => setSeries(e.target.value)}
             className="w-full rounded border border-input bg-white px-2 py-1 text-[0.875rem]"
@@ -60,6 +70,7 @@ export function TeachingRow({ teaching, onDelete, onUpdate }: Props) {
         </td>
         <td className="px-4 py-2">
           <input
+            aria-label="Date"
             value={date}
             onChange={(e) => setDate(e.target.value)}
             placeholder="Mar 17, 2021"
@@ -108,7 +119,7 @@ export function TeachingRow({ teaching, onDelete, onUpdate }: Props) {
       <td className="px-4 py-2.5">
         <div className="flex items-center gap-2 opacity-0 group-hover:opacity-100">
           <button
-            onClick={() => setEditing(true)}
+            onClick={startEditing}
             disabled={busy}
             aria-label="Edit"
             className="inline-flex items-center gap-1 rounded px-2 py-1 text-[0.75rem] font-medium text-[var(--color-text-muted)] hover:bg-[var(--color-line)] hover:text-[var(--color-text)]"

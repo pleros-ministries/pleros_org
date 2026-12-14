@@ -1343,7 +1343,8 @@ async function getDisciplerView(discipleEnrollmentId: number, groupId?: number |
     .limit(1);
   if (!row) return null;
 
-  const prompts = await db
+  const [prompts, prayerRequests] = await Promise.all([
+    db
     .select({
       id: schema.discipleshipPrompts.id,
       body: schema.discipleshipPrompts.body,
@@ -1369,12 +1370,13 @@ async function getDisciplerView(discipleEnrollmentId: number, groupId?: number |
       ),
     )
     .orderBy(desc(schema.discipleshipPrompts.createdAt))
-    .limit(PROMPT_HISTORY_LIMIT);
+    .limit(PROMPT_HISTORY_LIMIT),
+    listPrayerRequests({
+      groupId: row.groupId,
+      discipleEnrollmentId,
+    }),
+  ]);
 
-  const prayerRequests = await listPrayerRequests({
-    groupId: row.groupId,
-    discipleEnrollmentId,
-  });
 
   const leaderFirstName = firstNameOf(row.leaderFirstName || row.leaderName);
   return {
@@ -1934,6 +1936,8 @@ export async function runDiscipleshipCron(now = new Date()) {
   }
 
   let alerts = 0;
+  // One member at a time on purpose: each claims a checkpoint before notifying,
+  // and a run over every member must not flood the shared pool.
   for (const member of members) {
     const status = statuses.get(member.enrollmentId);
     if (!status) continue;
@@ -2014,6 +2018,8 @@ export async function runDiscipleshipCron(now = new Date()) {
     const answered = new Set(responses.map((r) => `${r.promptId}:${r.enrollmentId}`));
     const openPrayerByGroup = new Map(prayerCounts.map((row) => [row.groupId, row.n]));
 
+    // One group at a time on purpose: each claims its checkpoint before sending,
+    // and a run over every group must not flood the shared pool.
     for (const groupId of groupIds) {
       const leaderUserId = leaderByGroup.get(groupId);
       if (!leaderUserId) continue;

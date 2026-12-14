@@ -14,6 +14,7 @@ export const ONLINE_PLATFORMS: ReadonlyArray<{ key: string; label: string }> = [
   { key: "other", label: "Other" },
 ];
 const KEYS = new Set(ONLINE_PLATFORMS.map(platform => platform.key));
+const LABELS = new Map<string, string>(ONLINE_PLATFORMS.map(platform => [platform.key, platform.label]));
 
 /** Known keys only, once each, in the list's order. */
 export function normalisePlatforms(input: unknown): string[] {
@@ -24,7 +25,7 @@ export function normalisePlatforms(input: unknown): string[] {
 
 /** "Shared on WhatsApp and Instagram", "Shared on WhatsApp, Instagram and X". */
 export function onlineLine(platforms: readonly string[]) {
-  const labels = normalisePlatforms([...platforms]).map(key => ONLINE_PLATFORMS.find(platform => platform.key === key)!.label);
+  const labels = normalisePlatforms([...platforms]).flatMap(key => { const label = LABELS.get(key); return label ? [label] : []; });
   if (!labels.length) return null;
   return `Shared on ${labels.length === 1 ? labels[0] : `${labels.slice(0, -1).join(", ")} and ${labels.at(-1)}`}`;
 }

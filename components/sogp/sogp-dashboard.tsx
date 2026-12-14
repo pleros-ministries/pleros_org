@@ -89,15 +89,17 @@ function firstName(name: string) {
   return name.trim().split(/\s+/)[0] || "there";
 }
 
+const dateFormat = new Intl.DateTimeFormat("en-NG", {
+  weekday: "short",
+  day: "numeric",
+  month: "short",
+  hour: "numeric",
+  minute: "2-digit",
+  timeZone: "Africa/Lagos",
+});
+
 function formatDate(value: string) {
-  return new Intl.DateTimeFormat("en-NG", {
-    weekday: "short",
-    day: "numeric",
-    month: "short",
-    hour: "numeric",
-    minute: "2-digit",
-    timeZone: "Africa/Lagos",
-  }).format(new Date(value));
+  return dateFormat.format(new Date(value));
 }
 
 function CurriculumRail({ data }: { data: DashboardPayload }) {

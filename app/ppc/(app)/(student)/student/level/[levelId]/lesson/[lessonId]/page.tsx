@@ -58,14 +58,15 @@ export default async function LessonDetailPage({
     redirect(`/ppc/student/level/${levelId}`);
   }
 
-  const allLessons = await getLessonsByLevel(levelId);
+  const [allLessons, bestScore, submission, threads] = await Promise.all([
+    getLessonsByLevel(levelId),
+    getBestQuizScore(userId, lessonId),
+    getSubmission(userId, lessonId),
+    getThreadsByLesson(lessonId, userId),
+  ]);
   const currentIdx = allLessons.findIndex((l) => l.id === lessonId);
   const prevLesson = currentIdx > 0 ? allLessons[currentIdx - 1] : null;
   const nextLesson = currentIdx < allLessons.length - 1 ? allLessons[currentIdx + 1] : null;
-
-  const bestScore = await getBestQuizScore(userId, lessonId);
-  const submission = await getSubmission(userId, lessonId);
-  const threads = await getThreadsByLesson(lessonId, userId);
 
   const audioListened = progress?.audioListened ?? false;
   const notesRead = progress?.notesRead ?? false;

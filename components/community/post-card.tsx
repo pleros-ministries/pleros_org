@@ -77,6 +77,7 @@ function ImageGrid({
         <button
           key={img.key}
           type="button"
+          aria-label={images.length === 1 ? "Open photo" : `Open photo ${i + 1} of ${images.length}`}
           onClick={() => onOpen(img.url)}
           className={`relative block ${three ? "h-full" : ""} ${
             three && i === 0 ? "row-span-2" : ""
@@ -708,11 +709,13 @@ function ShareMenu({
                   value={note}
                   onChange={(e) => setNote(e.target.value)}
                   placeholder="Say something about this…"
+                  aria-label="Your note"
                   rows={3}
                   className="rounded-lg border border-[var(--color-community-edge)] p-2 text-[16px]"
                 />
                 {viewerUnitName ? (
                   <select
+                    aria-label="Share to"
                     value={scope}
                     onChange={(e) =>
                       setScope(e.target.value as "global" | "unit")
@@ -928,6 +931,7 @@ export function CommentThread({
               value={body}
               onChange={(e) => setBody(e.target.value)}
               placeholder="Write a comment…"
+              aria-label="Comment"
               rows={1}
               className="min-h-9 min-w-0 flex-1 resize-none rounded-[10px] border border-[var(--dashboard-panel-edge,#e2e5ea)] bg-white px-3 py-[7px] text-[16px] leading-[20px] outline-none"
             />

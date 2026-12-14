@@ -443,12 +443,14 @@ function GlobalPostComposer({
         value={title}
         onChange={(event) => setTitle(event.target.value)}
         placeholder="Title (optional)"
+        aria-label="Title"
         className="h-9 rounded-sm border border-zinc-200 px-2 text-sm"
       />
       <textarea
         value={body}
         onChange={(event) => setBody(event.target.value)}
         placeholder="Write an update for every enrolled learner…"
+        aria-label="Update"
         rows={3}
         className="rounded-sm border border-zinc-200 p-2 text-sm"
       />
@@ -537,6 +539,7 @@ function TelegramCell({
         type="url"
         value={value}
         placeholder="https://t.me/…"
+        aria-label="Telegram link"
         onChange={(event) => setValue(event.target.value)}
         className="h-7 w-44 rounded-sm border border-zinc-200 px-2 text-xs"
       />

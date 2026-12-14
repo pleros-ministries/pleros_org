@@ -71,7 +71,8 @@ export function RecordLearningProgressVideo({
   const [status, setStatus] = useState<Status>("requesting");
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
   const [secondsLeft, setSecondsLeft] = useState(MAX_LEARNING_PROGRESS_VIDEO_SECONDS);
-  const [facingMode, setFacingMode] = useState<"user" | "environment">("user");
+  // Which camera is open; only read when starting or switching, so never state.
+  const facingModeRef = useRef<"user" | "environment">("user");
 
   const videoRef = useRef<HTMLVideoElement | null>(null);
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
@@ -122,7 +123,7 @@ export function RecordLearningProgressVideo({
         const [stream, assets, renderData] = await Promise.all([
           navigator.mediaDevices.getUserMedia({
             video: {
-              facingMode,
+              facingMode: facingModeRef.current,
               width: { ideal: 1080 },
               height: { ideal: 1920 },
             },
@@ -178,7 +179,7 @@ export function RecordLearningProgressVideo({
 
   async function switchCamera() {
     if (status !== "ready") return;
-    const nextFacingMode = facingMode === "user" ? "environment" : "user";
+    const nextFacingMode = facingModeRef.current === "user" ? "environment" : "user";
     try {
       const nextStream = await navigator.mediaDevices.getUserMedia({
         video: {
@@ -190,7 +191,7 @@ export function RecordLearningProgressVideo({
       });
       cameraStreamRef.current?.getTracks().forEach((t) => t.stop());
       cameraStreamRef.current = nextStream;
-      setFacingMode(nextFacingMode);
+      facingModeRef.current = nextFacingMode;
       const video = videoRef.current;
       if (video) {
         video.srcObject = nextStream;

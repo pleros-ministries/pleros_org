@@ -181,7 +181,8 @@ export function saveActivity(state: DemoState, input: SaveActivityInput): Outcom
       }
     }
     // A row removed from an edited activity removes that person, unless they have joined a group.
-    for (const removedId of existing?.contactIds.filter((id) => !contactIds.includes(id)) ?? []) {
+    const keptIds = new Set(contactIds);
+    for (const removedId of existing?.contactIds.filter((id) => !keptIds.has(id)) ?? []) {
       const removed = contacts.find((item) => item.id === removedId);
       if (removed?.personId) {
         return fail(`${removed.name} has joined a group, so they stay on your list.`);

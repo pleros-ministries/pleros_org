@@ -89,13 +89,11 @@ export async function configureSogpCurriculum(input: {
 }) {
   await requireAdmin();
   const allTracks = buildFirstCohortTrackSelection();
-  const selection = input.curriculumOrders?.length
-    ? allTracks.filter((track) =>
-        input.curriculumOrders!.includes(track.curriculumOrder),
-      )
-    : allTracks.filter((track) =>
-        (input.levels ?? [1, 2, 3, 4]).includes(track.curriculumLevel),
-      );
+  const chosenOrders = new Set(input.curriculumOrders ?? []);
+  const chosenLevels = new Set<number>(input.levels ?? [1, 2, 3, 4]);
+  const selection = chosenOrders.size
+    ? allTracks.filter((track) => chosenOrders.has(track.curriculumOrder))
+    : allTracks.filter((track) => chosenLevels.has(track.curriculumLevel));
   if (!selection.length) return { error: "Choose at least one teaching to push." };
   const cohort = await db.query.sogpCohorts.findFirst({
     where: (row, { eq: equal }) => equal(row.id, input.cohortId),
@@ -330,6 +328,8 @@ export async function seedSogpPreparation(input: { cohortId: number }) {
           ),
         ),
       );
+    // Sequential inside the transaction: one connection runs one statement
+    // at a time, and each day's resources need that day's id.
     for (const item of seed) {
       const [day] = await tx
         .insert(schema.sogpPreparationDays)

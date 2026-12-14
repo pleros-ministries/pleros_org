@@ -61,10 +61,10 @@ export async function openConversation(
   recipientId: string,
 ): Promise<CommunityActionResult<{ conversationId: number }>> {
   return run(async () => {
-    const ctx = await requireCommunity();
     if (typeof recipientId !== "string" || !recipientId) {
       throw new CommunityError("You can't message this person.");
     }
+    const ctx = await requireCommunity();
 
     const existing = await findConversationId(ctx.userId, recipientId);
     if (existing != null) return { conversationId: existing };

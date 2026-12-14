@@ -50,7 +50,8 @@ function PeopleSearch({ multiple, chosen, onChange, exclude = [], label = "Searc
   }, [query]);
   const shown = query.trim().length >= 2 ? results : null;
   const picked = new Set(chosen.map(person => person.id));
-  const rows = [...chosen, ...(shown ?? []).filter(person => !picked.has(person.id) && !exclude.includes(person.id))];
+  const excluded = new Set(exclude);
+  const rows = [...chosen, ...(shown ?? []).filter(person => !picked.has(person.id) && !excluded.has(person.id))];
   return <div className="grid gap-2.5">
     <form className={forms.searchRow} role="search" onSubmit={event => event.preventDefault()}>
       <label className={forms.search}><SearchIcon className="size-4 shrink-0" strokeWidth={2} aria-hidden="true" /><span className="sr-only">{label}</span><input type="search" placeholder="Search by name" value={query} onChange={event => setQuery(event.target.value)} autoComplete="off" /></label>

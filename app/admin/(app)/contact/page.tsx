@@ -60,8 +60,10 @@ export default async function AdminContactPage({
     redirect("/ppc");
   }
 
-  const resolvedSearchParams = await searchParams;
-  const submissions = await getContactSubmissionSummaries();
+  const [resolvedSearchParams, submissions] = await Promise.all([
+    searchParams,
+    getContactSubmissionSummaries(),
+  ]);
   const selectedId = Number(resolvedSearchParams.submission ?? submissions[0]?.id ?? 0);
   const selectedSubmission =
     (Number.isFinite(selectedId) && selectedId > 0

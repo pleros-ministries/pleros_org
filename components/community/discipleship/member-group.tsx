@@ -45,7 +45,7 @@ export function MemberGroupView({ joined, discipler, ownEpisodeQuestions, discus
     { key: "prayer", label: "Prayer" },
     { key: "members", label: "Members", count: joined.fellowDisciples.length + 1 },
   ];
-  const [tab, setTab] = useState<Tab>(tabs.find(item => item.key === initialTab)?.key ?? "checkins");
+  const [tab, setTab] = useState<Tab>(() => tabs.find(item => item.key === initialTab)?.key ?? "checkins");
   const lead = discipler.leaderFirstName;
 
   return <div className={styles.page}>

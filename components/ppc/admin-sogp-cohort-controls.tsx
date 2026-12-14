@@ -7,6 +7,13 @@ import { updateSogpCohort } from "@/app/admin/_actions/sogp-actions";
 import { ADMIN_QUERY_KEYS, type AdminSogpData } from "@/lib/admin-query";
 import { PRE_SOGP_PREPARATION_DAYS } from "@/lib/sogp/calendar";
 
+// A fixed locale and time zone keep the server and client render identical.
+const closedAtFormat = new Intl.DateTimeFormat("en-GB", {
+  dateStyle: "medium",
+  timeStyle: "short",
+  timeZone: "Africa/Lagos",
+});
+
 function toLocalDateTime(value: string) {
   const date = new Date(value);
   const offset = date.getTimezoneOffset() * 60_000;
@@ -54,7 +61,7 @@ export function AdminSogpCohortControls({
         )}
       </div>
       {cohort.enrollmentClosesAt ? (
-        <p className="text-xs text-zinc-500">Enrollment closed {new Date(cohort.enrollmentClosesAt).toLocaleString()} — new signups skip this cohort.</p>
+        <p className="text-xs text-zinc-500">Enrollment closed {closedAtFormat.format(new Date(cohort.enrollmentClosesAt))} — new signups skip this cohort.</p>
       ) : null}
       <div className="grid gap-3 border-t border-zinc-100 pt-3 sm:grid-cols-2">
         <label className="grid gap-1 text-xs">

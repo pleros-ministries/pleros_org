@@ -18,6 +18,11 @@ import { PRAYER_WATCH_YOUTUBE_URL } from "@/lib/prayer-watch";
 import styles from "./podcast.module.css";
 
 const SAVE_ERROR = "Progress could not be saved. Try again.";
+const weekdayDayFormat = new Intl.DateTimeFormat("en-NG", {
+  weekday: "long",
+  day: "numeric",
+  timeZone: "UTC",
+});
 
 /** "00:17:08" or "17:08" or seconds → "17 min". Empty when unknown. */
 export function durationLabel(duration: string | undefined): string {
@@ -144,11 +149,7 @@ export function PodcastDailyTasks({
     }
   }
 
-  const weekdayDayLabel = new Intl.DateTimeFormat("en-NG", {
-    weekday: "long",
-    day: "numeric",
-    timeZone: "UTC",
-  }).format(new Date(`${day.dateKey}T00:00:00.000Z`));
+  const weekdayDayLabel = weekdayDayFormat.format(new Date(`${day.dateKey}T00:00:00.000Z`));
   const taskCount = episode ? 2 : 1;
   const doneCount =
     (episode && !isFuture && day.episodeListened ? 1 : 0) + (day.prayerWatchComplete ? 1 : 0);

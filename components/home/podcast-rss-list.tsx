@@ -20,14 +20,19 @@ type Props = {
 
 const PAGE_SIZE = 10;
 
+// A fixed time zone (the ministry's, as elsewhere in the app), so the server and
+// the browser print the same date and hydration never mismatches.
+const episodeDateFormat = new Intl.DateTimeFormat("en-US", {
+  month: "short",
+  day: "numeric",
+  year: "numeric",
+  timeZone: "Africa/Lagos",
+});
+
 export function formatDate(isoDate: string): string {
   if (!isoDate) return "";
   try {
-    return new Intl.DateTimeFormat("en-US", {
-      month: "short",
-      day: "numeric",
-      year: "numeric",
-    }).format(new Date(isoDate));
+    return episodeDateFormat.format(new Date(isoDate));
   } catch {
     return isoDate;
   }

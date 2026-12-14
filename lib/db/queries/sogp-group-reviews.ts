@@ -119,6 +119,7 @@ export async function confirmOwnGroupAttendance(userId: string, raw: unknown) {
       .innerJoin(s.sogpEnrollments, eq(s.sogpEnrollments.id, s.discipleshipMemberships.discipleEnrollmentId))
       .where(and(eq(s.discipleshipMemberships.groupId, review.groupId), eq(s.discipleshipMemberships.status, "active"), lte(s.discipleshipMemberships.joinedAt, review.startsAt), ne(s.sogpEnrollments.userId, userId), inArray(s.sogpEnrollments.id, marks.map(mark => mark.enrollmentId)))).for("share");
     if (eligible.length !== marks.length) throw new CommunityError("Only the review’s current group learners can be confirmed. Learners cannot confirm their own review.");
+    // Sequential on purpose: these run inside the transaction, on its one connection.
     for (const mark of marks) {
       const [existing] = await tx.select({ status: s.sogpGroupReviewAttendance.status }).from(s.sogpGroupReviewAttendance).where(and(eq(s.sogpGroupReviewAttendance.reviewId, review.id), eq(s.sogpGroupReviewAttendance.enrollmentId, mark.enrollmentId)));
       if (existing && existing.status !== mark.status) throw new CommunityError("This attendance is already confirmed. It cannot be changed here.");
@@ -188,6 +189,7 @@ export async function correctOwnGroupAttendance(userId: string, raw: unknown) {
       .where(and(eq(s.discipleshipMemberships.groupId, review.groupId), eq(s.discipleshipMemberships.status, "active"), lte(s.discipleshipMemberships.joinedAt, review.startsAt), ne(s.sogpEnrollments.userId, userId), inArray(s.sogpEnrollments.id, marks.map(mark => mark.enrollmentId)))).for("share");
     if (eligible.length !== marks.length) throw new CommunityError("Only the review’s current group learners can be corrected. Learners cannot correct their own review.");
     const now = new Date();
+    // Sequential on purpose: these lock and write rows inside the transaction, on its one connection.
     for (const mark of marks) {
       const [existing] = await tx.select().from(s.sogpGroupReviewAttendance).where(and(eq(s.sogpGroupReviewAttendance.reviewId, review.id), eq(s.sogpGroupReviewAttendance.enrollmentId, mark.enrollmentId))).for("update");
       if (!existing) throw new CommunityError("There is no confirmed attendance to correct for this learner yet.");

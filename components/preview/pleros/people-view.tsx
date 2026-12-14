@@ -82,7 +82,8 @@ function Organisation({ rootId }: { rootId: string }) {
   const totals = coverage(state, ids, day);
   const branches = scopeBranches(state, rootId, day).filter((branch) => branch.ids.length > 1);
   const visible = filter === "all" ? rows : rows.filter((row) => row.overall === filter);
-  const reminders = state.reminders.filter((reminder) => reminder.byId === viewer.id && (reminder.subjectId === rootId || scope.includes(reminder.subjectId)));
+  const inScope = new Set(scope);
+  const reminders = state.reminders.filter((reminder) => reminder.byId === viewer.id && (reminder.subjectId === rootId || inScope.has(reminder.subjectId)));
 
   const setLens = (next: "direct" | "scope") =>
     router.replace(href("people", { scope: rootId === viewer.id ? null : rootId, lens: next === "scope" ? "scope" : null }), { scroll: false });

@@ -158,7 +158,7 @@ export function MonthlyLeaderboard({ data, saveHidden, saveAlias }: {
         </span>
       </header>
       {board.rows.length ? <ol className={hub.boardList}>
-        {board.rows.map((row, index) => <BoardRow key={row.isMe ? "me" : `${index}-${row.name}`} row={row} closing={row.isMe && closing} />)}
+        {board.rows.map(row => <BoardRow key={row.isMe ? "me" : `${row.rank}-${row.name}`} row={row} closing={row.isMe && closing} />)}
         {board.outside ? <BoardRow key="me" row={board.outside} closing={closing} gap /> : null}
       </ol> : <p className={group.empty}>
         {month.daysSoFar <= 1 ? "A new month has begun. Your first activity puts you on the board." : "No one is on the board yet this month. Your first activity puts you on it."}

@@ -5,6 +5,8 @@ import type { GroupReviewView } from "@/lib/db/queries/sogp-group-reviews";
 import styles from "./group-reviews.module.css";
 import { groupReviewTimeLabel } from "@/lib/sogp/group-review";
 
+const reviewDateFormat = new Intl.DateTimeFormat("en-GB", { timeZone: "Africa/Lagos", weekday: "short", day: "numeric", month: "short", year: "numeric" });
+
 export function GroupReviewList({ data }: { data: GroupReviewView }) {
   const now = data.now;
   const upcoming = data.reviews.filter(review => new Date(review.endsAt).getTime() > now).sort((a,b) => a.startsAt.localeCompare(b.startsAt));
@@ -13,7 +15,7 @@ export function GroupReviewList({ data }: { data: GroupReviewView }) {
     return <article className={styles.reviewCard} key={review.id}>
       <span className={styles.pills}><span className={styles.pill} data-tone={future ? "done" : review.canConfirm ? undefined : review.attendance === "attended" ? "done" : "todo"}>{future ? "Scheduled" : review.canConfirm ? "Review ended" : review.attendance === "attended" ? "Attended" : review.attendance === "missed" ? "Missed" : "Unconfirmed"}</span>
       {review.makeUpCompleted ? <span className={styles.pill} data-tone="done">Made up · original Missed kept</span> : null}</span>
-      <h2 data-dashboard-learning-title className={styles.reviewTitle}>{review.title}</h2>{future || review.canConfirm ? <><p>{groupReviewTimeLabel(review.startsAt, review.endsAt)} · Lagos (WAT)</p><p className={styles.meta}>{review.venue} · Led by {review.leaderName}</p></> : <p className={styles.meta}>{new Intl.DateTimeFormat("en-GB", { timeZone: "Africa/Lagos", weekday: "short", day: "numeric", month: "short", year: "numeric" }).format(new Date(review.startsAt))}{review.attendance ? ` · Confirmed by ${review.leaderName}` : ""}</p>}
+      <h2 data-dashboard-learning-title className={styles.reviewTitle}>{review.title}</h2>{future || review.canConfirm ? <><p>{groupReviewTimeLabel(review.startsAt, review.endsAt)} · Lagos (WAT)</p><p className={styles.meta}>{review.venue} · Led by {review.leaderName}</p></> : <p className={styles.meta}>{reviewDateFormat.format(new Date(review.startsAt))}{review.attendance ? ` · Confirmed by ${review.leaderName}` : ""}</p>}
       {review.canConfirm || review.attendance === "missed" ? <div className={styles.actions}>{review.canConfirm ? <><Link className={styles.rowLink} href={`/dashboard/sogp/reviews/${review.id}/attendance`}>{future ? "View attendance sheet" : "Confirm attendance"}<DashboardIcon name="right" size={16} /></Link>{future ? <><Link className={styles.rowLink} href={`/dashboard/sogp/reviews/${review.id}/reschedule`}>Reschedule<DashboardIcon name="right" size={16} /></Link><CancelReviewButton reviewId={review.id} /></> : <Link className={styles.rowLink} href={`/dashboard/sogp/reviews/${review.id}/make-up-offer`}>Offer or confirm make-ups<DashboardIcon name="right" size={16} /></Link>}</> : review.attendance === "missed" ? <Link className={styles.rowLink} href={`/dashboard/sogp/reviews/${review.id}/make-up`}>{review.makeUpCompleted ? "View confirmed make-up" : "Choose a make-up"}<DashboardIcon name="right" size={16} /></Link> : null}</div> : null}
     </article>;
   }

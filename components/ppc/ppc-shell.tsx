@@ -1,7 +1,7 @@
 "use client";
 
 
-import { useEffect, useState, type MouseEvent } from "react";
+import { useEffect, useState, useSyncExternalStore, type MouseEvent } from "react";
 import Link from "next/link";
 import dynamic from "next/dynamic";
 import { usePathname, useRouter } from "next/navigation";
@@ -557,6 +557,53 @@ function SidebarShell({
   );
 }
 
+// The sidebar's collapsed preference lives in localStorage. Reading it through
+// an external store keeps the server render (null: not loaded yet) and the
+// client render consistent without a mount effect. If storage fails, the
+// preference is kept in memory for the session.
+const sidebarListeners = new Set<() => void>();
+let sidebarMemoryValue: boolean | null = null;
+
+function subscribeSidebarPreference(listener: () => void) {
+  sidebarListeners.add(listener);
+  window.addEventListener("storage", listener);
+  return () => {
+    sidebarListeners.delete(listener);
+    window.removeEventListener("storage", listener);
+  };
+}
+
+function getSidebarPreference(): boolean {
+  if (sidebarMemoryValue !== null) {
+    return sidebarMemoryValue;
+  }
+  try {
+    return parseSidebarCollapsedState(
+      window.localStorage.getItem(PPC_SIDEBAR_STORAGE_KEY),
+    );
+  } catch {
+    return false;
+  }
+}
+
+function getServerSidebarPreference(): boolean | null {
+  return null;
+}
+
+function setSidebarPreference(collapsed: boolean) {
+  try {
+    window.localStorage.setItem(
+      PPC_SIDEBAR_STORAGE_KEY,
+      serializeSidebarCollapsedState(collapsed),
+    );
+    sidebarMemoryValue = null;
+  } catch {
+    // Ignore storage errors and keep the in-memory preference.
+    sidebarMemoryValue = collapsed;
+  }
+  sidebarListeners.forEach((listener) => listener());
+}
+
 export function PpcShell({
   children,
   session,
@@ -572,8 +619,13 @@ export function PpcShell({
   const shellTitle = pathname.startsWith("/admin")
     ? "Pleros Admin"
     : "Pleros Perfecting Course";
-  const [isSidebarCollapsed, setIsSidebarCollapsed] = useState(false);
-  const [hasLoadedSidebarPreference, setHasLoadedSidebarPreference] = useState(false);
+  const sidebarPreference = useSyncExternalStore<boolean | null>(
+    subscribeSidebarPreference,
+    getSidebarPreference,
+    getServerSidebarPreference,
+  );
+  const hasLoadedSidebarPreference = sidebarPreference !== null;
+  const isSidebarCollapsed = sidebarPreference ?? false;
   const [isMobileNavOpen, setIsMobileNavOpen] = useState(false);
   const [pendingPathname, setPendingPathname] = useState<string | null>(null);
   const isNavigating = pendingPathname !== null && pendingPathname !== pathname;
@@ -581,9 +633,13 @@ export function PpcShell({
   const navigationLogicalPathname = getLogicalPpcShellPath(navigationPathname);
   const isAdminShell = pathname.startsWith("/admin");
 
-  useEffect(() => {
+  // A finished navigation clears the pending path, during render rather than
+  // in an effect.
+  const [settledPathname, setSettledPathname] = useState(pathname);
+  if (pathname !== settledPathname) {
+    setSettledPathname(pathname);
     setPendingPathname(null);
-  }, [pathname]);
+  }
 
   useEffect(() => {
     if (!pathname.startsWith("/admin")) {
@@ -607,31 +663,6 @@ export function PpcShell({
     return () => window.clearTimeout(timeoutId);
   }, [churchRole, pathname, router, session.user.role]);
 
-  useEffect(() => {
-    try {
-      const storedValue = window.localStorage.getItem(PPC_SIDEBAR_STORAGE_KEY);
-      setIsSidebarCollapsed(parseSidebarCollapsedState(storedValue));
-    } catch {
-      setIsSidebarCollapsed(false);
-    } finally {
-      setHasLoadedSidebarPreference(true);
-    }
-  }, []);
-
-  useEffect(() => {
-    if (!hasLoadedSidebarPreference) {
-      return;
-    }
-
-    try {
-      window.localStorage.setItem(
-        PPC_SIDEBAR_STORAGE_KEY,
-        serializeSidebarCollapsedState(isSidebarCollapsed),
-      );
-    } catch {
-      // Ignore storage errors and keep in-memory preference.
-    }
-  }, [hasLoadedSidebarPreference, isSidebarCollapsed]);
 
   return (
     <div
@@ -667,7 +698,7 @@ export function PpcShell({
                 studentLevelNavItems={studentLevelNavItems}
                 signOutHref={signOutHref}
                 churchRole={churchRole}
-                onToggleCollapse={() => setIsSidebarCollapsed((current) => !current)}
+                onToggleCollapse={() => setSidebarPreference(!isSidebarCollapsed)}
                 onNavigate={setPendingPathname}
               />
             </div>

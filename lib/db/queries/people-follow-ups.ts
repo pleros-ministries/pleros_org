@@ -85,11 +85,13 @@ export async function logFollowUp(ownerUserId: string, subject: FollowUpSubject,
 /** Remembers that the owner shared a group's invite with their contact. Silent before migration 0064. */
 export async function recordContactInvite(ownerUserId: string, privateContactId: number, groupId: number) {
   const leader = alias(s.sogpEnrollments, "invite_leader");
-  const [owned] = await db.select({ id: s.privateMinistryContacts.id }).from(s.privateMinistryContacts)
-    .where(and(eq(s.privateMinistryContacts.id, privateContactId), eq(s.privateMinistryContacts.userId, ownerUserId))).limit(1);
-  const [led] = await db.select({ id: s.discipleshipGroups.id }).from(s.discipleshipGroups)
-    .innerJoin(leader, and(eq(leader.id, s.discipleshipGroups.leaderEnrollmentId), eq(leader.userId, ownerUserId)))
-    .where(and(eq(s.discipleshipGroups.id, groupId), eq(s.discipleshipGroups.status, "active"))).limit(1);
+  const [[owned], [led]] = await Promise.all([
+    db.select({ id: s.privateMinistryContacts.id }).from(s.privateMinistryContacts)
+      .where(and(eq(s.privateMinistryContacts.id, privateContactId), eq(s.privateMinistryContacts.userId, ownerUserId))).limit(1),
+    db.select({ id: s.discipleshipGroups.id }).from(s.discipleshipGroups)
+      .innerJoin(leader, and(eq(leader.id, s.discipleshipGroups.leaderEnrollmentId), eq(leader.userId, ownerUserId)))
+      .where(and(eq(s.discipleshipGroups.id, groupId), eq(s.discipleshipGroups.status, "active"))).limit(1),
+  ]);
   if (!owned || !led) throw new CommunityError("Choose one of your own contacts and groups.");
   try {
     await db.insert(s.privateContactInvites).values({ ownerUserId, privateContactId, groupId });

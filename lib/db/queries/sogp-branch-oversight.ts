@@ -102,6 +102,7 @@ export async function placeEnrollmentInBranch(input: { actorUserId: string; enro
   const scope = await requireScope(input.actorUserId);
   if (!scopeIncludes(scope, input.branchId)) throw new CommunityError("Choose one of your branches.");
   return transactionDb.transaction(async (tx) => {
+    // Sequential on purpose: both reads share the one transaction connection.
     const [branch] = await tx.select({ id: s.churchBranches.id }).from(s.churchBranches).where(eq(s.churchBranches.id, input.branchId));
     const [current] = await tx.select().from(s.sogpEnrollmentBranches).where(eq(s.sogpEnrollmentBranches.enrollmentId, input.enrollmentId)).for("update");
     if (!branch) throw new CommunityError("Choose an existing branch.");

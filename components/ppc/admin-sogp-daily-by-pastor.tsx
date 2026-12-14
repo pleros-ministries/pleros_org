@@ -155,7 +155,18 @@ export function DailyByPastorSection({ cohort }: { cohort: CohortWindow }) {
                 const members = open ? (data ?? []).filter((row) => (row.pastorId ?? "unassigned") === key) : [];
                 return (
                   <Fragment key={key}>
-                    <tr onClick={() => setExpanded(open ? null : key)} className="cursor-pointer hover:bg-zinc-50">
+                    <tr
+                      tabIndex={0}
+                      aria-expanded={open}
+                      onClick={() => setExpanded(open ? null : key)}
+                      onKeyDown={(event) => {
+                        if (event.key === "Enter" || event.key === " ") {
+                          event.preventDefault();
+                          setExpanded(open ? null : key);
+                        }
+                      }}
+                      className="cursor-pointer hover:bg-zinc-50"
+                    >
                       <td className="px-4 py-3 font-medium text-zinc-900">
                         <ChevronRight className={`mr-1 inline size-3 text-zinc-400 transition-transform ${open ? "rotate-90" : ""}`} />
                         {pastor.pastorName}

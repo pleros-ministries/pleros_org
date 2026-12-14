@@ -1,6 +1,6 @@
 "use client";
 
-import { useRef, useState, useEffect } from "react";
+import { useRef, useState, useEffect, useEffectEvent } from "react";
 import { Download, Pause, Play } from "lucide-react";
 
 type AudioPlayerProps = {
@@ -15,6 +15,7 @@ export function AudioPlayer({ src, title, onListened }: AudioPlayerProps) {
   const [progress, setProgress] = useState(0);
   const [duration, setDuration] = useState(0);
   const [notified, setNotified] = useState(false);
+  const notifyListened = useEffectEvent(() => onListened?.());
 
   useEffect(() => {
     const audio = audioRef.current;
@@ -24,7 +25,7 @@ export function AudioPlayer({ src, title, onListened }: AudioPlayerProps) {
       setProgress(audio.currentTime);
       if (!notified && audio.duration > 0 && audio.currentTime / audio.duration > 0.9) {
         setNotified(true);
-        onListened?.();
+        notifyListened();
       }
     };
     const onMeta = () => setDuration(audio.duration);
@@ -38,7 +39,7 @@ export function AudioPlayer({ src, title, onListened }: AudioPlayerProps) {
       audio.removeEventListener("loadedmetadata", onMeta);
       audio.removeEventListener("ended", onEnd);
     };
-  }, [notified, onListened]);
+  }, [notified]);
 
   const toggle = () => {
     const audio = audioRef.current;
@@ -68,6 +69,7 @@ export function AudioPlayer({ src, title, onListened }: AudioPlayerProps) {
       <audio ref={audioRef} src={src} preload="metadata" />
       <button
         type="button"
+        aria-label={playing ? "Pause" : "Play"}
         onClick={toggle}
         className="flex size-8 shrink-0 items-center justify-center rounded-full bg-[var(--color-brand-blue)] text-white hover:bg-[var(--color-brand-blue-hover)] transition-colors"
       >
@@ -76,6 +78,7 @@ export function AudioPlayer({ src, title, onListened }: AudioPlayerProps) {
       <div className="flex min-w-0 flex-1 flex-col gap-1">
         {title && <p className="truncate text-xs font-medium text-zinc-700">{title}</p>}
         <input
+          aria-label="Seek"
           type="range"
           min={0}
           max={duration || 0}

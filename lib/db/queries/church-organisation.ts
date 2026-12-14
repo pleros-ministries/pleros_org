@@ -120,6 +120,7 @@ export async function assignChurchMember(actorId: string, input: { userId: strin
   return transactionDb.transaction(async (tx) => {
     // Serialize appointment changes, including supervisor moves and initial Pastor setup.
     await tx.execute(sql`select pg_advisory_xact_lock(hashtextextended('pleros:church-assignments', 0))`);
+    // Sequential on purpose: both reads share the one transaction connection, which runs a query at a time.
     const actor = await loadChurchAssignmentForTransaction(tx, actorId);
     const current = await loadChurchAssignmentForTransaction(tx, input.userId);
     const multi = churchMultiBranchEnabled();
@@ -169,9 +170,10 @@ export async function assignChurchMember(actorId: string, input: { userId: strin
       ...memberships.map(row => row.branchId),
       ...dependents.flatMap(row => row.branchId === null ? [] : [row.branchId]),
     ])];
+    const actorBranches = new Set(churchBranchIds(actor));
     if (actor?.role === "branch_pastor" && (
-      primaryBranch === null || !churchBranchIds(actor).includes(primaryBranch) ||
-      affectedBranches.some(id => !churchBranchIds(actor).includes(id))
+      primaryBranch === null || !actorBranches.has(primaryBranch) ||
+      affectedBranches.some(id => !actorBranches.has(id))
     )) throw new CommunityError("Manage only workers and unit leaders in your branch.");
     const parent = input.supervisorId ? await loadChurchAssignmentForTransaction(tx, input.supervisorId) : null;
     if (input.supervisorId === input.userId || !validChurchParent(input.role, parent, primaryBranch, input.unitId)) throw new CommunityError("Choose a supervisor in the correct branch and unit.");
@@ -179,7 +181,8 @@ export async function assignChurchMember(actorId: string, input: { userId: strin
     if (affectedBranches.length && (await tx.select({ id: s.churchBranches.id }).from(s.churchBranches).where(inArray(s.churchBranches.id, affectedBranches))).length !== affectedBranches.length) throw new CommunityError("Choose existing branches.");
     if (input.unitId !== null && !(await tx.select({ id: s.churchUnits.id }).from(s.churchUnits).where(and(eq(s.churchUnits.id, input.unitId), eq(s.churchUnits.branchId, input.branchId!))))[0]) throw new CommunityError("Choose a unit in that branch.");
     const dependent = dependents[0];
-    if (current?.role === "branch_pastor" && input.role === "branch_pastor" && multi && dependents.some(row => row.branchId === null || !branchIds.includes(row.branchId))) throw new CommunityError("Reassign direct reports before removing their branch.");
+    const keptBranches = new Set(branchIds);
+    if (current?.role === "branch_pastor" && input.role === "branch_pastor" && multi && dependents.some(row => row.branchId === null || !keptBranches.has(row.branchId))) throw new CommunityError("Reassign direct reports before removing their branch.");
     if (dependent && current && (current.role !== input.role || (current.role !== "branch_pastor" && current.branchId !== primaryBranch) || current.unitId !== input.unitId)) throw new CommunityError("Reassign this leader's direct reports before changing their role or location.");
     const assignment = { userId: input.userId, role: input.role, branchId: primaryBranch, unitId: input.unitId, supervisorId: input.supervisorId, assignedBy: actorId };
     await tx.insert(s.churchAssignments).values(assignment).onConflictDoUpdate({ target: s.churchAssignments.userId, set: { ...assignment, updatedAt: new Date() } });

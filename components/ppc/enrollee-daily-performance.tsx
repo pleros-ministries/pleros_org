@@ -6,13 +6,15 @@ import { Mark } from "@/components/ppc/admin-sogp-daily-by-pastor";
 import { DetailGrid, ExpandButton, isDesktop } from "@/components/ppc/expandable-table-row";
 import type { EnrolleePerformanceDay } from "@/lib/db/queries/sogp-daily";
 
+const dayFormat = new Intl.DateTimeFormat("en-GB", {
+  weekday: "short",
+  day: "numeric",
+  month: "short",
+  timeZone: "UTC",
+});
+
 function formatDay(dateKey: string) {
-  return new Intl.DateTimeFormat("en-GB", {
-    weekday: "short",
-    day: "numeric",
-    month: "short",
-    timeZone: "UTC",
-  }).format(new Date(`${dateKey}T00:00:00Z`));
+  return dayFormat.format(new Date(`${dateKey}T00:00:00Z`));
 }
 
 function scoreTone(percent: number) {

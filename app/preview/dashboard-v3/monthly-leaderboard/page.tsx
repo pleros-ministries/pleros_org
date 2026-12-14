@@ -75,7 +75,7 @@ function sample(screen: Screen): MonthlyLeaderboardData {
     top,
     total: top.length,
     me: {
-      rank: hidden ? denseRankFor(breakdown.total, others.map(row => row.points)) : top.find(row => row.isMe)!.rank,
+      rank: hidden ? denseRankFor(breakdown.total, others.map(row => row.points)) : top.find(row => row.isMe)?.rank ?? null,
       points: breakdown.total,
       counts: SAM,
       breakdown,

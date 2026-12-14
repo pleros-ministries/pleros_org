@@ -41,7 +41,9 @@ function OversightGroups({ data }: { data: CommunityHomeData }) {
   </>;
 }
 
-export function CommunityHomeV3({ data, people = null, catchUp = [], firstName = null }: { data: CommunityHomeData; people?: PeopleToBringIn | null; catchUp?: CatchUpItem[]; firstName?: string | null }) {
+const NO_CATCH_UP: CatchUpItem[] = [];
+
+export function CommunityHomeV3({ data, people = null, catchUp = NO_CATCH_UP, firstName = null }: { data: CommunityHomeData; people?: PeopleToBringIn | null; catchUp?: CatchUpItem[]; firstName?: string | null }) {
   const firstInvitation = data.invitations[0];
   return <div className={styles.home} data-community-home-v3>
     {/* What to catch up on, numbered, reports first (Pastor, 6 December 2026). */}
