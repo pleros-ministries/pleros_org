@@ -399,6 +399,13 @@ describe("DailyReportSections: ministry", () => {
   });
 });
 
+/** Clicks a meeting's Edit or Remove once it's enabled: an answered day sends itself on load, and saves wait for that. */
+async function clickMeeting(name: "Edit" | "Remove") {
+  const button = within(row("Meetings")).getByRole("button", { name });
+  await vi.waitFor(() => expect(button).toBeEnabled());
+  await userEvent.click(button);
+}
+
 describe("DailyReportSections: meetings", () => {
   test("a new meeting shows at once as saving and saves", async () => {
     const save = deferred<{ ok: true }>();
@@ -445,7 +452,7 @@ describe("DailyReportSections: meetings", () => {
     actions.updateMeetingAction.mockReturnValue(save.promise);
     render(<DailyReportSections {...answered()} />);
     expect(row("Meetings")).toHaveTextContent("Teaching meeting · you led it");
-    await userEvent.click(within(row("Meetings")).getByRole("button", { name: "Edit" }));
+    await clickMeeting("Edit");
     expect(JSON.parse((await screen.findByTestId("MeetingSheet")).dataset.props!)).toMatchObject({
       initial: { kind: "teaching", role: "led", brought: 0, emphasis: "Faith that works", from: "18:00", to: "19:30", venue: "Church hall", workers: 3, members: 20, note: "" },
       ministry: "Evangelism: 3 offline · 1 saved",
@@ -460,7 +467,7 @@ describe("DailyReportSections: meetings", () => {
   test("a failed meeting change says so", async () => {
     actions.updateMeetingAction.mockResolvedValue({ ok: false, error: "Couldn’t change the meeting." });
     render(<DailyReportSections {...answered()} />);
-    await userEvent.click(within(row("Meetings")).getByRole("button", { name: "Edit" }));
+    await clickMeeting("Edit");
     await userEvent.click(screen.getByRole("button", { name: "MeetingSheet: save" }));
     expect(await screen.findByRole("alert")).toHaveTextContent("Couldn’t change the meeting.");
   });
@@ -470,7 +477,7 @@ describe("DailyReportSections: meetings", () => {
     actions.deleteMinistryActivity.mockReturnValue(remove.promise);
     render(<DailyReportSections {...answered()} />);
     const meetingRow = row("Meetings");
-    await userEvent.click(within(meetingRow).getByRole("button", { name: "Remove" }));
+    await clickMeeting("Remove");
     await vi.waitFor(() => expect(actions.deleteMinistryActivity).toHaveBeenCalledWith(2));
     expect(within(meetingRow).getByRole("button", { name: "Remove" })).toBeDisabled();
     expect(within(meetingRow).getByRole("button", { name: "Edit" })).toBeDisabled();
@@ -481,7 +488,7 @@ describe("DailyReportSections: meetings", () => {
   test("a failed remove shows its message", async () => {
     actions.deleteMinistryActivity.mockResolvedValue({ ok: false, error: "Couldn’t remove that." });
     render(<DailyReportSections {...answered()} />);
-    await userEvent.click(within(row("Meetings")).getByRole("button", { name: "Remove" }));
+    await clickMeeting("Remove");
     expect(await screen.findByRole("alert", {}, { timeout: 3000 })).toHaveTextContent("Couldn’t remove that.");
   });
 
