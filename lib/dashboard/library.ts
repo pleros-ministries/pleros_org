@@ -47,9 +47,9 @@ export function podcastProgress(episodeGuids: string[], listened: string[]) {
 }
 
 /**
- * The Welcome Pack's parts in Library (user, 14 December 2026): its hub cards without the orientation video,
- * App and reminders marked done once reminders are saved.
+ * The Welcome Pack in Library (user, 14 December 2026): only its Gifts, the books and other resources;
+ * the welcome message, orientation video and app setup stay on the Welcome Pack's own page.
  */
-export function libraryWelcomeCards<T extends { id: string }>(hub: T[], setupComplete: boolean) {
-  return hub.filter(card => card.id !== "orientation").map(card => ({ ...card, done: card.id === "setup" && setupComplete }));
+export function libraryWelcomeCards<T extends { id: string }>(hub: T[]) {
+  return hub.filter(card => card.id === "gifts");
 }

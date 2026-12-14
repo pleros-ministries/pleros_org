@@ -1,5 +1,5 @@
 /* Library (Pastor, 12 December 2026; user, 14 December 2026; preview /preview/dashboard-v3/library): three
-   section cards you tap into, then the Welcome Pack's parts and the video series, each behind a card. The
+   section cards you tap into, then the Welcome Pack's Gifts and the video series, each behind a card. The
    course's own page reuses the track rows below. */
 .page { width: 100%; max-width: 560px; margin: 0 auto; padding: 12px var(--dashboard-gutter, 16px) 48px; }
 .title { margin: 0; font-family: var(--font-dashboard-heading), "Sen", sans-serif; font-size: 21px; line-height: 28px; font-weight: 500; letter-spacing: var(--dashboard-tracking-heading, -0.02em); }
@@ -65,6 +65,3 @@ ul.subs { margin-left: 14px; }
 .cards > li:not(:first-child) .foot { max-width: 100%; font-size: 12px; white-space: nowrap; }
 .cards > li:not(:first-child) .bar { width: 58%; }
 @media (prefers-reduced-motion: reduce) { .card { transition: none; } .card:active { transform: none; } }
-/* A Welcome Pack part that's finished: a small Done tag on its picture. */
-.done { position: absolute; top: 10px; right: 10px; display: inline-flex; align-items: center; gap: 4px; height: 22px; padding: 0 8px; border-radius: 6px; background: rgb(255 255 255 / 92%); color: #2056d6; font-size: 11.5px; font-style: normal; font-weight: 500; }
-.done svg { width: 12px; height: 12px; }
