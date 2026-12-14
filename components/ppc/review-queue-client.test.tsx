@@ -578,11 +578,14 @@ describe("ReviewQueueClient: assignment", () => {
     expect(screen.queryByRole("combobox", { name: "Assign to" })).not.toBeInTheDocument();
     await user.click(screen.getByRole("button", { name: "Unassign" }));
     expect(actions.updateSubmissionAssignment).toHaveBeenCalledWith(1, null);
+    // The button appears before the first save finishes; on CI's slower runner it's still disabled then.
     await vi.waitFor(() =>
-      expect(screen.getByRole("button", { name: "Assign to me" })).toBeInTheDocument(),
+      expect(screen.getByRole("button", { name: "Assign to me" })).toBeEnabled(),
     );
     await user.click(screen.getByRole("button", { name: "Assign to me" }));
-    expect(actions.updateSubmissionAssignment).toHaveBeenLastCalledWith(1, "staff-me");
+    await vi.waitFor(() =>
+      expect(actions.updateSubmissionAssignment).toHaveBeenLastCalledWith(1, "staff-me"),
+    );
     await vi.waitFor(() =>
       expect(screen.getByRole("button", { name: "Unassign" })).toBeInTheDocument(),
     );
