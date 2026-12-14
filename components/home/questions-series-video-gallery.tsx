@@ -228,6 +228,9 @@ export function QuestionsSeriesVideoGallery({
                       }`}
                       allow="autoplay; fullscreen"
                       allowFullScreen
+                      // Google Drive's player: scripts and its own storage, fullscreen and its
+                      // "open in Drive" link; nothing else (tested playing, 14 December 2026).
+                      sandbox="allow-scripts allow-same-origin allow-presentation allow-popups"
                       onLoad={() => setIsPlayerReady(true)}
                     />
                   )}
