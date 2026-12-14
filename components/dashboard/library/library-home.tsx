@@ -34,7 +34,7 @@ export function LibraryHome({ course, enrolled, podcast, videoCount, links = { c
     <ul className={styles.cards}>
       <li><Link href={links.course} className={styles.card} style={art("sogp", "#fcd9c7", "#6e2a17")}>
         <span className={styles.art} aria-hidden="true" />
-        <span className={styles.top}><b>Pleros Perfecting Course</b><span>The teachings of SOGP, PPC 1 to 3</span></span>
+        <span className={styles.top}><b>Pleros Perfecting Course</b><span>Three levels, from the foundations up</span></span>
         <span className={styles.foot}>{enrolled ? <>{course.heard} of {course.total} listened<Bar {...course} /></> : `${course.total} teachings`}</span>
       </Link></li>
       <li><Link href="/dashboard/podcast" className={styles.card} style={art("podcast-sky", "#d4e8fc", "#16406e")}>
