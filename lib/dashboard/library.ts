@@ -46,10 +46,7 @@ export function podcastProgress(episodeGuids: string[], listened: string[]) {
   return { heard: heard.size, total: feed.size };
 }
 
-/**
- * The Welcome Pack in Library (user, 14 December 2026): only its Gifts, the books and other resources;
- * the welcome message, orientation video and app setup stay on the Welcome Pack's own page.
- */
-export function libraryWelcomeCards<T extends { id: string }>(hub: T[]) {
-  return hub.filter(card => card.id === "gifts");
+/** Every video behind Library's Video series card: the discipleship foundations and each series' videos. */
+export function libraryVideoCount(foundations: number, series: { videoCount: number }[]) {
+  return series.reduce((sum, item) => sum + item.videoCount, foundations);
 }

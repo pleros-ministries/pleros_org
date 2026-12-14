@@ -4,11 +4,11 @@ import { redirect } from "next/navigation";
 import { LibraryHome } from "@/components/dashboard/library/library-home";
 import { fetchAnchorEpisodes } from "@/lib/anchor-rss";
 import { getAppSession } from "@/lib/app-session";
-import { courseTotals, libraryLevels, libraryWelcomeCards, podcastProgress } from "@/lib/dashboard/library";
+import { courseTotals, libraryLevels, libraryVideoCount, podcastProgress } from "@/lib/dashboard/library";
 import { getPodcastEpisodeProgress } from "@/lib/db/queries/podcast-progress";
 import { getSogpDashboardData } from "@/lib/db/queries/sogp";
+import { discipleshipFoundationsVideos } from "@/lib/discipleship-foundations-content";
 import { getDiscipleshipJourneySeriesCards } from "@/lib/discipleship-journey-content";
-import { getWelcomePackHubCards } from "@/lib/welcome-pack-hub";
 
 // Reads the session on every request (Cache Components).
 export const instant = false;
@@ -27,5 +27,5 @@ export default async function DashboardLibraryPage() {
   ]);
   const enrolled = Boolean(course && course.learnerState !== "withdrawn");
   const podcast = listened ? podcastProgress(episodes.map(episode => episode.guid), listened) : null;
-  return <LibraryHome course={courseTotals(libraryLevels(enrolled ? course!.tracks : null))} enrolled={enrolled} podcast={podcast} welcome={libraryWelcomeCards(getWelcomePackHubCards())} series={getDiscipleshipJourneySeriesCards()} />;
+  return <LibraryHome course={courseTotals(libraryLevels(enrolled ? course!.tracks : null))} enrolled={enrolled} podcast={podcast} videoCount={libraryVideoCount(discipleshipFoundationsVideos.length, getDiscipleshipJourneySeriesCards())} />;
 }

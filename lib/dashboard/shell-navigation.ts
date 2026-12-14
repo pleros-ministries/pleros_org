@@ -113,6 +113,7 @@ const DASHBOARD_FOCUS: Array<[RegExp, (match: RegExpMatchArray) => DashboardFocu
   // Library's section cards each open their own page (Pastor, 12 December 2026).
   [/^\/dashboard\/library\/ppc$/, () => ({ title: "Pleros Perfecting Course", back: LIBRARY })],
   [/^\/dashboard\/library\/advanced-ppc$/, () => ({ title: "Advanced PPC", back: LIBRARY })],
+  [/^\/dashboard\/library\/videos$/, () => ({ title: "Video series", back: LIBRARY })],
   [/^\/dashboard\/podcast$/, () => ({ title: "Podcast", back: LIBRARY })],
   [/^\/dashboard\/(prayer-watch|pre-sogp)(\/.*)?$/, m => ({ title: m[1] === "pre-sogp" ? "Pre-SOGP" : "Prayer Watch", back: MY_SOGP })],
   // One board for everyone (Pastor, 25 November 2026), opened from Home and Learning.
