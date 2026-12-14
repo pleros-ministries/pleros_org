@@ -83,7 +83,7 @@ export function CommunityBottomBar({
   const unreadQuestions = useUnreadQuestions();
 
   const items: BarItem[] = oversightHref
-    ? [...ITEMS, { key: "oversight", label: "Oversight", href: oversightHref, icon: NetworkIcon }]
+    ? [...ITEMS, { key: "oversight", label: "Oversight", href: oversightHref, icon: NetworkIcon, also: ["/dashboard/community/oversight"] }]
     : ITEMS;
   // Every Community destination is loaded in the background (only once, from the bottom bar).
   useIdlePrefetch(placement === "bottom" ? items.map(item => item.href) : []);

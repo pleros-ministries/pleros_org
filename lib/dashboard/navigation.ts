@@ -144,7 +144,8 @@ export function buildDashboardNavigation(
   }
   const oversight: DashboardNavItem[] = [];
   if (caps.groupOversight && caps.community) {
-    oversight.push({ key: "church", label: "Oversight", href: "/dashboard/community/oversight" });
+    // Oversight opens on Reports (Pastor, 14 December 2026).
+    oversight.push({ key: "church", label: "Oversight", href: "/dashboard/community/oversight/reports" });
   }
   if (caps.community && caps.managesLocationGroups) {
     oversight.push({

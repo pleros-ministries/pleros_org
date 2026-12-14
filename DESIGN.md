@@ -267,6 +267,22 @@ Most of these classes come from `components/community/discipleship/discipleship-
   - episode search is deduped and ranked (`lib/podcast-episode-search.ts`).
 - **Pickers:** the new-message picker closes when you choose someone. Long lists open near where the person left off and use "Show earlier" / "Show more", eight at a time, plus a search box.
 
+### Oversight opens on Reports
+
+(Pastor's voice note, 14 December 2026; user's changes the same day; mockup `/preview/dashboard-v3/oversight-reports`; product rules in AGENTS.md.)
+
+- **Plain status:** Reported (with the time, in the green "done" ink) or Not reported (amber), never "All in" or "Devotion missing" in a list. Part-way counts as Not reported.
+- **Days:** the day strip is My reports' rings, seven across, each filling with how much of everyone reported; the day on show is solid blue.
+- **Counts:** the counts strip can be tapped where it leads somewhere (Not yet).
+- **Days missed:** one soft amber line for people with no report for 3 days or more. It's the only callout.
+- **Groups:**
+  - only the groups you lead at the top;
+  - a group says only what's waiting (the amber chip), or "All 7 reported";
+  - one tap opens a group's page;
+  - never "by 9 pm", and never a fold-open group.
+- **Long lists:** a name search sits above them; a group adds the All | Not reported | Reported segmented filter with counts.
+- **A person** opens in a bottom sheet over the list, so going through several keeps your place.
+
 ### The certificate
 
 - **Only the PPC levels** (Pastor, 6 December 2026; `/dashboard/sogp/readiness`, mockup `/preview/dashboard-v3/ppc-certificate`): "Your PPC certificate", "For completing the PPC teachings, Levels 1, 2 and 3 · 8 of 50 done", then What it covers (a numbered row per PPC level with its count), Also needed (group reviews, morning Prayer Watch), then the certificate itself. Podcast learners first see "Podcasts don’t count towards it" with a way to the Doctrinal path. Same rows as the Homes.

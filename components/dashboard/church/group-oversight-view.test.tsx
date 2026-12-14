@@ -25,7 +25,6 @@ import {
   OVERSIGHT_PATH,
   OversightOtherGroups,
   OversightOtherReports,
-  OversightReports,
   OversightStructure,
   OversightUpdates,
 } from "./group-oversight-view";
@@ -224,59 +223,6 @@ describe("OversightOtherGroups", () => {
   test("none yet", () => {
     render(<OversightOtherGroups data={EMPTY} />);
     expect(screen.getByText("No other groups yet. Groups appear here once their leaders invite people.")).toBeInTheDocument();
-  });
-});
-
-describe("OversightReports", () => {
-  test("members in one list, the ones still to report first", () => {
-    nav.pathname = `${OVERSIGHT_PATH}/reports`;
-    const { container } = render(<OversightReports data={DATA} updates={3} days={DAYS} today={DAYS[0]!} />);
-    const names = within(screen.getAllByRole("list").at(-1)!).getAllByRole("listitem").map(item => item.querySelector("[class*=rowTitle]")?.textContent);
-    expect(names).toEqual(["Kunle Bello", "Amaka Obi", "Efe Daniels", "Grace Eze", "Tolu Adebayo"]);
-    expect(screen.getByText("Need a report").nextElementSibling).toHaveTextContent("1");
-    expect(screen.getByText("Reported").nextElementSibling).toHaveTextContent("4/5");
-    expect(screen.getByRole("heading", { name: "Your members" })).toBeInTheDocument();
-    expect(link("Open Tolu Adebayo’s groups")).toHaveAttribute("href", "/dashboard/community/oversight/reports?under=p1");
-    expect(link(/Kunle Bello/)).toHaveAttribute("href", "/dashboard/church/p3?day=2026-10-20");
-    expect(screen.queryByRole("button", { name: /remind/i })).not.toBeInTheDocument();
-    expect(markup(container)).toMatchSnapshot();
-  });
-
-  test("day chips: today, yesterday, then weekday and date; the day on show is current", () => {
-    render(<OversightReports data={{ ...DATA, day: "2026-10-18" }} updates={3} days={DAYS} today={DAYS[0]!} />);
-    const chips = within(screen.getByLabelText("Report day")).getAllByRole("link");
-    expect(chips.map(chip => chip.textContent)).toEqual(["Today", "Yesterday", "Sun 18", "Sat 17", "Fri 16"]);
-    expect(chips[0]).toHaveAttribute("href", "/dashboard/community/oversight/reports");
-    expect(chips[2]).toHaveAttribute("href", "/dashboard/community/oversight/reports?day=2026-10-18");
-    expect(chips[2]).toHaveAttribute("aria-current", "date");
-    expect(chips[0]).not.toHaveAttribute("aria-current");
-    expect(link("Open Tolu Adebayo’s groups")).toHaveAttribute("href", "/dashboard/community/oversight/reports?under=p1&day=2026-10-18");
-  });
-
-  test("someone else's members, with their day kept in the trail", () => {
-    const { container } = render(<OversightReports data={{ ...UNDER, day: "2026-10-19" }} updates={3} days={DAYS} today={DAYS[0]!} />);
-    expect(screen.getByRole("heading", { name: "Tolu’s members" })).toBeInTheDocument();
-    expect(screen.getByText("Groups")).toBeInTheDocument();
-    expect(link("Back to Femi’s groups")).toHaveAttribute("href", "/dashboard/community/oversight/reports?under=x9&day=2026-10-19");
-    expect(within(screen.getByLabelText("Report day")).getByText("Yesterday")).toHaveAttribute("href", "/dashboard/community/oversight/reports?under=p1&day=2026-10-19");
-    expect(markup(container)).toMatchSnapshot();
-  });
-
-  test("the Pastor sees the other groups' rate", () => {
-    const { container } = render(<OversightReports data={SAMPLE_OVERSIGHT} updates={3} days={DAYS} today={DAYS[1]!} />);
-    const row = link(/Every other group/);
-    expect(row).toHaveAttribute("href", `${OTHER_REPORTS_PATH}?day=2026-10-21`);
-    expect(within(row).getByText("8 of 10")).toBeInTheDocument();
-    expect(markup(container)).toMatchSnapshot();
-  });
-
-  test("no one yet, in your groups or theirs", () => {
-    const { container, unmount } = render(<OversightReports data={EMPTY} updates={0} days={DAYS} today={DAYS[0]!} />);
-    expect(screen.getByText("No one in your groups yet. Invite people from your group’s page.")).toBeInTheDocument();
-    expect(markup(container)).toMatchSnapshot();
-    unmount();
-    render(<OversightReports data={{ ...EMPTY, under: UNDER.under }} updates={0} days={DAYS} today={DAYS[0]!} />);
-    expect(screen.getByText("No one in Tolu’s groups yet. Invite people from their group’s page.")).toBeInTheDocument();
   });
 });
 

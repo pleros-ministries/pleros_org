@@ -10,6 +10,6 @@
 
 export { OTHER_GROUPS_PATH, OTHER_REPORTS_PATH, OVERSIGHT_PATH } from "./group-oversight/model";
 export { OversightOtherGroups, OversightStructure } from "./group-oversight/structure";
-export { OversightOtherReports, OversightReports } from "./group-oversight/reports";
+export { OversightOtherReports } from "./group-oversight/reports";
 export { OversightUpdates } from "./group-oversight/updates";
 export { GroupOversightBranch, GroupQuestionsWaiting } from "./group-oversight/branch";
