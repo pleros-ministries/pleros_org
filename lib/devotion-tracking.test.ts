@@ -14,7 +14,11 @@ function source(...parts: string[]) {
 
 describe("dashboard devotion tracking", () => {
   test("extends Prayer Watch with Bible reading tabs and persistence", () => {
-    const prayerPage = source("components", "dashboard", "prayer-watch-page.tsx");
+    const prayerPage = [
+      source("components", "dashboard", "prayer-watch-page.tsx"),
+      source("components", "dashboard", "prayer-watch-page", "day-dialog.tsx"),
+      source("components", "dashboard", "prayer-watch-page", "bible-reading-form.tsx"),
+    ].join("\n");
     const actions = source("app", "_actions", "prayer-watch-actions.ts");
     const queries = source("lib", "db", "queries", "bible-reading.ts");
     const schema = source("lib", "db", "schema.ts");
