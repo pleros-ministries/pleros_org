@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 
-import { levelLine, libraryLevels } from "./library";
+import { courseTotals, levelLine, libraryLevels, podcastProgress } from "./library";
 import type { SogpDashboardTrack } from "@/lib/sogp/types";
 
 const track = (id: number, level: number, order: number, title: string, extra: { heard?: boolean; open?: boolean; status?: "draft" | "published"; day?: number | null } = {}) => ({
@@ -41,5 +41,17 @@ describe("levelLine", () => {
     expect(levelLine({ heard: 0, total: 11 })).toBe("11 teachings");
     expect(levelLine({ heard: 4, total: 11 })).toBe("4 of 11 listened");
     expect(levelLine({ heard: 5, total: 5 })).toBe("All listened");
+  });
+});
+
+describe("courseTotals", () => {
+  it("adds the levels up", () => {
+    expect(courseTotals([{ heard: 5, total: 5 }, { heard: 4, total: 11 }, { heard: 0, total: 34 }])).toEqual({ heard: 9, total: 50 });
+  });
+});
+
+describe("podcastProgress", () => {
+  it("counts each feed episode once and ignores episodes that left the feed", () => {
+    expect(podcastProgress(["a", "b", "b", "c", " "], ["a", "a", "gone", "c "])).toEqual({ heard: 2, total: 3 });
   });
 });

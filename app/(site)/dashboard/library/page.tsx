@@ -2,9 +2,10 @@ import type { Metadata } from "next";
 import { redirect } from "next/navigation";
 
 import { LibraryHome } from "@/components/dashboard/library/library-home";
+import { fetchAnchorEpisodes } from "@/lib/anchor-rss";
 import { getAppSession } from "@/lib/app-session";
-import { libraryLevels } from "@/lib/dashboard/library";
-import { hasAdvancedSogpInterest } from "@/lib/db/queries/advanced-sogp-interest";
+import { courseTotals, libraryLevels, podcastProgress } from "@/lib/dashboard/library";
+import { getPodcastEpisodeProgress } from "@/lib/db/queries/podcast-progress";
 import { getSogpDashboardData } from "@/lib/db/queries/sogp";
 import { getDiscipleshipJourneySeriesCards } from "@/lib/discipleship-journey-content";
 
@@ -16,11 +17,14 @@ export const metadata: Metadata = { title: "Library" };
 export default async function DashboardLibraryPage() {
   const session = await getAppSession();
   if (!session) redirect("/login?returnTo=/dashboard/library");
-  // The perfecting course from the person's own course (heard and open), or as the curriculum when not enrolled.
-  const [course, advancedInterest] = await Promise.all([
+  // The course's count from the person's own course (or the curriculum when not enrolled), and the podcast's
+  // from the feed and what they've listened to. Either unreadable, its card shows without a count.
+  const [course, episodes, listened] = await Promise.all([
     getSogpDashboardData(session.user.id).catch(() => null),
-    hasAdvancedSogpInterest(session.user.id).catch(() => false),
+    fetchAnchorEpisodes().catch(() => []),
+    getPodcastEpisodeProgress(session.user.id).catch(() => null),
   ]);
   const enrolled = Boolean(course && course.learnerState !== "withdrawn");
-  return <LibraryHome levels={libraryLevels(enrolled ? course!.tracks : null)} enrolled={enrolled} advancedInterest={advancedInterest} series={getDiscipleshipJourneySeriesCards()} />;
+  const podcast = listened ? podcastProgress(episodes.map(episode => episode.guid), listened) : null;
+  return <LibraryHome course={courseTotals(libraryLevels(enrolled ? course!.tracks : null))} enrolled={enrolled} podcast={podcast} series={getDiscipleshipJourneySeriesCards()} />;
 }

@@ -30,3 +30,18 @@ export function levelLine({ heard, total }: Pick<LibraryLevel, "heard" | "total"
   if (total && heard === total) return "All listened";
   return heard ? `${heard} of ${total} listened` : `${total} teachings`;
 }
+
+/** The course across PPC 1 to 3: how many teachings were heard of how many. */
+export function courseTotals(levels: Pick<LibraryLevel, "heard" | "total">[]) {
+  return levels.reduce((sum, level) => ({ heard: sum.heard + level.heard, total: sum.total + level.total }), { heard: 0, total: 0 });
+}
+
+/**
+ * The podcast card's count (Pastor, 12 December 2026): the feed's episodes, each counted once, and how many
+ * of them the person has listened to. Episodes that left the feed don't count.
+ */
+export function podcastProgress(episodeGuids: string[], listened: string[]) {
+  const feed = new Set(episodeGuids.map(guid => guid.trim()).filter(Boolean));
+  const heard = new Set(listened.map(guid => guid.trim()).filter(guid => feed.has(guid)));
+  return { heard: heard.size, total: feed.size };
+}
