@@ -2,21 +2,15 @@
 
 import Image from "next/image";
 import Link from "next/link";
-import { useRouter } from "next/navigation";
 import { useState, type CSSProperties } from "react";
-import { CheckIcon, ChevronDownIcon, PlayIcon } from "lucide-react";
-
-import { markTeachingHeardAction } from "@/app/(site)/dashboard/library/_actions/library-actions";
+import { PlayIcon } from "lucide-react";
 
 import { Dialog, DialogContent, DialogTitle } from "@/components/ui/dialog";
-import rows from "@/components/dashboard/v3/home-rows.module.css";
 import cards from "@/components/sogp/learning/learning-cards.module.css";
 import { discipleshipFoundationsVideos } from "@/lib/discipleship-foundations-content";
 import type { DiscipleshipJourneySeriesCard, DiscipleshipJourneyVideoItem } from "@/lib/discipleship-journey-content";
-import { levelLine, type LibraryLevel } from "@/lib/dashboard/library";
 import { beVietnamPro, sen } from "@/lib/fonts";
 
-import { AdvancedSogpNotify } from "./advanced-sogp-notify";
 import styles from "./library-home.module.css";
 
 /** A short line for each video series, under its count. */
@@ -36,95 +30,55 @@ function Thumb({ src }: { src: string }) {
     onError={() => window.setTimeout(() => setAttempt(value => value + 1), attempt ? 0 : 1200)} />;
 }
 
-const SAVE_FAILED = "Couldn’t save that. Check your connection and try again.";
+type Totals = { heard: number; total: number };
+
+/** Each section card takes its learning-card field and object (DESIGN.md): the gem, the headphones in sky, the mountain path. */
+const art = (key: string, field: string, ink: string) => ({ "--field": field, "--ink": ink,
+  "--art-1x": `url("/assets/dashboard/learning-cards/${key}-tile-192.webp")`, "--art-2x": `url("/assets/dashboard/learning-cards/${key}-tile-384.webp")` }) as CSSProperties;
+
+/** A thin bar in the card's own ink. */
+const Bar = ({ heard, total }: Totals) => <span className={styles.bar} style={{ "--share": `${(heard / Math.max(total, 1)) * 100}%` } as CSSProperties}><i /></span>;
 
 /**
- * Library (Pastor, 11 December 2026; mockup /preview/dashboard-v3/library): all our resources in one place.
- * The perfecting course first, PPC 1 to 3, each opening to its teachings, every one with a tick to mark it
- * heard wherever it was heard, open yet or not (the lesson page's save, so it counts the same). Then
- * Advanced PPC, coming soon; the discipleship foundations and the other video series; then the podcast
- * and the Welcome Pack as learning cards.
+ * Library (Pastor, 12 December 2026 voice note; user, 14 December 2026 chose the course across the top):
+ * three section cards you tap into, the Pleros Perfecting Course across the top and the Pleros Podcast and
+ * Advanced PPC side by side under it, each opening its own page; then Other resources (the Welcome Pack),
+ * the discipleship foundations and the other video series. `links` points the course and Advanced PPC
+ * cards somewhere else (the preview).
  */
-export function LibraryHome({ levels, enrolled, advancedInterest, series }: { levels: LibraryLevel[]; enrolled: boolean; advancedInterest: boolean; series: DiscipleshipJourneySeriesCard[] }) {
-  const router = useRouter();
-  // Ticks shown before the server confirms them; fresh data from the server takes over.
-  const [ticked, setTicked] = useState<Record<string, boolean>>({});
-  const [seen, setSeen] = useState(levels);
-  if (seen !== levels) { setSeen(levels); setTicked({}); }
-  const [open, setOpen] = useState<Record<number, boolean>>({});
-  const [error, setError] = useState<string | null>(null);
+export function LibraryHome({ course, enrolled, podcast, series, links = { course: "/dashboard/library/ppc", advanced: "/dashboard/library/advanced-ppc" } }: {
+  course: Totals; enrolled: boolean; podcast: Totals | null; series: DiscipleshipJourneySeriesCard[]; links?: { course: string; advanced: string };
+}) {
   const [video, setVideo] = useState<DiscipleshipJourneyVideoItem | null>(null);
-
-  const shown = levels.map(level => {
-    const teachings = level.teachings.map(item => item.key in ticked ? { ...item, heard: ticked[item.key]! } : item);
-    return { ...level, teachings, heard: teachings.filter(item => item.heard).length };
-  });
-  const all = shown.reduce((sum, level) => sum + level.total, 0), heard = shown.reduce((sum, level) => sum + level.heard, 0);
-
-  // Any teaching can be ticked heard, open yet or not (user, 12 December 2026): shown at once, saved
-  // behind, rolled back with a message if it fails.
-  const tick = (key: string, lessonId: number, listened: boolean) => {
-    setTicked(current => ({ ...current, [key]: listened }));
-    setError(null);
-    void markTeachingHeardAction({ lessonId, heard: listened }).catch(() => ({ ok: false as const, error: SAVE_FAILED })).then(result => {
-      if (result.ok) { router.refresh(); return; }
-      setTicked(current => { const next = { ...current }; delete next[key]; return next; });
-      setError(result.error);
-    });
-  };
 
   return <div className={styles.page}>
     <h1 className={styles.title}>Library</h1>
     <p className={styles.lead}>All our resources in one place</p>
 
-    {/* The Welcome Pack first, in its own art (user, 11 December 2026: the envelope it had before, as on its
-        hub page); the podcast card left Library. */}
-    <Link href="/dashboard/welcomepack" className={styles.welcome}>
-      <b>Welcome Pack</b>
-      <span>The orientation video, the audiobook and your gifts</span>
-    </Link>
+    <ul className={styles.cards}>
+      <li><Link href={links.course} className={styles.card} style={art("sogp", "#fcd9c7", "#6e2a17")}>
+        <span className={styles.art} aria-hidden="true" />
+        <span className={styles.top}><b>Pleros Perfecting Course</b><span>The teachings of SOGP, PPC 1 to 3</span></span>
+        <span className={styles.foot}>{enrolled ? <>{course.heard} of {course.total} listened<Bar {...course} /></> : `${course.total} teachings`}</span>
+      </Link></li>
+      <li><Link href="/dashboard/podcast" className={styles.card} style={art("podcast-sky", "#d4e8fc", "#16406e")}>
+        <span className={styles.art} aria-hidden="true" />
+        <span className={styles.top}><b>Pleros Podcast</b><span>Every episode, in order or as you like</span></span>
+        {podcast && podcast.total ? <span className={styles.foot}>{podcast.heard ? `${podcast.heard} of ${podcast.total} listened` : `${podcast.total} episodes`}{podcast.heard ? <Bar {...podcast} /> : null}</span> : null}
+      </Link></li>
+      <li><Link href={links.advanced} className={styles.card} style={art("advanced", "#e6dbfb", "#3e1876")}>
+        <span className={styles.art} aria-hidden="true" />
+        <span className={styles.top}><b>Advanced PPC</b><span>PPC 5, after PPC 1 to 3</span></span>
+        <span className={styles.foot}><span className={styles.soon}>Coming soon</span></span>
+      </Link></li>
+    </ul>
 
-    <section className={styles.section} aria-labelledby="ppc-heading">
-      <div className={styles.head}><h2 id="ppc-heading">Pleros Perfecting Course</h2>{enrolled ? <p>{heard} of {all} listened</p> : null}</div>
-      {enrolled ? null : <p className={styles.enrol}>The teachings of SOGP, PPC 1 to 3. <Link href="/sogp/enrol">Enrol in SOGP</Link> to listen and keep track.</p>}
-      <ol className={rows.list} style={{ marginTop: 0 }}>
-        {shown.map(level => {
-          const isOpen = Boolean(open[level.level]);
-          const finished = enrolled && level.total > 0 && level.heard === level.total;
-          const flip = () => setOpen(all => ({ ...all, [level.level]: !all[level.level] }));
-          return <li key={level.level} className={rows.row} data-done={finished ? "" : undefined}>
-            <div className={rows.main}>
-              <button type="button" className={rows.words} onClick={flip}>
-                <b>PPC {level.level} · {level.title}</b>
-                <span>{enrolled ? levelLine(level) : `${level.total} teachings`}</span>
-                {enrolled ? <span className={rows.steps} style={{ "--share": `${(level.heard / Math.max(level.total, 1)) * 100}%` } as CSSProperties}><i />{level.heard}/{level.total}</span> : null}
-              </button>
-              <button type="button" className={rows.control} data-kind="more" aria-expanded={isOpen} aria-label={isOpen ? `Hide PPC ${level.level}` : `Show PPC ${level.level}`} onClick={flip}><i><ChevronDownIcon strokeWidth={2.4} /></i></button>
-            </div>
-            <div className={rows.fold} data-open={isOpen ? "" : undefined} inert={!isOpen || undefined}><div><ul className={`${rows.subs} ${styles.subs}`}>
-              {level.teachings.map((item, index) => <li key={item.key} className={styles.track} data-done={item.heard ? "" : undefined}>
-                <b>{index + 1}</b>
-                {item.open && item.dayNumber != null ? <Link href={`/dashboard/sogp/course/day/${item.dayNumber}`}>{item.title}</Link> : <span>{item.title}</span>}
-                {enrolled && item.lessonId != null
-                  ? <button type="button" className={rows.control} data-kind={item.heard ? "done" : "check"} aria-label={item.heard ? `${item.title}: listened` : `Mark ${item.title} as listened`} onClick={() => tick(item.key, item.lessonId!, !item.heard)}><i>{item.heard ? <CheckIcon strokeWidth={3} /> : null}</i></button>
-                  : null}
-              </li>)}
-            </ul></div></div>
-          </li>;
-        })}
-        {/* Advanced PPC is PPC 5 (Pastor, 11 December 2026); its recordings are coming soon. */}
-        <li className={rows.row}>
-          <div className={rows.main}>
-            <div className={rows.words}>
-              <b>Advanced PPC · PPC 5</b>
-              <span>For those who’ve finished PPC 1 to 3</span>
-              <span className={styles.caveat}>Coming soon</span>
-              <div className={styles.notify}><AdvancedSogpNotify initialRegistered={advancedInterest} variant="quiet" /></div>
-            </div>
-          </div>
-        </li>
-      </ol>
-      {error ? <p role="alert" className={styles.error}>{error}</p> : null}
+    <section className={styles.section} aria-labelledby="other-heading">
+      <div className={styles.head}><h2 id="other-heading">Other resources</h2></div>
+      <Link href="/dashboard/welcomepack" className={styles.welcome}>
+        <b>Welcome Pack</b>
+        <span>The orientation video, the audiobook and your gifts</span>
+      </Link>
     </section>
 
     {/* The ten discipleship foundation videos (Pastor and user, 11 December 2026), each playing here. */}

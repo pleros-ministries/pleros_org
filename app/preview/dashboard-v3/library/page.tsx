@@ -1,7 +1,9 @@
 import { dashboardFont, dashboardHeadingFont } from "@/components/dashboard/v3/font";
 import styles from "@/components/dashboard/v3/dashboard.module.css";
+import { LibraryAdvanced } from "@/components/dashboard/library/library-advanced";
+import { LibraryCourse } from "@/components/dashboard/library/library-course";
 import { LibraryHome } from "@/components/dashboard/library/library-home";
-import { libraryLevels } from "@/lib/dashboard/library";
+import { courseTotals, libraryLevels } from "@/lib/dashboard/library";
 import { getDiscipleshipJourneySeriesCards } from "@/lib/discipleship-journey-content";
 import { SOGP_LEVELS } from "@/lib/sogp/curriculum";
 import type { SogpDashboardTrack } from "@/lib/sogp/types";
@@ -19,11 +21,20 @@ const sample: SogpDashboardTrack[] = SOGP_LEVELS.flatMap(level => level.tracks).
   completed: index < 9, accessible: track.curriculumLevel < 3,
 }));
 
-/** The Library (Pastor, 11 December 2026) with sample data: `?enrolled=0` shows someone not enrolled. */
-export default async function LibraryPreview({ searchParams }: { searchParams: Promise<{ enrolled?: string }> }) {
-  const enrolled = (await searchParams).enrolled !== "0";
+/**
+ * The Library (Pastor, 12 December 2026) with sample data: `?enrolled=0` shows someone not enrolled;
+ * `?section=ppc` or `advanced` opens a section's page. Ticks stay on the page.
+ */
+export default async function LibraryPreview({ searchParams }: { searchParams: Promise<{ enrolled?: string; section?: string }> }) {
+  const { enrolled: flag, section } = await searchParams;
+  const enrolled = flag !== "0";
+  const levels = libraryLevels(enrolled ? sample : null);
+  const keep = enrolled ? "" : "&enrolled=0";
   return <div className={`${dashboardFont.className} ${dashboardHeadingFont.variable} ${styles.root}`} data-dashboard-v3 style={{ background: "var(--color-community-canvas)", minHeight: "100dvh" }}>
     <p className="px-4 py-2 text-xs text-(--color-text-muted)">Preview · sample data · nothing saved</p>
-    <LibraryHome levels={libraryLevels(enrolled ? sample : null)} enrolled={enrolled} advancedInterest={false} series={getDiscipleshipJourneySeriesCards()} />
+    {section === "ppc" ? <LibraryCourse levels={levels} enrolled={enrolled} preview />
+      : section === "advanced" ? <LibraryAdvanced registered={false} />
+      : <LibraryHome course={courseTotals(levels)} enrolled={enrolled} podcast={{ heard: 19, total: 64 }} series={getDiscipleshipJourneySeriesCards()}
+        links={{ course: `/preview/dashboard-v3/library?section=ppc${keep}`, advanced: "/preview/dashboard-v3/library?section=advanced" }} />}
   </div>;
 }

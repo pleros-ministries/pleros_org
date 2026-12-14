@@ -26,6 +26,7 @@ export async function markTeachingHeardAction(input: { lessonId: number; heard: 
     await markLessonAudioListened(session.user.id, input.lessonId, input.heard);
     revalidateReportingViews();
     revalidatePath("/dashboard/library");
+    revalidatePath("/dashboard/library/ppc");
     return { ok: true as const };
   } catch {
     return { ok: false as const, error: FAILED };

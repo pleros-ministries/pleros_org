@@ -19,6 +19,7 @@ export async function registerAdvancedSogpInterestAction(): Promise<AdvancedSogp
     return { ok: false, error: "Something went wrong. Please try again." };
   }
   revalidatePath("/dashboard/library");
+  revalidatePath("/dashboard/library/advanced-ppc");
   revalidatePath("/dashboard/sogp");
   return { ok: true };
 }

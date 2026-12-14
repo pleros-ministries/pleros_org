@@ -110,6 +110,9 @@ const DASHBOARD_FOCUS: Array<[RegExp, (match: RegExpMatchArray) => DashboardFocu
   [/^\/dashboard\/church\/.+$/, m => ({ title: /branches\/new|\/pastor$/.test(m[0]) ? "Church setup" : /units\/new/.test(m[0]) ? "Add a unit" : /\/leader$/.test(m[0]) ? "Unit appointment" : /\/workers$/.test(m[0]) ? "Unit" : "Assign workers", back: { href: "/dashboard/community/oversight/branches", label: "Back to branches" } })],
   // Library and the rest of You
   [/^\/dashboard\/library\/teachings$/, () => ({ title: "Teachings Library", back: LIBRARY })],
+  // Library's section cards each open their own page (Pastor, 12 December 2026).
+  [/^\/dashboard\/library\/ppc$/, () => ({ title: "Pleros Perfecting Course", back: LIBRARY })],
+  [/^\/dashboard\/library\/advanced-ppc$/, () => ({ title: "Advanced PPC", back: LIBRARY })],
   [/^\/dashboard\/podcast$/, () => ({ title: "Podcast", back: LIBRARY })],
   [/^\/dashboard\/(prayer-watch|pre-sogp)(\/.*)?$/, m => ({ title: m[1] === "pre-sogp" ? "Pre-SOGP" : "Prayer Watch", back: MY_SOGP })],
   // One board for everyone (Pastor, 25 November 2026), opened from Home and Learning.
