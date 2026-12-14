@@ -57,9 +57,7 @@ describe("podcastProgress", () => {
 });
 
 describe("libraryWelcomeCards", () => {
-  it("leaves out the orientation video and marks setup done once reminders are saved", () => {
-    const hub = [{ id: "join" }, { id: "orientation" }, { id: "gifts" }, { id: "setup" }];
-    expect(libraryWelcomeCards(hub, true)).toEqual([{ id: "join", done: false }, { id: "gifts", done: false }, { id: "setup", done: true }]);
-    expect(libraryWelcomeCards(hub, false).some(card => card.done)).toBe(false);
+  it("keeps only the gifts", () => {
+    expect(libraryWelcomeCards([{ id: "join" }, { id: "orientation" }, { id: "gifts" }, { id: "setup" }])).toEqual([{ id: "gifts" }]);
   });
 });

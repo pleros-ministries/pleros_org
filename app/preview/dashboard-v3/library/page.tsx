@@ -35,7 +35,7 @@ export default async function LibraryPreview({ searchParams }: { searchParams: P
     <p className="px-4 py-2 text-xs text-(--color-text-muted)">Preview · sample data · nothing saved</p>
     {section === "ppc" ? <LibraryCourse levels={levels} enrolled={enrolled} preview />
       : section === "advanced" ? <LibraryAdvanced registered={false} />
-      : <LibraryHome course={courseTotals(levels)} enrolled={enrolled} podcast={{ heard: 19, total: 64 }} welcome={libraryWelcomeCards(getWelcomePackHubCards(), true)} series={getDiscipleshipJourneySeriesCards()}
+      : <LibraryHome course={courseTotals(levels)} enrolled={enrolled} podcast={{ heard: 19, total: 64 }} welcome={libraryWelcomeCards(getWelcomePackHubCards())} series={getDiscipleshipJourneySeriesCards()}
         links={{ course: `/preview/dashboard-v3/library?section=ppc${keep}`, advanced: "/preview/dashboard-v3/library?section=advanced" }} />}
   </div>;
 }

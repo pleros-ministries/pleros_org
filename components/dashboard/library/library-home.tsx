@@ -3,7 +3,7 @@
 import Image from "next/image";
 import Link from "next/link";
 import { useState, type CSSProperties } from "react";
-import { CheckIcon, PlayIcon } from "lucide-react";
+import { PlayIcon } from "lucide-react";
 
 import cards from "@/components/sogp/learning/learning-cards.module.css";
 import { discipleshipFoundationsVideos } from "@/lib/discipleship-foundations-content";
@@ -41,12 +41,12 @@ const Bar = ({ heard, total }: Totals) => <span className={styles.bar} style={{ 
 /**
  * Library (Pastor, 12 December 2026 voice note; user, 14 December 2026 chose the course across the top):
  * three section cards you tap into, the Pleros Perfecting Course across the top and the Pleros Podcast and
- * Advanced PPC side by side under it, each opening its own page; then the Welcome Pack's parts and the
+ * Advanced PPC side by side under it, each opening its own page; then the Welcome Pack's Gifts and the
  * video series, Discipleship foundations first, each behind a card. `links` points the course and Advanced PPC
  * cards somewhere else (the preview).
  */
 export function LibraryHome({ course, enrolled, podcast, welcome, series, links = { course: "/dashboard/library/ppc", advanced: "/dashboard/library/advanced-ppc" } }: {
-  course: Totals; enrolled: boolean; podcast: Totals | null; welcome: (WelcomePackHubCard & { done: boolean })[]; series: DiscipleshipJourneySeriesCard[]; links?: { course: string; advanced: string };
+  course: Totals; enrolled: boolean; podcast: Totals | null; welcome: WelcomePackHubCard[]; series: DiscipleshipJourneySeriesCard[]; links?: { course: string; advanced: string };
 }) {
   const foundation = discipleshipFoundationsVideos[0];
 
@@ -72,13 +72,12 @@ export function LibraryHome({ course, enrolled, podcast, welcome, series, links 
       </Link></li>
     </ul>
 
-    {/* The Welcome Pack's parts as cards (user, 14 December 2026), the orientation video left out; each
-        opens its own Welcome Pack page. */}
+    {/* The Welcome Pack's Gifts (user, 14 December 2026); the rest stays on the Welcome Pack's page. */}
     <section className={styles.section} aria-labelledby="welcome-heading">
       <div className={styles.head}><h2 id="welcome-heading">Welcome Pack</h2></div>
       <div className={cards.grid}>
         {welcome.map((item, index) => <Link key={item.id} href={item.href} className={styles.videoCard} data-wide={index === 0 ? "" : undefined}>
-          <span className={styles.thumb}><Image src={item.imageSrc} alt="" fill sizes="(max-width: 560px) 100vw, 560px" />{item.done ? <em className={styles.done}><CheckIcon strokeWidth={2.6} aria-hidden="true" />Done</em> : null}</span>
+          <span className={styles.thumb}><Image src={item.imageSrc} alt="" fill sizes="(max-width: 560px) 100vw, 560px" /></span>
           <span className={styles.cardBody}><b>{item.title}</b><span>{item.description}</span></span>
         </Link>)}
       </div>
