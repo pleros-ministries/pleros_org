@@ -55,12 +55,13 @@ export const FOUNDATIONS_STILL = "/assets/dashboard/library/discipleship-foundat
 
 /**
  * The Video series page's own stills (user, 14 December 2026: the faces there read oddly). The wide foundations
- * card takes a frame a second earlier (lips at rest, eyes on the camera), since the smile above reads as a smirk
- * when it's that large. Most Important Questions takes the Salvation video at 1:01 (open hands over the open book,
+ * card takes the close of the Baptism of the Holy Ghost video (a relaxed, real smile, eyes on the camera; user,
+ * 14 December 2026, after a Nano Banana smile looked nothing like him), since the smile above reads as a smirk when
+ * it's that large. Never an AI-changed face for this card. Most Important Questions takes the Salvation video at 1:01 (open hands over the open book,
  * user, 14 December 2026), retouched with Nano Banana in AI Studio to settle his mouth into a warm smile and brighten
  * the tone, then lifted a little more here; every frame of those videos catches him mid-word.
  */
-export const FOUNDATIONS_WIDE_STILL = "/assets/dashboard/library/discipleship-foundations-wide.webp";
+export const FOUNDATIONS_WIDE_STILL = "/assets/dashboard/library/discipleship-foundations-baptism.webp";
 export const SERIES_STILLS: Record<string, string> = {
   "most-important-questions": "/assets/dashboard/library/most-important-questions-open.webp",
 };
