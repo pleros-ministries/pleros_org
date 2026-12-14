@@ -3,10 +3,10 @@
 import type { MinistryEdit } from "@/lib/community/report-popups";
 import type { MemberActivity } from "@/lib/db/queries/ministry-activities";
 
-import { ActivityCard } from "../activity-card";
 import { reasonForDay } from "../answer-sheets";
 import styles from "../daily-report-sections.module.css";
-import { numbersLine, type MinistryPart } from "./model";
+import { type MinistryPart } from "./model";
+import { SavedPart } from "./saved-part";
 import { Control, QuietAction, ReportRow, YesNo } from "./report-row";
 
 const TITLE: Record<MinistryPart, string> = { evangelism: "Evangelism", discipleship: "Discipleship" };
@@ -32,11 +32,9 @@ export function MinistryPartRow({ part, number, saved, reason, nil, writable, in
   const title = TITLE[part];
   const add: Add = writable ? inline ? { onClick: () => onAdd(part) } : { href: `${addHref}&category=ministry` } : null;
   // Done shows as done, a tick, as on You Home; adding more is a quiet link under the words (user, 12 December 2026).
-  if (saved.length) return <ReportRow number={number} family="ministry" title={title} line={saved.map(numbersLine).join(" · ")} done
-    onOpen={clickOf(add)} control={<Control kind="done" label="Reported" />}
-    extra={add ? <QuietAction {...add}>Add another</QuietAction> : null}>
-    <ul className={styles.saved}>{saved.map(activity => <ActivityCard key={activity.id} activity={activity} today={today} canChange={writable && !preview} onEdit={inline && edits[activity.id] ? () => onEdit(edits[activity.id]) : undefined} />)}</ul>
-  </ReportRow>;
+  // Done folds its names away behind a chevron, with the day's count on the row (user, 14 December 2026).
+  if (saved.length) return <SavedPart part={part} number={number} title={title} saved={saved} edits={edits} today={today}
+    canChange={writable && !preview} inline={inline} onEdit={onEdit} add={add} />;
   if (reason || nil) return <ReportRow number={number} family="ministry" title={title} line={reason ? reasonForDay(reason, dayWord) : `Nothing ${dayWord}`} done
     onOpen={writable ? () => onNone(part) : undefined} control={<Control kind="done" label="Nothing to report" />} />;
   if (!add) return <ReportRow number={number} family="ministry" title={title} line="Not answered" done={false} />;
