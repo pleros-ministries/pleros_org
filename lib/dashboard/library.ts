@@ -46,6 +46,12 @@ export function podcastProgress(episodeGuids: string[], listened: string[]) {
   return { heard: heard.size, total: feed.size };
 }
 
+/**
+ * The still that stands for the discipleship foundations in Library (user, 14 December 2026: a more decent
+ * still): Healing, the calmest of the ten Drive frames.
+ */
+export const LIBRARY_COVER_VIDEO = "healing";
+
 /** Every video behind Library's Video series card: the discipleship foundations and each series' videos. */
 export function libraryVideoCount(foundations: number, series: { videoCount: number }[]) {
   return series.reduce((sum, item) => sum + item.videoCount, foundations);
