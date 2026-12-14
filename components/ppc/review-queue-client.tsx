@@ -20,6 +20,7 @@ import {
   resolveNextSelectedSubmissionId,
 } from "@/lib/ppc-staff-workflows";
 import { ADMIN_QUERY_KEYS } from "@/lib/admin-query";
+import { safeHtml } from "@/lib/safe-html";
 
 type Submission = {
   id: number;
@@ -608,7 +609,7 @@ export function ReviewQueueClient({
                       <div
                         className="prose prose-sm max-w-none text-zinc-600"
                         dangerouslySetInnerHTML={{
-                          __html: selectedSubmission.responsePrompt,
+                          __html: safeHtml(selectedSubmission.responsePrompt),
                         }}
                       />
                     </div>
@@ -625,7 +626,7 @@ export function ReviewQueueClient({
                       <div
                         className="prose prose-sm max-w-none text-amber-900"
                         dangerouslySetInnerHTML={{
-                          __html: selectedSubmission.responseMarkingGuide,
+                          __html: safeHtml(selectedSubmission.responseMarkingGuide),
                         }}
                       />
                     </div>

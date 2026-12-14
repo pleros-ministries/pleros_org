@@ -5,6 +5,7 @@ import { useMutation, useQueryClient, useSuspenseQuery } from "@tanstack/react-q
 import { CheckCircle2, Clock3 } from "lucide-react";
 
 import lesson from "./sogp-lesson.module.css";
+import { safeHtml } from "@/lib/safe-html";
 
 type ResponsePayload = {
   dayNumber: number;
@@ -56,7 +57,7 @@ export function SogpWrittenResponse({ dayNumber, embedded = false }: { dayNumber
       <section className={lesson.prompt} aria-label="Response prompt">
         <p className={lesson.meta}>Response prompt</p>
         {data.prompt ? (
-          <div className="prose prose-sm max-w-none text-[var(--color-text-strong)]" dangerouslySetInnerHTML={{ __html: data.prompt }} />
+          <div className="prose prose-sm max-w-none text-[var(--color-text-strong)]" dangerouslySetInnerHTML={{ __html: safeHtml(data.prompt) }} />
         ) : (
           <p className={lesson.promptFallback}>Reflect on what this teaching changes in your understanding and practice.</p>
         )}

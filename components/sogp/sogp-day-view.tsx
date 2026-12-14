@@ -21,6 +21,7 @@ import {
 } from "lucide-react";
 
 import { SogpAudioPlayer } from "./sogp-audio-player";
+import { safeHtml } from "@/lib/safe-html";
 
 type Track = {
   id: number;
@@ -234,7 +235,7 @@ export function SogpDayView({ dayNumber }: { dayNumber: number }) {
       </div>
       <div className={lesson.tabPanel} role="tabpanel" id={`panel-${tab}`} aria-labelledby={`tab-${tab}`}>
         {tab === "notes" ? <>
-          {notesArePlaceholder ? <p className={lesson.notesPlaceholder}>{notesText || "Notes for this track are not available yet."}</p> : <div className="prose prose-sm max-w-none leading-[1.7] text-[var(--color-text-strong)]" dangerouslySetInnerHTML={{__html:data.track.lesson.notesContent!}}/>}
+          {notesArePlaceholder ? <p className={lesson.notesPlaceholder}>{notesText || "Notes for this track are not available yet."}</p> : <div className="prose prose-sm max-w-none leading-[1.7] text-[var(--color-text-strong)]" dangerouslySetInnerHTML={{__html:safeHtml(data.track.lesson.notesContent)}}/>}
           <button type="button" className={lesson.secondary} aria-pressed={data.track.progress.notesRead} disabled={notesMutation.isPending} onClick={()=>notesMutation.mutate(!data.track.progress.notesRead)}>{data.track.progress.notesRead ? <><Check className="size-4" aria-hidden/> Read · tap to unmark</> : <>Mark notes read<Check className="size-4" aria-hidden/></>}</button>
         </> : tab === "quiz" ? <BrowserSuspense fallback={<p className={lesson.meta}>Loading the quiz…</p>}><SogpQuiz dayNumber={dayNumber} embedded /></BrowserSuspense>
         : <BrowserSuspense fallback={<p className={lesson.meta}>Loading your response…</p>}><SogpWrittenResponse dayNumber={dayNumber} embedded /></BrowserSuspense>}
