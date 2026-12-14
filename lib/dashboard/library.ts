@@ -48,9 +48,10 @@ export function podcastProgress(episodeGuids: string[], listened: string[]) {
 
 /**
  * The still that stands for the discipleship foundations in Library (user, 14 December 2026: a more decent
- * still): the Healing video at rest, at its close (5:31), where every Drive thumbnail caught the speaker mid-word.
+ * still): the close of the Local Church video (5:36), smiling at the camera; every Drive thumbnail caught the
+ * speaker mid-word, and the Healing frame used first read oddly (user, 14 December 2026).
  */
-export const FOUNDATIONS_STILL = "/assets/dashboard/library/discipleship-foundations-still.webp";
+export const FOUNDATIONS_STILL = "/assets/dashboard/library/discipleship-foundations-smile.webp";
 
 /** Every video behind Library's Video series card: the discipleship foundations and each series' videos. */
 export function libraryVideoCount(foundations: number, series: { videoCount: number }[]) {
