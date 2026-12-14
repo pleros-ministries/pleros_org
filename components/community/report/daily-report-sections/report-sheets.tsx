@@ -45,17 +45,17 @@ export function MinistrySheets({ popup, selected, contacts, editing, onClose, on
 }
 
 /** The meetings pop-up, new or reopened, and the short reason sheet for a None. */
-export function AnswerSheets({ popup, venues, ministryLine, editingMeeting, noSheet, reasons, onClose, onAddMeeting, onChangeMeeting, onCloseMeeting, onAnswerNo, onYes, onCloseNo }: {
+export function AnswerSheets({ popup, venues, ministryLine, editingMeeting, noSheet, reasons, dayWord, onClose, onAddMeeting, onChangeMeeting, onCloseMeeting, onAnswerNo, onYes, onCloseNo }: {
   popup: Popup | null; venues: string[]; ministryLine: string | null;
   editingMeeting: { activityId: number; initial: MeetingInitial } | null;
-  noSheet: NoPart | null; reasons: Record<NoPart, string | null>;
+  noSheet: NoPart | null; reasons: Record<NoPart, string | null>; dayWord: "today" | "this day";
   onClose: () => void; onAddMeeting: (draft: MeetingDraft) => void; onChangeMeeting: (activityId: number, draft: MeetingDraft) => void; onCloseMeeting: () => void;
   onAnswerNo: (part: NoPart, reason: string) => void; onYes: (part: NoPart) => void; onCloseNo: () => void;
 }) {
   return <>
     {popup === "meeting" ? <MeetingSheet venues={venues} ministry={ministryLine} onSave={onAddMeeting} onClose={onClose} /> : null}
     {editingMeeting ? <MeetingSheet key={editingMeeting.activityId} venues={venues} ministry={ministryLine} initial={editingMeeting.initial} onSave={draft => onChangeMeeting(editingMeeting.activityId, draft)} onClose={onCloseMeeting} /> : null}
-    {noSheet ? <ReasonSheet key={noSheet} part={noSheet} initial={reasons[noSheet] ?? undefined} onSave={reason => onAnswerNo(noSheet, reason)}
+    {noSheet ? <ReasonSheet key={noSheet} part={noSheet} dayWord={dayWord} initial={reasons[noSheet] ?? undefined} onSave={reason => onAnswerNo(noSheet, reason)}
       onYes={() => onYes(noSheet)} onClose={onCloseNo} /> : null}
   </>;
 }

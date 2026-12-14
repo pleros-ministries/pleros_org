@@ -12,7 +12,7 @@ import { relativeTime } from "@/lib/community/time";
 import { Avatar } from "../avatar";
 import { NewMessageDialog } from "./new-message-dialog";
 
-type Inbox = { conversations: ConversationSummary[]; unreadTotal: number };
+export type Inbox = { conversations: ConversationSummary[]; unreadTotal: number };
 
 async function fetchInbox(): Promise<Inbox> {
   const res = await fetch("/api/community/messages", {
@@ -23,12 +23,16 @@ async function fetchInbox(): Promise<Inbox> {
 }
 
 /** The inbox: every conversation with at least one message, newest first. */
-export function ConversationList({ activeId }: { activeId: number | null }) {
+export function ConversationList({ activeId, initialInbox }: { activeId: number | null; initialInbox?: Inbox }) {
   const [composing, setComposing] = useState(false);
+  // The server sends the list with the page, so it shows at once instead of after the scripts load
+  // (14 December 2026: it took about 4 seconds); polling keeps it fresh from there.
   const { data, isPending, isError, refetch } = useQuery({
     queryKey: communityKeys.conversations(),
     queryFn: fetchInbox,
     refetchInterval: 15_000,
+    initialData: initialInbox,
+    staleTime: initialInbox ? 10_000 : 0,
   });
   const conversations = data?.conversations ?? [];
 

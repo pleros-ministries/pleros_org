@@ -26,6 +26,9 @@ import { listPrayerOtherTimes } from "@/lib/db/queries/prayer-watch";
 import { getNaturalAssignmentSummary } from "@/lib/db/queries/natural-assignment";
 import { getOnlineMinistry } from "@/lib/db/queries/online-ministry";
 import { getActiveSogpJourney } from "@/lib/db/queries/sogp-journey";
+import { getOwnSogpLearning } from "@/lib/db/queries/sogp-learning";
+import { todaysSogpTrack } from "@/lib/dashboard/home";
+import { isPlanPath } from "@/lib/sogp/learning-input";
 
 // Reads the session on every request (Cache Components).
 export const instant = false;
@@ -65,7 +68,7 @@ export default async function MinistryReportRoute({
   const inline = reportingV3Enabled() && days.includes(selected);
   const plerosRead = getDayActivity(ctx.userId, selected);
   const activitiesRead = listActivitiesForDay(ctx.userId, selected);
-  const [activities, edits, pleros, declarations, meetingDetails, sharedDetails, week, contacts, noReasons, meetingReports, venues, popupsReady, bibleDay, teaching, prayerTimes, assignment, online, journey] = await Promise.all([
+  const [activities, edits, pleros, declarations, meetingDetails, sharedDetails, week, contacts, noReasons, meetingReports, venues, popupsReady, bibleDay, teaching, prayerTimes, assignment, online, journey, learning] = await Promise.all([
     activitiesRead,
     inline ? activitiesRead.then(list => loadMinistryEdits(ctx.userId, list)).catch((): Record<number, MinistryEdit> => ({})) : Promise.resolve<Record<number, MinistryEdit>>({}),
     plerosRead,
@@ -91,8 +94,14 @@ export default async function MinistryReportRoute({
     getOnlineMinistry(ctx.userId, selected).catch(() => undefined),
     // The day's Doctrinal teaching and its quiz, for Hearing the word and Assessment as on You Home.
     getActiveSogpJourney(ctx.userId).catch(() => null),
+    // The path: the podcast path has no Assessment, as on You Home.
+    getOwnSogpLearning(ctx.userId).catch(() => null),
   ]);
-  const track = journey?.days.find(entry => entry.dateKey === selected)?.track ?? null;
+  // Today's teaching is chosen as You Home chooses it (after the cohort, the first still to catch up); an
+  // earlier day keeps its own track. The podcast path has none.
+  const track = isPlanPath(learning?.path) ? null
+    : selected === today ? (journey ? todaysSogpTrack(journey.days, today) : null)
+    : journey?.days.find(entry => entry.dateKey === selected)?.track ?? null;
   const lesson = track?.accessible ? { lessonId: track.lessonId, title: track.title, href: `/dashboard/sogp/course/day/${track.dayNumber}`, heard: track.audioListened, assessed: track.assessmentComplete } : null;
 
   return (

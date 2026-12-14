@@ -41,35 +41,43 @@ export function NoRow({ title, reason, onOpen }: { title: string; reason: string
   </div>;
 }
 
-const NO_TITLES: Record<NoPart, string> = { evangelism: "Why no evangelism today?", discipleship: "Why no discipleship today?", meetings: "Why no meeting today?" };
-const NO_EXAMPLES: Record<NoPart, string[]> = {
+/** "today", or "this day" when reporting an earlier day (14 December 2026: a past day read "no meeting today"). */
+type DayWord = "today" | "this day";
+const noMeeting = (dayWord: DayWord) => `There was no meeting ${dayWord === "today" ? "today" : "that day"}`;
+const noTitle = (part: NoPart, dayWord: DayWord) => ({ evangelism: `Why no evangelism ${dayWord}?`, discipleship: `Why no discipleship ${dayWord}?`, meetings: `Why no meeting ${dayWord}?` })[part];
+const noExamples = (part: NoPart, dayWord: DayWord) => ({
   // Plain reasons, not confessions (Pastor, 22 October; user, 23 October).
   evangelism: ["Health reasons", "Travel reasons", "Not my outreach day"],
   discipleship: ["Health reasons", "Travel reasons"],
-  meetings: ["There was no meeting today", "I couldn’t attend"],
-};
+  meetings: [noMeeting(dayWord), "I couldn’t attend"],
+})[part];
 
 /** Says what to write, in the person's own words (user, 23 October). */
-const NO_PLACEHOLDERS: Record<NoPart, string> = {
-  evangelism: "In a few words, what kept you from evangelism today?",
-  discipleship: "In a few words, what kept you from discipling someone today?",
-  meetings: "In a few words, why no meeting today?",
-};
+const noPlaceholder = (part: NoPart, dayWord: DayWord) => ({
+  evangelism: `In a few words, what kept you from evangelism ${dayWord}?`,
+  discipleship: `In a few words, what kept you from discipling someone ${dayWord}?`,
+  meetings: `In a few words, why no meeting ${dayWord}?`,
+})[part];
+
+/** A saved reason as it reads on the day shown: the "no meeting today" preset says "that day" looking back. */
+export function reasonForDay(reason: string, dayWord: string) {
+  return dayWord !== "today" && reason === noMeeting("today") ? noMeeting("this day") : reason;
+}
 
 /** A No needs a reason. `onYes` takes the No back and opens the Yes pop-up instead. */
-export function ReasonSheet({ part, initial, onSave, onYes, onClose }: {
-  part: NoPart; initial?: string;
+export function ReasonSheet({ part, initial, dayWord = "today", onSave, onYes, onClose }: {
+  part: NoPart; initial?: string; dayWord?: DayWord;
   onSave: (reason: string) => void;
   onYes?: () => void; onClose: () => void;
 }) {
   const [reason, setReason] = useState(initial ?? "");
   const ready = reason.trim().length >= NO_REASON_MIN;
-  return <ReportSheet title={NO_TITLES[part]} subtitle="A short reason is needed to save." onClose={onClose}
+  return <ReportSheet title={noTitle(part, dayWord)} subtitle="A short reason is needed to save." onClose={onClose}
     footer={close => <button type="button" className={sheet.primary} disabled={!ready} onClick={() => { onSave(reason.trim()); close(); }}>Save</button>}>
     {() => <>
-      <div className={sheet.chips}>{NO_EXAMPLES[part].map(example => <button key={example} type="button" className={sheet.chip} aria-pressed={reason === example} onClick={() => setReason(example)}>{example}</button>)}</div>
+      <div className={sheet.chips}>{noExamples(part, dayWord).map(example => <button key={example} type="button" className={sheet.chip} aria-pressed={reason === example} onClick={() => setReason(example)}>{example}</button>)}</div>
       <label className={sheet.field}><span className={sheet.label}>Reason</span>
-        <textarea className={sheet.textarea} maxLength={NO_REASON_MAX} value={reason} onChange={event => setReason(event.target.value)} placeholder={NO_PLACEHOLDERS[part]} />
+        <textarea className={sheet.textarea} maxLength={NO_REASON_MAX} value={reason} onChange={event => setReason(event.target.value)} placeholder={noPlaceholder(part, dayWord)} />
       </label>
       {onYes ? <button type="button" className={sheet.quiet} style={{ justifySelf: "start" }} onClick={onYes}>Change to Yes</button> : null}
     </>}

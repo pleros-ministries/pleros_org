@@ -4,6 +4,7 @@ import type { MinistryEdit } from "@/lib/community/report-popups";
 import type { MemberActivity } from "@/lib/db/queries/ministry-activities";
 
 import { ActivityCard } from "../activity-card";
+import { reasonForDay } from "../answer-sheets";
 import styles from "../daily-report-sections.module.css";
 import { numbersLine, type MinistryPart } from "./model";
 import { Control, QuietAction, ReportRow } from "./report-row";
@@ -36,7 +37,7 @@ export function MinistryPartRow({ part, number, saved, reason, nil, writable, in
     extra={add ? <QuietAction {...add}>Add another</QuietAction> : null}>
     <ul className={styles.saved}>{saved.map(activity => <ActivityCard key={activity.id} activity={activity} today={today} canChange={writable && !preview} onEdit={inline && edits[activity.id] ? () => onEdit(edits[activity.id]) : undefined} />)}</ul>
   </ReportRow>;
-  if (reason || nil) return <ReportRow number={number} family="ministry" title={title} line={reason ?? `Nothing ${dayWord}`} done
+  if (reason || nil) return <ReportRow number={number} family="ministry" title={title} line={reason ? reasonForDay(reason, dayWord) : `Nothing ${dayWord}`} done
     onOpen={writable ? () => onNone(part) : undefined} control={<Control kind="done" label="Nothing to report" />} />;
   if (!add) return <ReportRow number={number} family="ministry" title={title} line="Not answered" done={false} />;
   return <ReportRow number={number} family="ministry" title={title} done={false} line={question(part, dayWord)}
