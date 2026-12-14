@@ -5,6 +5,7 @@ import {
   canAccessCommunity,
   getCommunityContext,
 } from "@/lib/community/context";
+import { listConversations } from "@/lib/db/queries/community-messages";
 
 export default async function CommunityMessagesLayout({
   children,
@@ -19,5 +20,10 @@ export default async function CommunityMessagesLayout({
     return <>{children}</>;
   }
 
-  return <MessagesShell>{children}</MessagesShell>;
+  // The inbox comes with the page; if it can't be read here, the list loads it in the browser as before.
+  const conversations = await listConversations(ctx.userId).catch(() => null);
+  const initialInbox = conversations
+    ? { conversations, unreadTotal: conversations.reduce((sum, c) => sum + c.unreadCount, 0) }
+    : undefined;
+  return <MessagesShell initialInbox={initialInbox}>{children}</MessagesShell>;
 }

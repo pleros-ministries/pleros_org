@@ -98,6 +98,21 @@ const DAY_NUMBER_FORMAT = new Intl.DateTimeFormat("en-GB", { day: "numeric", tim
 const LAGOS_KEY_FORMAT = new Intl.DateTimeFormat("en-CA", { timeZone: "Africa/Lagos" });
 
 /**
+ * Today's Doctrinal teaching, the one You Home and My reports both show (14 December 2026: My reports
+ * dropped Assessment after the cohort). During the cohort it's today's track; after it, the first teaching,
+ * in order, not yet both heard and answered.
+ */
+export function todaysSogpTrack(days: JourneyDay[], todayKey: string) {
+  const today = days.find(day => day.dateKey === todayKey);
+  const lastKey = days.map(day => day.dateKey).sort().at(-1);
+  if (!today && lastKey !== undefined && todayKey > lastKey) {
+    const open = days.flatMap(day => day.track?.accessible ? [day.track] : []);
+    return open.find(item => !item.audioListened || !item.assessmentComplete) ?? null;
+  }
+  return today?.track?.accessible ? today.track : null;
+}
+
+/**
  * Today on Home: three things to tick, Teaching (listened), Prayer Watch, and
  * Assessment on the traditional path (done once the quiz and written response
  * are). The calendar above them is the shared month (Pastor, 25 November 2026),
@@ -123,9 +138,7 @@ export function homeSogpToday(days: JourneyDay[], todayKey: string, podcast?: Ho
   // teaching isn't done until its assessment is, so one heard on an earlier day never shows as today's
   // done task (user, 9 December 2026), and ticking it heard keeps it here for its assessment instead of
   // jumping to the next unheard teaching (Pastor, 11 December 2026).
-  const open = after && podcast === undefined ? days.flatMap(day => day.track?.accessible ? [day.track] : []) : [];
-  const behind = open.find(item => !item.audioListened || !item.assessmentComplete) ?? null;
-  const track = podcast === undefined ? (after ? behind : today?.track?.accessible ? today.track : null) : null;
+  const track = podcast === undefined ? todaysSogpTrack(days, todayKey) : null;
   const heard = track ? track.audioListened && (!after || track.assessmentComplete) : false;
   const teaching = podcast ? { title: podcast.title, href: podcast.href, done: podcast.done, dayNumber: null, podcast: true, questionGuid: null,
       ...(podcast.plan?.guids.length ? { heard: { listened: podcast.done, finishes: true, mark: { kind: "plan" as const, ...podcast.plan } } } : {}) }

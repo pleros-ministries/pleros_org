@@ -5,7 +5,7 @@ import type { OwnMeetingDetail } from "@/lib/db/queries/report-answers";
 import type { MemberActivity } from "@/lib/db/queries/ministry-activities";
 
 import { ActivityCard } from "../activity-card";
-import type { MeetingInitial } from "../answer-sheets";
+import { reasonForDay, type MeetingInitial } from "../answer-sheets";
 import styles from "../daily-report-sections.module.css";
 import { MEETING_KIND_LABEL, meetingInitial, plural, type DraftMeeting, type MeetingDetails } from "./model";
 import { Control, QuietAction, ReportRow } from "./report-row";
@@ -70,7 +70,7 @@ function MeetingEntries({ meetings, drafts, meetingDetails, meetingReports, meet
 
 function meetingsLineOf({ saved, reason, nil, writable, dayWord }: { saved: number; reason: string | null; nil: boolean; writable: boolean; dayWord: string }) {
   if (saved) return plural(saved, "meeting");
-  if (reason !== null) return reason;
+  if (reason !== null) return reasonForDay(reason, dayWord);
   if (nil) return `Nothing ${dayWord}`;
   return writable ? `A service or meeting you attended ${dayWord}` : "Not answered";
 }

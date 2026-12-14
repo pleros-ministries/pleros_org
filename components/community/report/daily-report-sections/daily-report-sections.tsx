@@ -53,7 +53,7 @@ export function DailyReportSections(props: DailyReportSectionsProps) {
   // A preview never saves, so only the meetings pop-up (which saves through the page) opens.
   const open = (next: Popup) => { if (!preview || next === "meeting") setPopup(next); };
   const writable = days.includes(selected);
-  const dayWord = selected === today ? "today" : "this day";
+  const dayWord = selected === today ? "today" as const : "this day" as const;
   const reasons = { evangelism: reasonOf("evangelism"), discipleship: reasonOf("discipleship"), meetings: reasonOf("meetings") };
 
   const devotionNow = devotionState({ pleros, devotion, teaching, shown, bibleDay, popupsReady });
@@ -89,7 +89,7 @@ export function DailyReportSections(props: DailyReportSectionsProps) {
     <DevotionSheets popup={popup} selected={selected} state={devotionNow} bibleDay={bibleDay} teaching={teaching} popupsReady={popupsReady}
       onClose={close} onOpen={open} optimisticSave={optimisticSave} patchShown={patchShown} />
     <MinistrySheets popup={popup} selected={selected} contacts={contacts} editing={editing} onClose={close} onCloseEdit={() => setEditing(null)} />
-    <AnswerSheets popup={popup} venues={venues} ministryLine={ministryLine} editingMeeting={editingMeeting} noSheet={noSheet} reasons={reasons}
+    <AnswerSheets popup={popup} venues={venues} ministryLine={ministryLine} editingMeeting={editingMeeting} noSheet={noSheet} reasons={reasons} dayWord={dayWord}
       onClose={close} onAddMeeting={addMeeting} onChangeMeeting={changeMeeting} onCloseMeeting={() => setEditingMeeting(null)}
       onAnswerNo={answerNo} onYes={part => { setNoSheet(null); open(popupForPart(part)); }} onCloseNo={() => setNoSheet(null)} />
   </div>;

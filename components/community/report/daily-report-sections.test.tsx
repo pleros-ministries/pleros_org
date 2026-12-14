@@ -54,7 +54,7 @@ vi.mock("./devotion-sheets", () => ({
   PrayerWatchSheet: sheet("PrayerWatchSheet"), TeachingSheet: sheet("TeachingSheet"),
 }));
 vi.mock("./ministry-sheets", () => ({ DiscipleshipSheet: sheet("DiscipleshipSheet"), EvangelismSheet: sheet("EvangelismSheet") }));
-vi.mock("./answer-sheets", () => ({ MeetingSheet: sheet("MeetingSheet"), ReasonSheet: sheet("ReasonSheet") }));
+vi.mock("./answer-sheets", async importOriginal => ({ ...(await importOriginal<typeof import("./answer-sheets")>()), MeetingSheet: sheet("MeetingSheet"), ReasonSheet: sheet("ReasonSheet") }));
 vi.mock("./online-ministry-row", () => ({
   OnlineMinistryRow: (props: Props) => <li data-testid="OnlineMinistryRow" data-props={describeProps(props)}>Online ministry {String(props.number)}</li>,
 }));
