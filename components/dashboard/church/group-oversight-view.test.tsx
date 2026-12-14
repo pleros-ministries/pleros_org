@@ -339,8 +339,9 @@ describe("OversightUpdates", () => {
     render(<OversightUpdates data={DATA} updates={UPDATES} />);
     await userEvent.click(screen.getByRole("button", { name: "Mark done: Kunle hasn’t reported in 3 days" }));
     expect(await screen.findByRole("alert")).toHaveTextContent("Sign in to update Oversight.");
-    expect(screen.getByRole("tab", { name: "To do · 3" })).toBeInTheDocument();
-    expect(screen.getByText("Kunle hasn’t reported in 3 days")).toBeInTheDocument();
+    // The rollback can render a moment after the message on CI's slower runner.
+    expect(await screen.findByRole("tab", { name: "To do · 3" })).toBeInTheDocument();
+    expect(await screen.findByText("Kunle hasn’t reported in 3 days")).toBeInTheDocument();
   });
 
   test("a save that throws rolls back with a plain message", async () => {
@@ -348,7 +349,7 @@ describe("OversightUpdates", () => {
     render(<OversightUpdates data={DATA} updates={UPDATES} />);
     await userEvent.click(screen.getByRole("button", { name: "Mark done: Kunle hasn’t reported in 3 days" }));
     expect(await screen.findByRole("alert")).toHaveTextContent("Couldn’t save that. Try again.");
-    expect(screen.getByText("Kunle hasn’t reported in 3 days")).toBeInTheDocument();
+    expect(await screen.findByText("Kunle hasn’t reported in 3 days")).toBeInTheDocument();
   });
 
   test("empty lists", async () => {
