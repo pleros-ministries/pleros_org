@@ -150,7 +150,7 @@ export function StudentDetailClient({
       </div>
 
       {/* Level tabs */}
-      <div className="flex gap-1 border-b border-zinc-200">
+      <div className="flex gap-1 overflow-x-auto border-b border-zinc-200">
         {[1, 2, 3, 4, 5].map((lvl) => {
           const lp = levelProgress.find((l) => l.levelId === lvl);
           return (
@@ -158,7 +158,7 @@ export function StudentDetailClient({
               key={lvl}
               onClick={() => setActiveLevel(lvl)}
               className={cn(
-                "flex items-center gap-1.5 border-b-2 px-3 py-2 text-xs font-medium transition-colors",
+                "flex shrink-0 items-center gap-1.5 whitespace-nowrap border-b-2 px-3 py-2 text-xs font-medium transition-colors",
                 activeLevel === lvl
                   ? "border-[var(--color-brand-blue)] text-zinc-900"
                   : "border-transparent text-zinc-400 hover:text-zinc-600",

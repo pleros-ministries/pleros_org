@@ -24,13 +24,13 @@ export function LevelTabs({
   levelActions: LevelActions;
 }) {
   return (
-    <div className="flex gap-1 border-b border-zinc-200">
+    <div className="flex gap-1 overflow-x-auto border-b border-zinc-200">
       {cms.levelRecords.map((level) => (
         <button
           key={level.id}
           onClick={() => levelActions.selectLevel(level)}
           className={cn(
-            "flex items-center gap-1.5 border-b-2 px-3 py-2 text-xs font-medium transition-colors",
+            "flex shrink-0 items-center gap-1.5 whitespace-nowrap border-b-2 px-3 py-2 text-xs font-medium transition-colors",
             cms.activeLevelId === level.id
               ? "border-[var(--color-brand-blue)] text-zinc-900"
               : "border-transparent text-zinc-400 hover:text-zinc-600",

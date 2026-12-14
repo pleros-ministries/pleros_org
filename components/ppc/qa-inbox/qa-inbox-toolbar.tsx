@@ -14,7 +14,7 @@ type QaInboxTabsProps = {
 
 export function QaInboxTabs({ activeTab, counts, onSelect }: QaInboxTabsProps) {
   return (
-    <div className="flex gap-1 border-b border-zinc-200">
+    <div className="flex gap-1 overflow-x-auto border-b border-zinc-200">
       {tabDefs.map((tab) => {
         const isActive = activeTab === tab.key;
         return (
@@ -22,7 +22,7 @@ export function QaInboxTabs({ activeTab, counts, onSelect }: QaInboxTabsProps) {
             key={tab.key}
             onClick={() => onSelect(tab.key)}
             className={cn(
-              "flex items-center gap-1.5 border-b-2 px-3 py-2 text-xs font-medium transition-colors",
+              "flex shrink-0 items-center gap-1.5 whitespace-nowrap border-b-2 px-3 py-2 text-xs font-medium transition-colors",
               isActive
                 ? "border-[var(--color-brand-blue)] text-zinc-900"
                 : "border-transparent text-zinc-400 hover:text-zinc-600",
