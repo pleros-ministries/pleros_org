@@ -1,4 +1,4 @@
-import { readFileSync } from "fs";
+import { readdirSync, readFileSync } from "fs";
 import { join } from "path";
 
 import { describe, expect, test } from "vitest";
@@ -12,9 +12,23 @@ function source(...parts: string[]) {
   return readFileSync(join(process.cwd(), ...parts), "utf8");
 }
 
+/** The Podcast page and the parts split out into its folder. */
+function podcastPageSource() {
+  const folder = join(process.cwd(), "components", "dashboard", "podcast-progress-page");
+  const parts = readdirSync(folder)
+    .filter((name) => /\.tsx?$/.test(name) && !/\.test\./.test(name))
+    .sort()
+    .map((name) => readFileSync(join(folder, name), "utf8"));
+  return [source("components", "dashboard", "podcast-progress-page.tsx"), ...parts].join("\n");
+}
+
 describe("dashboard devotion tracking", () => {
   test("extends Prayer Watch with Bible reading tabs and persistence", () => {
-    const prayerPage = source("components", "dashboard", "prayer-watch-page.tsx");
+    const prayerPage = [
+      source("components", "dashboard", "prayer-watch-page.tsx"),
+      source("components", "dashboard", "prayer-watch-page", "day-dialog.tsx"),
+      source("components", "dashboard", "prayer-watch-page", "bible-reading-form.tsx"),
+    ].join("\n");
     const actions = source("app", "_actions", "prayer-watch-actions.ts");
     const queries = source("lib", "db", "queries", "bible-reading.ts");
     const schema = source("lib", "db", "schema.ts");
@@ -33,7 +47,7 @@ describe("dashboard devotion tracking", () => {
   test("routes the dashboard podcast card to episode progress tracking", () => {
     const dashboardContent = source("lib", "welcome-dashboard-content.ts");
     const podcastRoute = source("app", "(site)", "dashboard", "podcast", "page.tsx");
-    const podcastPage = source("components", "dashboard", "podcast-progress-page.tsx");
+    const podcastPage = podcastPageSource();
     const actions = source("app", "_actions", "podcast-progress-actions.ts");
     const queries = source("lib", "db", "queries", "podcast-progress.ts");
     const schema = source("lib", "db", "schema.ts");
@@ -76,7 +90,7 @@ describe("dashboard devotion tracking", () => {
   });
 
   test("lets a listener choose a podcast journey and see the month’s one leaderboard", () => {
-    const podcastPage = source("components", "dashboard", "podcast-progress-page.tsx");
+    const podcastPage = podcastPageSource();
     const details = source("components", "dashboard", "podcast-other-details.tsx");
     const journeyActions = source("app", "_actions", "podcast-journey-actions.ts");
     const schema = source("lib", "db", "schema.ts");
@@ -92,7 +106,7 @@ describe("dashboard devotion tracking", () => {
   });
 
   test("keeps podcast progress controls comfortable on mobile", () => {
-    const podcastPage = source("components", "dashboard", "podcast-progress-page.tsx");
+    const podcastPage = podcastPageSource();
 
     const podcastStyles = source("components", "dashboard", "podcast.module.css");
 

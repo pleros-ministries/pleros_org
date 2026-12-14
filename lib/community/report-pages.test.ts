@@ -110,7 +110,12 @@ describe("the staff views", () => {
     const actions = read("app", "(site)", "dashboard", "community", "_actions", "report-actions.ts");
     expect(actions).toContain("getDisciplesMinistryDay");
     expect(actions).toContain("Never includes a note, place or person.");
-    const page = read("components", "sogp", "discipleship-page.tsx");
+    // The page is split across a folder named after it.
+    const folder = ["components", "sogp", "discipleship-page"];
+    const page = [
+      read("components", "sogp", "discipleship-page.tsx"),
+      ...readdirSync(join(process.cwd(), ...folder)).map((file) => read(...folder, file)),
+    ].join("\n");
     expect(page).toContain("report.reachedOnline + report.reachedOffline + report.attendance");
   });
 });
