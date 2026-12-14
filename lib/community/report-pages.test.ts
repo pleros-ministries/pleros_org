@@ -1,4 +1,4 @@
-import { readFileSync } from "node:fs";
+import { readdirSync, readFileSync } from "node:fs";
 import { join } from "node:path";
 import { describe, expect, test } from "vitest";
 
@@ -93,7 +93,12 @@ describe("the people list", () => {
 
 describe("the staff views", () => {
   test("the admin page sorts by activities and shows people present", () => {
-    const admin = read("components", "community", "admin-ministry-page.tsx");
+    // The page is split across a folder named after it.
+    const folder = ["components", "community", "admin-ministry-page"];
+    const admin = [
+      read("components", "community", "admin-ministry-page.tsx"),
+      ...readdirSync(join(process.cwd(), ...folder)).map((file) => read(...folder, file)),
+    ].join("\n");
     expect(admin).toContain('sortKey="activities"');
     expect(admin).toContain('sortKey="days"');
     expect(admin).toContain('sortKey="members"');
