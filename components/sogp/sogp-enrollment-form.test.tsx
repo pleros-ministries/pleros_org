@@ -47,7 +47,7 @@ type Deferred = {
 };
 
 let fetchMock: ReturnType<typeof vi.fn>;
-let assign: ReturnType<typeof vi.fn>;
+let assign: ReturnType<typeof vi.fn<(url: string | URL) => void>>;
 let pending: Deferred[] = [];
 
 function respondWith(ok: boolean, body: unknown) {
@@ -74,7 +74,7 @@ function respondLater() {
 beforeEach(() => {
   fetchMock = vi.fn();
   vi.stubGlobal("fetch", fetchMock);
-  assign = vi.fn();
+  assign = vi.fn<(url: string | URL) => void>();
   vi.spyOn(window.location, "assign").mockImplementation(assign);
   analytics.trackSogpEvent.mockClear();
 });
