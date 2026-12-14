@@ -1,33 +1,12 @@
-"use client";
-
 import Image from "next/image";
 import Link from "next/link";
-import { useState, type CSSProperties } from "react";
+import type { CSSProperties } from "react";
 import { PlayIcon } from "lucide-react";
 
-import cards from "@/components/sogp/learning/learning-cards.module.css";
 import { discipleshipFoundationsVideos } from "@/lib/discipleship-foundations-content";
-import type { DiscipleshipJourneySeriesCard } from "@/lib/discipleship-journey-content";
-import type { WelcomePackHubCard } from "@/lib/welcome-pack-hub";
 
 import styles from "./library-home.module.css";
-
-/** A short line for each video series, under its count. */
-const SERIES_LINE: Record<string, string> = {
-  "most-important-questions": "Salvation, healing, the local church",
-  "gospel-answers-simple": "The simple version",
-  "discover-purpose": "What is God’s purpose?",
-};
-/**
- * A Drive thumbnail. Google sometimes refuses a burst of them, so a failed one is asked for once more,
- * then left as the tile's quiet grey rather than a broken image.
- */
-function Thumb({ src }: { src: string }) {
-  const [attempt, setAttempt] = useState(0);
-  if (attempt > 1) return null;
-  return <Image key={attempt} src={attempt ? src.replace(/=w(\d+)$/, (_, width: string) => `=w${Number(width) + 1}`) : src} alt="" fill sizes="132px" unoptimized
-    onError={() => window.setTimeout(() => setAttempt(value => value + 1), attempt ? 0 : 1200)} />;
-}
+import { Thumb } from "./library-thumb";
 
 type Totals = { heard: number; total: number };
 
@@ -41,12 +20,12 @@ const Bar = ({ heard, total }: Totals) => <span className={styles.bar} style={{ 
 /**
  * Library (Pastor, 12 December 2026 voice note; user, 14 December 2026 chose the course across the top):
  * three section cards you tap into, the Pleros Perfecting Course across the top and the Pleros Podcast and
- * Advanced PPC side by side under it, each opening its own page; then the Welcome Pack's Gifts and the
- * video series, Discipleship foundations first, each behind a card. `links` points the course and Advanced PPC
- * cards somewhere else (the preview).
+ * Advanced PPC side by side under it, each opening its own page; then two portrait cards, the Welcome Pack
+ * and Video series. `videoCount` is every video behind Video series. `links` points the course, Advanced PPC
+ * and Video series cards somewhere else (the preview).
  */
-export function LibraryHome({ course, enrolled, podcast, welcome, series, links = { course: "/dashboard/library/ppc", advanced: "/dashboard/library/advanced-ppc" } }: {
-  course: Totals; enrolled: boolean; podcast: Totals | null; welcome: WelcomePackHubCard[]; series: DiscipleshipJourneySeriesCard[]; links?: { course: string; advanced: string };
+export function LibraryHome({ course, enrolled, podcast, videoCount, links = { course: "/dashboard/library/ppc", advanced: "/dashboard/library/advanced-ppc", videos: "/dashboard/library/videos" } }: {
+  course: Totals; enrolled: boolean; podcast: Totals | null; videoCount: number; links?: { course: string; advanced: string; videos: string };
 }) {
   const foundation = discipleshipFoundationsVideos[0];
 
@@ -72,31 +51,17 @@ export function LibraryHome({ course, enrolled, podcast, welcome, series, links 
       </Link></li>
     </ul>
 
-    {/* The Welcome Pack's Gifts (user, 14 December 2026); the rest stays on the Welcome Pack's page. */}
-    <section className={styles.section} aria-labelledby="welcome-heading">
-      <div className={styles.head}><h2 id="welcome-heading">Welcome Pack</h2></div>
-      <div className={cards.grid}>
-        {welcome.map((item, index) => <Link key={item.id} href={item.href} className={styles.videoCard} data-wide={index === 0 ? "" : undefined}>
-          <span className={styles.thumb}><Image src={item.imageSrc} alt="" fill sizes="(max-width: 560px) 100vw, 560px" /></span>
-          <span className={styles.cardBody}><b>{item.title}</b><span>{item.description}</span></span>
-        </Link>)}
-      </div>
-    </section>
-
-    {/* Discipleship foundations behind a card too (user, 14 December 2026), first of the video series. */}
-    <section className={styles.section} aria-labelledby="series-heading">
-      <div className={styles.head}><h2 id="series-heading">Video series</h2></div>
-      <div className={cards.grid}>
-        <Link href="/dashboard/discipleship-journey" className={styles.videoCard} data-wide="">
-          <span className={styles.thumb}>{foundation ? <Thumb src={foundation.thumbnailSrc.replace(/=w\d+$/, "=w800")} /> : null}<i aria-hidden="true"><PlayIcon /></i></span>
-          <span className={styles.cardBody}><b>Discipleship foundations</b><span>{discipleshipFoundationsVideos.length} videos · Salvation to the local church</span></span>
-        </Link>
-        {series.map((card, index) => <Link key={card.id} href={card.href} className={styles.videoCard} data-wide={index === 0 && series.length % 2 ? "" : undefined}>
-          <span className={styles.thumb}>{card.thumbnailSrc ? <Image src={card.thumbnailSrc} alt="" fill sizes="(max-width: 560px) 100vw, 560px" unoptimized /> : null}<i aria-hidden="true"><PlayIcon /></i></span>
-          <span className={styles.cardBody}><b>{card.title.replace(" (Simple Version)", "")}</b><span>{card.videoCount} videos{SERIES_LINE[card.id] ? ` · ${SERIES_LINE[card.id]}` : ""}</span></span>
-        </Link>)}
-      </div>
-    </section>
-
+    {/* Two portrait cards (user, 14 December 2026): the Welcome Pack, in the blue audiobook card made for it,
+        opening its books and gifts; and Video series, with every video behind it. */}
+    <ul className={styles.portraits}>
+      <li><Link href="/dashboard/welcomepack/gifts" className={styles.portraitCard}>
+        <span className={styles.cover}><Image src="/assets/dashboard/welcome-pack-main-gift/audiobook-purpose-welcome-card.png" alt="" fill sizes="(max-width: 560px) 50vw, 280px" /></span>
+        <span className={styles.cardBody}><b>Welcome Pack</b><span>Your books and gifts</span></span>
+      </Link></li>
+      <li><Link href={links.videos} className={styles.portraitCard}>
+        <span className={styles.cover}>{foundation ? <Thumb src={foundation.thumbnailSrc.replace(/=w\d+$/, "=w600")} sizes="(max-width: 560px) 50vw, 280px" /> : null}<i aria-hidden="true"><PlayIcon /></i></span>
+        <span className={styles.cardBody}><b>Video series</b><span>{videoCount} videos</span></span>
+      </Link></li>
+    </ul>
   </div>;
 }

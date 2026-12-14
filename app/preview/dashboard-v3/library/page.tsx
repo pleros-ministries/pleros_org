@@ -3,10 +3,11 @@ import styles from "@/components/dashboard/v3/dashboard.module.css";
 import { LibraryAdvanced } from "@/components/dashboard/library/library-advanced";
 import { LibraryCourse } from "@/components/dashboard/library/library-course";
 import { LibraryHome } from "@/components/dashboard/library/library-home";
-import { courseTotals, libraryLevels, libraryWelcomeCards } from "@/lib/dashboard/library";
+import { LibraryVideos } from "@/components/dashboard/library/library-videos";
+import { discipleshipFoundationsVideos } from "@/lib/discipleship-foundations-content";
+import { courseTotals, libraryLevels, libraryVideoCount } from "@/lib/dashboard/library";
 import { getDiscipleshipJourneySeriesCards } from "@/lib/discipleship-journey-content";
 import { SOGP_LEVELS } from "@/lib/sogp/curriculum";
-import { getWelcomePackHubCards } from "@/lib/welcome-pack-hub";
 import type { SogpDashboardTrack } from "@/lib/sogp/types";
 
 // Reads searchParams (Cache Components).
@@ -24,7 +25,7 @@ const sample: SogpDashboardTrack[] = SOGP_LEVELS.flatMap(level => level.tracks).
 
 /**
  * The Library (Pastor, 12 December 2026) with sample data: `?enrolled=0` shows someone not enrolled;
- * `?section=ppc` or `advanced` opens a section's page. Ticks stay on the page.
+ * `?section=ppc`, `advanced` or `videos` opens a section's page. Ticks stay on the page.
  */
 export default async function LibraryPreview({ searchParams }: { searchParams: Promise<{ enrolled?: string; section?: string }> }) {
   const { enrolled: flag, section } = await searchParams;
@@ -35,7 +36,8 @@ export default async function LibraryPreview({ searchParams }: { searchParams: P
     <p className="px-4 py-2 text-xs text-(--color-text-muted)">Preview · sample data · nothing saved</p>
     {section === "ppc" ? <LibraryCourse levels={levels} enrolled={enrolled} preview />
       : section === "advanced" ? <LibraryAdvanced registered={false} />
-      : <LibraryHome course={courseTotals(levels)} enrolled={enrolled} podcast={{ heard: 19, total: 64 }} welcome={libraryWelcomeCards(getWelcomePackHubCards())} series={getDiscipleshipJourneySeriesCards()}
-        links={{ course: `/preview/dashboard-v3/library?section=ppc${keep}`, advanced: "/preview/dashboard-v3/library?section=advanced" }} />}
+      : section === "videos" ? <LibraryVideos series={getDiscipleshipJourneySeriesCards()} />
+      : <LibraryHome course={courseTotals(levels)} enrolled={enrolled} podcast={{ heard: 19, total: 64 }} videoCount={libraryVideoCount(discipleshipFoundationsVideos.length, getDiscipleshipJourneySeriesCards())}
+        links={{ course: `/preview/dashboard-v3/library?section=ppc${keep}`, advanced: "/preview/dashboard-v3/library?section=advanced", videos: "/preview/dashboard-v3/library?section=videos" }} />}
   </div>;
 }

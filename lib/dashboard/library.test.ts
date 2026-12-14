@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 
-import { courseTotals, levelLine, libraryLevels, libraryWelcomeCards, podcastProgress } from "./library";
+import { courseTotals, levelLine, libraryLevels, libraryVideoCount, podcastProgress } from "./library";
 import type { SogpDashboardTrack } from "@/lib/sogp/types";
 
 const track = (id: number, level: number, order: number, title: string, extra: { heard?: boolean; open?: boolean; status?: "draft" | "published"; day?: number | null } = {}) => ({
@@ -56,8 +56,8 @@ describe("podcastProgress", () => {
   });
 });
 
-describe("libraryWelcomeCards", () => {
-  it("keeps only the gifts", () => {
-    expect(libraryWelcomeCards([{ id: "join" }, { id: "orientation" }, { id: "gifts" }, { id: "setup" }])).toEqual([{ id: "gifts" }]);
+describe("libraryVideoCount", () => {
+  it("adds the foundations to every series", () => {
+    expect(libraryVideoCount(10, [{ videoCount: 5 }, { videoCount: 12 }, { videoCount: 7 }])).toBe(34);
   });
 });

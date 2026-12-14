@@ -1,5 +1,5 @@
 /* Library (Pastor, 12 December 2026; user, 14 December 2026; preview /preview/dashboard-v3/library): three
-   section cards you tap into, then the Welcome Pack's Gifts and the video series, each behind a card. The
+   section cards you tap into, then the Welcome Pack and Video series as two portrait cards. The
    course's own page reuses the track rows below. */
 .page { width: 100%; max-width: 560px; margin: 0 auto; padding: 12px var(--dashboard-gutter, 16px) 48px; }
 .title { margin: 0; font-family: var(--font-dashboard-heading), "Sen", sans-serif; font-size: 21px; line-height: 28px; font-weight: 500; letter-spacing: var(--dashboard-tracking-heading, -0.02em); }
@@ -18,7 +18,7 @@
 .cardBody { display: grid; gap: 2px; align-content: start; padding: 12px 12px 14px; }
 .cardBody b { font-size: 14px; line-height: 19px; font-weight: 500; }
 .cardBody span { font-size: 12px; line-height: 17px; color: var(--color-text-muted); }
-/* A Welcome Pack part or a video series: its picture (with a soft play mark for videos), then the title and line. */
+/* A video series: its picture (with a soft play mark for videos), then the title and line. */
 .videoCard { display: grid; overflow: hidden; border-radius: 16px; background: white; box-shadow: 0 1px 2px rgb(15 23 40 / 5%), 0 0 0 1px rgb(15 23 40 / 5%); color: inherit; text-decoration: none; }
 .videoCard[data-wide] { grid-column: 1 / -1; }
 .thumb { position: relative; display: block; aspect-ratio: 16 / 10; background: #eceef2; }
@@ -65,3 +65,14 @@ ul.subs { margin-left: 14px; }
 .cards > li:not(:first-child) .foot { max-width: 100%; font-size: 12px; white-space: nowrap; }
 .cards > li:not(:first-child) .bar { width: 58%; }
 @media (prefers-reduced-motion: reduce) { .card { transition: none; } .card:active { transform: none; } }
+/* The Welcome Pack and Video series as two portrait cards side by side (user, 14 December 2026): the cover
+   fills the top at its own 5:7, the title and line under it. */
+.portraits { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; margin: 26px 0 0; padding: 0; list-style: none; }
+.portraitCard { display: grid; grid-template-rows: auto 1fr; height: 100%; overflow: hidden; border-radius: var(--dashboard-card-radius, 16px); background: white; box-shadow: 0 1px 2px rgb(15 23 40 / 5%), 0 0 0 1px rgb(15 23 40 / 5%); color: inherit; text-decoration: none; transition: transform 160ms var(--ease-out, ease-out); }
+.portraitCard:active { transform: scale(.985); }
+.portraitCard:focus-visible { outline: 2px solid var(--color-brand-blue); outline-offset: 3px; }
+.cover { position: relative; display: block; aspect-ratio: 506 / 710; background: #eceef2; }
+.cover img { object-fit: cover; }
+.cover i { position: absolute; left: 10px; bottom: 10px; display: grid; place-items: center; width: 32px; height: 32px; border-radius: 50%; background: rgb(255 255 255 / 92%); color: #2056d6; box-shadow: 0 2px 8px rgb(10 15 40 / 18%); }
+.cover i svg { width: 13px; height: 13px; margin-left: 2px; fill: currentColor; }
+@media (prefers-reduced-motion: reduce) { .portraitCard { transition: none; } .portraitCard:active { transform: none; } }
