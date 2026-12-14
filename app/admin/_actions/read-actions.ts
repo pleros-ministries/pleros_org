@@ -549,7 +549,15 @@ export async function getAdminReviewData() {
     getStaffDirectory(),
   ]);
 
+  // Each lesson's prompt and marking guide go once, not on every submission (14 December 2026: 1,339 rows
+  // carried 2.3 MB, mostly the same few lessons' HTML); the page joins them back.
+  const lessons: Record<number, { responsePrompt: string | null; responseMarkingGuide: string | null }> = {};
+  for (const item of rawQueue) {
+    lessons[item.lessonId] ??= { responsePrompt: item.responsePrompt, responseMarkingGuide: item.responseMarkingGuide };
+  }
+
   return {
+    lessons,
     submissions: rawQueue.map((item) => ({
       id: item.id,
       userId: item.userId,
@@ -565,8 +573,6 @@ export async function getAdminReviewData() {
       lessonTitle: item.lessonTitle,
       lessonNumber: item.lessonNumber,
       levelId: item.levelId,
-      responsePrompt: item.responsePrompt,
-      responseMarkingGuide: item.responseMarkingGuide,
     })),
     currentStaffId: session.user.id,
     currentStaffRole: hasAdminAccess(session.user.role) ? ("admin" as const) : ("instructor" as const),
