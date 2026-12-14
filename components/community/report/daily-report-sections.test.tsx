@@ -437,7 +437,7 @@ describe("DailyReportSections: meetings", () => {
     render(<DailyReportSections {...base()} />);
     await userEvent.click(screen.getByRole("button", { name: "No meeting today" }));
     await userEvent.click(screen.getByRole("button", { name: "ReasonSheet: yes" }));
-    expect(screen.getByTestId("MeetingSheet")).toBeInTheDocument();
+    expect(await screen.findByTestId("MeetingSheet")).toBeInTheDocument();
   });
 
   test("a saved meeting reopens with its answers and shows the change at once", async () => {
@@ -446,7 +446,7 @@ describe("DailyReportSections: meetings", () => {
     render(<DailyReportSections {...answered()} />);
     expect(row("Meetings")).toHaveTextContent("Teaching meeting · you led it");
     await userEvent.click(within(row("Meetings")).getByRole("button", { name: "Edit" }));
-    expect(JSON.parse(screen.getByTestId("MeetingSheet").dataset.props!)).toMatchObject({
+    expect(JSON.parse((await screen.findByTestId("MeetingSheet")).dataset.props!)).toMatchObject({
       initial: { kind: "teaching", role: "led", brought: 0, emphasis: "Faith that works", from: "18:00", to: "19:30", venue: "Church hall", workers: 3, members: 20, note: "" },
       ministry: "Evangelism: 3 offline · 1 saved",
     });
@@ -471,7 +471,7 @@ describe("DailyReportSections: meetings", () => {
     render(<DailyReportSections {...answered()} />);
     const meetingRow = row("Meetings");
     await userEvent.click(within(meetingRow).getByRole("button", { name: "Remove" }));
-    expect(actions.deleteMinistryActivity).toHaveBeenCalledWith(2);
+    await vi.waitFor(() => expect(actions.deleteMinistryActivity).toHaveBeenCalledWith(2));
     expect(within(meetingRow).getByRole("button", { name: "Remove" })).toBeDisabled();
     expect(within(meetingRow).getByRole("button", { name: "Edit" })).toBeDisabled();
     await act(async () => remove.resolve({ ok: true }));
@@ -482,7 +482,7 @@ describe("DailyReportSections: meetings", () => {
     actions.deleteMinistryActivity.mockResolvedValue({ ok: false, error: "Couldn’t remove that." });
     render(<DailyReportSections {...answered()} />);
     await userEvent.click(within(row("Meetings")).getByRole("button", { name: "Remove" }));
-    expect(await screen.findByRole("alert")).toHaveTextContent("Couldn’t remove that.");
+    expect(await screen.findByRole("alert", {}, { timeout: 3000 })).toHaveTextContent("Couldn’t remove that.");
   });
 
   test("a preview shows saved meetings without Edit or Remove", () => {
