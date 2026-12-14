@@ -103,10 +103,14 @@ export function meetingInitial(activity: MemberActivity, detail: OwnMeetingDetai
   return { kind, role: detail.role, brought: detail.peopleBrought, emphasis: activity.title ?? "", from: detail.startsAt?.slice(0, 5) ?? "", to: detail.endsAt?.slice(0, 5) ?? "", venue: activity.location ?? "", workers: detail.workers, members: detail.members, note: activity.note ?? "" };
 }
 
-/** Prayer Watch's recorded line: what was just saved, the day's sessions with other times, or the older line. */
+/**
+ * Prayer Watch's recorded line: what was just saved, the day's watches and other times, or the older line.
+ * A day with watches kept counts as prayed even with no other times, as on You Home (14 December 2026: it
+ * read "2 of 3 watches kept" but Devotion left it out).
+ */
 function prayerLineOf(shown: DevotionOverride, devotion: Devotion | undefined, line: (key: ActivityLine["key"]) => string | null) {
   if (shown.prayer !== undefined) return prayerSessionsLine(shown.prayer, shown.times ?? devotion?.prayerTimes ?? []);
-  return devotion?.prayerTimes?.length ? prayerSessionsLine(devotion.prayerWatch, devotion.prayerTimes) : line("prayerWatch");
+  return (devotion && prayerSessionsLine(devotion.prayerWatch, devotion.prayerTimes ?? [])) ?? line("prayerWatch");
 }
 
 function bibleDetailOf(shown: DevotionOverride, logged: BibleDay["logged"], reading: BibleDay["reading"], popupsReady: boolean) {

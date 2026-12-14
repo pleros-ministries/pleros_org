@@ -136,7 +136,7 @@ describe("DailyReportSections: what shows", () => {
     render(<DailyReportSections {...base()} />);
     expect(screen.getByText("Today, Monday 14 December · 0 of 8 reported")).toBeInTheDocument();
     render(<DailyReportSections {...answered({ selected: "2026-12-12" })} />);
-    expect(screen.getByText("Saturday 12 December · 6 of 8 reported")).toBeInTheDocument();
+    expect(screen.getByText("Saturday 12 December · 7 of 8 reported")).toBeInTheDocument();
   });
 
   test("numbers the tasks in Home's order, with the groups' counts", () => {
@@ -144,8 +144,8 @@ describe("DailyReportSections: what shows", () => {
     const list = screen.getByRole("list", { name: "Your reports for Monday, 14 December" });
     expect(within(list).getAllByText(/^\d$/).map(node => node.textContent)).toEqual(["1", "2", "3", "4", "6", "7", "8", "9"]);
     expect(screen.getByTestId("OnlineMinistryRow")).toHaveTextContent("Online ministry 5");
-    // Prayer Watch counts from its recorded line, not the ticked watches, when no other times are kept.
-    expect(list).toHaveTextContent("Devotion· 2 of 4");
+    // Watches kept count Prayer Watch as done, with or without other times, as on You Home.
+    expect(list).toHaveTextContent("Devotion· 3 of 4");
     expect(list).toHaveTextContent("Ministry· 4 of 4");
     expect(list).toHaveTextContent("Natural assignment· optional");
   });
