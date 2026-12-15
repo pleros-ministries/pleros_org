@@ -23,7 +23,6 @@ export default async function AdvancedTeachingPage({ params }: { params: Promise
   const lesson = lessons.find(item => item.lessonId === lessonId);
   const place = advancedPlace(lessons, lessonId);
   if (!lesson || !place) notFound();
-  const neighbour = (item: typeof lesson | null) => item ? { lessonId: item.lessonId, title: item.title } : null;
-  return <AdvancedTeachingView key={lessonId} lessonId={lessonId} title={lesson.title} audioUrl={lesson.audioUrl} notesContent={lesson.notesContent} heard={lesson.heard}
-    position={place.position} total={place.total} previous={neighbour(place.previous)} next={neighbour(place.next)} />;
+  return <AdvancedTeachingView key={lessonId} lessonId={lessonId} title={lesson.title} shortTitle={place.shortTitle} course={place.course} audioUrl={lesson.audioUrl} notesContent={lesson.notesContent} heard={lesson.heard}
+    position={place.position} total={place.total} previous={place.previous} next={place.next} />;
 }

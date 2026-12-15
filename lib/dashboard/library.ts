@@ -28,7 +28,12 @@ export function libraryLevels(tracks: SogpDashboardTrack[] | null): LibraryLevel
 /** The line under a level: "All listened", "4 of 11 listened" or "11 teachings". */
 export function levelLine({ heard, total }: Pick<LibraryLevel, "heard" | "total">) {
   if (total && heard === total) return "All listened";
-  return heard ? `${heard} of ${total} listened` : `${total} teachings`;
+  return heard ? `${heard} of ${total} listened` : teachingCount(total);
+}
+
+/** "1 teaching", "11 teachings". */
+export function teachingCount(total: number) {
+  return `${total} ${total === 1 ? "teaching" : "teachings"}`;
 }
 
 /** The course across PPC 1 to 3: how many teachings were heard of how many. */
@@ -43,13 +48,60 @@ export function courseTotals(levels: Pick<LibraryLevel, "heard" | "total">[]) {
 export const ADVANCED_PPC_LEVEL = 5;
 
 /** An Advanced PPC teaching in the Library, in its order; `heard` is the person's own listen. */
-export type AdvancedTeaching = { lessonId: number; title: string; heard: boolean };
+export type AdvancedTeaching = { lessonId: number; lessonNumber: number; title: string; heard: boolean };
 
-/** Where a teaching sits among the others, and the teachings either side of it. Null when it isn't one. */
-export function advancedPlace<T extends { lessonId: number }>(teachings: T[], lessonId: number) {
-  const index = teachings.findIndex(item => item.lessonId === lessonId);
+/**
+ * Advanced PPC's courses (14 December 2026): the recordings come as the Pastor's CDO courses. A teaching's
+ * course is its number's hundreds (lesson 914 is CDO 9's 14th recording), so a missing part slots in at its
+ * number. `prefix` is how the course's name opens each title; the course's own list leaves it off.
+ */
+export const ADVANCED_COURSES: Record<number, { title: string; prefix: string }> = {
+  2: { title: "God", prefix: "God – " },
+  4: { title: "Sin and its implication", prefix: "Sin and Its Implication – " },
+  5: { title: "God’s wisdom toward redemption", prefix: "God’s Wisdom toward Redemption – " },
+  9: { title: "Eschatology", prefix: "Eschatology – " },
+};
+
+type AdvancedItem = { lessonId: number; lessonNumber: number; title: string; heard: boolean };
+
+/** One CDO course and its teachings, in order. `cdo` is 0 for teachings numbered outside the courses. */
+export type AdvancedCourse<T extends AdvancedItem> = { cdo: number; title: string; heard: number; total: number; teachings: (T & { shortTitle: string })[] };
+
+/** Advanced PPC's teachings as courses, in course order; any teaching numbered outside a known course comes last. */
+export function advancedCourses<T extends AdvancedItem>(teachings: T[]): AdvancedCourse<T>[] {
+  const byCdo = new Map<number, AdvancedCourse<T>>();
+  for (const item of teachings) {
+    const known = ADVANCED_COURSES[Math.floor(item.lessonNumber / 100)];
+    const cdo = known ? Math.floor(item.lessonNumber / 100) : 0;
+    const course = byCdo.get(cdo) ?? { cdo, title: known?.title ?? "More teachings", heard: 0, total: 0, teachings: [] };
+    byCdo.set(cdo, course);
+    const shortTitle = known && item.title.startsWith(known.prefix) ? item.title.slice(known.prefix.length) : item.title;
+    course.teachings.push({ ...item, shortTitle });
+    course.total += 1;
+    if (item.heard) course.heard += 1;
+  }
+  return [...byCdo.values()].sort((a, b) => (a.cdo || 100) - (b.cdo || 100));
+}
+
+/**
+ * Where a teaching sits: its course, its place in that course, and the teachings either side of it across the
+ * whole of Advanced PPC (Continue carries on into the next course). Null when it isn't one.
+ */
+export function advancedPlace<T extends AdvancedItem>(teachings: T[], lessonId: number) {
+  const courses = advancedCourses(teachings);
+  const flat = courses.flatMap(course => course.teachings.map(item => ({ item, course })));
+  const index = flat.findIndex(({ item }) => item.lessonId === lessonId);
   if (index < 0) return null;
-  return { position: index + 1, total: teachings.length, previous: teachings[index - 1] ?? null, next: teachings[index + 1] ?? null };
+  const { item, course } = flat[index]!;
+  const side = (entry: (typeof flat)[number] | undefined) => entry ? { lessonId: entry.item.lessonId, title: entry.item.title, course: entry.course.title, cdo: entry.course.cdo } : null;
+  return {
+    shortTitle: item.shortTitle,
+    course: course.title,
+    position: course.teachings.findIndex(other => other.lessonId === lessonId) + 1,
+    total: course.total,
+    previous: side(flat[index - 1]),
+    next: side(flat[index + 1]),
+  };
 }
 
 /**

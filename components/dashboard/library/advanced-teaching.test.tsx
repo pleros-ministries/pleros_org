@@ -18,8 +18,8 @@ vi.mock("@/lib/safe-html", () => ({ safeHtml: (html: string | null) => html ?? "
 import { AdvancedTeachingView } from "./advanced-teaching";
 
 const props = {
-  lessonId: 42, title: "Teaching two", audioUrl: null, notesContent: null, heard: false, position: 2, total: 3,
-  previous: { lessonId: 41, title: "Teaching one" }, next: { lessonId: 43, title: "Teaching three" },
+  lessonId: 42, title: "God – His Mind 1", shortTitle: "His Mind 1", course: "God", audioUrl: null, notesContent: null, heard: false, position: 2, total: 3,
+  previous: { lessonId: 41, title: "God – Introduction to Theology", course: "God", cdo: 2 }, next: { lessonId: 43, title: "God – His Mind 2", course: "God", cdo: 2 },
 };
 
 beforeEach(() => {
@@ -29,12 +29,17 @@ beforeEach(() => {
 });
 
 describe("AdvancedTeachingView", () => {
-  test("says where the teaching sits and steps either side", () => {
+  test("says where the teaching sits in its course and steps either side", () => {
     render(<AdvancedTeachingView {...props} />);
-    expect(screen.getByRole("heading", { name: "Teaching two" })).toBeInTheDocument();
-    expect(screen.getByText("Advanced PPC · Teaching 2 of 3")).toBeInTheDocument();
-    expect(screen.getByRole("link", { name: "Previous teaching: Teaching one" })).toHaveAttribute("href", "/dashboard/library/advanced-ppc/41");
+    expect(screen.getByRole("heading", { name: "His Mind 1" })).toBeInTheDocument();
+    expect(screen.getByText("God · Teaching 2 of 3")).toBeInTheDocument();
+    expect(screen.getByRole("link", { name: "Previous teaching: God – Introduction to Theology" })).toHaveAttribute("href", "/dashboard/library/advanced-ppc/41");
     expect(screen.getByRole("link", { name: /Continue to teaching 3/ })).toHaveAttribute("href", "/dashboard/library/advanced-ppc/43");
+  });
+
+  test("the last teaching of a course continues into the next course", () => {
+    render(<AdvancedTeachingView {...props} position={3} next={{ lessonId: 50, title: "Sin and Its Implication – Part 1", course: "Sin and its implication", cdo: 4 }} />);
+    expect(screen.getByRole("link", { name: /Continue to CDO 4/ })).toHaveAttribute("href", "/dashboard/library/advanced-ppc/50");
   });
 
   test("the last teaching steps back to Advanced PPC", () => {
@@ -48,7 +53,7 @@ describe("AdvancedTeachingView", () => {
     await userEvent.click(screen.getByRole("button", { name: "Mark listened" }));
     expect(screen.getByRole("button", { name: "Listened" })).toHaveAttribute("aria-pressed", "true");
     expect(markAdvancedTeachingHeardAction).toHaveBeenCalledWith({ lessonId: 42, heard: true });
-    expect(prompt).toHaveBeenCalledWith({ guid: "sogp-lesson-42", title: "Teaching two" });
+    expect(prompt).toHaveBeenCalledWith({ guid: "sogp-lesson-42", title: "God – His Mind 1" });
     await vi.waitFor(() => expect(refresh).toHaveBeenCalled());
   });
 

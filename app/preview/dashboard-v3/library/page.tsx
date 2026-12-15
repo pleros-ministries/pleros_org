@@ -24,8 +24,13 @@ const sample: SogpDashboardTrack[] = SOGP_LEVELS.flatMap(level => level.tracks).
   completed: index < 9, accessible: track.curriculumLevel < 3,
 }));
 
-/** Sample Advanced PPC teachings (no real titles yet), the first two listened. */
-const advancedSample: AdvancedTeaching[] = Array.from({ length: 6 }, (_, index) => ({ lessonId: 900 + index, title: `Sample teaching ${index + 1}`, heard: index < 2 }));
+/** A few of Advanced PPC's teachings in each of its courses (numbered as level 5 holds them), the first two listened. */
+const advancedSample: AdvancedTeaching[] = ([
+  [201, "God – Introduction to Theology"], [202, "God – His Mind 1"], [203, "God – His Mind 2"], [204, "God – His Mind 3"], [209, "God – His Status 1"],
+  [401, "Sin and Its Implication – Part 1"], [410, "Sin and Its Implication – Part 10"], [411, "Sin and Its Implication – Part 11"],
+  [501, "God’s Wisdom toward Redemption – Introduction 1"], [510, "God’s Wisdom toward Redemption – Overview of Jewish Theology 4"],
+  [901, "Eschatology – Introduction to the Last Days 1"], [902, "Eschatology – Introduction to the Last Days 2"], [913, "Eschatology – Events and Patterns in the OT"],
+] as const).map(([lessonNumber, title], index) => ({ lessonId: 900 + index, lessonNumber, title, heard: index < 2 }));
 /** Any public teaching's audio, so the preview shows the player as a published teaching would have it. */
 const advancedAudio = "https://media.pleros.org/level-1/01-gospel-the-word-of-truth.mp3";
 const advancedNotes = "<p>Sample notes. A teaching’s notes show under its player when admins have added them at Content, and stay out of the way when it has none.</p>";
@@ -49,7 +54,7 @@ export default async function LibraryPreview({ searchParams }: { searchParams: P
     <p className="px-4 py-2 text-xs text-(--color-text-muted)">Preview · sample data · nothing saved</p>
     {section === "ppc" ? <LibraryCourse levels={levels} enrolled={enrolled} preview />
       : section === "advanced" ? <LibraryAdvanced teachings={advanced} enrolled={enrolled} registered={false} preview linkBase={teachingBase} />
-      : section === "advanced-teaching" ? <AdvancedTeachingView key={teaching.lessonId} lessonId={teaching.lessonId} title={teaching.title} audioUrl={advancedAudio} notesContent={teaching.lessonId === 902 ? advancedNotes : null} heard={teaching.heard}
+      : section === "advanced-teaching" ? <AdvancedTeachingView key={teaching.lessonId} lessonId={teaching.lessonId} title={teaching.title} shortTitle={place.shortTitle} course={place.course} audioUrl={advancedAudio} notesContent={teaching.lessonId === 902 ? advancedNotes : null} heard={teaching.heard}
         position={place.position} total={place.total} previous={place.previous} next={place.next} preview linkBase={teachingBase} backHref={`/preview/dashboard-v3/library?section=advanced${keep}`} />
       : section === "videos" ? <LibraryVideos series={getDiscipleshipJourneySeriesCards()} />
       : <LibraryHome course={courseTotals(levels)} enrolled={enrolled} podcast={{ heard: 19, total: 64 }} advanced={{ heard: advanced.filter(item => item.heard).length, total: advanced.length }} videoCount={libraryVideoCount(discipleshipFoundationsVideos.length, getDiscipleshipJourneySeriesCards())}

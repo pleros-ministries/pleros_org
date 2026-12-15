@@ -14,16 +14,17 @@ import { safeHtml } from "@/lib/safe-html";
 
 const SAVE_FAILED = "Couldn’t save that. Check your connection and try again.";
 
-type Neighbour = { lessonId: number; title: string } | null;
+type Neighbour = { lessonId: number; title: string; course: string; cdo: number } | null;
 
 /**
  * An Advanced PPC teaching on its own page, opened from Library's Advanced PPC page. The lesson page's calm look
- * (user, 3 December 2026): the player in a white panel with its listened tick, notes when the teaching has them,
- * then Previous and Continue. Passing 90% of the audio marks it listened, as the lesson page does, and "Do you
+ * (user, 3 December 2026): its title without the course's name, the course and its place in it, the player in a
+ * white panel with its listened tick, notes when the teaching has them, then Previous and Continue, which carries
+ * on into the next course. Passing 90% of the audio marks it listened, as the lesson page does, and "Do you
  * have a question?" follows the first listen (Pastor, 21 October). `preview` saves nothing.
  */
-export function AdvancedTeachingView({ lessonId, title, audioUrl, notesContent, heard, position, total, previous, next, preview = false, linkBase = "/dashboard/library/advanced-ppc/", backHref = "/dashboard/library/advanced-ppc" }: {
-  lessonId: number; title: string; audioUrl: string | null; notesContent: string | null; heard: boolean;
+export function AdvancedTeachingView({ lessonId, title, shortTitle = title, course, audioUrl, notesContent, heard, position, total, previous, next, preview = false, linkBase = "/dashboard/library/advanced-ppc/", backHref = "/dashboard/library/advanced-ppc" }: {
+  lessonId: number; title: string; shortTitle?: string; course: string; audioUrl: string | null; notesContent: string | null; heard: boolean;
   position: number; total: number; previous: Neighbour; next: Neighbour; preview?: boolean; linkBase?: string; backHref?: string;
 }) {
   const router = useRouter();
@@ -57,10 +58,10 @@ export function AdvancedTeachingView({ lessonId, title, audioUrl, notesContent, 
   const hasNotes = notesText.length >= 90;
 
   return <section className={lesson.page}>
-    <CrumbLabel href={`/dashboard/library/advanced-ppc/${lessonId}`} label={title} />
+    <CrumbLabel href={`/dashboard/library/advanced-ppc/${lessonId}`} label={shortTitle} />
     <header className={lesson.header}>
-      <h1>{title}</h1>
-      <p className={lesson.sub}>Advanced PPC · Teaching {position} of {total}</p>
+      <h1>{shortTitle}</h1>
+      <p className={lesson.sub}>{course} · Teaching {position} of {total}</p>
     </header>
     <div className={lesson.playerWrap}>
       <button type="button" className={lesson.listenToggle} aria-pressed={listened} disabled={pending} onClick={() => save(!listened)}>{listened ? <><Check className="size-3.5" aria-hidden /> Listened</> : "Mark listened"}</button>
@@ -82,7 +83,7 @@ export function AdvancedTeachingView({ lessonId, title, audioUrl, notesContent, 
     <footer className={lesson.footer}>
       {previous ? <Link className={lesson.footerBack} href={`${linkBase}${previous.lessonId}`} aria-label={`Previous teaching: ${previous.title}`}><ArrowLeft className="size-4" aria-hidden /> Previous</Link> : null}
       {next
-        ? <Link className={lesson.primary} href={`${linkBase}${next.lessonId}`}>Continue to teaching {position + 1}<ArrowRight className="size-4" aria-hidden /></Link>
+        ? <Link className={lesson.primary} href={`${linkBase}${next.lessonId}`}>{next.course === course ? `Continue to teaching ${position + 1}` : next.cdo ? `Continue to CDO ${next.cdo}` : "Continue to the next teaching"}<ArrowRight className="size-4" aria-hidden /></Link>
         : <Link className={lesson.primary} href={backHref}>Back to Advanced PPC<ArrowRight className="size-4" aria-hidden /></Link>}
     </footer>
     {ask.ui}

@@ -20,5 +20,5 @@ export default async function LibraryAdvancedPage() {
     isSogpEnrolled(session.user.id).catch(() => false),
     hasAdvancedSogpInterest(session.user.id).catch(() => false),
   ]);
-  return <LibraryAdvanced teachings={lessons.map(({ lessonId, title, heard }) => ({ lessonId, title, heard }))} enrolled={enrolled} registered={registered} />;
+  return <LibraryAdvanced teachings={lessons.map(({ lessonId, lessonNumber, title, heard }) => ({ lessonId, lessonNumber, title, heard }))} enrolled={enrolled} registered={registered} />;
 }
