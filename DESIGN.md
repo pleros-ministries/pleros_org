@@ -272,6 +272,22 @@ Most of these classes come from `components/community/discipleship/discipleship-
   - episode search is deduped and ranked (`lib/podcast-episode-search.ts`).
 - **Pickers:** the new-message picker closes when you choose someone. Long lists open near where the person left off and use "Show earlier" / "Show more", eight at a time, plus a search box.
 
+### Oversight opens on Reports
+
+(Pastor's voice note, 14 December 2026; user's changes the same day; mockup `/preview/dashboard-v3/oversight-reports`; product rules in AGENTS.md.)
+
+- **Plain status:** Reported (with the time, in the green "done" ink) or Not reported (amber), never "All in" or "Devotion missing" in a list. Part-way counts as Not reported.
+- **Days:** the day strip is My reports' rings, seven across, each filling with how much of everyone reported; the day on show is solid blue.
+- **Counts:** the counts strip can be tapped where it leads somewhere (Not yet).
+- **Days missed:** one soft amber line for people with no report for 3 days or more. It's the only callout.
+- **Groups:**
+  - only the groups you lead at the top;
+  - a group says only what's waiting (the amber chip), or "All 7 reported";
+  - one tap opens a group's page;
+  - never "by 9 pm", and never a fold-open group.
+- **Long lists:** a name search sits above them; a group adds the All | Not reported | Reported segmented filter with counts.
+- **A person** opens in a bottom sheet over the list, so going through several keeps your place.
+
 ### The certificate
 
 - **Only the PPC levels** (Pastor, 6 December 2026; `/dashboard/sogp/readiness`, mockup `/preview/dashboard-v3/ppc-certificate`): "Your PPC certificate", "For completing the PPC teachings, Levels 1, 2 and 3 · 8 of 50 done", then What it covers (a numbered row per PPC level with its count), Also needed (group reviews, morning Prayer Watch), then the certificate itself. Podcast learners first see "Podcasts don’t count towards it" with a way to the Doctrinal path. Same rows as the Homes.
@@ -287,7 +303,8 @@ My reports (Community Home → Your reports, `components/community/report/daily-
 - "My reports" with History as a quiet link, then "Today, Saturday 12 December · 4 of 6 reported".
 - The last eight days as Home's rings, eight across, each filling with how much of it was reported (all in, part, nothing), today solid blue, the day on show washed #eef2fd.
 - A replica of You Home's rows for the day on show (user, 12 December 2026): the same tasks, numbers, groups and controls. Devotion: Prayer Watch with the three watches inline and Another time, Bible reading ticked in one tap when there's a planned reading (its words open the sheet), Hearing the word with play and a listened tick on the Doctrinal path (its words open the Teaching sheet for a podcast or other), and Assessment. Ministry: Online ministry folding open to Share what you learnt and Report where you shared, then Evangelism, Discipleship and Meetings. Then Natural assignment, "· optional", never counted. All eight reportable days have rings.
-- No Yes/No buttons: a part not yet answered has a plus to add and a quiet "None today" ("No meeting today") under its words, which opens the short reason sheet, as No did. Once a part has something saved it shows as done, the pale wash and a tick, with a quiet "Add another" under its words (user, 12 December 2026: a plus on a blue row read as selected); saved entries and meetings sit under their row with Edit and Remove.
+- **Yes or No, not a plus** (Pastor, 14 December 2026, reversing 12 December: a report answers yes or no, while You Home keeps its plus because there it's a task, so the two pages needn't look the same): Evangelism, Discipleship and Meetings not yet answered ask "Did you do any evangelism today?", "Did you disciple anyone today?" and "Did you attend a meeting today?" with **No | Yes** on the right (32px compact actions, 10px corners, Yes in the soft blue). Yes opens the part's pop-up (the step form when the pop-ups aren't there); No opens the short reason sheet. Its reasons put the likeliest first: discipleship offers "Failed to engage in discipleship" ahead of health and travel, and evangelism "Not my outreach day" first. Once a part has something saved it shows as done, the pale wash and a tick, with a quiet "Add another" under its words (user, 12 December 2026: a plus on a blue row read as selected); saved entries and meetings sit under their row with Edit and Remove.
+- **Saved names fold away** (user, 14 December 2026; mockup `/preview/dashboard-v3/report-saved-people`, `daily-report-sections/saved-part.tsx`): a saved Evangelism or Discipleship row reads the day's count ("2 people followed up", "3 people reached · 1 saved") and its control is the grey chevron, not the tick. Tapping it or the words folds open each report's people (28px initials circle, full name, and Saved, Filled or Healed for evangelism), discipleship's "what you did" once per report (it's saved per report), then Edit in blue and Remove in grey, once per report, never underlined. Two reports on one day sit one under the other with a hairline. With nothing to open (no names on a view-only day) the row keeps its tick. Never the old activity card here: no inner box, no icon, no second title.
 - Never section cards, status pills or amber on this page.
 
 ---

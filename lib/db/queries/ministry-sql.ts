@@ -15,10 +15,16 @@ const activities = schema.ministryActivities;
 const contacts = schema.outreachContacts;
 const interactions = schema.outreachContactInteractions;
 
-/** People linked to an activity: met at an outreach, or followed up in a follow-up. */
-export const activityPeopleCount = sql<number>`(
-  select count(*) from ${interactions} as i
-  where i.activity_id = ${activities}.id
+const reportContacts = schema.ministryReportContacts;
+
+/**
+ * People linked to an activity: met at an outreach, or followed up in a follow-up. The report pop-ups
+ * save names as report contacts, the older step form as interactions; a few reports have both, so the
+ * larger of the two counts, never their sum (fixed 14 December 2026: pop-up reports read "0 people").
+ */
+export const activityPeopleCount = sql<number>`greatest(
+  (select count(*) from ${interactions} as i where i.activity_id = ${activities}.id),
+  (select count(*) from ${reportContacts} as rc where rc.activity_id = ${activities}.id)
 )::int`;
 
 /** Every touch recorded for a person, including the day they were met. */

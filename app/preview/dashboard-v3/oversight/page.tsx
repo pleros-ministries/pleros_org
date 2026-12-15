@@ -1,6 +1,7 @@
+import Link from "next/link";
 import { dashboardFont } from "@/components/dashboard/v3/font";
 import styles from "@/components/dashboard/v3/dashboard.module.css";
-import { OversightReports, OversightStructure, OversightUpdates } from "@/components/dashboard/church/group-oversight-view";
+import { OversightStructure, OversightUpdates } from "@/components/dashboard/church/group-oversight-view";
 import type { GroupOversightData, GroupOversightPerson } from "@/lib/db/queries/group-oversight";
 import type { OversightUpdate } from "@/lib/db/queries/oversight-updates";
 
@@ -52,11 +53,10 @@ const UPDATES: OversightUpdate[] = [
 /** The real Oversight views on sample data (no sign-in needed): `?tab=reports|updates`. Nothing here saves. */
 export default async function OversightPreview({ searchParams }: { searchParams: Promise<{ tab?: string }> }) {
   const { tab } = await searchParams;
-  const days = ["2026-10-20", "2026-10-19", "2026-10-18", "2026-10-17", "2026-10-16"];
   return <div className={`${dashboardFont.className} ${styles.root}`} data-dashboard-v3>
     <p className="px-4 py-2 text-xs text-(--color-text-muted)">Preview · sample data · nothing saved</p>
     <div className="mx-auto w-full max-w-[640px] px-4 pt-[18px] pb-7">
-      {tab === "reports" ? <OversightReports data={DATA} updates={3} days={days} today={days[0]!} />
+      {tab === "reports" ? <p className="text-sm">Reports moved to its own preview: <Link href="/preview/dashboard-v3/oversight-reports">/preview/dashboard-v3/oversight-reports</Link></p>
         : tab === "updates" ? <OversightUpdates data={DATA} updates={UPDATES} />
         : <OversightStructure data={DATA} updates={3} />}
     </div>
