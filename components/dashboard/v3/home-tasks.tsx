@@ -7,11 +7,11 @@ import { useEffect, useState, type CSSProperties } from "react";
 import { useRouter } from "next/navigation";
 import { CheckIcon, ChevronDownIcon, ChevronRightIcon, PlayIcon, PlusIcon, Share2Icon } from "lucide-react";
 
-import { listOwnVenuesAction, saveMeetingAction, saveNoReasonAction } from "@/app/(site)/dashboard/community/_actions/report-answer-actions";
-import { logPlanReadingAction } from "@/app/(site)/dashboard/community/_actions/report-popup-actions";
+import { listOwnVenuesAction, saveMeetingAction } from "@/app/(site)/dashboard/community/_actions/report-answer-actions";
+import { logPlanReadingAction, saveOnlineMinistryAction } from "@/app/(site)/dashboard/community/_actions/report-popup-actions";
 import { listSavedReportContactsAction } from "@/app/(site)/dashboard/community/_actions/reporting-v3-actions";
 import { Watches } from "./home-watches";
-import { MeetingSheet, ReasonSheet, type MeetingDraft } from "@/components/community/report/answer-sheets";
+import { MeetingSheet, type MeetingDraft } from "@/components/community/report/answer-sheets";
 import { DiscipleshipSheet, EvangelismSheet, type MinistryReport } from "@/components/community/report/ministry-sheets";
 import { useDayReportSheet, type DayReportState } from "@/components/dashboard/month/day-report-sheet";
 import { ShareLearningProgressDialog } from "@/components/sogp/share-learning-progress-dialog";
@@ -19,9 +19,8 @@ import { SogpQueryProvider } from "@/components/sogp/sogp-query-provider";
 import type { DashboardHomeData, HomeMonth } from "@/lib/dashboard/home";
 import { groupTasks, homeTasks, tasksLead, tasksTitle, type HomeFamily, type HomeTask, type HomeTaskKey } from "@/lib/dashboard/home-tasks";
 import type { MinistryContact } from "@/lib/community/reporting-v3";
-import { OnlineMinistryRow } from "@/components/community/report/online-ministry-row";
-import { YesNo } from "@/components/community/report/daily-report-sections/report-row";
-import type { NoPart } from "@/lib/community/meeting-report";
+import { onlineLine } from "@/lib/community/online-ministry";
+import { OnlineMinistrySheet } from "@/components/community/report/online-ministry-row";
 import { FAMILY_LOOK } from "./home-look";
 import rows from "./home-rows.module.css";
 import styles from "./home-tasks.module.css";
@@ -72,7 +71,7 @@ function WeekStrip({ month, today: todayShare }: { month: HomeMonth; today: numb
 
 
 /** A report saved from a sheet, shown before the server confirms it. */
-type Shown = { state: "saving" | "saved"; detail: string; reason?: string } | { state: "cleared" };
+type Shown = { state: "saving" | "saved"; detail: string } | { state: "cleared" };
 const DONE_DETAIL: Partial<Record<HomeTaskKey, string>> = { bible: "Read today", meetings: "Added for today", evangelism: "Added for today", discipleship: "Added for today" };
 
 /**
@@ -88,8 +87,8 @@ export function HomeTasks({ data, name }: { data: DashboardHomeData; name?: stri
   const month = data.sogp?.month ?? null;
   const [shown, setShown] = useState<Partial<Record<HomeTaskKey, Shown>>>({});
   const [watchesNow, setWatchesNow] = useState<string[] | null>(null);
-  // Online ministry answered here, before the server confirms it.
-  const [onlineNow, setOnlineNow] = useState<boolean | null>(null);
+  // Where the word was shared online, saved here, before the server confirms it.
+  const [onlineNow, setOnlineNow] = useState<string[] | null>(null);
   // Hearing the word ticked here, before the server confirms it.
   const [heardNow, setHeardNow] = useState<boolean | null>(null);
   const [error, setError] = useState<string | null>(null);
@@ -130,18 +129,18 @@ export function HomeTasks({ data, name }: { data: DashboardHomeData; name?: stri
         const base = task.detail.replace(/^Listened · /, "");
         return { ...task, heard: { ...task.heard, listened: heardNow }, done: heardNow && task.heard.finishes, detail: heardNow ? `Listened · ${base}` : base };
       }
-      // Online ministry keeps its own answers; Home only counts it.
-      if (task.key === "online" && task.platforms && onlineNow !== null) return { ...task, done: onlineNow };
+      if (task.key === "online" && task.platforms && onlineNow) {
+        // Where the word was shared online, shown at once once saved.
+        return { ...task, platforms: onlineNow, done: onlineNow.length > 0 || Boolean(task.reason), detail: onlineLine(onlineNow) || task.reason || "Share the word online, then say where" };
+      }
       const local = shown[task.key];
       if (!local) return task;
       if (local.state === "cleared") return task.done ? { ...task, done: false } : task;
-      return { ...task, done: true, detail: local.detail, reading: undefined, ask: undefined, reason: local.reason };
+      return { ...task, done: true, detail: local.detail, reading: undefined };
     });
   const groups = groupTasks(tasks);
   const reporting = useDayReportSheet(month?.devotion, onDayReport);
-  const [open, setOpen] = useState<null | "evangelism" | "discipleship" | "meeting" | "share">(null);
-  // The reason sheet for a part answered No (user, 16 December 2026: Yes or No, as on My reports).
-  const [noFor, setNoFor] = useState<Exclude<NoPart, "online"> | null>(null);
+  const [open, setOpen] = useState<null | "evangelism" | "online" | "discipleship" | "meeting" | "share">(null);
   const [contacts, setContacts] = useState<MinistryContact[]>([]);
   const [venues, setVenues] = useState<string[]>([]);
 
@@ -158,7 +157,7 @@ export function HomeTasks({ data, name }: { data: DashboardHomeData; name?: stri
     return () => { live = false; cancel(handle); };
   }, [data.tasks?.reports]);
 
-  // Meetings and a "no meeting" reason save the same way: shown at once, confirmed behind.
+  // A meeting: shown at once, confirmed behind.
   const saveMeetings = (action: () => Promise<{ ok: boolean; error?: string }>) => {
     report("meetings", "saving");
     void action().catch(() => ({ ok: false, error: undefined })).then(result => {
@@ -166,16 +165,17 @@ export function HomeTasks({ data, name }: { data: DashboardHomeData; name?: stri
       else report("meetings", "failed", result.error ?? "Couldn’t save your meeting. Check your connection and try again.");
     });
   };
-  // A No and its reason: shown at once, saved behind, rolled back with a message.
-  const saveNo = (part: Exclude<NoPart, "online">, reason: string) => {
-    setShown(current => ({ ...current, [part]: { state: "saving", detail: reason, reason } }));
+  // Online ministry from its sheet: shown at once, saved behind, rolled back with a message.
+  const saveOnline = (platforms: string[]) => {
+    const before = onlineNow;
+    setOnlineNow(platforms);
     setError(null);
-    void saveNoReasonAction({ dateKey: data.day, part, reason }).catch(() => ({ ok: false as const, error: undefined })).then(result => {
-      const outcome = result as { ok: boolean; error?: string };
-      if (outcome.ok) { setShown(current => ({ ...current, [part]: { state: "saved", detail: reason, reason } })); router.refresh(); }
-      else report(part, "failed", outcome.error ?? "Couldn’t save that. Check your connection and try again.");
+    void saveOnlineMinistryAction({ dateKey: data.day, platforms }).catch(() => ({ ok: false as const, error: "Couldn’t save that. Check your connection and try again." })).then(result => {
+      if (result.ok) router.refresh();
+      else { setOnlineNow(before); setError(result.error); }
     });
   };
+  const openShare = () => { setShareMounted(true); setOpen("share"); };
   // Hearing the word, ticked in one tap when it was heard somewhere else: shown at once, rolled back with a message.
   const markHeard = (mark: TeachingMark, listened: boolean) => {
     const before = heardNow;
@@ -232,14 +232,13 @@ export function HomeTasks({ data, name }: { data: DashboardHomeData; name?: stri
           <li><button type="button" className={rows.subLink} disabled={busy} onClick={() => act(task)}>{busy ? "Opening…" : "Another time"}</button></li>
         </> };
     }
-    // Online ministry for someone who doesn't report: Share what you learnt alone. (Reporting, it's its own row.)
-    if (task.key === "online") return { control: <Control kind="share" label="Share what you learnt" onClick={() => act(task)} />, onWords: () => act(task) };
-    // Evangelism, Discipleship and Meetings ask Yes or No until answered (user, 16 December 2026); a No opens
-    // its reason to change it.
-    if (task.key === "evangelism" || task.key === "discipleship" || task.key === "meetings") {
-      const part = task.key;
-      if (task.ask) return { control: <YesNo label={task.ask} onNo={() => { setError(null); setNoFor(part); }} onYes={() => act(task)} />, onWords: () => act(task) };
-      if (task.reason) return { control: <Control kind="done" label="Change your answer" onClick={() => setNoFor(part)} />, onWords: () => setNoFor(part) };
+    // Online ministry is a plus like the other ministry parts (user, 16 December 2026: Yes or No is for My
+    // reports): it opens where you shared, with Share what you learnt in the sheet. Someone who doesn't report
+    // has Share what you learnt alone.
+    if (task.key === "online") {
+      if (!task.platforms) return { control: <Control kind="share" label="Share what you learnt" onClick={openShare} />, onWords: openShare };
+      const report = () => { setError(null); setOpen("online"); };
+      return { control: <Control kind={task.done ? "done" : "plus"} label="Report where you shared" onClick={report} />, onWords: report };
     }
     // Listen, and beside it the same tick as every other task, for a teaching heard somewhere else.
     if (task.key === "teaching" && task.heard && task.action.kind === "link") {
@@ -259,9 +258,6 @@ export function HomeTasks({ data, name }: { data: DashboardHomeData; name?: stri
   };
 
   const row = (task: HomeTask & { number: number }) => {
-    // Reported, Online ministry is the same row as on My reports: Yes or No, with Share what you learnt.
-    if (task.key === "online" && task.platforms) return <OnlineMinistryRow key="online" number={task.number} dateKey={data.day} saved={data.tasks?.online ?? []}
-      reason={data.tasks?.reasons?.online ?? null} writable dayWord="today" canShare={task.canShare} onAnswered={setOnlineNow} />;
     const look = FAMILY_LOOK[task.family];
     const { control, onWords, steps, subs } = parts(task);
     return <li key={task.key} className={rows.row} data-done={task.done ? "" : undefined}>
@@ -305,8 +301,8 @@ export function HomeTasks({ data, name }: { data: DashboardHomeData; name?: stri
     {open === "discipleship" ? <DiscipleshipSheet dateKey={data.day} contacts={contacts} onClose={close} onReport={onMinistry("discipleship")} /> : null}
     {open === "meeting" ? <MeetingSheet venues={venues} ministry={null} onClose={close}
       onSave={(draft: MeetingDraft) => saveMeetings(() => saveMeetingAction({ dateKey: data.day, meeting: draft.meeting }))} /> : null}
-    {noFor ? <ReasonSheet key={noFor} part={noFor} initial={data.tasks?.reasons?.[noFor] ?? (shown[noFor] as { reason?: string } | undefined)?.reason} onClose={() => setNoFor(null)}
-      onYes={() => { const part = noFor; setNoFor(null); setOpen(part === "meetings" ? "meeting" : part); }} onSave={reason => saveNo(noFor, reason)} /> : null}
+    {open === "online" ? <OnlineMinistrySheet initial={onlineNow ?? data.tasks?.online ?? []} dayWord="today" onClose={close} onSave={saveOnline}
+      onShare={tasks.find(task => task.key === "online")?.canShare ? platforms => { if (platforms.length) saveOnline(platforms); openShare(); } : undefined} /> : null}
     {shareMounted ? <SogpQueryProvider><ShareLearningProgressDialog open={open === "share"} onOpenChange={value => { if (!value) setOpen(null); }} track="sogp" /></SogpQueryProvider> : null}
   </>;
 }

@@ -33,11 +33,7 @@ export type HomeTask = {
   platforms?: string[];
   /** Online ministry: a teaching to share from (the card or short video). */
   canShare?: boolean;
-  /**
-   * The ministry parts answer Yes or No, as on My reports (user, 16 December 2026): the question while
-   * unanswered, and the reason once answered No.
-   */
-  ask?: string;
+  /** A ministry part answered No in My reports: the reason given. */
   reason?: string;
 };
 
@@ -63,11 +59,6 @@ export type HomeTasksInput = {
 export const FAMILIES: { key: HomeFamily; label: string }[] = [
   { key: "devotion", label: "Devotion" }, { key: "ministry", label: "Ministry" }, { key: "assignment", label: "Natural assignment" },
 ];
-/** The Yes or No questions, as My reports asks them. */
-const ASK = {
-  online: "Did you do any online ministry today?", evangelism: "Did you do any evangelism today?",
-  discipleship: "Did you disciple anyone today?", meetings: "Did you attend a meeting today?",
-} as const;
 /** The Pastor's order, one to nine (11 December 2026). */
 const ORDER: HomeTaskKey[] = ["prayer", "bible", "teaching", "assessment", "online", "evangelism", "discipleship", "meetings", "assignment"];
 
@@ -133,23 +124,24 @@ export function homeTasks({ day, card, today, month, reports, ministry, online, 
     const evangelism = ministry?.evangelism ?? 0, discipleship = ministry?.discipleship ?? 0;
     const either = !ministry && reportDone(row);
     // Evangelism is in person only; online is its own task (Pastor, 11 December 2026, second review).
-    // Each part asks Yes or No until answered, and a No shows its reason (user, 16 December 2026).
+    // Each part is a plus on Home (user, 16 December 2026: Yes or No belongs to My reports); a No given
+    // there counts it as answered and shows its reason.
     const no = { evangelism: reasons?.evangelism, discipleship: reasons?.discipleship, meetings: reasons?.meetings };
     const evangelismDone = nil || either || evangelism > 0 || Boolean(no.evangelism);
     tasks.push({ key: "evangelism", family: "ministry", title: "Evangelism", done: evangelismDone, counted: true,
-      detail: evangelism ? people(evangelism, "reached") : no.evangelism ?? (nil ? "Nothing to report today" : either ? "Reported" : ASK.evangelism),
-      ...(evangelismDone ? {} : { ask: ASK.evangelism }), ...(no.evangelism && !evangelism ? { reason: no.evangelism } : {}),
+      detail: evangelism ? people(evangelism, "reached") : no.evangelism ?? (nil ? "Nothing to report today" : either ? "Reported" : "Who heard the gospel from you today?"),
+      ...(no.evangelism && !evangelism ? { reason: no.evangelism } : {}),
       action: { kind: "sheet", sheet: "evangelism", label: evangelism ? "Add someone" : "Add people" } });
     const discipleshipDone = nil || either || discipleship > 0 || Boolean(no.discipleship);
     tasks.push({ key: "discipleship", family: "ministry", title: "Discipleship", done: discipleshipDone, counted: true,
-      detail: discipleship ? people(discipleship, "followed up") : no.discipleship ?? (nil ? "Nothing to report today" : either ? "Reported" : ASK.discipleship),
-      ...(discipleshipDone ? {} : { ask: ASK.discipleship }), ...(no.discipleship && !discipleship ? { reason: no.discipleship } : {}),
+      detail: discipleship ? people(discipleship, "followed up") : no.discipleship ?? (nil ? "Nothing to report today" : either ? "Reported" : "Who did you follow up today?"),
+      ...(no.discipleship && !discipleship ? { reason: no.discipleship } : {}),
       action: { kind: "sheet", sheet: "discipleship", label: discipleship ? "Add someone" : "Add people" } });
     const meetingsDone = reportDone(meetings) || Boolean(no.meetings);
     const meetingNo = meetings?.status === "Nil declared" || (Boolean(no.meetings) && !reportDone(meetings));
     tasks.push({ key: "meetings", family: "ministry", title: "Meetings", done: meetingsDone, counted: true,
-      detail: meetingNo ? no.meetings ?? "No meeting today" : reportDone(meetings) ? "Added for today" : ASK.meetings,
-      ...(meetingsDone ? {} : { ask: ASK.meetings }), ...(meetingNo && no.meetings ? { reason: no.meetings } : {}),
+      detail: meetingNo ? no.meetings ?? "No meeting today" : reportDone(meetings) ? "Added for today" : "A service or meeting you attended",
+      ...(meetingNo && no.meetings ? { reason: no.meetings } : {}),
       action: { kind: "sheet", sheet: "meetings", label: reportDone(meetings) && !meetingNo ? "Add another" : "I was there" } });
     if (assignment) {
       const set = assignment.goals > 0;
@@ -164,13 +156,13 @@ export function homeTasks({ day, card, today, month, reports, ministry, online, 
   const reportable = Boolean(reports && online);
   if (canShare || reportable) {
     const shared = reportable ? online! : [];
-    // Reported, it answers Yes or No like the others (user, 16 December 2026); otherwise it's Share alone.
+    // Reported, it's a plus to say where you shared, like the others; otherwise it's Share alone.
     const onlineNo = reportable && !shared.length ? reasons?.online : undefined;
     const answered = shared.length > 0 || Boolean(onlineNo);
     tasks.push({ key: "online", family: "ministry", title: "Online ministry", done: answered, counted: reportable,
-      detail: onlineLine(shared) || onlineNo || (reportable ? ASK.online : "Share what you learnt today"),
+      detail: onlineLine(shared) || onlineNo || (reportable ? "Share the word online, then say where" : "Share what you learnt today"),
       ...(reportable ? { platforms: shared } : {}), canShare,
-      ...(reportable && !answered ? { ask: ASK.online } : {}), ...(onlineNo ? { reason: onlineNo } : {}),
+      ...(onlineNo ? { reason: onlineNo } : {}),
       action: { kind: "sheet", sheet: canShare ? "share" : "online", label: canShare ? "Share it" : "Report where you shared" } });
   }
   return tasks.sort((a, b) => ORDER.indexOf(a.key) - ORDER.indexOf(b.key));
