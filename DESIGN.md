@@ -283,6 +283,10 @@ Most of these classes come from `components/community/discipleship/discipleship-
 - **Long lists:** a name search sits above them; a group adds the All | Not reported | Reported segmented filter with counts.
 - **A person** opens in a bottom sheet over the list, so going through several keeps your place.
 
+### Structure's group rows
+
+(Pastor, 15 December 2026; `SplitGroupRow` in `components/dashboard/church/group-oversight/structure.tsx`.) A group row does two things: tapping its name opens the group, and a chevron on the right (Home's grey fold control, a 28px circle in a 40px target, soft blue while open) folds its members open in place. The fold animates with `grid-template-rows`. Inside a leader's row this gives a second level (leader, group, members), the accepted exception to one level of nesting; the nested rows drop "Led by", since the leader's name is just above.
+
 ### The certificate
 
 - **Only the PPC levels** (Pastor, 6 December 2026; `/dashboard/sogp/readiness`, mockup `/preview/dashboard-v3/ppc-certificate`): "Your PPC certificate", "For completing the PPC teachings, Levels 1, 2 and 3 · 8 of 50 done", then What it covers (a numbered row per PPC level with its count), Also needed (group reviews, morning Prayer Watch), then the certificate itself. Podcast learners first see "Podcasts don’t count towards it" with a way to the Doctrinal path. Same rows as the Homes.

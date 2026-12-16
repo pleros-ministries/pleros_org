@@ -1,17 +1,17 @@
-/* A group row with two targets: the name opens the page, the chevron folds open the members. */
+/* A group row with two targets (Pastor, 15 December 2026): the name opens the group, the chevron folds its members open. */
 .item { position: relative; }
 .item + .item::before { content: ""; position: absolute; top: 0; left: 14px; right: 14px; height: 1px; background: var(--color-line, #e7e9ec); }
 
 .split { display: flex; align-items: center; min-width: 0; padding-right: 6px; }
 
-.open { display: flex; flex: 1; align-items: center; gap: 12px; min-width: 0; padding: 12px 6px 12px 14px; color: var(--color-community-ink); text-decoration: none; border-radius: 10px; transition: background-color 120ms ease; }
+.open { display: flex; flex: 1; align-items: center; gap: 12px; min-width: 0; padding: 12px 6px 12px 14px; border-radius: 10px; color: var(--color-community-ink); text-decoration: none; transition: background-color 120ms ease; }
 .open:hover { background: var(--color-community-canvas); }
 .open:hover .name { color: #2056d6; }
 .name { overflow: hidden; font-size: 13.5px; line-height: 18px; font-weight: 500; text-overflow: ellipsis; transition: color 120ms ease; }
 
-/* Home's grey fold control: a 28px circle in a 40px target. */
+/* Home's grey fold control: a 28px circle in a 40px target, soft blue while open. */
 .fold { display: grid; flex: none; place-items: center; width: 40px; height: 40px; padding: 0; border: 0; border-radius: 50%; background: none; cursor: pointer; }
-.fold > i { display: grid; place-items: center; width: 28px; height: 28px; border-radius: 50%; background: #eceef2; color: #4b5260; transition: background 180ms var(--ease-out), transform 180ms var(--ease-out); }
+.fold > i { display: grid; place-items: center; width: 28px; height: 28px; border-radius: 50%; background: #eceef2; color: #4b5260; transition: background 180ms var(--ease-out), color 180ms var(--ease-out), transform 180ms var(--ease-out); }
 .fold svg { width: 14px; height: 14px; transition: transform 220ms var(--ease-out); }
 .fold:active > i { transform: scale(.92); }
 .fold[aria-expanded="true"] > i { background: #e4ebfd; color: #2331ae; }

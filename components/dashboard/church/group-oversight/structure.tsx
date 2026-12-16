@@ -1,7 +1,8 @@
 "use client";
 
 import Link from "next/link";
-import { useState } from "react";
+import { ChevronDownIcon } from "lucide-react";
+import { useId, useState } from "react";
 
 import styles from "@/components/community/discipleship/discipleship-group.module.css";
 import { Initials } from "@/components/community/discipleship/shared";
@@ -10,41 +11,48 @@ import type { GroupOversightData } from "@/lib/db/queries/group-oversight";
 
 import { GroupList } from "./group-list";
 import { OTHER_GROUPS_PATH, OVERSIGHT_PATH, acrossTitle, byLeader, first, groupHref, groupsOf, otherGroupsTitle, plural, reported, withUnder, type ViewGroup } from "./model";
-import { AcrossPanel, BackLink, DropRow, EmptyPanel, GroupIcon, Header, MemberReportRow, QuietLink, Rate, RowChevron, SectionTitle, Trail } from "./parts";
+import { AcrossPanel, BackLink, DropRow, EmptyPanel, GroupIcon, Header, MemberReportRow, QuietLink, Rate, SectionTitle, Trail } from "./parts";
 import { INDENT, LINE_TOP, WRAP } from "./row-styles";
+import split from "./split-row.module.css";
 
 /**
- * A group your members lead opens in place, a drop-down of its members and
- * their day (Pastor, 22 October), never straight to a page. Only "Groups its
- * members lead" goes a level deeper.
+ * A group row with two targets (Pastor, 15 December 2026): the name opens the
+ * group, and the chevron beside it folds its members and their day open in
+ * place. Only "Groups its members lead" goes a level deeper.
  */
-function MemberLedGroup({ group, index, pageHref }: { group: ViewGroup; index: number; /** Your own group: its page, where you run it. */ pageHref?: string }) {
+function SplitGroupRow({ group, index, href, indent = false, showLeader = true }: { group: ViewGroup; index: number; /** Where the name goes. */ href: string; indent?: boolean; showLeader?: boolean }) {
   const [open, setOpen] = useState(false);
+  const foldId = useId();
   // Whether any member leads a group of their own; the group's own view lists them.
   const below = group.members.some(person => person.leadsMembers > 0);
-  return <li>
-    <DropRow open={open} onToggle={() => setOpen(value => !value)} members={group.members}>
-      <GroupIcon index={index} />
-      <span className={`${styles.rowCopy} gap-0.5`}>
-        <span className={styles.rowTitle} style={WRAP}>{group.name}</span>
-        <span className={styles.rowMeta} style={WRAP}>{group.leaderName ? `Led by ${group.leaderName} · ` : ""}{plural(group.members.length, "member")}</span>
-      </span>
-    </DropRow>
-    {open ? <div style={LINE_TOP}>
-      {group.members.length ? <ul className={styles.list}>
-        {group.members.map(person => <MemberReportRow key={person.userId} person={person} groupId={group.id} indent />)}
-      </ul> : <p className={styles.empty}>No one in this group yet.</p>}
-      {below || pageHref ? <span className="flex flex-wrap gap-x-4 gap-y-1 px-4 pb-3" style={INDENT}>
-        {pageHref ? <QuietLink href={pageHref}>Open the group page</QuietLink> : null}
-        {below ? <QuietLink href={groupHref(group)}>Groups its members lead</QuietLink> : null}
-      </span> : null}
-    </div> : null}
+  return <li className={split.item}>
+    <div className={split.split} style={indent ? INDENT : undefined}>
+      <Link href={href} prefetch={false} className={split.open}>
+        <GroupIcon index={index} />
+        <span className={`${styles.rowCopy} gap-0.5`}>
+          <span className={split.name} style={WRAP}>{group.name}</span>
+          <span className={styles.rowMeta} style={WRAP}>{showLeader && group.leaderName ? `Led by ${group.leaderName} · ` : ""}{plural(group.members.length, "member")}</span>
+        </span>
+        <Rate members={group.members} />
+      </Link>
+      <button type="button" className={split.fold} aria-expanded={open} aria-controls={foldId} aria-label={`${open ? "Hide" : "Show"} members of ${group.name}`} onClick={() => setOpen(value => !value)}>
+        <i><ChevronDownIcon strokeWidth={2.2} aria-hidden="true" /></i>
+      </button>
+    </div>
+    <div id={foldId} className={split.drawer} data-open={open || undefined} aria-hidden={!open} inert={!open}>
+      <div><div style={LINE_TOP}>
+        {group.members.length ? <ul className={styles.list}>
+          {group.members.map(person => <MemberReportRow key={person.userId} person={person} groupId={group.id} indent />)}
+        </ul> : <p className={styles.empty}>No one in this group yet.</p>}
+        {below ? <span className="flex px-4 pb-3" style={INDENT}><QuietLink href={groupHref(group)}>Groups its members lead</QuietLink></span> : null}
+      </div></div>
+    </div>
   </li>;
 }
 
 /**
  * The people you lead who lead groups (user, 24 October): their names first;
- * a name drops down to the groups they lead, and a group opens to its members.
+ * a name drops down to the groups they lead, each a split row.
  */
 function LeadersOfGroups({ groups, offset = 0 }: { groups: ViewGroup[]; offset?: number }) {
   return <div className={styles.panel}><ul className={styles.list}>
@@ -65,12 +73,8 @@ function LeaderRow({ groups, offset }: { groups: ViewGroup[]; offset: number }) 
       </span>
     </DropRow>
     {open ? <ul className={styles.list} style={LINE_TOP}>
-      {groups.map((group, index) => <li key={group.id}><Link href={groupHref(group)} prefetch={false} className={styles.row} style={INDENT}>
-        <GroupIcon index={offset + index} />
-        <span className={`${styles.rowCopy} gap-0.5`}><span className={styles.rowTitle} style={WRAP}>{group.name}</span><span className={styles.rowMeta}>{plural(group.members.length, "member")}</span></span>
-        <Rate members={group.members} />
-        <RowChevron />
-      </Link></li>)}
+      {/* The leader's name is just above, so the rows don't repeat it. */}
+      {groups.map((group, index) => <SplitGroupRow key={group.id} group={group} index={offset + index} href={groupHref(group)} indent showLeader={false} />)}
     </ul> : null}
   </li>;
 }
@@ -80,8 +84,8 @@ function OwnGroups({ own, who }: { own: ViewGroup[]; who: string | null }) {
   return <>
     <SectionTitle title={who ? `Groups ${who} leads` : "Groups you lead"} meta={plural(own.length, "group")} />
     <div className={styles.panel}><ul className={styles.list}>
-      {/* Every group drops down to its members (user, 23 October); your own also link to their page. */}
-      {own.map((group, index) => <MemberLedGroup key={group.id} group={group} index={index} pageHref={who ? undefined : `/dashboard/community/discipleship/${group.id}`} />)}
+      {/* Your own groups open their page; someone else's open in Oversight, since only a group's leader and members can open its page. */}
+      {own.map((group, index) => <SplitGroupRow key={group.id} group={group} index={index} href={who ? groupHref(group) : `/dashboard/community/discipleship/${group.id}`} />)}
     </ul></div>
   </>;
 }
@@ -98,8 +102,8 @@ function GroupsMembersLead({ under, offset, who }: { under: ViewGroup[]; offset:
 /**
  * Structure (Pastor, 21 October; groups, not people, 22 October): "we are not
  * dealing with people, except in reports". The groups you lead, then the
- * groups under you, each named with its leader and opening to its members and
- * the groups under it, one level at a time. Every other group is one panel
+ * groups under you, each opening from its name and folding open to its
+ * members from its chevron (Pastor, 15 December 2026). Every other group is one panel
  * opening its own page. People's reports stay on Reports.
  */
 export function OversightStructure({ data, updates, groupId = null }: { data: GroupOversightData; updates: number; groupId?: number | null }) {
