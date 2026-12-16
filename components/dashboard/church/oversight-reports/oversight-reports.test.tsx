@@ -34,8 +34,8 @@ describe("ReportsHome (Pastor, 14 December 2026)", () => {
 
   test("lists only the groups you lead, saying only what's waiting", () => {
     render(<ReportsHome view={VIEW} />);
-    expect(screen.getByRole("link", { name: /Campus fellowship\s*2 yet to report/ })).toHaveAttribute("href", "/dashboard/community/oversight/reports/group/1");
-    expect(screen.getByRole("link", { name: /Yaba leaders\s*All 2 reported/ })).toBeInTheDocument();
+    expect(screen.getByRole("link", { name: /Campus fellowship\s*3\/5 reported/ })).toHaveAttribute("href", "/dashboard/community/oversight/reports/group/1");
+    expect(screen.getByRole("link", { name: /Yaba leaders\s*2\/2 reported/ })).toBeInTheDocument();
     expect(screen.queryByText(/of 5 reported/)).not.toBeInTheDocument();
     expect(screen.queryByText(/by 9 pm/)).not.toBeInTheDocument();
   });
@@ -64,7 +64,7 @@ describe("GroupReportsView", () => {
     await userEvent.click(screen.getByRole("tab", { name: "All 6" }));
     await userEvent.type(screen.getByRole("searchbox", { name: "Find someone by name" }), "ok");
     expect(names()).toEqual(["Kemi Okafor"]);
-    expect(screen.getByRole("link", { name: /Tolu’s group\s*Led by Tolu Adebayo\s*1 yet to report/ })).toHaveAttribute("href", "/dashboard/community/oversight/reports/group/9");
+    expect(screen.getByRole("link", { name: /Tolu’s group\s*Led by Tolu Adebayo\s*3\/4 reported/ })).toHaveAttribute("href", "/dashboard/community/oversight/reports/group/9");
   });
 
   test("a person opens over the list with their day", async () => {
