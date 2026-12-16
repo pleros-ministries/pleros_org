@@ -20,7 +20,7 @@ function OversightGroups({ data }: { data: CommunityHomeData }) {
   const newGroupHref = data.ledGroups.length ? "/dashboard/community/groups/new" : "/dashboard/sogp/discipleship";
   return <>
     {data.joinedGroups.length || data.locationGroup ? <section className={styles.block} aria-labelledby="community-your-group">
-      <div className={styles.blockHeading}><h2 id="community-your-group">Who looks after you</h2><Link href="/dashboard/community/groups">See all</Link></div>
+      <div className={styles.blockHeading}><h2 id="community-your-group">Groups you’re in</h2><Link href="/dashboard/community/groups">See all</Link></div>
       <div className={styles.groupGrid}>
         {/* Every group you're in (multi-group membership, 29 October). */}
         {data.joinedGroups.map(group => <GroupCard key={`joined-${group.groupId}`} href={`/dashboard/community/discipleship/${group.groupId}`} prefetch={false} art="discipleship" tag="Your group" title={group.groupName} meta={`Led by ${group.leaderFirstName}`} />)}
@@ -28,7 +28,7 @@ function OversightGroups({ data }: { data: CommunityHomeData }) {
       </div>
     </section> : null}
     <section className={styles.block} aria-labelledby="community-led-groups">
-      <div className={styles.blockHeading}><h2 id="community-led-groups">The groups you look after</h2>{data.joinedGroups.length || data.locationGroup ? null : <Link href="/dashboard/community/groups">See all</Link>}</div>
+      <div className={styles.blockHeading}><h2 id="community-led-groups">Groups you lead</h2>{data.joinedGroups.length || data.locationGroup ? null : <Link href="/dashboard/community/groups">See all</Link>}</div>
       <LedGroupCards groups={data.ledGroups} newGroupHref={newGroupHref}
         extra={data.managedLocations.map(unit => <GroupCard key={`unit-${unit.id}`} href={`/dashboard/community/unit/${unit.id}`} art="location" tag="You look after" title={unit.name} meta="Location group" />)} />
     </section>
