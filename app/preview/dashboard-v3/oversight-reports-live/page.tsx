@@ -1,6 +1,6 @@
 import { connection } from "next/server";
 
-import { GroupReportsView, NotYetView, ReportsHome } from "@/components/dashboard/church/oversight-reports/views";
+import { GroupReportsView, ReportsHome } from "@/components/dashboard/church/oversight-reports/views";
 import { dashboardFont, dashboardHeadingFont } from "@/components/dashboard/v3/font";
 import styles from "@/components/dashboard/v3/dashboard.module.css";
 import type { OversightReportsView } from "@/lib/db/queries/oversight-reports";
@@ -10,7 +10,7 @@ export const metadata = { title: "Oversight reports (live components)", robots: 
 // Reads the clock and searchParams on every request (Cache Components).
 export const instant = false;
 
-/** The real Oversight Reports views on sample data: `?view=not-yet|missed|group`. People don't open here (no sign-in). */
+/** The real Oversight Reports views on sample data: `?view=group`. People don't open here (no sign-in). */
 export default async function OversightReportsLivePreview({ searchParams }: { searchParams: Promise<{ view?: string }> }) {
   await connection();
   const { view } = await searchParams;
@@ -36,7 +36,7 @@ export default async function OversightReportsLivePreview({ searchParams }: { se
   return <div className={`${dashboardFont.className} ${dashboardHeadingFont.variable} ${styles.root}`} data-dashboard-v3>
     <p className="px-4 pt-3 text-xs text-(--color-text-muted)">Preview · sample data · nothing saved</p>
     <div className="mx-auto w-full max-w-[640px] px-4 pt-2 pb-10">
-      {view === "group" ? <GroupReportsView view={group} /> : view === "not-yet" || view === "missed" ? <NotYetView view={data} missed={view === "missed"} /> : <ReportsHome view={data} />}
+      {view === "group" ? <GroupReportsView view={group} /> : <ReportsHome view={data} />}
     </div>
   </div>;
 }

@@ -273,11 +273,10 @@ Most of these classes come from `components/community/discipleship/discipleship-
 
 - **Plain status:** Reported (with the time, in the green "done" ink) or Not reported (amber), never "All in" or "Devotion missing" in a list. Part-way counts as Not reported.
 - **Days:** the day strip is My reports' rings, seven across, each filling with how much of everyone reported; the day on show is solid blue.
-- **Counts:** the counts strip can be tapped where it leads somewhere (Not yet).
-- **Days missed:** one soft amber line for people with no report for 3 days or more. It's the only callout.
+- **No counts strip and no days-missed line** (user, 16 December 2026): the rings and each group's chip say it. Days missed show only beside a person ("3 days missed").
 - **Groups:**
   - only the groups you lead at the top;
-  - a group says only what's waiting (the amber chip), or "All 7 reported";
+  - a group shows the same coloured chip as Structure, "5/7 reported": green when all are in, amber part-way, red when no one has (user, 16 December 2026; `RateChip`, `components/dashboard/church/group-oversight/rate-chip.tsx`);
   - one tap opens a group's page;
   - never "by 9 pm", and never a fold-open group.
 - **Long lists:** a name search sits above them; a group adds the All | Not reported | Reported segmented filter with counts.

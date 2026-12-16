@@ -3,12 +3,11 @@ import { ChevronRightIcon } from "lucide-react";
 
 import groupStyles from "@/components/community/discipleship/discipleship-group.module.css";
 import { CrumbLabel } from "@/components/dashboard/shell/breadcrumbs";
-import { MISSED_FROM } from "@/lib/community/oversight-reports";
 import type { OversightReportsView } from "@/lib/db/queries/oversight-reports";
 
 import { OversightHeader } from "../oversight-nav";
 import { OTHER_REPORTS_PATH } from "../group-oversight/model";
-import { GroupRows, NOT_YET_PATH, REPORTS_PATH, ReportDays, dayWords, groupPath, withDay } from "./parts";
+import { GroupRows, REPORTS_PATH, ReportDays, groupPath, withDay } from "./parts";
 import { ReportPeople } from "./report-people";
 import styles from "./oversight-reports.module.css";
 
@@ -16,25 +15,14 @@ const people = (n: number) => `${n} ${n === 1 ? "person" : "people"}`;
 
 /**
  * Oversight opens on Reports (Pastor's voice note, 14 December 2026; mockup /preview/dashboard-v3/oversight-reports):
- * the week as rings, the day's counts (Not yet opens everyone still to report), who has missed days, then only the
- * groups you lead, each one tap into its page.
+ * the week as rings, then only the groups you lead, each one tap into its page. The counts strip and the
+ * days-missed line went (user, 16 December 2026): the rings and each group's chip already say it.
  */
 export function ReportsHome({ view }: { view: OversightReportsView }) {
   const { day, today } = view;
-  const reported = view.people.filter(person => person.reported).length;
-  const notYet = view.people.length - reported;
-  const slipping = view.people.filter(person => !person.reported && person.missed >= MISSED_FROM).length;
   return <div className={groupStyles.page}>
     <OversightHeader sub={view.sub} updates={view.updates} />
     <ReportDays days={view.days} day={day} today={today} path={REPORTS_PATH} />
-    <div className={styles.strip} aria-label={`${dayWords(day, today)}: ${reported} reported, ${notYet} not yet, ${people(view.people.length)}`}>
-      <div><b>{reported}</b><span>Reported</span></div>
-      {notYet ? <Link href={withDay(NOT_YET_PATH, day, today)}><b>{notYet}</b><span>Not yet ›</span></Link> : <div><b>0</b><span>Not yet</span></div>}
-      <div><b>{view.people.length}</b><span>People</span></div>
-    </div>
-    {slipping ? <Link href={withDay(NOT_YET_PATH, day, today, "missed=1")} className={styles.callout}>
-      <span className={styles.chip}><i aria-hidden="true" />{people(slipping)}</span><span>no report for {MISSED_FROM} days or more</span><ChevronRightIcon aria-hidden="true" />
-    </Link> : null}
     <div className={groupStyles.sectionTitle}><h2>Groups you lead</h2></div>
     {view.groups.length ? <GroupRows groups={view.groups} day={day} today={today} />
       : <p className={`${styles.panel} px-4 py-3.5 text-[13px] leading-5 text-(--color-text-muted)`}>No groups yet. Start one from Structure.</p>}
@@ -45,18 +33,6 @@ export function ReportsHome({ view }: { view: OversightReportsView }) {
   </div>;
 }
 
-/** Everyone still to report across your groups (the "Not yet" count), or only those who've missed days. */
-export function NotYetView({ view, missed }: { view: OversightReportsView; missed: boolean }) {
-  const { day, today } = view;
-  const list = view.people.filter(person => !person.reported && (!missed || person.missed >= MISSED_FROM));
-  const title = missed ? `No report for ${MISSED_FROM} days or more` : "Not yet reported";
-  const path = withDay(NOT_YET_PATH, day, today, missed ? "missed=1" : "");
-  return <div className={groupStyles.page}>
-    <CrumbLabel href={NOT_YET_PATH} label={title} />
-    <div className={groupStyles.heading}><div><h1>{title}</h1><p className={groupStyles.sub}>{dayWords(day, today)} · {list.length} of {people(view.people.length)}</p></div></div>
-    <ReportPeople key={path} people={list} day={day} today={today} showGroup showStatus={false} empty={missed ? "No one has missed that many days." : "Everyone has reported."} />
-  </div>;
-}
 
 /** One group: everyone in it with the day's report, filtered and searchable; then the groups its members lead. */
 export function GroupReportsView({ view }: { view: OversightReportsView }) {

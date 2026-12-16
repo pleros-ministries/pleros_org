@@ -9,7 +9,7 @@ vi.mock("next/navigation", () => ({ usePathname: () => "/dashboard/community/ove
 const action = vi.hoisted(() => vi.fn());
 vi.mock("@/app/(site)/dashboard/community/_actions/oversight-actions", () => ({ getOversightPersonDayAction: action }));
 
-import { GroupReportsView, NotYetView, ReportsHome } from "./views";
+import { GroupReportsView, ReportsHome } from "./views";
 
 const TODAY = "2026-12-14";
 // Sample people only.
@@ -25,21 +25,17 @@ const VIEW: OversightReportsView = {
 beforeEach(() => action.mockReset());
 
 describe("ReportsHome (Pastor, 14 December 2026)", () => {
-  test("counts the day, with Not yet opening everyone still to report", () => {
+  test("has no counts strip or days-missed line (user, 16 December 2026)", () => {
     render(<ReportsHome view={VIEW} />);
-    expect(screen.getByRole("link", { name: /3\s*Not yet/ })).toHaveAttribute("href", "/dashboard/community/oversight/reports/not-yet");
-    expect(screen.getByText("Reported").previousSibling).toHaveTextContent("3");
-  });
-
-  test("names who has missed 3 days or more, and links to them", () => {
-    render(<ReportsHome view={VIEW} />);
-    expect(screen.getByRole("link", { name: /2 people\s*no report for 3 days or more/ })).toHaveAttribute("href", "/dashboard/community/oversight/reports/not-yet?missed=1");
+    expect(screen.queryByText("Not yet")).not.toBeInTheDocument();
+    expect(screen.queryByText("People")).not.toBeInTheDocument();
+    expect(screen.queryByText(/days or more/)).not.toBeInTheDocument();
   });
 
   test("lists only the groups you lead, saying only what's waiting", () => {
     render(<ReportsHome view={VIEW} />);
-    expect(screen.getByRole("link", { name: /Campus fellowship\s*2 yet to report/ })).toHaveAttribute("href", "/dashboard/community/oversight/reports/group/1");
-    expect(screen.getByRole("link", { name: /Yaba leaders\s*All 2 reported/ })).toBeInTheDocument();
+    expect(screen.getByRole("link", { name: /Campus fellowship\s*3\/5 reported/ })).toHaveAttribute("href", "/dashboard/community/oversight/reports/group/1");
+    expect(screen.getByRole("link", { name: /Yaba leaders\s*2\/2 reported/ })).toBeInTheDocument();
     expect(screen.queryByText(/of 5 reported/)).not.toBeInTheDocument();
     expect(screen.queryByText(/by 9 pm/)).not.toBeInTheDocument();
   });
@@ -52,20 +48,6 @@ describe("ReportsHome (Pastor, 14 December 2026)", () => {
     expect(days[4]).toHaveAttribute("href", "/dashboard/community/oversight/reports?day=2026-12-12");
     expect(days[6]).toHaveAttribute("href", "/dashboard/community/oversight/reports");
     expect(days[6]).toHaveAccessibleName("Today, 60% reported");
-  });
-});
-
-describe("NotYetView", () => {
-  test("lists only who hasn't reported, with their group and days missed", () => {
-    render(<NotYetView view={VIEW} missed={false} />);
-    const rows = screen.getAllByRole("button", { name: /Ibrahim|Obi|Ajayi|Eze|Adebayo|Okafor/ });
-    expect(rows.map(row => row.textContent)).toEqual(["COChinedu ObiCampus fellowship", "MIMusa IbrahimCampus fellowship · 3 days missed", "SASola AjayiThursday Bible study · 7+ days missed"]);
-  });
-
-  test("with missed, only those away 3 days or more", () => {
-    render(<NotYetView view={VIEW} missed />);
-    expect(screen.getByRole("heading", { name: "No report for 3 days or more" })).toBeInTheDocument();
-    expect(screen.queryByText("Chinedu Obi")).not.toBeInTheDocument();
   });
 });
 
@@ -82,7 +64,7 @@ describe("GroupReportsView", () => {
     await userEvent.click(screen.getByRole("tab", { name: "All 6" }));
     await userEvent.type(screen.getByRole("searchbox", { name: "Find someone by name" }), "ok");
     expect(names()).toEqual(["Kemi Okafor"]);
-    expect(screen.getByRole("link", { name: /Tolu’s group\s*Led by Tolu Adebayo\s*1 yet to report/ })).toHaveAttribute("href", "/dashboard/community/oversight/reports/group/9");
+    expect(screen.getByRole("link", { name: /Tolu’s group\s*Led by Tolu Adebayo\s*3\/4 reported/ })).toHaveAttribute("href", "/dashboard/community/oversight/reports/group/9");
   });
 
   test("a person opens over the list with their day", async () => {

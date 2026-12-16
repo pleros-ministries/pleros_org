@@ -5,6 +5,7 @@ import type { CSSProperties } from "react";
 import type { ReportsGroup } from "@/lib/db/queries/oversight-reports";
 import { reportTime, type ReportPerson } from "@/lib/community/oversight-reports";
 
+import { RateChip } from "../group-oversight/rate-chip";
 import styles from "./oversight-reports.module.css";
 
 export const REPORTS_PATH = "/dashboard/community/oversight/reports";
@@ -14,7 +15,6 @@ export const withDay = (path: string, day: string, today: string, extra = "") =>
   return query ? `${path}?${query}` : path;
 };
 export const groupPath = (id: number) => `${REPORTS_PATH}/group/${id}`;
-export const NOT_YET_PATH = `${REPORTS_PATH}/not-yet`;
 
 const weekday = new Intl.DateTimeFormat("en-GB", { weekday: "short", timeZone: "UTC" });
 const longDay = new Intl.DateTimeFormat("en-GB", { weekday: "long", day: "numeric", month: "long", timeZone: "UTC" });
@@ -36,11 +36,9 @@ export function ReportDays({ days, day, today, path, extra = "" }: { days: Array
   </nav>;
 }
 
-/** What a group is waiting on: only the waiting part, or that everyone is in (user, 14 December 2026). */
+/** A group's day as the same coloured chip Structure uses, "5/7 reported" (user, 16 December 2026). */
 export function Waiting({ group }: { group: ReportsGroup }) {
-  return group.left
-    ? <span className={styles.chip}><i aria-hidden="true" />{group.left} yet to report</span>
-    : <span className={styles.allIn}><i aria-hidden="true" />{group.total ? `All ${group.total} reported` : "No one yet"}</span>;
+  return <RateChip done={group.total - group.left} total={group.total} />;
 }
 
 export function Status({ person }: { person: ReportPerson }) {
