@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 
+import { declareDailyReport } from "@/app/(site)/dashboard/community/_actions/daily-report-actions";
 import { deleteMinistryActivity } from "@/app/(site)/dashboard/community/_actions/report-actions";
 import rows from "@/components/dashboard/v3/home-rows.module.css";
 import type { NoPart } from "@/lib/community/meeting-report";
@@ -14,14 +15,16 @@ import { AssignmentRows } from "./assignment-rows";
 import { DevotionGroup } from "./devotion-rows";
 import { MinistryGroup } from "./ministry-group";
 import {
-  answersState, devotionState, longDate, ministryLineOf, popupForPart, taskCounts, taskNumbers, utcDate, withDefaults,
+  answersState, devotionState, longDate, ministryLineOf, popupForPart, taskCounts, taskNumbers, utcDate, weekday, withDefaults,
   type DailyReportSectionsProps, type Popup,
 } from "./model";
 import { DayRings, ReportFoot, ReportHead, ReportNotices } from "./report-head";
 import { AnswerSheets, DevotionSheets, MinistrySheets } from "./report-sheets";
 import { useAnswerSaves } from "./use-answer-saves";
 import { useDevotionSaves } from "./use-devotion-saves";
-import { useSendOnFill } from "./use-send-on-fill";
+
+/** The parts Submit waits on, named as their rows are. */
+const PART_TITLE = { evangelism: "Evangelism", discipleship: "Discipleship", meetings: "Meetings" } as const;
 
 /**
  * My reports as one page (Pastor, 18 October workers' meeting), in You Home's numbered rows (user,
@@ -30,8 +33,9 @@ import { useSendOnFill } from "./use-send-on-fill";
  * Bible reading follows a chapter-a-day plan with a one-tap Done; Teaching
  * covers SOGP and the podcast; Evangelism is broadcast or one-to-one;
  * Discipleship is ticked. Evangelism, Discipleship and Meetings are answered
- * Yes or No, and No needs a reason (Pastor, 21 October). The report sends
- * itself once every part is answered (user, 2 December 2026): no review step.
+ * Yes or No, and No needs a reason (Pastor, 21 October). Once every part is
+ * answered the person submits it themselves (Pastor, 15 December 2026: sending
+ * itself made it flaky); no review step (user, 2 December 2026).
  *
  * A replica of You Home's rows for the day on show (user, 12 December 2026): the same tasks in Home's order,
  * numbered as Home numbers them, each acting as it does there. Natural assignment is optional, never counted.
@@ -60,7 +64,19 @@ export function DailyReportSections(props: DailyReportSectionsProps) {
   const { ministry, meetings, statuses, answered, submitted, allAnswered } = answersState({
     activities, declarations, devotionActive: [devotionNow.bibleDone, devotionNow.prayerDone, devotionNow.teachingDone].some(Boolean), reasonOf, drafts,
   });
-  useSendOnFill({ ready: [writable, enabled, !preview, allAnswered].every(Boolean), devotionMissing: statuses.devotional === "missing", selected, run });
+  // Submitting is the person's own act (Pastor, 15 December 2026); it shows at once and rolls back if the save fails.
+  const [submittedNow, setSubmittedNow] = useState<string | null>(null);
+  const isSubmitted = submitted || submittedNow === selected;
+  const unanswered = (["evangelism", "discipleship", "meetings"] as const).filter(part => !answered[part]).map(part => PART_TITLE[part]);
+  const submit = () => {
+    setSubmittedNow(selected);
+    if (preview) return;
+    run(async () => {
+      const result = await declareDailyReport({ dateKey: selected, category: "devotional", declaration: "confirmed" }).catch(() => null);
+      if (!result?.ok) setSubmittedNow(null);
+      return result ?? { ok: false as const, error: "Couldn’t submit that. Check your connection and try again." };
+    });
+  };
   const ministryLine = ministryLineOf(ministry);
   const numbers = taskNumbers({ lesson: Boolean(lesson), showOnline: online !== undefined, assignment: Boolean(assignment) });
   const counts = taskCounts({ devotion: devotionNow, answered, heard, lesson, online });
@@ -84,7 +100,8 @@ export function DailyReportSections(props: DailyReportSectionsProps) {
       {assignment ? <AssignmentRows number={numbers.assignment} assignment={assignment} selected={selected} today={today} /> : null}
     </ol>
 
-    <ReportFoot writable={writable} sent={[writable, enabled, submitted].every(Boolean)} dayWord={dayWord} />
+    <ReportFoot writable={writable && (enabled || Boolean(preview))} submitted={isSubmitted} ready={allAnswered} unanswered={unanswered}
+      dayName={selected === today ? "today’s" : `${weekday.format(utcDate(selected))}’s`} dayWord={dayWord} pending={pending} onSubmit={submit} />
 
     <DevotionSheets popup={popup} selected={selected} state={devotionNow} bibleDay={bibleDay} teaching={teaching} popupsReady={popupsReady}
       onClose={close} onOpen={open} optimisticSave={optimisticSave} patchShown={patchShown} />

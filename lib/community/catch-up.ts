@@ -18,12 +18,17 @@ export function catchUpItems({ day, reports, feed, unread, groups, updates = nul
 }): CatchUpItem[] {
   const items: CatchUpItem[] = [];
   if (reports) {
-    const missing = reports.filter(row => !reportIn(row));
+    // Devotion is confirmed by Submit (Pastor, 15 December 2026), so it's never a part "to fill in":
+    // with everything else answered, the report is only waiting to be submitted.
+    const missing = reports.filter(row => !reportIn(row) && row.category !== "devotional");
+    const unsubmitted = !missing.length && reports.some(row => row.category === "devotional" && !reportIn(row));
     const parts = missing.map(row => row.title);
-    items.push({ key: "reports", title: "Your reports", done: !missing.length, waiting: missing.length > 0,
-      ...(missing.length ? { flag: `${missing.length} to fill in` } : {}),
-      detail: missing.length ? (parts.length > 1 ? `${parts.slice(0, -1).join(", ")} and ${parts.at(-1)}` : parts[0]!) : "All in for today", tone: missing.length ? "need" : "ok",
-      href: `/dashboard/community/report?day=${encodeURIComponent(day)}`, label: missing ? "Fill them in" : "View" });
+    const waiting = missing.length > 0 || unsubmitted;
+    items.push({ key: "reports", title: "Your reports", done: !waiting, waiting,
+      ...(missing.length ? { flag: `${missing.length} to fill in` } : unsubmitted ? { flag: "Not submitted" } : {}),
+      detail: missing.length ? (parts.length > 1 ? `${parts.slice(0, -1).join(", ")} and ${parts.at(-1)}` : parts[0]!) : unsubmitted ? "Every part answered" : "Submitted for today",
+      tone: waiting ? "need" : "ok",
+      href: `/dashboard/community/report?day=${encodeURIComponent(day)}`, label: missing.length ? "Fill them in" : unsubmitted ? "Submit" : "View" });
   }
   if (groups) {
     // A count; names only when one or two are left (user, 9 December 2026).
