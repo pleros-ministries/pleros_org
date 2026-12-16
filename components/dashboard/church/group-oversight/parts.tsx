@@ -19,12 +19,23 @@ export function GroupIcon({ index }: { index: number }) {
   return <span className="size-10 shrink-0 rounded-[10px] bg-cover bg-center" style={{ backgroundColor: index % 2 ? "#e6ecfc" : "#e3d8f8", ...groupIcon(index % 2 ? "leading-slate" : "leading") }} aria-hidden="true" />;
 }
 
-/** The count alone, amber only when someone is missing. */
+/**
+ * The day's rate as one chip, "2/3 reported" (user, 16 December 2026), its
+ * colour saying how complete it is: green when everyone's in, amber part-way,
+ * red when no one has reported.
+ */
+const RATE_TONES = {
+  all: { background: "#dcefe3", color: "#1f5a2e", dot: "#2c8a4b" },
+  part: { background: "#fdf0dc", color: "#8a4b08", dot: "#e08a12" },
+  none: { background: "#fde4e1", color: "#9b2c22", dot: "#d9483b" },
+} as const;
+
 export function Rate({ members }: { members: GroupOversightPerson[] }) {
   if (!members.length) return <span className={`${styles.rowMeta} shrink-0`}>No one yet</span>;
   const done = members.filter(reported).length;
-  return <span className="shrink-0 text-right text-[12px] leading-4" style={{ color: done === members.length ? "var(--color-community-muted)" : AMBER }}>
-    {done} of {members.length}<br /><span className="text-[var(--color-community-muted)]">reported</span>
+  const tone = RATE_TONES[done === members.length ? "all" : done ? "part" : "none"];
+  return <span className="inline-flex h-5 shrink-0 items-center gap-1.5 rounded-[6px] px-2 text-[11.5px] leading-none font-medium tabular-nums whitespace-nowrap" style={{ background: tone.background, color: tone.color }}>
+    <i className="size-1.5 rounded-full" style={{ background: tone.dot }} aria-hidden="true" />{done}/{members.length} reported
   </span>;
 }
 

@@ -111,28 +111,32 @@ describe("OversightStructure", () => {
     expect(markup(container)).toMatchSnapshot();
   });
 
-  test("a group you lead drops down to its members' day and its pages", async () => {
+  test("a group you lead opens from its name and folds open to its members from the chevron", async () => {
     const { container } = render(<OversightStructure data={DATA} updates={3} />);
-    const button = screen.getByRole("button", { name: /Campus fellowship/ });
-    expect(button).toHaveAttribute("aria-expanded", "false");
-    expect(within(button).getByText("2 of 3")).toBeInTheDocument();
-    await userEvent.click(button);
-    expect(button).toHaveAttribute("aria-expanded", "true");
+    const name = link(/Campus fellowship/);
+    expect(name).toHaveAttribute("href", "/dashboard/community/discipleship/1");
+    expect(within(name).getByText("2/3 reported")).toBeInTheDocument();
+    const fold = screen.getByRole("button", { name: "Show members of Campus fellowship" });
+    expect(fold).toHaveAttribute("aria-expanded", "false");
+    expect(screen.queryByRole("link", { name: /Kunle Bello/ })).not.toBeInTheDocument();
+    await userEvent.click(fold);
+    expect(fold).toHaveAttribute("aria-expanded", "true");
+    expect(fold).toHaveAccessibleName("Hide members of Campus fellowship");
     expect(link(/Tolu Adebayo/)).toHaveAttribute("href", "/dashboard/church/p1");
     expect(within(link(/Tolu Adebayo/)).getByText("All in")).toBeInTheDocument();
     expect(within(link(/Efe Daniels/)).getByText("Ministry missing")).toBeInTheDocument();
     expect(within(link(/Efe Daniels/)).getByText("Also in Online SOGP members")).toBeInTheDocument();
     expect(within(link(/Kunle Bello/)).getByText("Not reported")).toBeInTheDocument();
-    expect(link("Open the group page")).toHaveAttribute("href", "/dashboard/community/discipleship/1");
     expect(link("Groups its members lead")).toHaveAttribute("href", "/dashboard/community/oversight?group=1");
-    expect(markup(container)).toMatchSnapshot();
-    await userEvent.click(button);
     expect(screen.queryByText("Open the group page")).not.toBeInTheDocument();
+    expect(markup(container)).toMatchSnapshot();
+    await userEvent.click(fold);
+    expect(screen.queryByRole("link", { name: /Kunle Bello/ })).not.toBeInTheDocument();
   });
 
   test("names two missing parts, the first capitalised", async () => {
     render(<OversightStructure data={DATA} updates={3} />);
-    await userEvent.click(screen.getByRole("button", { name: /Online SOGP members/ }));
+    await userEvent.click(screen.getByRole("button", { name: "Show members of Online SOGP members" }));
     expect(within(link(/Amaka Obi/)).getByText("Devotion, meetings missing")).toBeInTheDocument();
   });
 
@@ -141,7 +145,11 @@ describe("OversightStructure", () => {
     const tolu = screen.getByRole("button", { name: /Tolu Adebayo/ });
     expect(within(tolu).getByText("Leads 1 group · 2 members")).toBeInTheDocument();
     await userEvent.click(tolu);
-    expect(link(/Hall C Bible study/)).toHaveAttribute("href", "/dashboard/community/oversight?under=p1&group=3");
+    const hallC = link(/Hall C Bible study/);
+    expect(hallC).toHaveAttribute("href", "/dashboard/community/oversight?under=p1&group=3");
+    expect(within(hallC).queryByText(/Led by/)).not.toBeInTheDocument();
+    await userEvent.click(screen.getByRole("button", { name: "Show members of Hall C Bible study" }));
+    expect(link(/Chidi Okafor/)).toHaveAttribute("href", "/dashboard/church/p6");
     expect(markup(container)).toMatchSnapshot();
   });
 
@@ -168,8 +176,7 @@ describe("OversightStructure", () => {
     expect(screen.getByText("Tolu’s groups")).toBeInTheDocument();
     expect(screen.getByRole("heading", { name: "Groups Tolu leads" })).toBeInTheDocument();
     expect(screen.getByRole("heading", { name: "Groups Tolu’s members lead" })).toBeInTheDocument();
-    await userEvent.click(screen.getByRole("button", { name: /Campus fellowship/ }));
-    expect(screen.queryByText("Open the group page")).not.toBeInTheDocument();
+    expect(link(/Campus fellowship/)).toHaveAttribute("href", "/dashboard/community/oversight?under=p1&group=1");
     expect(markup(container)).toMatchSnapshot();
   });
 
@@ -198,9 +205,8 @@ describe("OversightStructure", () => {
 
   test("a group with no one in it says so when opened", async () => {
     render(<OversightStructure data={{ ...DATA, groups: [...DATA.groups, { id: 7, name: "New group", members: 0, reportedToday: 0 }] }} updates={0} />);
-    const button = screen.getByRole("button", { name: /New group/ });
-    expect(within(button).getByText("No one yet")).toBeInTheDocument();
-    await userEvent.click(button);
+    expect(within(link(/New group/)).getByText("No one yet")).toBeInTheDocument();
+    await userEvent.click(screen.getByRole("button", { name: "Show members of New group" }));
     expect(screen.getByText("No one in this group yet.")).toBeInTheDocument();
   });
 });
