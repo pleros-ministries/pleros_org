@@ -2528,14 +2528,14 @@ export const onlineMinistryShares = pgTable("online_ministry_shares", {
 export const dailyReportNoReasons = pgTable("daily_report_no_reasons", {
   userId: text("user_id").notNull().references(() => users.id, { onDelete: "cascade" }),
   reportDate: date("report_date", { mode: "string" }).notNull(),
-  part: text("part").$type<"evangelism" | "discipleship" | "meetings">().notNull(),
+  part: text("part").$type<"evangelism" | "discipleship" | "meetings" | "online">().notNull(),
   reason: text("reason").notNull(),
   createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
   updatedAt: timestamp("updated_at", { withTimezone: true }).notNull().defaultNow(),
 }, (t) => [
   primaryKey({ name: "daily_report_no_reasons_pk", columns: [t.userId, t.reportDate, t.part] }),
   index("daily_report_no_reasons_date_idx").on(t.reportDate, t.userId),
-  check("daily_report_no_reasons_part_check", sql`${t.part} in ('evangelism', 'discipleship', 'meetings')`),
+  check("daily_report_no_reasons_part_check", sql`${t.part} in ('evangelism', 'discipleship', 'meetings', 'online')`),
   check("daily_report_no_reasons_reason_check", sql`char_length(trim(${t.reason})) between 3 and 300`),
 ]);
 

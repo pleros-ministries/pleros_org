@@ -168,9 +168,10 @@ describe("DailyReportSections: what shows", () => {
     expect(screen.queryByText(/None this day/)).not.toBeInTheDocument();
   });
 
-  test("says the report was sent once every part is in", () => {
+  test("says the report was submitted once it has been", () => {
     render(<DailyReportSections {...answered({ declarations: [{ category: "devotional", declaration: "confirmed" }] })} />);
-    expect(screen.getByText("Sent to your oversight for today. Anything you add or change goes with it.")).toBeInTheDocument();
+    expect(screen.getByText("Submitted to your oversight for today. Anything you add or change goes with it.")).toBeInTheDocument();
+    expect(screen.queryByRole("button", { name: /Submit/ })).not.toBeInTheDocument();
   });
 
   test("natural assignment opens its page for the day", () => {
@@ -191,18 +192,49 @@ describe("DailyReportSections: what shows", () => {
   });
 });
 
-describe("DailyReportSections: sent on fill", () => {
-  test("confirms devotion by itself once every part is answered", async () => {
+describe("DailyReportSections: Submit (Pastor, 15 December 2026)", () => {
+  const submitButton = () => screen.getByRole("button", { name: "Submit today’s report" });
+
+  test("never sends by itself, even with every part answered", async () => {
     render(<DailyReportSections {...answered()} />);
+    await new Promise(resolve => setTimeout(resolve, 50));
+    expect(actions.declareDailyReport).not.toHaveBeenCalled();
+    expect(submitButton()).toBeEnabled();
+    expect(screen.getByText("Your oversight sees this report once you submit it.")).toBeInTheDocument();
+  });
+
+  test("waits on the parts still to answer, naming them", () => {
+    render(<DailyReportSections {...base()} />);
+    expect(submitButton()).toBeDisabled();
+    expect(screen.getByText("Answer Online ministry, Evangelism, Discipleship and Meetings, then submit.")).toBeInTheDocument();
+  });
+
+  test("submitting confirms the day and says so at once", async () => {
+    render(<DailyReportSections {...answered()} />);
+    await userEvent.click(submitButton());
+    expect(screen.getByText("Submitted to your oversight for today. Anything you add or change goes with it.")).toBeInTheDocument();
     await vi.waitFor(() => expect(actions.declareDailyReport).toHaveBeenCalledWith({ dateKey: TODAY, category: "devotional", declaration: "confirmed" }));
     expect(actions.declareDailyReport).toHaveBeenCalledTimes(1);
   });
 
-  test("doesn't send for a preview, a view-only day or an unanswered day", () => {
-    render(<DailyReportSections {...answered({ preview: true })} />);
-    render(<DailyReportSections {...answered({ selected: "2026-11-30" })} />);
-    render(<DailyReportSections {...base()} />);
+  test("a failed submit comes back with a message", async () => {
+    actions.declareDailyReport.mockResolvedValueOnce({ ok: false, error: "Couldn’t submit that. Check your connection and try again." });
+    render(<DailyReportSections {...answered()} />);
+    await userEvent.click(submitButton());
+    expect(await screen.findByRole("alert")).toHaveTextContent("Couldn’t submit that.");
+    expect(submitButton()).toBeInTheDocument();
+  });
+
+  test("an earlier day names its weekday; a preview submits on screen only", async () => {
+    render(<DailyReportSections {...answered({ selected: "2026-12-12", preview: true })} />);
+    await userEvent.click(screen.getByRole("button", { name: "Submit Saturday’s report" }));
+    expect(screen.getByText("Submitted to your oversight for this day. Anything you add or change goes with it.")).toBeInTheDocument();
     expect(actions.declareDailyReport).not.toHaveBeenCalled();
+  });
+
+  test("a view-only day has no Submit", () => {
+    render(<DailyReportSections {...answered({ selected: "2026-11-30" })} />);
+    expect(screen.queryByRole("button", { name: /Submit/ })).not.toBeInTheDocument();
   });
 });
 

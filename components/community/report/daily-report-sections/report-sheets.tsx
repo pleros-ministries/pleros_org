@@ -48,9 +48,9 @@ export function MinistrySheets({ popup, selected, contacts, editing, onClose, on
 export function AnswerSheets({ popup, venues, ministryLine, editingMeeting, noSheet, reasons, dayWord, onClose, onAddMeeting, onChangeMeeting, onCloseMeeting, onAnswerNo, onYes, onCloseNo }: {
   popup: Popup | null; venues: string[]; ministryLine: string | null;
   editingMeeting: { activityId: number; initial: MeetingInitial } | null;
-  noSheet: NoPart | null; reasons: Record<NoPart, string | null>; dayWord: "today" | "this day";
+  noSheet: Exclude<NoPart, "online"> | null; reasons: Record<NoPart, string | null>; dayWord: "today" | "this day";
   onClose: () => void; onAddMeeting: (draft: MeetingDraft) => void; onChangeMeeting: (activityId: number, draft: MeetingDraft) => void; onCloseMeeting: () => void;
-  onAnswerNo: (part: NoPart, reason: string) => void; onYes: (part: NoPart) => void; onCloseNo: () => void;
+  onAnswerNo: (part: NoPart, reason: string) => void; onYes: (part: Exclude<NoPart, "online">) => void; onCloseNo: () => void;
 }) {
   return <>
     {popup === "meeting" ? <MeetingSheet venues={venues} ministry={ministryLine} onSave={onAddMeeting} onClose={onClose} /> : null}

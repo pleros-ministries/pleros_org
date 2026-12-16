@@ -18,10 +18,28 @@ describe("catchUpItems", () => {
     expect(items.map(item => item.label)).toEqual(["Fill them in", "See who", "Read them", "Start a chat"]);
     expect(items.filter(item => item.waiting).length).toBe(3);
   });
+  it("never lists devotion to fill in: it's confirmed by Submit (Pastor, 15 December 2026)", () => {
+    const items = catchUpItems({ day: "2026-12-09", reports: [row("devotional", "Devotion", "Not confirmed"), row("ministry", "Ministry", "Not reported"), row("meetings", "Meetings", "Reported")], feed: null, unread: null, groups: null });
+    expect(items[0]).toMatchObject({ flag: "1 to fill in", detail: "Ministry", label: "Fill them in", waiting: true });
+  });
+  it("says a fully answered report is waiting to be submitted", () => {
+    const items = catchUpItems({ day: "2026-12-09", reports: [row("devotional", "Devotion", "Not reported"), row("ministry", "Ministry", "Nil declared"), row("meetings", "Meetings", "Reported")], feed: null, unread: null, groups: null });
+    expect(items[0]).toMatchObject({ flag: "Not submitted", detail: "Every part answered", label: "Submit", waiting: true, done: false });
+  });
+  it("names Online ministry first while it's unanswered (user, 16 December 2026)", () => {
+    const reports = [row("devotional", "Devotion", "Not reported"), row("ministry", "Ministry", "Nil declared"), row("meetings", "Meetings", "Not reported")];
+    expect(catchUpItems({ day: "2026-12-09", reports, online: false, feed: null, unread: null, groups: null })[0]).toMatchObject({ flag: "2 to fill in", detail: "Online ministry and Meetings" });
+    expect(catchUpItems({ day: "2026-12-09", reports, online: true, feed: null, unread: null, groups: null })[0]).toMatchObject({ flag: "1 to fill in", detail: "Meetings" });
+    expect(catchUpItems({ day: "2026-12-09", reports, online: null, feed: null, unread: null, groups: null })[0]).toMatchObject({ detail: "Meetings" });
+  });
+  it("is done once submitted", () => {
+    const items = catchUpItems({ day: "2026-12-09", reports: [row("devotional", "Devotion", "Confirmed"), row("ministry", "Ministry", "Reported"), row("meetings", "Meetings", "Nil declared")], feed: null, unread: null, groups: null });
+    expect(items[0]).toMatchObject({ done: true, waiting: false, detail: "Submitted for today", label: "View" });
+  });
   it("leaves out what the person doesn't have, and nil counts as in", () => {
     const items = catchUpItems({ day: "2026-12-09", reports: [row("ministry", "Ministry", "Nil declared")], feed: null, unread: 2, groups: null });
     expect(items.map(item => item.key)).toEqual(["reports", "inbox"]);
-    expect(items[0]).toMatchObject({ done: true, detail: "All in for today" });
+    expect(items[0]).toMatchObject({ done: true, detail: "Submitted for today" });
     expect(items[1].detail).toBe("2 conversations with new messages");
     // One or two left: their names.
     const few = catchUpItems({ day: "2026-12-09", reports: null, feed: null, unread: null,

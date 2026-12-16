@@ -96,6 +96,14 @@ a.row { padding: 8px 14px; }
 /* My reports in You Home's rows (user, 12 December 2026): the rows themselves come from home-rows.module.css. */
 .rowsPage { gap: 0; padding-top: 4px; }
 .rowsPage > .meta, .rowsPage > .error, .rowsPage > .sent { margin-top: 14px; }
+/* Submit (Pastor, 15 December 2026): a calm white panel at the foot of the rows, the page's one primary action. */
+.submitBar { display: grid; gap: 10px; margin-top: 16px; padding: 14px; border-radius: 14px; background: white; box-shadow: 0 0 0 1px rgb(15 23 42 / 6%), 0 1px 2px rgb(15 23 42 / 4%); }
+.submitBar p { margin: 0; color: var(--color-community-muted); font-size: 13px; line-height: 20px; }
+.submitButton { display: grid; place-items: center; height: var(--dashboard-control-height, 38px); padding: 0 16px; border: 0; border-radius: 10px; background: #2056d6; color: white; font: inherit; font-size: 13.5px; font-weight: 500; cursor: pointer; transition: transform 150ms var(--ease-out), background-color 150ms var(--ease-out); }
+.submitButton:active:not(:disabled) { transform: scale(0.98); }
+.submitButton:disabled { background: #c9d3e8; cursor: default; }
+.submitButton:focus-visible { outline: 2px solid #2056d6; outline-offset: 2px; }
+@media (prefers-reduced-motion: reduce) { .submitButton { transition: none; } }
 .rowsHead { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; }
 .rowsHead h1 { margin: 0; }
 .rowsHead .quiet { display: inline-flex; align-items: center; min-height: 36px; text-decoration: none; }

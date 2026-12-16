@@ -1,7 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import { BookOpenIcon, ChevronRightIcon, HandHeartIcon, MegaphoneIcon, PlusIcon } from "lucide-react";
+import { BookOpenIcon, ChevronRightIcon, HandHeartIcon, MegaphoneIcon, PlusIcon, Share2Icon } from "lucide-react";
 
 import {
   ATTENDANCE_MAX, BROUGHT_MAX, EMPHASIS_MAX, MEETING_LABEL, MEETING_NOTE_MAX, NO_REASON_MAX, NO_REASON_MIN, VENUE_MAX,
@@ -44,13 +44,14 @@ export function NoRow({ title, reason, onOpen }: { title: string; reason: string
 /** "today", or "this day" when reporting an earlier day (14 December 2026: a past day read "no meeting today"). */
 type DayWord = "today" | "this day";
 const noMeeting = (dayWord: DayWord) => `There was no meeting ${dayWord === "today" ? "today" : "that day"}`;
-const noTitle = (part: NoPart, dayWord: DayWord) => ({ evangelism: `Why no evangelism ${dayWord}?`, discipleship: `Why no discipleship ${dayWord}?`, meetings: `Why no meeting ${dayWord}?` })[part];
+const noTitle = (part: NoPart, dayWord: DayWord) => ({ evangelism: `Why no evangelism ${dayWord}?`, discipleship: `Why no discipleship ${dayWord}?`, meetings: `Why no meeting ${dayWord}?`, online: `Why no online ministry ${dayWord}?` })[part];
 const noExamples = (part: NoPart, dayWord: DayWord) => ({
   // Plain reasons (Pastor, 22 October; user, 23 October). The most likely comes first, and discipleship offers
   // an honest "Failed to engage" ahead of health and travel (Pastor, 14 December 2026).
   evangelism: ["Not my outreach day", "Health reasons", "Travel reasons"],
   discipleship: ["Failed to engage in discipleship", "Health reasons", "Travel reasons"],
   meetings: [noMeeting(dayWord), "I couldn’t attend"],
+  online: ["Failed to engage in online ministry", "Health reasons"],
 })[part];
 
 /** Says what to write, in the person's own words (user, 23 October). */
@@ -58,6 +59,7 @@ const noPlaceholder = (part: NoPart, dayWord: DayWord) => ({
   evangelism: `In a few words, what kept you from evangelism ${dayWord}?`,
   discipleship: `In a few words, what kept you from discipling someone ${dayWord}?`,
   meetings: `In a few words, why no meeting ${dayWord}?`,
+  online: `In a few words, what kept you from sharing the word online ${dayWord}?`,
 })[part];
 
 /** A saved reason as it reads on the day shown: the "no meeting today" preset says "that day" looking back. */
@@ -65,11 +67,27 @@ export function reasonForDay(reason: string, dayWord: string) {
   return dayWord !== "today" && reason === noMeeting("today") ? noMeeting("this day") : reason;
 }
 
-/** A No needs a reason. `onYes` takes the No back and opens the Yes pop-up instead. */
-export function ReasonSheet({ part, initial, dayWord = "today", onSave, onYes, onClose }: {
+/**
+ * Share what you learnt, offered inside a sheet (Online ministry, user, 16 December 2026): a soft blue card
+ * with a share chip, so it stands apart from the reason field above it.
+ */
+export function ShareChoice({ dayWord, onClick }: { dayWord: DayWord; onClick: () => void }) {
+  return <button type="button" className={`${sheet.disclosure} ${sheet.shareChoice}`} onClick={onClick}>
+    <span className={sheet.shareIcon} aria-hidden="true"><Share2Icon className="size-4" strokeWidth={2.2} /></span>
+    <span className={sheet.lineCopy}><span className={sheet.lineTitle}>Share what you learnt</span><span className={sheet.hint}>A card or a short video from {dayWord === "today" ? "today" : "that day"}</span></span>
+    <ChevronRightIcon className="size-4" aria-hidden="true" />
+  </button>;
+}
+
+/**
+ * A No needs a reason. `onYes` takes the No back and opens the Yes pop-up instead. `onShare` offers Share
+ * what you learnt under the reason (Online ministry: a No can still share, user, 16 December 2026); it gets
+ * the reason when one is ready, so it can be saved on the way.
+ */
+export function ReasonSheet({ part, initial, dayWord = "today", onSave, onYes, onShare, onClose }: {
   part: NoPart; initial?: string; dayWord?: DayWord;
   onSave: (reason: string) => void;
-  onYes?: () => void; onClose: () => void;
+  onYes?: () => void; onShare?: (reason: string | null) => void; onClose: () => void;
 }) {
   const [reason, setReason] = useState(initial ?? "");
   const ready = reason.trim().length >= NO_REASON_MIN;
@@ -80,6 +98,7 @@ export function ReasonSheet({ part, initial, dayWord = "today", onSave, onYes, o
       <label className={sheet.field}><span className={sheet.label}>Reason</span>
         <textarea className={sheet.textarea} maxLength={NO_REASON_MAX} value={reason} onChange={event => setReason(event.target.value)} placeholder={noPlaceholder(part, dayWord)} />
       </label>
+      {onShare ? <ShareChoice dayWord={dayWord} onClick={() => onShare(ready ? reason.trim() : null)} /> : null}
       {onYes ? <button type="button" className={sheet.quiet} style={{ justifySelf: "start" }} onClick={onYes}>Change to Yes</button> : null}
     </>}
   </ReportSheet>;

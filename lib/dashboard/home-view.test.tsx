@@ -86,10 +86,11 @@ test("people who report get the nine tasks numbered under three groups, and nil 
   expect(html).toContain(">Evangelism<");
   expect(html).toContain(">Discipleship<");
   expect(html).toContain(">Online ministry<");
-  expect(html).toContain("Share what you learnt<small>");
-  expect(html).toContain("Report where you shared<small>");
+  // Online ministry asks Yes or No, as the other ministry parts do (user, 16 December 2026).
+  expect(html).toContain("Did you do any online ministry today?");
+  expect(html).toContain("Did you attend a meeting today?");
   expect(html).not.toContain(">In person<");
-  expect(html).toContain("I was there");
+  expect(html).toContain(">Yes</button>");
   expect(html).toContain('href="/dashboard/assignment?day=2026-10-16"');
   // No note under the list (user, 9 December 2026).
   expect(html).not.toContain("Reporting a task here files it in My reports");

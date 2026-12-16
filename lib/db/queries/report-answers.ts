@@ -54,21 +54,38 @@ export async function getOwnNoReasons(userId: string, dateKey: string): Promise<
   }
 }
 
+/**
+ * Online ministry answered No (user, 16 December 2026): its reason only, with no "nil" declaration, since
+ * Online ministry never changes the Ministry status. A day with places saved has to clear them first.
+ */
+async function saveOnlineNo(userId: string, dateKey: string, reason: string) {
+  await transactionDb.transaction(async (tx) => {
+    await lockDailyReporting(tx, userId, dateKey);
+    const [shared] = await tx.select({ n: sql<number>`count(*)::int` }).from(s.onlineMinistryShares)
+      .where(and(eq(s.onlineMinistryShares.userId, userId), eq(s.onlineMinistryShares.shareDate, dateKey)));
+    if (shared.n) throw new CommunityError("You’ve already said where you shared the word online for this day. Clear it first to answer No.");
+    await tx.insert(s.dailyReportNoReasons).values({ userId, reportDate: dateKey, part: "online", reason })
+      .onConflictDoUpdate({ target: [s.dailyReportNoReasons.userId, s.dailyReportNoReasons.reportDate, s.dailyReportNoReasons.part], set: { reason, updatedAt: new Date() } });
+  });
+}
+
 export async function saveOwnNoReason(userId: string, input: { dateKey: string; part: NoPart; reason: string }) {
   requireWritable(input.dateKey);
-  if (!(input.part in PART_KINDS)) throw new CommunityError("Choose what you’re answering.");
+  if (!(input.part in PART_KINDS) && input.part !== "online") throw new CommunityError("Choose what you’re answering.");
   const parsed = parseNoReason(input.reason);
   if (!parsed.ok) throw new CommunityError(parsed.error);
+  if (input.part === "online") return saveOnlineNo(userId, input.dateKey, parsed.value);
+  const part = input.part;
   await transactionDb.transaction(async (tx) => {
     await lockDailyReporting(tx, userId, input.dateKey);
     const [logged] = await tx.select({ n: sql<number>`count(*)::int` }).from(s.ministryActivities)
-      .where(and(eq(s.ministryActivities.userId, userId), eq(s.ministryActivities.activityDate, input.dateKey), inArray(s.ministryActivities.kind, [...PART_KINDS[input.part]])));
-    if (logged.n) throw new CommunityError(`You’ve already reported ${PART_WORD[input.part]} for this day. Remove it first to answer No.`);
-    await tx.insert(s.dailyReportNoReasons).values({ userId, reportDate: input.dateKey, part: input.part, reason: parsed.value })
+      .where(and(eq(s.ministryActivities.userId, userId), eq(s.ministryActivities.activityDate, input.dateKey), inArray(s.ministryActivities.kind, [...PART_KINDS[part]])));
+    if (logged.n) throw new CommunityError(`You’ve already reported ${PART_WORD[part]} for this day. Remove it first to answer No.`);
+    await tx.insert(s.dailyReportNoReasons).values({ userId, reportDate: input.dateKey, part, reason: parsed.value })
       .onConflictDoUpdate({ target: [s.dailyReportNoReasons.userId, s.dailyReportNoReasons.reportDate, s.dailyReportNoReasons.part], set: { reason: parsed.value, updatedAt: new Date() } });
-    if (input.part === "meetings") { await upsertNil(tx, userId, input.dateKey, "meetings"); return; }
+    if (part === "meetings") { await upsertNil(tx, userId, input.dateKey, "meetings"); return; }
     // Ministry is "nothing today" only once both evangelism and discipleship are No.
-    const other = input.part === "evangelism" ? "discipleship" : "evangelism";
+    const other = part === "evangelism" ? "discipleship" : "evangelism";
     const [otherNo] = await tx.select({ part: s.dailyReportNoReasons.part }).from(s.dailyReportNoReasons)
       .where(and(eq(s.dailyReportNoReasons.userId, userId), eq(s.dailyReportNoReasons.reportDate, input.dateKey), eq(s.dailyReportNoReasons.part, other)));
     if (otherNo) await upsertNil(tx, userId, input.dateKey, "ministry");

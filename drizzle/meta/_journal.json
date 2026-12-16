@@ -603,6 +603,13 @@
    "when": 1793966400000,
    "tag": "0085_online_ministry_shares",
    "breakpoints": true
+  },
+  {
+   "idx": 86,
+   "version": "7",
+   "when": 1794052800000,
+   "tag": "0086_online_ministry_no",
+   "breakpoints": true
   }
  ]
 }

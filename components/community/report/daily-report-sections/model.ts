@@ -207,15 +207,17 @@ export function withDefaults(props: DailyReportSectionsProps) {
 export const bibleSheetFor = (planned: boolean, popupsReady: boolean): Popup => planned ? "bibleToday" : popupsReady ? "biblePlan" : "bibleToday";
 
 /** The pop-up a part's Change to Yes opens. */
-export const popupForPart = (part: NoPart): Popup => part === "meetings" ? "meeting" : part;
+export const popupForPart = (part: Exclude<NoPart, "online">): Popup => part === "meetings" ? "meeting" : part;
 
 /** How many of each group's counted tasks are done; Natural assignment is optional and never counted. */
 export function taskCounts({ devotion, answered, heard, lesson, online }: {
-  devotion: DevotionState; answered: { evangelism: boolean; discipleship: boolean; meetings: boolean }; heard: boolean; lesson: Lesson | null; online: string[] | undefined;
+  devotion: DevotionState; answered: { evangelism: boolean; discipleship: boolean; meetings: boolean }; heard: boolean; lesson: Lesson | null;
+  /** Whether Online ministry is answered (Yes or No); undefined when the row isn't shown. */
+  online: boolean | undefined;
 }) {
   const hearingDone = devotion.teachingDone || heard;
   const devotionParts = [devotion.prayerDone, devotion.bibleDone, hearingDone, ...(lesson ? [lesson.assessed] : [])];
-  const ministryParts = [...(online !== undefined ? [Boolean(online.length)] : []), answered.evangelism, answered.discipleship, answered.meetings];
+  const ministryParts = [...(online !== undefined ? [online] : []), answered.evangelism, answered.discipleship, answered.meetings];
   const devotionCount = devotionParts.filter(Boolean).length, ministryCount = ministryParts.filter(Boolean).length;
   return {
     hearingDone,

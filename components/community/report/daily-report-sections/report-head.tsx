@@ -38,11 +38,28 @@ export function DayRings({ days, week, today, selected }: { days: string[]; week
   </nav>;
 }
 
-/** What the page says under the rows, and that the day was sent once every part is in. */
-export function ReportFoot({ writable, sent, dayWord }: { writable: boolean; sent: boolean; dayWord: string }) {
+/**
+ * The day's Submit (Pastor, 15 December 2026): the report reaches the person's oversight only when
+ * they submit it, once Evangelism, Discipleship and Meetings are answered. Before then it names what's
+ * left; after, it says it went and that later changes go with it.
+ */
+export function ReportFoot({ writable, submitted, ready, unanswered, dayName, dayWord, pending, onSubmit }: {
+  writable: boolean; submitted: boolean; ready: boolean; unanswered: string[];
+  /** "today’s", "Monday’s" */
+  dayName: string; dayWord: string; pending: boolean; onSubmit: () => void;
+}) {
+  if (!writable) return null;
+  if (submitted) return <>
+    <p className={styles.sent} role="status"><CheckIcon className="size-4" strokeWidth={2.5} aria-hidden="true" />Submitted to your oversight for {dayWord}. Anything you add or change goes with it.</p>
+    <p className={styles.meta}>You can report up to 7 days back.</p>
+  </>;
+  const left = unanswered.length > 1 ? `${unanswered.slice(0, -1).join(", ")} and ${unanswered.at(-1)}` : unanswered[0];
   return <>
-    {writable ? <p className={styles.meta}>You can report up to 7 days back.</p> : null}
-    {sent ? <p className={styles.sent}><CheckIcon className="size-4" strokeWidth={2.5} aria-hidden="true" />Sent to your oversight for {dayWord}. Anything you add or change goes with it.</p> : null}
+    <section className={styles.submitBar} aria-label="Submit your report">
+      <p>{ready ? "Your oversight sees this report once you submit it." : `Answer ${left}, then submit.`}</p>
+      <button type="button" className={styles.submitButton} disabled={!ready || pending} onClick={onSubmit}>Submit {dayName} report</button>
+    </section>
+    <p className={styles.meta}>You can report up to 7 days back.</p>
   </>;
 }
 

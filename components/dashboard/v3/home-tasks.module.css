@@ -36,7 +36,6 @@
 .newCount { color: var(--color-community-blue, #2056d6) !important; }
 .note, .section > .note { margin: 12px 2px 0; font-size: 12.5px; line-height: 19px; color: var(--color-text-muted); }
 .error { margin: 10px 2px 0; font-size: 12.5px; color: var(--destructive); }
-.choices { display: grid; gap: 8px; }
 .action:disabled { opacity: .6; cursor: default; }
 @media (prefers-reduced-motion: reduce) { .task[data-done] .num { animation: none; } .track i, .num { transition: none; } }
 /* The greeting and the week on a sky band from edge to edge, rounded at its foot, for contrast against the canvas
