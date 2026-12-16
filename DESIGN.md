@@ -126,7 +126,7 @@ Related: `CLAUDE.md` (how to work here), `docs/handover/2026-10-20-full-handover
 | Done / all in | Small dot plus word, `--color-community-green-ink` |
 | Missing / needs attention | Dot #d98a1f, text #a15c12 |
 | Nil | Counts as in |
-| Group rate | "2 of 3" over "reported", amber only when someone is missing |
+| Group rate | One chip, "2/3 reported" (user, 16 December 2026), the Homes' chip shape with its dot: green (#dcefe3 on #1f5a2e) when all are in, amber (#fdf0dc on #8a4b08) part-way, red (#fde4e1 on #9b2c22) when no one has |
 | Strip numbers | 22px Sen, coloured only above zero |
 
 ### Layout and shell (`components/dashboard/shell/`)

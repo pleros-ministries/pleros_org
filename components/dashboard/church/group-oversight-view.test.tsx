@@ -115,7 +115,7 @@ describe("OversightStructure", () => {
     const { container } = render(<OversightStructure data={DATA} updates={3} />);
     const name = link(/Campus fellowship/);
     expect(name).toHaveAttribute("href", "/dashboard/community/discipleship/1");
-    expect(within(name).getByText("2 of 3")).toBeInTheDocument();
+    expect(within(name).getByText("2/3 reported")).toBeInTheDocument();
     const fold = screen.getByRole("button", { name: "Show members of Campus fellowship" });
     expect(fold).toHaveAttribute("aria-expanded", "false");
     expect(screen.queryByRole("link", { name: /Kunle Bello/ })).not.toBeInTheDocument();
