@@ -273,8 +273,7 @@ Most of these classes come from `components/community/discipleship/discipleship-
 
 - **Plain status:** Reported (with the time, in the green "done" ink) or Not reported (amber), never "All in" or "Devotion missing" in a list. Part-way counts as Not reported.
 - **Days:** the day strip is My reports' rings, seven across, each filling with how much of everyone reported; the day on show is solid blue.
-- **Counts:** the counts strip can be tapped where it leads somewhere (Not yet).
-- **Days missed:** one soft amber line for people with no report for 3 days or more. It's the only callout.
+- **No counts strip and no days-missed line** (user, 16 December 2026): the rings and each group's chip say it. Days missed show only beside a person ("3 days missed").
 - **Groups:**
   - only the groups you lead at the top;
   - a group says only what's waiting (the amber chip), or "All 7 reported";

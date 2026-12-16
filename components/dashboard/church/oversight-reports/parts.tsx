@@ -14,7 +14,6 @@ export const withDay = (path: string, day: string, today: string, extra = "") =>
   return query ? `${path}?${query}` : path;
 };
 export const groupPath = (id: number) => `${REPORTS_PATH}/group/${id}`;
-export const NOT_YET_PATH = `${REPORTS_PATH}/not-yet`;
 
 const weekday = new Intl.DateTimeFormat("en-GB", { weekday: "short", timeZone: "UTC" });
 const longDay = new Intl.DateTimeFormat("en-GB", { weekday: "long", day: "numeric", month: "long", timeZone: "UTC" });
