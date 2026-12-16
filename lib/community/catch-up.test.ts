@@ -26,6 +26,12 @@ describe("catchUpItems", () => {
     const items = catchUpItems({ day: "2026-12-09", reports: [row("devotional", "Devotion", "Not reported"), row("ministry", "Ministry", "Nil declared"), row("meetings", "Meetings", "Reported")], feed: null, unread: null, groups: null });
     expect(items[0]).toMatchObject({ flag: "Not submitted", detail: "Every part answered", label: "Submit", waiting: true, done: false });
   });
+  it("names Online ministry first while it's unanswered (user, 16 December 2026)", () => {
+    const reports = [row("devotional", "Devotion", "Not reported"), row("ministry", "Ministry", "Nil declared"), row("meetings", "Meetings", "Not reported")];
+    expect(catchUpItems({ day: "2026-12-09", reports, online: false, feed: null, unread: null, groups: null })[0]).toMatchObject({ flag: "2 to fill in", detail: "Online ministry and Meetings" });
+    expect(catchUpItems({ day: "2026-12-09", reports, online: true, feed: null, unread: null, groups: null })[0]).toMatchObject({ flag: "1 to fill in", detail: "Meetings" });
+    expect(catchUpItems({ day: "2026-12-09", reports, online: null, feed: null, unread: null, groups: null })[0]).toMatchObject({ detail: "Meetings" });
+  });
   it("is done once submitted", () => {
     const items = catchUpItems({ day: "2026-12-09", reports: [row("devotional", "Devotion", "Confirmed"), row("ministry", "Ministry", "Reported"), row("meetings", "Meetings", "Nil declared")], feed: null, unread: null, groups: null });
     expect(items[0]).toMatchObject({ done: true, waiting: false, detail: "Submitted for today", label: "View" });

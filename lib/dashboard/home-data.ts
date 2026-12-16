@@ -1,4 +1,5 @@
 import { getOnlineMinistry } from "@/lib/db/queries/online-ministry";
+import { getOwnNoReasons } from "@/lib/db/queries/report-answers";
 import "server-only";
 import type { getDashboardViewer } from "./viewer";
 import { getSogpDashboardData } from "@/lib/db/queries/sogp";
@@ -35,6 +36,8 @@ export async function getDashboardHomeData(viewer: NonNullable<Awaited<ReturnTyp
   const assignmentRead = viewer.capabilities.reporting ? getNaturalAssignmentSummary(userId, day).catch(() => undefined) : Promise.resolve(undefined);
   // Online ministry (Pastor, 11 December 2026); null hides the task if it can't be read.
   const onlineRead = viewer.capabilities.reporting ? getOnlineMinistry(userId, day).catch(() => null) : Promise.resolve(null);
+  // Today's No answers, so each ministry part shows its Yes or No as My reports does (user, 16 December 2026).
+  const reasonsRead = viewer.capabilities.reporting ? getOwnNoReasons(userId, day).catch(() => null) : Promise.resolve(null);
   const [course, state, journey, leaderboard, group, invite] = await Promise.all([
     viewer.capabilities.sogpEnrolled ? getSogpDashboardData(userId) : Promise.resolve(null),
     viewer.capabilities.sogpEnrolled ? getOwnSogpLearning(userId) : Promise.resolve(null),
@@ -104,7 +107,7 @@ export async function getDashboardHomeData(viewer: NonNullable<Awaited<ReturnTyp
   }
   // The shared month (Pastor, 25 November 2026); unreadable, Home shows Today without it.
   // Today's Prayer Watch and Bible data come with Home, so their report sheets open at once.
-  const [month, devotion, reports, assignment, online] = await Promise.all([monthRead, devotionRead, reportsRead, assignmentRead, onlineRead]);
+  const [month, devotion, reports, assignment, online, reasons] = await Promise.all([monthRead, devotionRead, reportsRead, assignmentRead, onlineRead, reasonsRead]);
   const todayDevotion = month ? devotion : null;
   const sogp: HomeSogp | null = journey ? {
     cohortTitle: journey.cohort.title,
@@ -121,7 +124,7 @@ export async function getDashboardHomeData(viewer: NonNullable<Awaited<ReturnTyp
   } : null;
   return {
     day, card, sogp,
-    tasks: { reports: reports?.rows ?? null, ministry: reports?.kinds ?? null, online, assignment: assignment ? { goals: assignment.goals } : null, minutesNow: lagosMinutes() },
+    tasks: { reports: reports?.rows ?? null, ministry: reports?.kinds ?? null, online, reasons: reasons ?? {}, assignment: assignment ? { goals: assignment.goals } : null, minutesNow: lagosMinutes() },
     leaderboard: leaderboard ? previewMonthlyLeaderboard(leaderboard) : null,
     learning: podcast ? {
       title: waiting ? `Day ${waiting.dayNumber} is waiting for you` : "Your current plan is complete",

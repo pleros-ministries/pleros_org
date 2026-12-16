@@ -32,7 +32,7 @@ describe("homeTasks", () => {
     const base = { day, today, reports: [report("devotional", "Not reported"), report("ministry", "Reported"), report("meetings", "Not reported")], minutesNow: 0 };
     const split = homeTasks({ ...base, ministry: { evangelism: 2, discipleship: 0 } });
     expect(split.find(task => task.key === "evangelism")).toMatchObject({ done: true, detail: "2 people reached", family: "ministry" });
-    expect(split.find(task => task.key === "discipleship")).toMatchObject({ done: false, detail: "Who did you follow up today?" });
+    expect(split.find(task => task.key === "discipleship")).toMatchObject({ done: false, detail: "Did you disciple anyone today?" });
     const nil = homeTasks({ ...base, reports: [report("ministry", "Nil declared")], ministry: { evangelism: 0, discipleship: 0 } });
     expect(nil.filter(task => task.key === "evangelism" || task.key === "discipleship").every(task => task.done && task.detail === "Nothing to report today")).toBe(true);
     expect(split.find(task => task.key === "meetings")).toMatchObject({ family: "ministry", action: { label: "I was there" } });
@@ -41,13 +41,27 @@ describe("homeTasks", () => {
     const base = { day, today, reports: [report("ministry", "Not reported")], minutesNow: 0 };
     const find = (input: Partial<Parameters<typeof homeTasks>[0]>, key: "online" | "evangelism") => homeTasks({ ...base, ...input }).find(task => task.key === key);
     expect(find({ online: ["whatsapp", "tiktok"], ministry: { evangelism: 0, discipleship: 0 } }, "online")).toMatchObject({ done: true, counted: true, platforms: ["whatsapp", "tiktok"], detail: "Shared on WhatsApp and TikTok", canShare: true });
-    expect(find({ online: ["whatsapp"], ministry: { evangelism: 0, discipleship: 0 } }, "evangelism")).toMatchObject({ done: false, detail: "Who heard the gospel from you today?" });
+    expect(find({ online: ["whatsapp"], ministry: { evangelism: 0, discipleship: 0 } }, "evangelism")).toMatchObject({ done: false, detail: "Did you do any evangelism today?" });
     expect(find({ online: [], ministry: { evangelism: 2, discipleship: 0 } }, "evangelism")).toMatchObject({ done: true, detail: "2 people reached" });
-    expect(find({ online: [], ministry: { evangelism: 0, discipleship: 0 } }, "online")).toMatchObject({ done: false, detail: "Share the word online, then say where" });
+    expect(find({ online: [], ministry: { evangelism: 0, discipleship: 0 } }, "online")).toMatchObject({ done: false, detail: "Did you do any online ministry today?" });
     // Online that can't be read: Online ministry is sharing only, and doesn't count.
     expect(find({ online: null }, "online")).toMatchObject({ counted: false });
     expect(find({ online: null }, "online")?.platforms).toBeUndefined();
     expect(homeTasks({ ...base, online: [] }).filter(task => task.family === "ministry").map(task => task.key)).toEqual(["online", "evangelism", "discipleship", "meetings"]);
+  });
+  it("asks each ministry part Yes or No until it's answered, and a No shows its reason (user, 16 December 2026)", () => {
+    const base = { day, today, reports: [report("ministry", "Not reported"), report("meetings", "Not reported")], ministry: { evangelism: 0, discipleship: 0 }, online: [], minutesNow: 0 };
+    const asked = homeTasks(base).filter(task => task.family === "ministry");
+    expect(asked.map(task => task.ask)).toEqual(["Did you do any online ministry today?", "Did you do any evangelism today?", "Did you disciple anyone today?", "Did you attend a meeting today?"]);
+    const answered = homeTasks({ ...base, reasons: { online: "No internet access", evangelism: "Not my outreach day", meetings: "I couldn’t attend" } });
+    const of = (key: string) => answered.find(task => task.key === key);
+    expect(of("online")).toMatchObject({ done: true, detail: "No internet access", reason: "No internet access" });
+    expect(of("online")?.ask).toBeUndefined();
+    expect(of("evangelism")).toMatchObject({ done: true, detail: "Not my outreach day", reason: "Not my outreach day" });
+    expect(of("discipleship")).toMatchObject({ done: false, ask: "Did you disciple anyone today?" });
+    expect(of("meetings")).toMatchObject({ done: true, detail: "I couldn’t attend", reason: "I couldn’t attend" });
+    // Places saved win over an older No.
+    expect(homeTasks({ ...base, online: ["whatsapp"], reasons: { online: "No internet access" } }).find(task => task.key === "online")).toMatchObject({ done: true, detail: "Shared on WhatsApp" });
   });
   it("asks for a path first, and drops the teaching once there's none", () => {
     expect(homeTasks({ day, card: { kind: "start", href: "/p" }, minutesNow: 0 })[0]).toMatchObject({ title: "Choose your SOGP path", action: { href: "/p" } });

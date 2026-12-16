@@ -11,8 +11,10 @@ export type CatchUpItem = { key: "reports" | "feed" | "inbox" | "groups" | "upda
 
 const reportIn = (row: HomeReport) => row.status === "Confirmed" || row.status === "Reported" || row.status === "Nil declared";
 
-export function catchUpItems({ day, reports, feed, unread, groups, updates = null }: {
-  day: string; reports: HomeReport[] | null; feed: { posts: number; comments: number } | null; unread: number | null; groups: GroupsToday | null;
+export function catchUpItems({ day, reports, online = null, feed, unread, groups, updates = null }: {
+  day: string; reports: HomeReport[] | null;
+  /** Whether Online ministry is answered today (user, 16 December 2026); null when it can't be read. */
+  online?: boolean | null; feed: { posts: number; comments: number } | null; unread: number | null; groups: GroupsToday | null;
   /** New posts in the groups you're in, from the last day; null hides the item. */
   updates?: { total: number; groups: { name: string; posts: number }[] } | null;
 }): CatchUpItem[] {
@@ -20,7 +22,8 @@ export function catchUpItems({ day, reports, feed, unread, groups, updates = nul
   if (reports) {
     // Devotion is confirmed by Submit (Pastor, 15 December 2026), so it's never a part "to fill in":
     // with everything else answered, the report is only waiting to be submitted.
-    const missing = reports.filter(row => !reportIn(row) && row.category !== "devotional");
+    // Online ministry is answered Yes or No as the other parts are, and comes first, as it does on the page.
+    const missing = [...(online === false ? [{ title: "Online ministry" }] : []), ...reports.filter(row => !reportIn(row) && row.category !== "devotional")];
     const unsubmitted = !missing.length && reports.some(row => row.category === "devotional" && !reportIn(row));
     const parts = missing.map(row => row.title);
     const waiting = missing.length > 0 || unsubmitted;

@@ -206,7 +206,7 @@ describe("DailyReportSections: Submit (Pastor, 15 December 2026)", () => {
   test("waits on the parts still to answer, naming them", () => {
     render(<DailyReportSections {...base()} />);
     expect(submitButton()).toBeDisabled();
-    expect(screen.getByText("Answer Evangelism, Discipleship and Meetings, then submit.")).toBeInTheDocument();
+    expect(screen.getByText("Answer Online ministry, Evangelism, Discipleship and Meetings, then submit.")).toBeInTheDocument();
   });
 
   test("submitting confirms the day and says so at once", async () => {

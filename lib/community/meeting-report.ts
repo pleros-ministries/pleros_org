@@ -8,7 +8,7 @@
 
 export type MeetingKind = "teaching" | "prayer" | "outreach";
 export type MeetingRole = "led" | "attended";
-export type NoPart = "evangelism" | "discipleship" | "meetings";
+export type NoPart = "evangelism" | "discipleship" | "meetings" | "online";
 
 export const MEETING_ACTIVITY_KIND = { teaching: "teaching_meeting", prayer: "prayer_meeting", outreach: "outreach_meeting" } as const;
 export const MEETING_LABEL: Record<MeetingKind, string> = { teaching: "Teaching meeting", prayer: "Prayer meeting", outreach: "Outreach meeting" };
