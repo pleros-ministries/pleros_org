@@ -1,7 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import { BookOpenIcon, ChevronRightIcon, HandHeartIcon, MegaphoneIcon, PlusIcon } from "lucide-react";
+import { BookOpenIcon, ChevronRightIcon, HandHeartIcon, MegaphoneIcon, PlusIcon, Share2Icon } from "lucide-react";
 
 import {
   ATTENDANCE_MAX, BROUGHT_MAX, EMPHASIS_MAX, MEETING_LABEL, MEETING_NOTE_MAX, NO_REASON_MAX, NO_REASON_MIN, VENUE_MAX,
@@ -51,7 +51,7 @@ const noExamples = (part: NoPart, dayWord: DayWord) => ({
   evangelism: ["Not my outreach day", "Health reasons", "Travel reasons"],
   discipleship: ["Failed to engage in discipleship", "Health reasons", "Travel reasons"],
   meetings: [noMeeting(dayWord), "I couldn’t attend"],
-  online: ["I didn’t get round to it", "No internet access", "Health reasons"],
+  online: ["Failed to engage in online ministry", "Health reasons"],
 })[part];
 
 /** Says what to write, in the person's own words (user, 23 October). */
@@ -67,9 +67,13 @@ export function reasonForDay(reason: string, dayWord: string) {
   return dayWord !== "today" && reason === noMeeting("today") ? noMeeting("this day") : reason;
 }
 
-/** Share what you learnt, offered inside a sheet (Online ministry, user, 16 December 2026). */
+/**
+ * Share what you learnt, offered inside a sheet (Online ministry, user, 16 December 2026): a soft blue card
+ * with a share chip, so it stands apart from the reason field above it.
+ */
 export function ShareChoice({ dayWord, onClick }: { dayWord: DayWord; onClick: () => void }) {
-  return <button type="button" className={sheet.disclosure} onClick={onClick}>
+  return <button type="button" className={`${sheet.disclosure} ${sheet.shareChoice}`} onClick={onClick}>
+    <span className={sheet.shareIcon} aria-hidden="true"><Share2Icon className="size-4" strokeWidth={2.2} /></span>
     <span className={sheet.lineCopy}><span className={sheet.lineTitle}>Share what you learnt</span><span className={sheet.hint}>A card or a short video from {dayWord === "today" ? "today" : "that day"}</span></span>
     <ChevronRightIcon className="size-4" aria-hidden="true" />
   </button>;

@@ -94,6 +94,12 @@
 .disclosure { display: flex; align-items: center; gap: 10px; width: 100%; padding: 12px; border: 1px solid rgb(15 23 40 / 12%); border-radius: 12px; background: white; color: inherit; font: inherit; text-align: left; cursor: pointer; }
 .disclosure svg:last-child { flex: none; color: #8a9099; transition: transform 200ms var(--ease-out); }
 .disclosure[aria-expanded="true"] svg:last-child { transform: rotate(180deg); }
+/* Share what you learnt in a sheet: soft blue, apart from the fields around it (user, 16 December 2026). */
+.shareChoice { border-color: transparent; background: #eef3fd; }
+.shareChoice .lineTitle { color: #1e3a9e; }
+.shareChoice .hint { color: #51608f; }
+.shareChoice svg:last-child { color: #2056d6; }
+.shareIcon { display: grid; flex: none; place-items: center; width: 32px; height: 32px; border-radius: 10px; background: white; color: #2056d6; }
 .outcomes { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
 
 .primary { display: inline-flex; flex: 1; align-items: center; justify-content: center; gap: 8px; min-height: 44px; padding: 0 18px; border: 0; border-radius: 12px; background: var(--color-community-blue, #2056d6); color: white; font: inherit; font-size: 14px; font-weight: 500; cursor: pointer; }
