@@ -126,7 +126,7 @@ Related: `CLAUDE.md` (how to work here), `docs/handover/2026-10-20-full-handover
 | Done / all in | Small dot plus word, `--color-community-green-ink` |
 | Missing / needs attention | Dot #d98a1f, text #a15c12 |
 | Nil | Counts as in |
-| Group rate | "2 of 3" over "reported", amber only when someone is missing |
+| Group rate | One chip, "2/3 reported" (user, 16 December 2026), the Homes' chip shape with its dot: green (#dcefe3 on #1f5a2e) when all are in, amber (#fdf0dc on #8a4b08) part-way, red (#fde4e1 on #9b2c22) when no one has |
 | Strip numbers | 22px Sen, coloured only above zero |
 
 ### Layout and shell (`components/dashboard/shell/`)
@@ -282,6 +282,10 @@ Most of these classes come from `components/community/discipleship/discipleship-
   - never "by 9 pm", and never a fold-open group.
 - **Long lists:** a name search sits above them; a group adds the All | Not reported | Reported segmented filter with counts.
 - **A person** opens in a bottom sheet over the list, so going through several keeps your place.
+
+### Structure's group rows
+
+(Pastor, 15 December 2026; `SplitGroupRow` in `components/dashboard/church/group-oversight/structure.tsx`.) A group row does two things: tapping its name opens the group, and a chevron on the right (Home's grey fold control, a 28px circle in a 40px target, soft blue while open) folds its members open in place. The fold animates with `grid-template-rows`. Inside a leader's row this gives a second level (leader, group, members), the accepted exception to one level of nesting; the nested rows drop "Led by", since the leader's name is just above.
 
 ### The certificate
 
