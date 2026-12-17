@@ -41,9 +41,12 @@ export function CatchUpList({ items, firstName }: { items: CatchUpItem[]; firstN
   };
 
   return <>
-    <div className={styles.heading}>
-      <h1 className={styles.title}>{catchUpTitle(firstName, waiting)}</h1>
-      <p className={styles.lead}>{catchUpLead(waiting)}</p>
+    {/* The same sky band as You Home's opening, for contrast (Pastor, 15 December 2026). */}
+    <div className={styles.hero} data-community-hero>
+      <div className={styles.heading}>
+        <h1 className={styles.title}>{catchUpTitle(firstName, waiting)}</h1>
+        <p className={styles.lead}>{catchUpLead(waiting)}</p>
+      </div>
     </div>
     {items.length ? <ol className={rows.list} aria-label="What to catch up on">{items.map(row)}</ol> : null}
   </>;
