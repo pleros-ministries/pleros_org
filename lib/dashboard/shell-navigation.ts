@@ -114,6 +114,8 @@ const DASHBOARD_FOCUS: Array<[RegExp, (match: RegExpMatchArray) => DashboardFocu
   // Library's section cards each open their own page (Pastor, 12 December 2026).
   [/^\/dashboard\/library\/ppc$/, () => ({ title: "Pleros Perfecting Course", back: LIBRARY })],
   [/^\/dashboard\/library\/advanced-ppc$/, () => ({ title: "Advanced PPC", back: LIBRARY })],
+  // A teaching names its crumb with its title (CrumbLabel).
+  [/^\/dashboard\/library\/advanced-ppc\/\d+$/, () => ({ title: "Teaching", back: { href: "/dashboard/library/advanced-ppc", label: "Back to Advanced PPC" } })],
   [/^\/dashboard\/library\/videos$/, () => ({ title: "Video series", back: LIBRARY })],
   [/^\/dashboard\/podcast$/, () => ({ title: "Podcast", back: LIBRARY })],
   [/^\/dashboard\/(prayer-watch|pre-sogp)(\/.*)?$/, m => ({ title: m[1] === "pre-sogp" ? "Pre-SOGP" : "Prayer Watch", back: MY_SOGP })],

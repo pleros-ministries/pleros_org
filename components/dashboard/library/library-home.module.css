@@ -81,3 +81,6 @@ ul.subs { margin-left: 14px; }
 .cover i { position: absolute; left: 10px; bottom: 10px; display: grid; place-items: center; width: 32px; height: 32px; border-radius: 50%; background: rgb(255 255 255 / 92%); color: #2056d6; box-shadow: 0 2px 8px rgb(10 15 40 / 18%); }
 .cover i svg { width: 13px; height: 13px; margin-left: 2px; fill: currentColor; }
 @media (prefers-reduced-motion: reduce) { .portraitCard { transition: none; } .portraitCard:active { transform: none; } }
+/* Advanced PPC's teachings (PPC 5): one light row holding them in order, each a track line as in the course's levels. */
+.teachingList { margin-top: 18px; }
+ol.teachings { margin: 0; padding: 4px 6px 4px 14px; list-style: none; }
