@@ -1,6 +1,6 @@
 import "server-only";
 
-import { and, desc, eq, inArray, isNull, lt, sql } from "drizzle-orm";
+import { and, desc, eq, inArray, sql } from "drizzle-orm";
 
 import { churchBranchIds } from "@/lib/church/permissions";
 import { getCommunityContext } from "@/lib/community/context";
@@ -18,11 +18,9 @@ import { canOversee, listDescendants, listGroupPeople, type TreeEdge } from "./o
  * Oversight on the group tree (Pastor, 19 October): a leader sees everyone
  * under them to any depth; the Pastor sees every group person; a branch pastor
  * sees group people placed in their branches plus their own tree. Questions
- * stay names and counts only.
+ * members ask their leaders never appear here.
  */
 
-export const QUESTION_WAIT_DAYS = 3;
-const DAY_MS = 86_400_000;
 /** Bounds one page's reads; a church this size pages by branch or `under`. */
 const PEOPLE_LIMIT = 2000;
 
@@ -51,7 +49,6 @@ export type GroupOversightPerson = {
 
 export type GroupOversightGroup = { id: number; name: string; members: number; reportedToday: number };
 export type GroupOversightBranch = { id: number; name: string; pastors: string[]; people: number; reportedToday: number; learners: number };
-export type GroupOversightWaiting = { userId: string; name: string; waiting: number; oldestDays: number; oldestAt: string; /** The newest waiting question: a later one is a new update. */ latestId: number; messageUserId: string | null };
 
 export type GroupOversightData = {
   role: "pastor" | "branch_pastor" | "leader";
@@ -66,8 +63,7 @@ export type GroupOversightData = {
   /** The group the viewer is in and who leads it (their overseer); only on their own Oversight. */
   memberOf: { groupId: number; groupName: string; leaderName: string } | null;
   branches: GroupOversightBranch[];
-  waiting: GroupOversightWaiting[];
-  totals: { people: number; reportedToday: number; atRisk: number; waiting: number; silent: number };
+  totals: { people: number; reportedToday: number; atRisk: number; silent: number };
 };
 
 const reported = (statuses: ReportStatuses | undefined) => Boolean(statuses && Object.values(statuses).some(status => status !== "missing"));
@@ -156,11 +152,10 @@ export async function getGroupOversight(viewerId: string, options: { under?: str
   const edgeOf = new Map([...edgesOf].map(([userId, list]) => [userId, nearest(list)!]));
   const today = lagosToday();
   const day = options.day && /^\d{4}-\d{2}-\d{2}$/.test(options.day) && options.day <= today && options.day >= shiftDate(today, -7) ? options.day : today;
-  const waitCutoff = new Date(Date.now() - QUESTION_WAIT_DAYS * DAY_MS);
   const overseerIds = [...new Set(ids.flatMap(id => (edgesOf.get(id) ?? []).map(edge => edge.overseerId)).filter((id): id is string => Boolean(id)))];
   const groupIds = [...new Set(ids.flatMap(id => (edgesOf.get(id) ?? []).map(edge => edge.groupId)).filter((id): id is number => id != null))];
 
-  const [names, groupRows, leadRows, riskRows, days, focusGroups, waitingRows, branchRows, learnerRows, ctx, dayStatuses, underEdge, memberOfRows] = await Promise.all([
+  const [names, groupRows, leadRows, riskRows, days, focusGroups, branchRows, learnerRows, ctx, dayStatuses, underEdge, memberOfRows] = await Promise.all([
     loadNames([...new Set([...ids, ...overseerIds, focus])]),
     groupIds.length ? db.select({ id: s.discipleshipGroups.id, name: s.discipleshipGroups.name }).from(s.discipleshipGroups).where(inArray(s.discipleshipGroups.id, groupIds)) : [],
     ids.length ? db.select({ leaderId: s.discipleshipGroups.leaderUserId, n: sql<number>`count(*)::int` })
@@ -175,14 +170,6 @@ export async function getGroupOversight(viewerId: string, options: { under?: str
     db.select({ id: s.discipleshipGroups.id, name: s.discipleshipGroups.name, isDefault: s.discipleshipGroups.isDefault })
       .from(s.discipleshipGroups).where(and(eq(s.discipleshipGroups.leaderUserId, focus), inArray(s.discipleshipGroups.status, ["active", "archived"])))
       .orderBy(desc(s.discipleshipGroups.isDefault), s.discipleshipGroups.createdAt),
-    // Questions to anyone in view who leads, waiting past the limit: counts only, never text.
-    // The viewer's own come from `listOwnWaitingQuestions`, since those they can open.
-    db.select({ leaderId: s.discipleshipGroups.leaderUserId, n: sql<number>`count(*)::int`, oldest: sql<Date>`min(${s.discipleshipEpisodeQuestions.createdAt})`, latestId: sql<number>`max(${s.discipleshipEpisodeQuestions.id})::int` })
-      .from(s.discipleshipEpisodeQuestions).innerJoin(s.discipleshipGroups, eq(s.discipleshipGroups.id, s.discipleshipEpisodeQuestions.groupId))
-      // Only ones the leader can still answer: the group is open and the asker is still in it.
-      .innerJoin(s.discipleshipMemberships, and(eq(s.discipleshipMemberships.groupId, s.discipleshipEpisodeQuestions.groupId), eq(s.discipleshipMemberships.discipleEnrollmentId, s.discipleshipEpisodeQuestions.askerEnrollmentId), eq(s.discipleshipMemberships.status, "active")))
-      .where(and(eq(s.discipleshipGroups.status, "active"), isNull(s.discipleshipEpisodeQuestions.repliedAt), lt(s.discipleshipEpisodeQuestions.createdAt, waitCutoff), inArray(s.discipleshipGroups.leaderUserId, [...new Set(under ? [...ids, focus] : ids)])))
-      .groupBy(s.discipleshipGroups.leaderUserId),
     role !== "leader" && !under ? db.select({ id: s.churchBranches.id, name: s.churchBranches.name }).from(s.churchBranches)
       .where(role === "branch_pastor" ? inArray(s.churchBranches.id, viewerBranches.length ? viewerBranches : [-1]) : undefined).orderBy(s.churchBranches.name) : [],
     role !== "leader" && !under ? db.select({ branchId: s.sogpEnrollmentBranches.branchId, n: sql<number>`count(*)::int` }).from(s.sogpEnrollmentBranches).groupBy(s.sogpEnrollmentBranches.branchId) : [],
@@ -255,16 +242,6 @@ export async function getGroupOversight(viewerId: string, options: { under?: str
     const members = people.filter(person => person.memberships.some(item => item.groupId === group.id && item.overseerId === focus));
     return { id: group.id, name: group.name, members: members.length, reportedToday: members.filter(person => person.reportedToday).length };
   });
-  const waiting = waitingRows.flatMap(row => row.leaderId ? [{
-    userId: row.leaderId,
-    name: names.get(row.leaderId)?.name ?? "Member",
-    waiting: row.n,
-    oldestDays: Math.floor((Date.now() - new Date(row.oldest).getTime()) / DAY_MS),
-    oldestAt: new Date(row.oldest).toISOString(),
-    latestId: row.latestId,
-    messageUserId: canMessage(row.leaderId),
-  }] : []).sort((a, b) => b.waiting - a.waiting);
-
   const pastorRows = branchRows.length ? await db.select({ branchId: s.churchBranchPastors.branchId, name: s.users.name })
     .from(s.churchBranchPastors).innerJoin(s.users, eq(s.users.id, s.churchBranchPastors.userId))
     .where(inArray(s.churchBranchPastors.branchId, branchRows.map(row => row.id))) : [];
@@ -288,12 +265,10 @@ export async function getGroupOversight(viewerId: string, options: { under?: str
     groups,
     memberOf: memberOf ? { groupId: memberOf.groupId, groupName: memberOf.groupName, leaderName: overseerName ?? "Member" } : null,
     branches,
-    waiting,
     totals: {
       people: people.length,
       reportedToday: people.filter(person => person.reportedToday).length,
       atRisk: people.filter(person => person.atRisk).length,
-      waiting: waiting.reduce((sum, row) => sum + row.waiting, 0),
       silent: people.filter(person => person.silentDays >= 3).length,
     },
   };

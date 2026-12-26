@@ -63,8 +63,8 @@ const PEOPLE = [
 const DATA: GroupOversightData = {
   role: "leader", scopeLabel: "2 groups", under: null, day: "2026-10-20", people: PEOPLE,
   groups: [{ id: 1, name: "Campus fellowship", members: 3, reportedToday: 2 }, { id: 2, name: "Online SOGP members", members: 2, reportedToday: 2 }],
-  memberOf: null, branches: [], waiting: [],
-  totals: { people: PEOPLE.length, reportedToday: 6, atRisk: 0, waiting: 0, silent: 1 },
+  memberOf: null, branches: [],
+  totals: { people: PEOPLE.length, reportedToday: 6, atRisk: 0, silent: 1 },
 };
 const UNDER: GroupOversightData = { ...DATA, under: { userId: "p1", name: "Tolu Adebayo", backTo: { userId: "x9", name: "Femi Lawal" } } };
 const EMPTY: GroupOversightData = { ...DATA, people: [], groups: [] };
@@ -72,7 +72,6 @@ const DAYS = ["2026-10-20", "2026-10-19", "2026-10-18", "2026-10-17", "2026-10-1
 
 const UPDATES: OversightUpdate[] = [
   { key: "asked:1:8", kind: "question", title: "2 questions for you to answer", detail: "Campus fellowship · Oldest asked Thursday 15 October", href: "/q", at: "2026-10-15T05:40:00Z", done: false },
-  { key: "questions:p1:9", kind: "question", title: "Tolu Adebayo has 1 question to answer", detail: "From their group · Asked Friday 16 October", href: "/l", at: "2026-10-16T05:40:00Z", done: false },
   { key: "quiet:p3:2026-10-16", kind: "silent", title: "Kunle Ajayi has stopped reporting", detail: "Last report Friday 16 October · Campus fellowship", href: "/s", at: "2026-10-16T12:00:00Z", done: false },
   { key: "left:4", kind: "left", title: "Amaka Obi left Online SOGP members", detail: "Monday 19 October", href: "/j", at: "2026-10-19T08:30:00Z", done: true },
 ];
@@ -254,7 +253,7 @@ describe("OversightUpdates", () => {
   test("to do first, oldest first, each opening its page", async () => {
     nav.pathname = `${OVERSIGHT_PATH}/updates`;
     const { container } = render(<OversightUpdates data={DATA} updates={UPDATES} />);
-    expect(screen.getByRole("tab", { name: "To do · 3" })).toHaveAttribute("aria-selected", "true");
+    expect(screen.getByRole("tab", { name: "To do · 2" })).toHaveAttribute("aria-selected", "true");
     expect(screen.getByText("Campus fellowship · Oldest asked Thursday 15 October")).toBeInTheDocument();
     expect(screen.getAllByRole("link", { name: "Open" })[0]).toHaveAttribute("href", "/q");
     expect(screen.getByText("Only the people you lead. Tap Done when you’ve dealt with one.")).toBeInTheDocument();
@@ -271,7 +270,7 @@ describe("OversightUpdates", () => {
     actions.setOversightUpdateDone.mockReturnValue(save.promise);
     render(<OversightUpdates data={DATA} updates={UPDATES} />);
     await userEvent.click(screen.getByRole("button", { name: "Mark done: Kunle Ajayi has stopped reporting" }));
-    expect(await screen.findByRole("tab", { name: "To do · 2" })).toBeInTheDocument();
+    expect(await screen.findByRole("tab", { name: "To do · 1" })).toBeInTheDocument();
     expect(screen.queryByText("Kunle Ajayi has stopped reporting")).not.toBeInTheDocument();
     expect(actions.setOversightUpdateDone).toHaveBeenCalledWith("quiet:p3:2026-10-16", true);
     await act(async () => save.resolve({ ok: true }));
@@ -292,7 +291,7 @@ describe("OversightUpdates", () => {
     await userEvent.click(screen.getByRole("button", { name: "Mark done: Kunle Ajayi has stopped reporting" }));
     expect(await screen.findByRole("alert")).toHaveTextContent("Sign in to update Oversight.");
     // The rollback can render a moment after the message on CI's slower runner.
-    expect(await screen.findByRole("tab", { name: "To do · 3" })).toBeInTheDocument();
+    expect(await screen.findByRole("tab", { name: "To do · 2" })).toBeInTheDocument();
     expect(await screen.findByText("Kunle Ajayi has stopped reporting")).toBeInTheDocument();
   });
 
@@ -339,22 +338,13 @@ describe("GroupOversightBranch", () => {
 
 describe("GroupQuestionsWaiting", () => {
   const own = [{ groupId: 92, groupName: "Campus fellowship", waiting: 2, oldestAt: "2026-10-15T05:40:00Z", latestId: 8 }];
-  const waiting = [
-    { userId: "w1", name: "Grace Eze", waiting: 2, oldestDays: 5, oldestAt: "2026-10-15T05:40:00Z", latestId: 7, messageUserId: "w1" },
-    { userId: "w2", name: "Tolu Adebayo", waiting: 1, oldestDays: 4, oldestAt: "2026-10-16T05:40:00Z", latestId: 9, messageUserId: null },
-  ];
-  test("your own open the questions; leaders are named as leaders, never as the askers", () => {
-    const { container } = render(<GroupQuestionsWaiting data={{ ...DATA, waiting }} own={own} />);
+  test("your own open the questions, and no one is named", () => {
+    const { container } = render(<GroupQuestionsWaiting own={own} />);
     expect(link(/2 questions from Campus fellowship/)).toHaveAttribute("href", "/dashboard/community/discipleship/92?tab=checkins");
-    expect(screen.getByRole("heading", { name: "Leaders yet to answer" })).toBeInTheDocument();
-    expect(screen.getByText("Has 2 questions to answer · oldest 5 days ago")).toBeInTheDocument();
-    expect(screen.getByText("Has 1 question to answer · asked 4 days ago")).toBeInTheDocument();
-    expect(screen.getAllByRole("button", { name: "Message" })).toHaveLength(1);
-    expect(screen.getByText("These are leaders, not the people who asked. Only the leader can open their questions.")).toBeInTheDocument();
     expect(markup(container)).toMatchSnapshot();
   });
   test("none waiting", () => {
-    render(<GroupQuestionsWaiting data={DATA} own={[]} />);
-    expect(screen.getByText("No questions are waiting.")).toBeInTheDocument();
+    render(<GroupQuestionsWaiting own={[]} />);
+    expect(screen.getByText("No questions are waiting for you.")).toBeInTheDocument();
   });
 });

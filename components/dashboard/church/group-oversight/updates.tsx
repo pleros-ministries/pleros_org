@@ -33,10 +33,11 @@ function useUpdatesDone(initial: OversightUpdate[]) {
   return { updates, error, toggle };
 }
 
+/** Line tabs, so they don't read as a second set of Oversight's own tabs above (user, 26 December 2026). */
 function ViewTabs({ view, onView, open, done }: { view: View; onView: (view: View) => void; open: number; done: number }) {
-  return <div className="grid grid-cols-2 rounded-[10px] bg-[#eceef2] p-[3px]" role="tablist" aria-label="Show">
+  return <div className="flex gap-6 border-b border-[var(--color-line,#e7e9ec)] px-0.5" role="tablist" aria-label="Show">
     {([["todo", `To do · ${open}`], ["done", `Done · ${done}`]] as const).map(([key, label]) => <button key={key} type="button" role="tab" aria-selected={view === key} onClick={() => onView(key)}
-      className={`inline-flex h-8 items-center justify-center rounded-[7px] text-[13px] font-medium ${view === key ? "bg-white text-[var(--color-community-ink)] shadow-[0_1px_2px_rgb(0_0_0/8%)]" : "text-[var(--color-community-muted)]"}`}>{label}</button>)}
+      className={`-mb-px inline-flex h-10 items-center border-b-2 text-[13.5px] font-medium transition-colors ${view === key ? "border-[var(--color-community-blue)] text-[var(--color-community-ink)]" : "border-transparent text-[var(--color-community-muted)]"}`}>{label}</button>)}
   </div>;
 }
 

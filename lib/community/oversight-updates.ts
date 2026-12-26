@@ -4,8 +4,8 @@ import { shiftDate } from "@/lib/sogp/daily-date";
  * What counts as an update in Oversight (user, 26 December 2026): something that
  * changed for someone you lead directly, that you can act on, sent once and gone
  * when it's resolved. Three only: someone stopped reporting, a question is waiting
- * for an answer, someone left. Joining is the bell's; falling behind in SOGP and
- * people who never reported aren't updates.
+ * for your answer, someone left. Joining is the bell's; falling behind in SOGP, people
+ * who never reported and questions waiting on other leaders aren't updates.
  */
 
 export type OversightUpdate = {
@@ -24,7 +24,7 @@ export type OversightUpdate = {
 export const QUIET_DAYS = 3;
 /** How far back to look for their last report; longer ago isn't news. */
 export const QUIET_LOOKBACK_DAYS = 30;
-/** Questions to you show after a day; `group-oversight.ts` holds the 3 days a leader you lead gets. */
+/** Questions to you show after a day. */
 export const OWN_QUESTION_WAIT_DAYS = 1;
 export const LEFT_DAYS = 7;
 
@@ -52,7 +52,6 @@ export function buildOversightUpdates(input: {
   underId: string | null;
   people: Array<{ userId: string; name: string; groupName: string | null; reportedDays: Iterable<string> }>;
   own: OwnWaitingQuestions[];
-  leaders: Array<{ userId: string; name: string; waiting: number; oldestAt: string; latestId: number }>;
   left: Array<{ membershipId: number; name: string; groupId: number; groupName: string; at: string }>;
   done: ReadonlySet<string>;
 }): OversightUpdate[] {
@@ -62,12 +61,6 @@ export function buildOversightUpdates(input: {
     title: `${questions(row.waiting)} for you to answer`,
     detail: line(row.groupName, `${row.waiting === 1 ? "Asked" : "Oldest asked"} ${longDay(row.oldestAt)}`),
     href: groupQuestionsHref(row.groupId), at: row.oldestAt,
-  });
-  for (const row of input.leaders) updates.push({
-    key: `questions:${row.userId}:${row.latestId}`, kind: "question",
-    title: `${row.name} has ${questions(row.waiting)} to answer`,
-    detail: line("From their group", `${row.waiting === 1 ? "Asked" : "Oldest asked"} ${longDay(row.oldestAt)}`),
-    href: `${OVERSIGHT_PATH}/questions`, at: row.oldestAt,
   });
   for (const person of input.people) {
     const last = stoppedAfter(person.reportedDays, input.today);
@@ -87,4 +80,4 @@ export function buildOversightUpdates(input: {
     .sort((a, b) => a.at.localeCompare(b.at) || a.title.localeCompare(b.title));
 }
 
-export const isOversightUpdateKey = (key: string) => /^(quiet|questions|asked|left):[\w:-]{1,100}$/.test(key);
+export const isOversightUpdateKey = (key: string) => /^(quiet|asked|left):[\w:-]{1,100}$/.test(key);

@@ -41,12 +41,12 @@ export async function getOversightUpdates(viewerId: string, data: GroupOversight
   // Step by step (Pastor, 21 October): only the people you lead directly, named
   // one by one. Anything further down is their leader's to follow up.
   const direct = data.people.filter(person => person.overseerId === focus);
-  const ids = direct.map(person => person.userId), directIds = new Set(ids);
+  const ids = direct.map(person => person.userId);
   const today = lagosToday();
   const [dones, days, own, left] = await Promise.all([
     loadDones(viewerId),
     loadReportedUsersByDay(ids, Array.from({ length: QUIET_LOOKBACK_DAYS }, (_, index) => shiftDate(today, -index))),
-    // Questions to someone else show as theirs to answer, on their leader's Updates.
+    // Only your own: another leader's questions are theirs to answer (user, 26 December 2026).
     underId ? [] : listOwnWaitingQuestions(viewerId, new Date(Date.now() - OWN_QUESTION_WAIT_DAYS * DAY_MS)),
     db.select({ membershipId: s.discipleshipMemberships.id, userId: s.discipleshipMemberships.memberUserId, groupId: s.discipleshipGroups.id, groupName: s.discipleshipGroups.name, endedAt: s.discipleshipMemberships.endedAt })
       .from(s.discipleshipMemberships).innerJoin(s.discipleshipGroups, eq(s.discipleshipGroups.id, s.discipleshipMemberships.groupId))
@@ -61,8 +61,6 @@ export async function getOversightUpdates(viewerId: string, data: GroupOversight
     underId,
     people: direct.map(person => ({ userId: person.userId, name: person.name, groupName: person.groupName, reportedDays: [...days].flatMap(([day, users]) => users.has(person.userId) ? [day] : []) })),
     own,
-    // Questions waiting on a leader you lead directly, never on someone further down.
-    leaders: data.waiting.filter(row => directIds.has(row.userId)),
     left: gone.map(({ userId, ...row }) => ({ ...row, name: names.get(userId)?.name ?? "Member" })),
     done: new Set(dones.map(row => row.key)),
   });
