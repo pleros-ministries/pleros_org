@@ -52,7 +52,7 @@ export function DailyReportSections(props: DailyReportSectionsProps) {
   const [editingMeeting, setEditingMeeting] = useState<{ activityId: number; initial: MeetingInitial } | null>(null);
   // Online ministry keeps its own No sheet.
   const [noSheet, setNoSheet] = useState<Exclude<NoPart, "online"> | null>(null);
-  const { shown, patchShown, optimisticSave, readPlanned, heard, markHeard } = useDevotionSaves({ selected, lesson, preview, setSaveError });
+  const { shown, patchShown, optimisticSave, readPlanned, heard, heardCounts, markHeard } = useDevotionSaves({ selected, lesson, preview, setSaveError });
   const { reasonOf, answerNo, drafts, addMeeting, meetingEdits, changeMeeting } = useAnswerSaves({ selected, activities, noReasons, preview, setSaveError });
 
   const close = () => setPopup(null);
@@ -85,7 +85,7 @@ export function DailyReportSections(props: DailyReportSectionsProps) {
   };
   const ministryLine = ministryLineOf(ministry);
   const numbers = taskNumbers({ lesson: Boolean(lesson), showOnline: online !== undefined, assignment: Boolean(assignment) });
-  const counts = taskCounts({ devotion: devotionNow, answered, heard, lesson, online: onlineAnswered });
+  const counts = taskCounts({ devotion: devotionNow, answered, heard: heardCounts, lesson, online: onlineAnswered });
 
   return <div className={`${styles.page} ${styles.rowsPage}`}>
     <ReportHead selected={selected} today={today} reported={counts.reported} total={counts.total} />

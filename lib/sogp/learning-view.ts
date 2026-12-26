@@ -41,6 +41,16 @@ export function learningResume(state: SogpLearningState | null) {
   const next = readPodcastPlan(state.plan,{ listenedEpisodeGuids: new Set(state.progress.listenedEpisodeGuids), playbackPositionSeconds: new Map(state.progress.playbackPositions.map(row => [row.episodeGuid,row.positionSeconds])) }).nextDay;
   return next ? { dayNumber: next.dayNumber, listened: next.episodes.filter(episode => episode.listened).length, total: next.episodes.length, episodeGuids: next.episodes.map(episode => episode.episodeGuid) } : null;
 }
+/**
+ * The plan day finished by listening today, if any: it stays today's teaching until tomorrow, so marking it
+ * listened never swaps in the next day (user, 26 December 2026).
+ */
+export function planDayHeardToday(state: SogpLearningState | null, heardToday: ReadonlySet<string>) {
+  if (!state?.plan || state.path === "traditional" || !heardToday.size) return null;
+  const { days } = readPodcastPlan(state.plan, { listenedEpisodeGuids: new Set(state.progress.listenedEpisodeGuids), playbackPositionSeconds: new Map() });
+  const day = days.find(item => item.complete && item.episodes.some(episode => heardToday.has(episode.episodeGuid)));
+  return day ? { dayNumber: day.dayNumber, episodeGuids: day.episodes.map(episode => episode.episodeGuid) } : null;
+}
 /** Swap two unfinished slots; completed indices never shift. */
 export function moveRemainingEpisode(guids: readonly string[], listened: ReadonlySet<string>, from: number, to: number): string[] {
   if (!Number.isInteger(from) || !Number.isInteger(to) || from < 0 || to < 0 || from >= guids.length || to >= guids.length) throw new Error("Choose an available slot.");

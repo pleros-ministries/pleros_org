@@ -16,7 +16,7 @@ export function useDevotionSaves({ selected, lesson, preview, setSaveError }: {
 }) {
   const router = useRouter();
   const [override, setOverride] = useState<DevotionOverride>({ date: selected });
-  const [heardNow, setHeardNow] = useState<{ date: string; value: boolean } | null>(null);
+  const [heardNow, setHeardNow] = useState<{ date: string; lessonId: number; value: boolean } | null>(null);
   const [, startSave] = useTransition();
   const shown = override.date === selected ? override : { date: selected };
 
@@ -35,11 +35,14 @@ export function useDevotionSaves({ selected, lesson, preview, setSaveError }: {
     });
   };
 
-  const heard = heardNow?.date === selected ? heardNow.value : Boolean(lesson?.heard);
+  const ticked = heardNow?.date === selected && heardNow.lessonId === lesson?.lessonId ? heardNow : null;
+  const heard = ticked ? ticked.value : Boolean(lesson?.heard);
+  // What counts for the day: a teaching heard on an earlier day doesn't, unless it's ticked afresh.
+  const heardCounts = heard && (Boolean(ticked) || !lesson?.heardEarlier);
   const markHeard = (value: boolean) => {
     if (!lesson) return;
     const before = heardNow;
-    setHeardNow({ date: selected, value });
+    setHeardNow({ date: selected, lessonId: lesson.lessonId, value });
     setSaveError(null);
     if (preview) return;
     void markTeachingHeardAction({ lessonId: lesson.lessonId, heard: value }).catch(() => ({ ok: false as const, error: "Couldn’t save that. Check your connection and try again." })).then(result => {
@@ -51,5 +54,5 @@ export function useDevotionSaves({ selected, lesson, preview, setSaveError }: {
   /** Today's planned reading, logged in one tap as on Home. */
   const readPlanned = (label: string | undefined) => optimisticSave({ bible: `Read ${label ?? ""}`.trim() }, () => preview ? Promise.resolve({ ok: true }) : logPlanReadingAction({ dateKey: selected }));
 
-  return { shown, patchShown, optimisticSave, readPlanned, heard, markHeard };
+  return { shown, patchShown, optimisticSave, readPlanned, heard, heardCounts, markHeard };
 }
