@@ -8,6 +8,7 @@ import {
   MessageCircleQuestionIcon, ShieldCheckIcon, UsersRoundIcon, XIcon,
 } from "lucide-react";
 
+import { groupQuestionsHref } from "@/lib/community/oversight-updates";
 import { communityKeys } from "@/lib/community/query-keys";
 import { markCommunityNotificationsRead } from "@/app/(site)/dashboard/community/_actions/leader-actions";
 import dashboardStyles from "@/components/dashboard/v3/dashboard.module.css";
@@ -60,6 +61,8 @@ function summarise(n: Notification): string {
     case "discipleship_prayer_request": return `${text(p.name) ?? "Someone"} shared a prayer request`;
     case "discipleship_prayed": return `${text(p.name) ?? "Your discipler"} prayed for your request`;
     case "discipleship_prayer_answered": return `${text(p.name) ?? "Someone"} shared an answered prayer`;
+    case "discipleship_question": return `${text(p.name) ?? "Someone"} asked you a question about a teaching`;
+    case "discipleship_question_reply": return `${text(p.name) ?? "Your leader"} answered your question`;
     case "discipleship_post": return `${text(p.name) ?? "Someone"} posted in your group`;
     case "group_join_request": return `${text(p.name) ?? "Someone"} asked to join ${text(p.groupName) ?? "your group"}`;
     case "group_join_approved": return `You are now a member of ${text(p.groupName) ?? "the group"}`;
@@ -87,6 +90,9 @@ function destination(n: Notification): string | null {
   if (n.kind === "follow_up_changed") return "/dashboard/sogp/follow-up/welcome";
   if (n.kind === "pleros_reply") return id(p.questionId) ? `/dashboard/community/ask/${id(p.questionId)}` : "/dashboard/community/ask";
   if (n.kind.startsWith("group_join")) return id(p.groupId) ? `/dashboard/community/groups/${id(p.groupId)}` : "/dashboard/community/groups";
+  // Older ones carry no group, so they open the list of questions waiting for you.
+  if (n.kind === "discipleship_question") return id(p.groupId) ? groupQuestionsHref(id(p.groupId)!) : "/dashboard/community/oversight/questions";
+  if (n.kind === "discipleship_question_reply" && id(p.groupId)) return `/dashboard/community/discipleship/${id(p.groupId)}`;
   if (n.kind.startsWith("discipleship_")) return "/dashboard/community/discipleship";
   if ((n.kind === "made_leader" && p.church) || n.kind === "unit_workers_added") return "/dashboard/church";
   if (n.kind === "group_invitation") return id(p.invitationId) ? `/dashboard/sogp/invitations/${id(p.invitationId)}` : "/dashboard/community";

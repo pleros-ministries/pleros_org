@@ -96,6 +96,8 @@ export type SogpDashboardTrack = {
     audioListened: boolean;
     notesRead: boolean;
     quizPassed: boolean;
+    /** When it was first marked listened. */
+    audioListenedAt?: Date | null;
     writtenApproved: boolean;
   };
   completed: boolean;

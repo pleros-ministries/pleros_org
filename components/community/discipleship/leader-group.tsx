@@ -75,11 +75,12 @@ export function LeaderGroupView({ data, episodeQuestions, pendingInvites = [], c
   const invited = pendingInvites.filter(invite => !withdrawn.has(invite.id));
   // An empty group already shows the invite panel in place, so don't open a second one.
   const [panel, setPanel] = useState<"invite" | "rename" | null>(initialPanel === "invite" && !hasDisciples ? null : initialPanel);
+  const unanswered = episodeQuestions.filter(question => !question.reply).length;
   const tabs: Array<{ key: LeaderTab; label: string; count?: number }> = [
     { key: "disciples", label: "Members", count: disciples.length },
     ...(hasDisciples && !paused ? [
       { key: "discussion" as const, label: "Discussion" },
-      { key: "checkins" as const, label: "Check-ins", count: group.prompts.reduce((n, prompt) => n + prompt.responses.filter(response => !response.leaderReply).length, 0) || undefined },
+      { key: "checkins" as const, label: "Check-ins", count: group.prompts.reduce((n, prompt) => n + prompt.responses.filter(response => !response.leaderReply).length, 0) + unanswered || undefined },
       { key: "prayer" as const, label: "Prayer", count: group.prayerRequests.filter(request => request.status === "open" && !request.prayedAt).length || undefined },
     ] : []),
   ];
@@ -104,6 +105,11 @@ export function LeaderGroupView({ data, episodeQuestions, pendingInvites = [], c
       }
     } }] : []),
   ];
+
+  const teachingQuestions = episodeQuestions.length ? <>
+    <div className={styles.sectionTitle}><h2>Questions about teachings</h2></div>
+    <div className={`${styles.panel} ${styles.tools}`}><LeaderEpisodeQuestionList questions={[...episodeQuestions].sort((a, b) => Number(Boolean(a.reply)) - Number(Boolean(b.reply)))} preview={false} named /></div>
+  </> : null;
 
   return <div className={styles.page}>
     <CrumbLabel href={groupPath(group.id)} label={group.name} />
@@ -157,16 +163,15 @@ export function LeaderGroupView({ data, episodeQuestions, pendingInvites = [], c
     </> : null}
 
     {tab === "checkins" ? <>
+      {/* First while any wait for an answer, so opening a question lands on it. */}
+      {unanswered ? teachingQuestions : null}
       <div className={`${styles.panel} ${styles.tools}`}>
         <PromptComposer groupId={group.id} preview={false} hasDisciples={hasDisciples} suggestions={group.promptSuggestions.suggestions} levelTitle={group.promptSuggestions.levelTitle} />
       </div>
       <div className={`${styles.panel} ${styles.tools}`}>
         <LeaderPromptList prompts={group.prompts} discipleCount={disciples.length} preview={false} />
       </div>
-      {episodeQuestions.length ? <>
-        <div className={styles.sectionTitle}><h2>Questions about teachings</h2></div>
-        <div className={`${styles.panel} ${styles.tools}`}><LeaderEpisodeQuestionList questions={episodeQuestions} preview={false} /></div>
-      </> : null}
+      {unanswered ? null : teachingQuestions}
     </> : null}
 
     {tab === "prayer" ? <div className={`${styles.panel} ${styles.tools}`}>

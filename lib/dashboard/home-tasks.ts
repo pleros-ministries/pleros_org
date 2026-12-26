@@ -98,7 +98,9 @@ export function homeTasks({ day, card, today, month, reports, ministry, online, 
   } else {
     let teaching: { title: string; href: string; done: boolean } | null = null;
     if (today?.teaching) {
-      const level = card?.kind === "traditional" && card.level ? `Level ${card.level} · ` : "";
+      // The teaching's own level: the card may already be on the next one.
+      const number = today.teaching.podcast ? null : today.teaching.level ?? (card?.kind === "traditional" ? card.level : null);
+      const level = number ? `Level ${number} · ` : "";
       teaching = { title: `${level}${today.teaching.title}`, href: today.teaching.href, done: today.teaching.done };
     } else if (card?.kind === "traditional" || card?.kind === "podcast") {
       // No day from the journey: the learning card still knows today's teaching.

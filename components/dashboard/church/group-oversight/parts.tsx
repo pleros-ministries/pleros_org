@@ -95,7 +95,7 @@ export function Header({ data, updates }: { data: GroupOversightData; updates: n
   return <OversightHeader sub={headerSub(data)} updates={updates} under={data.under?.userId} />;
 }
 
-/** Every other group (Pastor) or the other groups in your branches, as one row opening its own page. */
+/** The other groups in a branch pastor's branches, as one row opening its own page. */
 export function AcrossPanel({ heading, title, href, groups, people, rateOf }: { heading: string; title: string; href: string; groups: number; people: number; /** Their members, when the row shows the day's rate. */ rateOf?: GroupOversightPerson[] }) {
   return <>
     <SectionTitle title={heading} />

@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { dashboardFont } from "@/components/dashboard/v3/font";
 import styles from "@/components/dashboard/v3/dashboard.module.css";
-import { OversightStructure, OversightUpdates } from "@/components/dashboard/church/group-oversight-view";
+import { GroupQuestionsWaiting, OversightStructure, OversightUpdates } from "@/components/dashboard/church/group-oversight-view";
 import type { GroupOversightData, GroupOversightPerson } from "@/lib/db/queries/group-oversight";
 import type { OversightUpdate } from "@/lib/db/queries/oversight-updates";
 
@@ -39,18 +39,17 @@ const PEOPLE = [
 const DATA: GroupOversightData = {
   role: "leader", scopeLabel: "2 groups", under: null, day: "2026-10-20", people: PEOPLE,
   groups: [{ id: 1, name: "Campus fellowship", members: 3, reportedToday: 2 }, { id: 2, name: "Online SOGP members", members: 2, reportedToday: 2 }],
-  memberOf: null, branches: [], waiting: [],
-  totals: { people: PEOPLE.length, reportedToday: 6, atRisk: 0, waiting: 0, silent: 1 },
+  memberOf: null, branches: [],
+  totals: { people: PEOPLE.length, reportedToday: 6, atRisk: 0, silent: 1 },
 };
 
 const UPDATES: OversightUpdate[] = [
-  { key: "questions:p1", kind: "question", title: "2 questions waiting over 3 days", detail: "Tolu’s group", href: "#", at: "2026-10-16T05:40:00Z", done: false },
-  { key: "joined:9", kind: "joined", title: "Amaka joined Online SOGP members", detail: "", href: "#", at: "2026-10-20T08:30:00Z", done: false },
-  { key: "quiet:p3", kind: "silent", title: "Kunle hasn’t reported in 3 days", detail: "Campus fellowship", href: "#", at: null, done: false },
-  { key: "quiet:p2", kind: "risk", title: "Efe is falling behind in SOGP", detail: "Campus fellowship", href: "#", at: null, done: true },
+  { key: "asked:1:8", kind: "question", title: "2 questions for you to answer", detail: "Campus fellowship · Oldest asked Thursday 15 October", href: "#", at: "2026-10-15T05:40:00Z", done: false },
+  { key: "quiet:p3:2026-10-16", kind: "silent", title: "Kunle Ajayi has stopped reporting", detail: "Last report Friday 16 October · Campus fellowship", href: "#", at: "2026-10-16T12:00:00Z", done: false },
+  { key: "left:4", kind: "left", title: "Amaka Obi left Online SOGP members", detail: "Monday 19 October", href: "#", at: "2026-10-19T08:30:00Z", done: true },
 ];
 
-/** The real Oversight views on sample data (no sign-in needed): `?tab=reports|updates`. Nothing here saves. */
+/** The real Oversight views on sample data (no sign-in needed): `?tab=reports|updates|questions`. Nothing here saves. */
 export default async function OversightPreview({ searchParams }: { searchParams: Promise<{ tab?: string }> }) {
   const { tab } = await searchParams;
   return <div className={`${dashboardFont.className} ${styles.root}`} data-dashboard-v3>
@@ -58,7 +57,8 @@ export default async function OversightPreview({ searchParams }: { searchParams:
     <div className="mx-auto w-full max-w-[640px] px-4 pt-[18px] pb-7">
       {tab === "reports" ? <p className="text-sm">Reports moved to its own preview: <Link href="/preview/dashboard-v3/oversight-reports">/preview/dashboard-v3/oversight-reports</Link></p>
         : tab === "updates" ? <OversightUpdates data={DATA} updates={UPDATES} />
-        : <OversightStructure data={DATA} updates={3} />}
+        : tab === "questions" ? <GroupQuestionsWaiting own={[{ groupId: 1, groupName: "Campus fellowship", waiting: 2, oldestAt: "2026-10-15T05:40:00Z", latestId: 8 }]} />
+        : <OversightStructure data={DATA} updates={2} />}
     </div>
   </div>;
 }

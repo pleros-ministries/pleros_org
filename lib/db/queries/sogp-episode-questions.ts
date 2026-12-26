@@ -1,10 +1,11 @@
 import "server-only";
-import { and, asc, desc, eq, gte, ne, sql } from "drizzle-orm";
+import { and, asc, desc, eq, gte, isNull, lt, ne, sql } from "drizzle-orm";
 
 import { db } from "@/lib/db";
 import * as s from "@/lib/db/schema";
 import { CommunityError } from "@/lib/community/errors";
-import { firstNameOf } from "@/lib/community/visibility";
+import type { OwnWaitingQuestions } from "@/lib/community/oversight-updates";
+import { firstNameOf, fullNameOf } from "@/lib/community/visibility";
 import { getSogpEnrollmentByUserId } from "./sogp";
 
 const BODY_MAX = 2000;
@@ -90,7 +91,7 @@ export async function replyToEpisodeQuestion(userId: string, raw: unknown) {
   if (!question) throw new CommunityError("This question is no longer available. Only current disciples’ questions can be answered.");
   await db.update(s.discipleshipEpisodeQuestions).set({ reply: body, repliedAt: new Date(), askerUnread: true, updatedAt: new Date() }).where(eq(s.discipleshipEpisodeQuestions.id, Number(input.questionId)));
   const [asker] = await db.select({ userId: s.sogpEnrollments.userId }).from(s.sogpEnrollments).where(eq(s.sogpEnrollments.id, question.discipleship_episode_questions.askerEnrollmentId)).limit(1);
-  return { askerUserId: asker?.userId ?? null };
+  return { askerUserId: asker?.userId ?? null, groupId: question.discipleship_episode_questions.groupId };
 }
 
 export type LeaderEpisodeQuestion = {
@@ -103,7 +104,7 @@ export async function getLeaderEpisodeQuestions(userId: string, groupId: number)
   if (!mine) return [];
   const rows = await db.select({
     id: s.discipleshipEpisodeQuestions.id, askerEnrollmentId: s.discipleshipEpisodeQuestions.askerEnrollmentId,
-    firstName: s.sogpEnrollments.firstName, name: s.sogpEnrollments.name,
+    name: s.sogpEnrollments.name,
     episodeGuid: s.discipleshipEpisodeQuestions.episodeGuid, episodeTitle: s.discipleshipEpisodeQuestions.episodeTitle,
     body: s.discipleshipEpisodeQuestions.body, reply: s.discipleshipEpisodeQuestions.reply, createdAt: s.discipleshipEpisodeQuestions.createdAt,
   }).from(s.discipleshipEpisodeQuestions)
@@ -113,10 +114,24 @@ export async function getLeaderEpisodeQuestions(userId: string, groupId: number)
     .where(eq(s.discipleshipEpisodeQuestions.groupId, groupId))
     .orderBy(desc(s.discipleshipEpisodeQuestions.createdAt)).limit(50);
   return rows.map(row => ({
-    id: row.id, askerEnrollmentId: row.askerEnrollmentId, askerName: firstNameOf(row.firstName || row.name),
+    id: row.id, askerEnrollmentId: row.askerEnrollmentId, askerName: fullNameOf(row.name),
     episodeGuid: row.episodeGuid, episodeTitle: row.episodeTitle, body: row.body, reply: row.reply,
     createdAt: new Date(row.createdAt).toISOString(),
   }));
+}
+
+/** Questions waiting for this leader's own answer, by group: counts and dates, oldest first. */
+export async function listOwnWaitingQuestions(leaderUserId: string, askedBefore: Date = new Date()): Promise<OwnWaitingQuestions[]> {
+  const oldest = sql<Date>`min(${s.discipleshipEpisodeQuestions.createdAt})`;
+  const rows = await db.select({
+    groupId: s.discipleshipGroups.id, groupName: s.discipleshipGroups.name, waiting: sql<number>`count(*)::int`,
+    oldest, latestId: sql<number>`max(${s.discipleshipEpisodeQuestions.id})::int`,
+  }).from(s.discipleshipEpisodeQuestions)
+    .innerJoin(s.discipleshipGroups, and(eq(s.discipleshipGroups.id, s.discipleshipEpisodeQuestions.groupId), eq(s.discipleshipGroups.leaderUserId, leaderUserId), eq(s.discipleshipGroups.status, "active")))
+    .innerJoin(s.discipleshipMemberships, and(eq(s.discipleshipMemberships.groupId, s.discipleshipEpisodeQuestions.groupId), eq(s.discipleshipMemberships.discipleEnrollmentId, s.discipleshipEpisodeQuestions.askerEnrollmentId), eq(s.discipleshipMemberships.status, "active")))
+    .where(and(isNull(s.discipleshipEpisodeQuestions.repliedAt), lt(s.discipleshipEpisodeQuestions.createdAt, askedBefore)))
+    .groupBy(s.discipleshipGroups.id, s.discipleshipGroups.name).orderBy(oldest);
+  return rows.map(({ oldest: at, ...row }) => ({ ...row, oldestAt: new Date(at).toISOString() }));
 }
 
 export type OwnEpisodeQuestion = {

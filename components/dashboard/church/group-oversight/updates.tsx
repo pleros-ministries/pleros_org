@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { useOptimistic, useState, useTransition, type ReactNode } from "react";
-import { BellOffIcon, CheckIcon, ChevronRightIcon, ClipboardCheckIcon, MessageCircleQuestionIcon, UserPlusIcon } from "lucide-react";
+import { BellOffIcon, CheckIcon, ChevronRightIcon, MessageCircleQuestionIcon, UserMinusIcon } from "lucide-react";
 
 import { setOversightUpdateDone } from "@/app/(site)/dashboard/community/_actions/oversight-actions";
 import styles from "@/components/community/discipleship/discipleship-group.module.css";
@@ -16,10 +16,8 @@ type View = "todo" | "done";
 const UPDATE_ICON: Record<OversightUpdate["kind"], [ReactNode, string, string]> = {
   silent: [<BellOffIcon key="i" className="size-4" strokeWidth={2.2} />, "#f6dcdc", "#9b2c2c"],
   question: [<MessageCircleQuestionIcon key="i" className="size-4" strokeWidth={2.2} />, "#fde3cf", "#7a3a10"],
-  risk: [<ClipboardCheckIcon key="i" className="size-4" strokeWidth={2.2} />, "#f7e4cd", "#92400e"],
-  joined: [<UserPlusIcon key="i" className="size-4" strokeWidth={2.2} />, "#e4ebfd", "#2331ae"],
+  left: [<UserMinusIcon key="i" className="size-4" strokeWidth={2.2} />, "#e4ebfd", "#2331ae"],
 };
-const whenFmt = new Intl.DateTimeFormat("en-GB", { weekday: "short", hour: "numeric", minute: "2-digit", hour12: true, timeZone: "Africa/Lagos" });
 
 /** The updates with Done applied at once; a failed save rolls back and leaves a message. */
 function useUpdatesDone(initial: OversightUpdate[]) {
@@ -35,21 +33,21 @@ function useUpdatesDone(initial: OversightUpdate[]) {
   return { updates, error, toggle };
 }
 
+/** Line tabs, so they don't read as a second set of Oversight's own tabs above (user, 26 December 2026). */
 function ViewTabs({ view, onView, open, done }: { view: View; onView: (view: View) => void; open: number; done: number }) {
-  return <div className="grid grid-cols-2 rounded-[10px] bg-[#eceef2] p-[3px]" role="tablist" aria-label="Show">
+  return <div className="flex gap-6 border-b border-[var(--color-line,#e7e9ec)] px-0.5" role="tablist" aria-label="Show">
     {([["todo", `To do · ${open}`], ["done", `Done · ${done}`]] as const).map(([key, label]) => <button key={key} type="button" role="tab" aria-selected={view === key} onClick={() => onView(key)}
-      className={`inline-flex h-8 items-center justify-center rounded-[7px] text-[13px] font-medium ${view === key ? "bg-white text-[var(--color-community-ink)] shadow-[0_1px_2px_rgb(0_0_0/8%)]" : "text-[var(--color-community-muted)]"}`}>{label}</button>)}
+      className={`-mb-px inline-flex h-10 items-center border-b-2 text-[13.5px] font-medium transition-colors ${view === key ? "border-[var(--color-community-blue)] text-[var(--color-community-ink)]" : "border-transparent text-[var(--color-community-muted)]"}`}>{label}</button>)}
   </div>;
 }
 
 function UpdateRow({ update, onToggle }: { update: OversightUpdate; onToggle: (key: string, done: boolean) => void }) {
   const [icon, bg, ink] = UPDATE_ICON[update.kind];
-  const detail = [update.detail, update.at ? whenFmt.format(new Date(update.at)) : null].filter(Boolean).join(" · ");
   return <li><div className={styles.row} style={{ alignItems: "flex-start", gap: 14, padding: "16px 14px" }}>
     <span className="grid size-10 shrink-0 place-items-center self-start rounded-[11px]" style={{ background: bg, color: ink, marginTop: -2 }} aria-hidden="true">{icon}</span>
     <span className={`${styles.rowCopy} gap-1`}>
       <span className={styles.rowTitle} style={{ whiteSpace: "normal", fontSize: 14, lineHeight: "20px" }}>{update.title}</span>
-      {detail ? <span className={styles.rowMeta} style={{ whiteSpace: "normal", lineHeight: "18px" }}>{detail}</span> : null}
+      <span className={styles.rowMeta} style={{ whiteSpace: "normal", lineHeight: "18px" }}>{update.detail}</span>
       <span className="mt-3 flex gap-2">
         <Link href={update.href} className={`${styles.btn} ${styles.mini} no-underline`}>Open<ChevronRightIcon className="size-3.5" strokeWidth={2.2} aria-hidden="true" /></Link>
         {update.done

@@ -80,3 +80,11 @@ export async function getMonthActivityRows(userId: string, startKey: string, tod
     bible: bible.map(row => row.date),
   };
 }
+
+/** Podcast episodes marked listened on one Lagos day, for keeping today's teaching in place. */
+export async function listEpisodesHeardOn(userId: string, dayKey: string): Promise<string[]> {
+  const { start, end } = lagosRange(dayKey, dayKey);
+  const rows = await db.select({ guid: s.podcastEpisodeProgress.episodeGuid }).from(s.podcastEpisodeProgress)
+    .where(and(eq(s.podcastEpisodeProgress.userId, userId), gte(s.podcastEpisodeProgress.listenedAt, start), lt(s.podcastEpisodeProgress.listenedAt, end)));
+  return rows.map(row => row.guid);
+}

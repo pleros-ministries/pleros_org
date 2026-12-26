@@ -102,10 +102,10 @@ export default async function MinistryReportRoute({
   const track = isPlanPath(learning?.path) ? null
     : selected === today ? (journey ? todaysSogpTrack(journey.days, today) : null)
     : journey?.days.find(entry => entry.dateKey === selected)?.track ?? null;
-  // Today, "heard" is Home's own answer: a catch-up teaching after the cohort counts once it's also been
-  // answered, so the two pages agree (14 December 2026: My reports showed 1 of 8, Home 0 of 8).
+  // The tick shows whether it's been heard; whether it counts today is Home's own answer (one heard on an
+  // earlier day doesn't), so the two pages agree (14 December 2026: My reports showed 1 of 8, Home 0 of 8).
   const homeTeaching = selected === today && journey && !isPlanPath(learning?.path) ? homeSogpToday(journey.days, today).teaching : null;
-  const lesson = track?.accessible ? { lessonId: track.lessonId, title: track.title, href: `/dashboard/sogp/course/day/${track.dayNumber}`, heard: homeTeaching?.done ?? track.audioListened, assessed: track.assessmentComplete } : null;
+  const lesson = track?.accessible ? { lessonId: track.lessonId, title: track.title, href: `/dashboard/sogp/course/day/${track.dayNumber}`, heard: track.audioListened, heardEarlier: Boolean(homeTeaching && track.audioListened && !homeTeaching.done), assessed: track.assessmentComplete } : null;
 
   return (
     <DailyReportSections
