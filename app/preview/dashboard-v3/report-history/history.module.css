@@ -13,13 +13,6 @@
 .reported { margin: 0; font-size: 13.5px; line-height: 20px; font-weight: 500; }
 .big { margin: 0; font-family: var(--font-dashboard-heading); font-size: 18px; line-height: 24px; font-weight: 500; letter-spacing: -0.02em; }
 
-/* The numbers sit on their own band across the card's foot, so they read apart from the title (user, 26 December 2026). */
-.counts { display: grid; grid-template-columns: 1fr 1.25fr 1fr; margin: 4px -14px -14px; padding: 12px 14px; border-radius: 0 0 14px 14px; background: #e4ecfc; }
-.counts > div { display: grid; gap: 1px; }
-.counts > div + div { padding-left: 14px; border-left: 1px solid #c6d5f5; }
-.counts dd { margin: 0; font-family: var(--font-dashboard-heading); font-size: 22px; line-height: 28px; font-weight: 500; font-variant-numeric: tabular-nums; color: #14235c; }
-.counts dt { font-size: 12px; line-height: 17px; font-weight: 500; color: #43517f; }
-
 /* Each day a ring of how much of it was reported, as on My reports; today solid, later days muted. */
 .rings { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 2px; }
 .rings > span { display: grid; justify-items: center; gap: 4px; }

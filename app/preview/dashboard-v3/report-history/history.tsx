@@ -21,7 +21,7 @@ function WeekRings({ from }: { from: string }) {
 
 const reportedLine = (from: string, to: string) => { const { reported, count } = totals(daysIn(from, to)); return `${reported} of ${count} days reported`; };
 
-/** This week or this month: how many days were reported and the three counts people look for, opening to the rest. */
+/** This week or this month: how many days were reported, opening to each day and what you did. No counts here (user, 26 December 2026). */
 function SummaryCard({ title, period, children, onOpen }: { title: string; period: Period; children?: ReactNode; onOpen: (period: Period) => void }) {
   const sum = totals(daysIn(period.from, period.to));
   return <section className={h.card}>
@@ -31,11 +31,6 @@ function SummaryCard({ title, period, children, onOpen }: { title: string; perio
     </button>
     <p className={h.reported}>{sum.reported} of {sum.count} days reported</p>
     {children}
-    <dl className={h.counts}>
-      <div><dd>{sum.reached}</dd><dt>Reached</dt></div>
-      <div><dd>{sum.followedUp}</dd><dt>Followed up</dt></div>
-      <div><dd>{sum.meetings}</dd><dt>Meetings</dt></div>
-    </dl>
   </section>;
 }
 
