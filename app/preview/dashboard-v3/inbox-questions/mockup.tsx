@@ -1,10 +1,11 @@
 "use client";
 
 import { useState } from "react";
-import { ChevronLeftIcon, ChevronRightIcon, LockIcon, MessageCircleQuestionIcon, PenSquareIcon } from "lucide-react";
+import { ChevronLeftIcon, ChevronRightIcon, LockIcon, PenSquareIcon } from "lucide-react";
 
 import { Avatar } from "@/components/community/avatar";
 import group from "@/components/community/discipleship/discipleship-group.module.css";
+import { WaitingQuestionsRow } from "@/components/community/messages/waiting-questions-row";
 import rows from "@/components/dashboard/v3/home-rows.module.css";
 import { LeaderEpisodeQuestionList } from "@/components/sogp/discipleship-episode-questions";
 import type { LeaderEpisodeQuestion } from "@/lib/db/queries/sogp-episode-questions";
@@ -36,7 +37,6 @@ const muted = "text-[var(--color-community-muted)]";
 
 export function InboxQuestionsMockup({ groups: count }: { groups: 0 | 1 | 2 }) {
   const waiting = GROUPS.slice(0, count);
-  const total = waiting.reduce((sum, item) => sum + item.questions.length, 0);
   // One group opens straight to its questions; several open the list of groups first, as Questions waiting does.
   const [view, setView] = useState<"inbox" | "groups" | SampleGroup>("inbox");
   const open = () => setView(waiting.length === 1 ? waiting[0]! : "groups");
@@ -55,7 +55,7 @@ export function InboxQuestionsMockup({ groups: count }: { groups: 0 | 1 | 2 }) {
         </button>
       </li>)}</ul> : <>
         <div className={group.sectionTitle}><h2>Questions about teachings</h2></div>
-        <LeaderEpisodeQuestionList questions={view.questions} preview />
+        <LeaderEpisodeQuestionList questions={view.questions} preview named />
       </>}
     </main>;
   }
@@ -66,16 +66,10 @@ export function InboxQuestionsMockup({ groups: count }: { groups: 0 | 1 | 2 }) {
       <span className="inline-flex h-8 items-center gap-1.5 rounded-[10px] bg-[var(--color-community-blue)] px-3 text-[13px] font-medium text-white"><PenSquareIcon className="size-4" strokeWidth={1.9} />New message</span>
     </div>
 
-    {total ? <div className={rows.row}>
-      <div className={rows.main}>
-        <span className={rows.tile} style={{ background: "#e1f1ff", color: "#1877c9" }} aria-hidden="true"><MessageCircleQuestionIcon strokeWidth={2} /></span>
-        <button type="button" onClick={open} className={rows.words}>
-          <b>Questions from your members</b>
-          <span className={rows.lineWithChip}><em className={rows.chip}><i aria-hidden="true" />{total} to answer</em>{waiting.length === 1 ? waiting[0]!.name : `${waiting.length} groups`}</span>
-        </button>
-        <button type="button" onClick={open} className={rows.control} data-kind="go" aria-label="Open the questions waiting for you"><i><ChevronRightIcon strokeWidth={2.4} /></i></button>
-      </div>
-    </div> : null}
+    {/* The live row; its links open the sample questions here instead. */}
+    <div className="contents" onClickCapture={event => { event.preventDefault(); open(); }}>
+      <WaitingQuestionsRow own={waiting.map((item, index) => ({ groupId: index + 1, groupName: item.name, waiting: item.questions.length, oldestAt: item.questions[0]!.createdAt, latestId: index + 1 }))} />
+    </div>
 
     <section className="overflow-hidden rounded-[10px] border border-[var(--dashboard-panel-edge,#e2e5ea)] bg-white">
       <ul className="m-0 list-none divide-y divide-[var(--color-line,#e7e9ec)] p-0">{CHATS.map(chat => <li key={chat.name} className="flex items-center gap-3 px-4 py-3">

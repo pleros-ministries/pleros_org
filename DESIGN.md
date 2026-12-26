@@ -174,6 +174,7 @@ Most of these classes come from `components/community/discipleship/discipleship-
 | Leaderboard preview | `LeaderboardPreview` (`components/sogp/learning/leaderboard-preview.tsx`, `dense` on Home, full on the Podcast page; always the month's one board) |
 | The monthly leaderboard | `MonthlyLeaderboard` (`components/dashboard/leaderboard/monthly-leaderboard.tsx`, `/dashboard/leaderboard`): count strip, ranking, Your points, How points work, then the show-me switch and leaderboard name, both optimistic |
 | The month calendar | `MonthCalendar` (`components/dashboard/month/month-calendar.tsx`; `collapsible` on Home, `legend` and `selectToday` on the month page) |
+| Members’ questions waiting, above the inbox’s chats | `WaitingQuestionsRow` (`components/community/messages/waiting-questions-row.tsx`): a Homes row with the amber "2 to answer" chip, gone when nothing is waiting |
 | Message someone | `MessageButton` (`bare` and `primary` let it match the buttons beside it) |
 | Install the app | `GetAppButton` (tones `light`, `dark`, `quiet`) |
 | Loading state | `PageSkeleton` in each tab's `loading.tsx` |

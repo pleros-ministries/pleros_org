@@ -16,10 +16,11 @@ function ReplyForm({ questionId, existing, preview }: { questionId: number; exis
   </form> : <button type="button" onClick={() => setOpen(true)} className="min-h-9 text-left text-[13px] font-medium text-(--color-brand-blue)">{existing ? "Edit reply" : "Reply"}</button>;
 }
 
-/** Lead view: a disciple's episode questions with private replies. */
-export function LeaderEpisodeQuestionList({ questions, preview }: { questions: LeaderEpisodeQuestion[]; preview: boolean }) {
+/** Lead view: episode questions with private replies. `named` says who asked, in full, where the list covers a whole group. */
+export function LeaderEpisodeQuestionList({ questions, preview, named = false }: { questions: LeaderEpisodeQuestion[]; preview: boolean; named?: boolean }) {
   if (!questions.length) return null;
   return <div className="grid gap-3">{questions.map(question => <article key={question.id} className="grid gap-2 rounded-[12px] border border-zinc-200 bg-white p-3">
+    {named ? <p className="text-[14px] font-medium">{question.askerName}</p> : null}
     <p className="text-[11px] font-medium tracking-[.04em] text-(--color-text-muted) uppercase">About · {question.episodeTitle}</p>
     <p className="text-[14px]">{question.body}</p>
     <p className="text-[12px] text-(--color-text-muted)">Asked {formatDiscipleshipDate(question.createdAt)}</p>

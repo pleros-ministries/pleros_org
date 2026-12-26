@@ -5,7 +5,7 @@ import { db } from "@/lib/db";
 import * as s from "@/lib/db/schema";
 import { CommunityError } from "@/lib/community/errors";
 import type { OwnWaitingQuestions } from "@/lib/community/oversight-updates";
-import { firstNameOf } from "@/lib/community/visibility";
+import { firstNameOf, fullNameOf } from "@/lib/community/visibility";
 import { getSogpEnrollmentByUserId } from "./sogp";
 
 const BODY_MAX = 2000;
@@ -104,7 +104,7 @@ export async function getLeaderEpisodeQuestions(userId: string, groupId: number)
   if (!mine) return [];
   const rows = await db.select({
     id: s.discipleshipEpisodeQuestions.id, askerEnrollmentId: s.discipleshipEpisodeQuestions.askerEnrollmentId,
-    firstName: s.sogpEnrollments.firstName, name: s.sogpEnrollments.name,
+    name: s.sogpEnrollments.name,
     episodeGuid: s.discipleshipEpisodeQuestions.episodeGuid, episodeTitle: s.discipleshipEpisodeQuestions.episodeTitle,
     body: s.discipleshipEpisodeQuestions.body, reply: s.discipleshipEpisodeQuestions.reply, createdAt: s.discipleshipEpisodeQuestions.createdAt,
   }).from(s.discipleshipEpisodeQuestions)
@@ -114,7 +114,7 @@ export async function getLeaderEpisodeQuestions(userId: string, groupId: number)
     .where(eq(s.discipleshipEpisodeQuestions.groupId, groupId))
     .orderBy(desc(s.discipleshipEpisodeQuestions.createdAt)).limit(50);
   return rows.map(row => ({
-    id: row.id, askerEnrollmentId: row.askerEnrollmentId, askerName: firstNameOf(row.firstName || row.name),
+    id: row.id, askerEnrollmentId: row.askerEnrollmentId, askerName: fullNameOf(row.name),
     episodeGuid: row.episodeGuid, episodeTitle: row.episodeTitle, body: row.body, reply: row.reply,
     createdAt: new Date(row.createdAt).toISOString(),
   }));
