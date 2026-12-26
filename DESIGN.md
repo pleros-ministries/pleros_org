@@ -135,6 +135,7 @@ Related: `CLAUDE.md` (how to work here), `docs/handover/2026-10-20-full-handover
 - **Sidebar** (desktop): starts with a white Pleros logomark on a blue strip level with the top bar and collapses to a 72px icon rail (localStorage `pleros-sidebar-collapsed`). An area name opens the area; its chevron only folds or opens the list.
 - **Drawer:** tablet and phone get one drawer with the same contents as the sidebar.
 - **Grounded bottom bars** (phones and tablets), with a matching layout on desktop:
+  - They never move with the page. An area's page column is at least `100lvh` tall, never `dvh` alone: on a short page measured to the smaller screen, the bar rode up when the address bar hid (user, 26 December 2026).
   - **You:** Home · Learning · Library · Partner · Profile. Library is all our resources in one place (Pastor, 11 December 2026; see Library below); the Teachings Library left the app (user, 10 December 2026).
   - **Community:** Home · Feed · Inbox · Reports, plus Oversight for leaders, the Pastor and branch pastors.
 - **Area memory:** each area remembers its last page (session storage `pleros-area-positions`), and the other area is prefetched when idle.
@@ -252,7 +253,7 @@ Most of these classes come from `components/community/discipleship/discipleship-
 
 ### Interaction
 
-- **Pop-ups:** bottom sheets (`ReportSheet`) on phones. My reports never sends you to another page to fill a part.
+- **Pop-ups:** bottom sheets (`ReportSheet`) on phones. My reports never sends you to another page to fill a part. A sheet stays in the part of the screen the keyboard leaves, and one whose rows grow as you type (Evangelism, Discipleship) keeps one height with `steady`, so only its body scrolls (user, 26 December 2026).
 - **Optimistic saves:** update local state at once, run the server action, replace with the saved truth, or roll back and show the error in the sheet or page (`role="alert"`). Use temporary negative ids for rows not yet saved, and disable editing them until they are.
 - **Motion** (loosened by the user, 24 November: be inventive):
   - Use motion to explain what changed: a chosen card opening to its details, a count filling as you add things, a check popping in, a list item sliding to its new place. Reach for it wherever it makes a step feel alive, not only where it's required.

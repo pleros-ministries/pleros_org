@@ -12,7 +12,7 @@ import {
   removePrayerWatchAttendance,
 } from "@/lib/db/queries/prayer-watch";
 import { isValidPrayerWatchDateKey, toDateKey } from "@/lib/prayer-watch";
-import { isLoggablePrayerSession } from "@/lib/prayer-watch-session";
+import { isLoggablePrayerSession, prayerTimeProblem } from "@/lib/prayer-watch-session";
 
 export type PrayerWatchActionState = {
   error: string | null;
@@ -129,17 +129,19 @@ export async function removeBibleReadingLogAction(input: { date: string }): Prom
 
 /**
  * Adds or removes a time someone actually prayed under "Another time"
- * (user request, 20 October). Same dates as Prayer Watch; the time is HH:MM.
+ * (user request, 20 October). Same dates as Prayer Watch; `time` is the start and `end` the end,
+ * both HH:MM. Removing needs the start only. An end before the start runs into the next day.
  */
-export async function savePrayerOtherTimeAction(input: { date: string; time: string; remove?: boolean }): Promise<PrayerWatchActionState> {
+export async function savePrayerOtherTimeAction(input: { date: string; time: string; end?: string; remove?: boolean }): Promise<PrayerWatchActionState> {
   const session = await getDashboardActionSession();
   if (!session) return { error: "You need to be signed in to log prayer." };
   if (!isValidPrayerWatchDateKey(String(input.date ?? ""), toDateKey(new Date()))) return { error: "That date can't be logged." };
   const time = String(input.time ?? "");
-  const match = /^([01]\d|2[0-3]):([0-5]\d)$/.exec(time);
-  if (!match) return { error: "Choose the time you prayed." };
+  const end = String(input.end ?? "");
+  const problem = prayerTimeProblem(time, input.remove ? null : end);
+  if (problem) return { error: problem };
   if (input.remove) await removePrayerOtherTime(session.user.id, input.date, time);
-  else await addPrayerOtherTime(session.user.id, input.date, time);
+  else await addPrayerOtherTime(session.user.id, input.date, time, end);
   revalidatePath("/dashboard/prayer-watch");
   revalidatePath("/dashboard/community/report");
   revalidatePath("/dashboard");

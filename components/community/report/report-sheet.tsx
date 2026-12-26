@@ -9,14 +9,39 @@ export { styles as sheetStyles };
 
 /** Matches the sheet exit in report-sheet.module.css. */
 const EXIT_MS = 180;
+/** Taller than a browser's own bars, shorter than any keyboard. */
+const KEYBOARD_MIN = 120;
+
+/**
+ * Keeps a sheet in the part of the screen the on-screen keyboard leaves (user, 26 December 2026). Phones
+ * draw the keyboard over fixed content and then push the page up to show the field, which moved the
+ * whole sheet; fitted to what's visible, only the sheet's own body scrolls.
+ */
+function fitAboveKeyboard(shade: HTMLElement | null) {
+  const view = window.visualViewport;
+  if (!shade || !view) return;
+  const fit = () => {
+    // A pinch zoom also shrinks the visible part; only a keyboard changes this.
+    const keyboard = Math.abs(view.scale - 1) < .01 && window.innerHeight - view.height > KEYBOARD_MIN;
+    shade.style.top = keyboard ? `${view.offsetTop}px` : "";
+    shade.style.bottom = keyboard ? "auto" : "";
+    shade.style.height = keyboard ? `${view.height}px` : "";
+  };
+  fit();
+  view.addEventListener("resize", fit);
+  view.addEventListener("scroll", fit);
+  return () => { view.removeEventListener("resize", fit); view.removeEventListener("scroll", fit); };
+}
 
 /**
  * One report pop-up (Pastor, 18 October: report on the same page, a pop-up
  * instead of a redirect). Escape, the shade and the close button all close it;
  * `close` is handed to the children so a save can close it too.
  */
-export function ReportSheet({ title, subtitle, back, onBack, onClose, footer, children }: {
+export function ReportSheet({ title, subtitle, back, onBack, onClose, footer, children, steady }: {
   title: string; subtitle?: string;
+  /** One height throughout, for sheets whose rows grow as you type. */
+  steady?: boolean;
   /** A back link above the title, for the second step of a two-step sheet. */
   back?: string; onBack?: () => void;
   onClose: () => void;
@@ -25,6 +50,8 @@ export function ReportSheet({ title, subtitle, back, onBack, onClose, footer, ch
 }) {
   const titleId = useId();
   const sheet = useRef<HTMLDivElement>(null);
+  const shade = useRef<HTMLDivElement>(null);
+  useEffect(() => fitAboveKeyboard(shade.current), []);
   const [closing, setClosing] = useState(false);
   const close = useCallback(() => {
     if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) { onClose(); return; }
@@ -50,8 +77,8 @@ export function ReportSheet({ title, subtitle, back, onBack, onClose, footer, ch
     return () => { document.removeEventListener("keydown", onKey); document.body.style.overflow = overflow; opener?.focus?.(); };
   }, []);
 
-  return <div className={styles.shade} data-closing={closing || undefined} role="presentation" onClick={event => { if (event.target === event.currentTarget) close(); }}>
-    <div ref={sheet} className={styles.sheet} role="dialog" aria-modal="true" aria-labelledby={titleId} tabIndex={-1}>
+  return <div ref={shade} className={styles.shade} data-closing={closing || undefined} role="presentation" onClick={event => { if (event.target === event.currentTarget) close(); }}>
+    <div ref={sheet} className={styles.sheet} data-steady={steady || undefined} role="dialog" aria-modal="true" aria-labelledby={titleId} tabIndex={-1}>
       <span className={styles.grab} aria-hidden="true" />
       <div className={styles.head}>
         <div className={styles.headCopy}>

@@ -2,9 +2,11 @@
    sheet on phones and tablets, a centred dialog from lg. */
 
 .shade { position: fixed; inset: 0; z-index: 80; display: flex; align-items: flex-end; justify-content: center; background: rgb(10 15 40 / 42%); transition: opacity 180ms var(--ease-out); }
-.sheet { display: flex; flex-direction: column; width: min(560px, 100%); max-height: min(92dvh, 760px); border-radius: 18px 18px 0 0; background: white; color: var(--color-text-strong); font-size: 14px; line-height: 21px; transition: opacity 220ms var(--ease-out), transform 220ms var(--ease-out); }
+.sheet { display: flex; flex-direction: column; width: min(560px, 100%); max-height: min(92%, 760px); border-radius: 18px 18px 0 0; background: white; color: var(--color-text-strong); font-size: 14px; line-height: 21px; transition: opacity 220ms var(--ease-out), transform 220ms var(--ease-out); }
 @media (min-width: 64rem) { .shade { align-items: center; } .sheet { border-radius: 18px; } }
 @starting-style { .shade { opacity: 0; } .sheet { opacity: 0; transform: translateY(24px); } }
+/* Sheets whose rows grow as you type keep one height, so nothing above moves (user, 26 December 2026). */
+.sheet[data-steady] { height: min(92%, 560px); }
 .shade[data-closing] { opacity: 0; pointer-events: none; }
 .shade[data-closing] .sheet { opacity: 0; transform: translateY(24px); transition-duration: 180ms; }
 @media (prefers-reduced-motion: reduce) { .shade, .sheet { transition: none; } }
