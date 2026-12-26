@@ -509,6 +509,8 @@ export type SogpJourneyData = {
       quizPassed: boolean;
       /** The teaching's audio was listened to, from the player or Home's Teaching tick. */
       audioListened: boolean;
+      /** When it was first marked listened, so today's teaching stays put once ticked. */
+      audioListenedAt: string | null;
       writtenResponseStatus: string | null;
       accessible: boolean;
       lockedReason: string | null;
@@ -699,6 +701,7 @@ export async function getActiveSogpJourney(
             assessmentComplete,
             quizPassed: track.progress.quizPassed,
             audioListened: track.progress.audioListened,
+            audioListenedAt: track.progress.audioListenedAt?.toISOString() ?? null,
             writtenResponseStatus: writtenStatus ?? null,
             accessible,
             lockedReason,

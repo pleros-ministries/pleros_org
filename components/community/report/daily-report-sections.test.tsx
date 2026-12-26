@@ -329,6 +329,20 @@ describe("DailyReportSections: devotion", () => {
     await vi.waitFor(() => expect(refresh).toHaveBeenCalled());
   });
 
+  test("a teaching heard on an earlier day keeps its tick but doesn't count for today", () => {
+    render(<DailyReportSections {...base({ lesson: { ...LESSON, heard: true, heardEarlier: true } })} />);
+    expect(within(row("Hearing the word")).getByRole("button", { name: "Listened" })).toBeInTheDocument();
+    expect(screen.getByText("Today, Monday 14 December · 0 of 8 reported")).toBeInTheDocument();
+  });
+
+  test("a tick belongs to its teaching, never to the next one", async () => {
+    actions.markTeachingHeardAction.mockResolvedValue({ ok: true });
+    const { rerender } = render(<DailyReportSections {...base()} />);
+    await userEvent.click(screen.getByRole("button", { name: "Mark as listened" }));
+    rerender(<DailyReportSections {...base({ lesson: { ...LESSON, lessonId: 8, title: "The next teaching" } })} />);
+    expect(row("Hearing the word")).not.toHaveTextContent("Listened");
+  });
+
   test("a failed listened tick rolls back with a message", async () => {
     actions.markTeachingHeardAction.mockResolvedValue({ ok: false, error: "Couldn’t save that." });
     render(<DailyReportSections {...base()} />);

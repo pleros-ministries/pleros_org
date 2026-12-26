@@ -34,7 +34,7 @@ export type HomeToday = {
   dateKey: string;
   dateLabel: string;
   /** Today's teaching: the traditional track (ticked when listened) or the podcast day (ticked by the player). */
-  teaching: { title: string; href: string; done: boolean; dayNumber: number | null; podcast: boolean; questionGuid: string | null; heard?: TeachingHeard } | null;
+  teaching: { title: string; href: string; done: boolean; dayNumber: number | null; podcast: boolean; questionGuid: string | null; level?: number; heard?: TeachingHeard } | null;
   /** The 5:30 am Prayer Watch, every day of the month (Pastor, 25 November 2026). */
   prayerWatch: { complete: boolean };
   /** The traditional path's quiz and written response, marked done when finished; null on the podcast path. */
@@ -80,17 +80,16 @@ type JourneyDay = {
   kind: "weekday" | "weekend" | "review";
   state: "complete" | "missed" | "current" | "future";
   prayerWatchComplete: boolean;
-  track: null | { lessonId: number; dayNumber: number; title: string; assessmentComplete: boolean; quizPassed: boolean; audioListened: boolean; accessible: boolean };
+  track: null | { lessonId: number; dayNumber: number; title: string; assessmentComplete: boolean; quizPassed: boolean; audioListened: boolean; audioListenedAt?: string | null; curriculumLevel?: number; accessible: boolean };
   review: null | { title: string; startsAt: string; liveUrl: string | null; recordingUrl: string | null; complete: boolean };
 };
 /** On the podcast path, today's listening comes from the plan (the player ticks it). */
 /**
  * How Home ticks today's teaching as heard without the player (user, 11 December 2026): a Doctrinal
  * day through its progress route, or a plan day's episodes through the plan, at its revision.
- * `finishes` is false when ticking it isn't enough (catching up also needs the questions answered).
  */
 export type TeachingMark = { kind: "day"; dayNumber: number } | { kind: "plan"; guids: string[]; revision: number };
-export type TeachingHeard = { listened: boolean; finishes: boolean; mark: TeachingMark };
+export type TeachingHeard = { listened: boolean; mark: TeachingMark };
 export type HomePodcastTeaching = { title: string; href: string; done: boolean; plan?: { guids: string[]; revision: number } } | null;
 
 const REVIEW_DAY_FORMAT = new Intl.DateTimeFormat("en-GB", { weekday: "long", day: "numeric", month: "long", timeZone: "Africa/Lagos" });
@@ -99,17 +98,23 @@ const SHORT_MONTH_FORMAT = new Intl.DateTimeFormat("en-GB", { month: "short", ti
 const DAY_NUMBER_FORMAT = new Intl.DateTimeFormat("en-GB", { day: "numeric", timeZone: "UTC" });
 const LAGOS_KEY_FORMAT = new Intl.DateTimeFormat("en-CA", { timeZone: "Africa/Lagos" });
 
+/** Marked listened on this Lagos day. */
+const heardOn = (track: { audioListened: boolean; audioListenedAt?: string | null }, dayKey: string) =>
+  track.audioListened && Boolean(track.audioListenedAt) && LAGOS_KEY_FORMAT.format(new Date(track.audioListenedAt!)) === dayKey;
+
 /**
  * Today's Doctrinal teaching, the one You Home and My reports both show (14 December 2026: My reports
  * dropped Assessment after the cohort). During the cohort it's today's track; after it, the first teaching,
- * in order, not yet both heard and answered.
+ * in order, not yet both heard and answered. One heard today stays today's teaching until tomorrow, answered
+ * or not, so marking it listened never swaps in the next (user, 26 December 2026).
  */
 export function todaysSogpTrack(days: JourneyDay[], todayKey: string) {
   const today = days.find(day => day.dateKey === todayKey);
   const lastKey = days.map(day => day.dateKey).sort().at(-1);
   if (!today && lastKey !== undefined && todayKey > lastKey) {
     const open = days.flatMap(day => day.track?.accessible ? [day.track] : []);
-    return open.find(item => !item.audioListened || !item.assessmentComplete) ?? null;
+    const heardToday = open.filter(item => heardOn(item, todayKey)).sort((a, b) => a.audioListenedAt!.localeCompare(b.audioListenedAt!));
+    return heardToday[0] ?? open.find(item => !item.audioListened || !item.assessmentComplete) ?? null;
   }
   return today?.track?.accessible ? today.track : null;
 }
@@ -136,16 +141,15 @@ export function homeSogpToday(days: JourneyDay[], todayKey: string, podcast?: Ho
     href: today?.review ? reviewDay.recordingUrl ?? reviewDay.liveUrl : null,
     complete: reviewDay.complete,
   } : null;
-  // After the cohort, catching up: the first teaching, in order, not yet both heard and answered. A
-  // teaching isn't done until its assessment is, so one heard on an earlier day never shows as today's
-  // done task (user, 9 December 2026), and ticking it heard keeps it here for its assessment instead of
-  // jumping to the next unheard teaching (Pastor, 11 December 2026).
+  // After the cohort, catching up: one heard today is done and stays here, its assessment ticked apart
+  // (user, 26 December 2026); otherwise the first, in order, not yet both heard and answered. One heard on
+  // an earlier day never shows as today's done task (user, 9 December 2026).
   const track = podcast === undefined ? todaysSogpTrack(days, todayKey) : null;
-  const heard = track ? track.audioListened && (!after || track.assessmentComplete) : false;
+  const heard = track ? track.audioListened && (!after || heardOn(track, todayKey)) : false;
   const teaching = podcast ? { title: podcast.title, href: podcast.href, done: podcast.done, dayNumber: null, podcast: true, questionGuid: null,
-      ...(podcast.plan?.guids.length ? { heard: { listened: podcast.done, finishes: true, mark: { kind: "plan" as const, ...podcast.plan } } } : {}) }
-    : track ? { title: track.title, href: `/dashboard/sogp/course/day/${track.dayNumber}`, done: heard, dayNumber: track.dayNumber, podcast: false, questionGuid: `sogp-lesson-${track.lessonId}`,
-      heard: { listened: track.audioListened, finishes: !after || track.assessmentComplete, mark: { kind: "day" as const, dayNumber: track.dayNumber } } }
+      ...(podcast.plan?.guids.length ? { heard: { listened: podcast.done, mark: { kind: "plan" as const, ...podcast.plan } } } : {}) }
+    : track ? { title: track.title, href: `/dashboard/sogp/course/day/${track.dayNumber}`, done: heard, dayNumber: track.dayNumber, podcast: false, questionGuid: `sogp-lesson-${track.lessonId}`, level: track.curriculumLevel,
+      heard: { listened: track.audioListened, mark: { kind: "day" as const, dayNumber: track.dayNumber } } }
     : null;
   const assessment = track ? { complete: track.assessmentComplete, href: `/dashboard/sogp/course/day/${track.dayNumber}` } : null;
   const prayerWatch = { complete: today ? today.prayerWatchComplete || morningPrayed : morningPrayed };
