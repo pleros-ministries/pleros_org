@@ -1,5 +1,5 @@
 import { describe, expect, test } from "vitest";
-import { podcastSuggestion, learningResume, moveRemainingEpisode, traditionalDateHref } from "./learning-view";
+import { podcastSuggestion, learningResume, moveRemainingEpisode, planDayHeardToday, traditionalDateHref } from "./learning-view";
 import type { SogpLearningState } from "@/lib/db/queries/sogp-learning";
 
 const state: SogpLearningState = { path: "podcast_two", revision: 2, plan: { episodesPerDay: 2, episodeGuids: ["a","b","c","d"], historyEpisodeGuids: [] }, progress: { listenedEpisodeGuids: ["a"], playbackPositions: [{ episodeGuid: "b", positionSeconds: 285, revision: 1 }] } };
@@ -10,6 +10,16 @@ describe("live learning projections", () => {
   });
   test("resumes the partial first day, not a later calendar day", () => {
     expect(learningResume(state)).toEqual({ dayNumber: 1, listened: 1, total: 2, episodeGuids: ["a","b"] });
+  });
+  test("the plan day finished today stays, until tomorrow, instead of the next one", () => {
+    const heard = (...guids: string[]) => ({ ...state, progress: { ...state.progress, listenedEpisodeGuids: guids } });
+    expect(planDayHeardToday(heard("a","b"), new Set(["b"]))).toEqual({ dayNumber: 1, episodeGuids: ["a","b"] });
+    // The plan's last day too, when nothing is left to resume.
+    expect(planDayHeardToday(heard("a","b","c","d"), new Set(["c","d"]))).toEqual({ dayNumber: 2, episodeGuids: ["c","d"] });
+    // Half a day, or a day finished earlier, leaves the plan's next day showing.
+    expect(planDayHeardToday(heard("a"), new Set(["a"]))).toBeNull();
+    expect(planDayHeardToday(heard("a","b"), new Set())).toBeNull();
+    expect(planDayHeardToday({ ...heard("a","b"), path: "traditional" }, new Set(["a","b"]))).toBeNull();
   });
   test("finished and intentionally empty plans do not fabricate a next episode", () => {
     expect(learningResume({ ...state, progress: { ...state.progress, listenedEpisodeGuids: ["a","b","c","d"] } })).toBeNull();

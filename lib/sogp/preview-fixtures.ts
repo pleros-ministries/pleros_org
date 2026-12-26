@@ -136,6 +136,7 @@ const sogpDays: SogpJourneyData["days"] = sogpDates.map((dateKey) => {
       assessmentComplete,
       quizPassed: assessmentComplete,
       audioListened: assessmentComplete,
+      audioListenedAt: null,
       writtenResponseStatus: assessmentComplete ? "approved" : null,
       accessible,
       lockedReason: accessible

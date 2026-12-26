@@ -43,10 +43,30 @@ test("catching up, a teaching heard earlier with its assessment unfinished never
   // Day 1 heard but not assessed, day 2 not heard yet: today's teaching stays day 1, in order, and not
   // done until its assessment is; ticking a teaching heard never jumps Home to the next (Pastor, 11 December 2026).
   const days = [day("2026-09-14", 1, true, false), day("2026-09-15", 2, false, false)];
-  expect(homeSogpToday(days, "2026-12-09").teaching).toMatchObject({ dayNumber: 1, done: false, heard: { listened: true, finishes: false } });
+  expect(homeSogpToday(days, "2026-12-09").teaching).toMatchObject({ dayNumber: 1, done: false, heard: { listened: true } });
   // Day 1 finished: day 2.
   expect(homeSogpToday([day("2026-09-14", 1, true, true), day("2026-09-15", 2, false, false)], "2026-12-09").teaching).toMatchObject({ dayNumber: 2, done: false });
   // Everything heard: the first unfinished assessment, still not done.
   const heard = [day("2026-09-14", 1, true, false), day("2026-09-15", 2, true, true)];
   expect(homeSogpToday(heard, "2026-12-09").teaching).toMatchObject({ dayNumber: 1, done: false });
+});
+
+test("a teaching marked listened today stays today's teaching, done, until tomorrow", () => {
+  const day = (dateKey: string, dayNumber: number, at: string | null, assessed: boolean) => ({
+    dateKey, kind: "weekday" as const, state: "missed" as const, prayerWatchComplete: false, review: null,
+    track: { lessonId: dayNumber, dayNumber, title: `Teaching ${dayNumber}`, assessmentComplete: assessed, quizPassed: assessed, audioListened: Boolean(at), audioListenedAt: at, curriculumLevel: 1, accessible: true },
+  });
+  // 11:30 pm UTC on the 25th is already the 26th in Lagos.
+  const at = "2026-12-25T23:30:00.000Z";
+  for (const assessed of [true, false]) {
+    const days = [day("2026-09-14", 1, at, assessed), day("2026-09-15", 2, null, false)];
+    const today = homeSogpToday(days, "2026-12-26");
+    expect(today.teaching).toMatchObject({ dayNumber: 1, done: true, level: 1, heard: { listened: true } });
+    expect(today.assessment).toMatchObject({ complete: assessed });
+    // Tomorrow: the next one, or this one again for its assessment, no longer done.
+    expect(homeSogpToday(days, "2026-12-27").teaching).toMatchObject({ dayNumber: assessed ? 2 : 1, done: false });
+  }
+  // A second teaching heard the same day doesn't replace the first.
+  const both = [day("2026-09-14", 1, "2026-12-26T12:00:00.000Z", true), day("2026-09-15", 2, "2026-12-26T08:00:00.000Z", true), day("2026-09-16", 3, null, false)];
+  expect(homeSogpToday(both, "2026-12-26").teaching).toMatchObject({ dayNumber: 2, done: true });
 });
