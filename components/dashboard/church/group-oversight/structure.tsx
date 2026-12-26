@@ -10,7 +10,7 @@ import { CrumbLabel } from "@/components/dashboard/shell/breadcrumbs";
 import type { GroupOversightData } from "@/lib/db/queries/group-oversight";
 
 import { GroupList } from "./group-list";
-import { OTHER_GROUPS_PATH, OVERSIGHT_PATH, acrossTitle, byLeader, first, groupHref, groupsOf, otherGroupsTitle, plural, reported, withUnder, type ViewGroup } from "./model";
+import { OTHER_GROUPS_PATH, OTHER_GROUPS_TITLE, OVERSIGHT_PATH, byLeader, first, groupHref, groupsOf, plural, reported, withUnder, type ViewGroup } from "./model";
 import { AcrossPanel, BackLink, DropRow, EmptyPanel, GroupIcon, Header, MemberReportRow, QuietLink, Rate, SectionTitle, Trail } from "./parts";
 import { INDENT, LINE_TOP, WRAP } from "./row-styles";
 import split from "./split-row.module.css";
@@ -103,11 +103,12 @@ function GroupsMembersLead({ under, offset, who }: { under: ViewGroup[]; offset:
  * Structure (Pastor, 21 October; groups, not people, 22 October): "we are not
  * dealing with people, except in reports". The groups you lead, then the
  * groups under you, each opening from its name and folding open to its
- * members from its chevron (Pastor, 15 December 2026). Every other group is one panel
- * opening its own page. People's reports stay on Reports.
+ * members from its chevron (Pastor, 15 December 2026). A branch pastor's other groups are
+ * one panel opening its own page; the Pastor doesn't see one (26 December 2026). People's reports stay on Reports.
  */
 export function OversightStructure({ data, updates, groupId = null }: { data: GroupOversightData; updates: number; groupId?: number | null }) {
-  const { own, under, other } = groupsOf(data);
+  const { own, under, other: outside } = groupsOf(data);
+  const other = data.role === "branch_pastor" ? outside : [];
   const who = data.under ? first(data.under.name) : null;
   const opened = groupId != null ? own.find(group => group.id === groupId) ?? null : null;
   if (opened) return <OversightGroup data={data} group={opened} under={under} />;
@@ -118,7 +119,7 @@ export function OversightStructure({ data, updates, groupId = null }: { data: Gr
     <Trail data={data} tab={OVERSIGHT_PATH} />
     <OwnGroups own={own} who={who} />
     <GroupsMembersLead under={under} offset={own.length} who={who} />
-    {!who && other.length ? <AcrossPanel heading={acrossTitle(data)} title={otherGroupsTitle(data)} href={OTHER_GROUPS_PATH} groups={other.length} people={otherPeople} /> : null}
+    {!who && other.length ? <AcrossPanel heading="Across your branches" title={OTHER_GROUPS_TITLE} href={OTHER_GROUPS_PATH} groups={other.length} people={otherPeople} /> : null}
     {nothing ? <EmptyPanel>No groups yet.</EmptyPanel> : null}
     {!who && data.role === "pastor" ? <Link href={`${OVERSIGHT_PATH}/branches`} className={`${styles.quiet} -mt-1 ml-0.5`}>Branch setup</Link> : null}
   </div>;
@@ -147,13 +148,13 @@ function OversightGroup({ data, group, under }: { data: GroupOversightData; grou
   </div>;
 }
 
-/** Every other group (Pastor) or the other groups in your branches: its own page, so Structure stays short. */
+/** The other groups in a branch pastor's branches: its own page, so Structure stays short. */
 export function OversightOtherGroups({ data }: { data: GroupOversightData }) {
   const { other } = groupsOf(data);
   const people = other.reduce((n, group) => n + group.members.length, 0);
   return <div className={styles.page}>
-    <CrumbLabel href={OTHER_GROUPS_PATH} label={otherGroupsTitle(data)} />
-    <div className={styles.heading}><div><h1>{otherGroupsTitle(data)}</h1><p className={styles.sub}>{plural(other.length, "group")} · {plural(people, "person")} · by leader</p></div></div>
+    <CrumbLabel href={OTHER_GROUPS_PATH} label={OTHER_GROUPS_TITLE} />
+    <div className={styles.heading}><div><h1>{OTHER_GROUPS_TITLE}</h1><p className={styles.sub}>{plural(other.length, "group")} · {plural(people, "person")} · by leader</p></div></div>
     {other.length ? <GroupList groups={other} mode="structure" day={data.day} tab={OVERSIGHT_PATH} />
       : <EmptyPanel>No other groups yet. Groups appear here once their leaders invite people.</EmptyPanel>}
   </div>;
