@@ -19,7 +19,9 @@ export type OptimisticSave = (patch: DevotionPatch, action: () => Promise<SaveRe
 export type Popup = "biblePlan" | "bibleToday" | "prayerWatch" | "teaching" | "evangelism" | "discipleship" | "meeting";
 export type MinistryPart = "evangelism" | "discipleship";
 export type DraftMeeting = MeetingDraft & { id: number };
-export type Lesson = { lessonId: number; title: string; href: string; heard: boolean; assessed: boolean };
+export type Lesson = { lessonId: number; title: string; href: string; heard: boolean; assessed: boolean;
+  /** Heard on an earlier day and still to be answered: ticked, but not one of today's done tasks. */
+  heardEarlier?: boolean };
 export type Devotion = { prayerWatch: string[]; prayerTimes?: string[]; bible: { chapters: number; book: string; chapter: number } | null };
 export type MeetingDetails = { activityId: number; reportingRole: string; taught: string | null; shared?: boolean; attended?: boolean; peopleBrought?: number; totalAttendance?: number | null };
 export type DayState = "complete" | "partial" | "missing";

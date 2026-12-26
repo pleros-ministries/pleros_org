@@ -13,7 +13,7 @@ export const instant = false;
 
 const DAYS = ["2026-10-21", "2026-10-20", "2026-10-19", "2026-10-18", "2026-10-17"];
 
-/** The real Structure, Reports and Every other group views on sample data: `?page=structure|other|reports|reports-other`, `?role=pastor|branch_pastor`. Nothing saves. */
+/** The real Structure, Reports and Other groups in your branches views on sample data: `?page=structure|other|reports|reports-other`, `?role=pastor|branch_pastor`. Nothing saves. */
 export default async function OversightStructurePreview({ searchParams }: { searchParams: Promise<{ page?: string; role?: string }> }) {
   const params = await searchParams;
   const page = params.page === "other" || params.page === "reports" || params.page === "reports-other" ? params.page : "structure";

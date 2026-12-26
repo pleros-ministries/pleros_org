@@ -40,6 +40,13 @@ describe("ReportsHome (Pastor, 14 December 2026)", () => {
     expect(screen.queryByText(/by 9 pm/)).not.toBeInTheDocument();
   });
 
+  test("only branch pastors get a row for other groups, never the Pastor (26 December 2026)", () => {
+    const { rerender } = render(<ReportsHome view={{ ...VIEW, role: "pastor", others: 12 }} />);
+    expect(screen.queryByText(/other group/i)).not.toBeInTheDocument();
+    rerender(<ReportsHome view={{ ...VIEW, role: "branch_pastor", others: 12 }} />);
+    expect(screen.getByRole("link", { name: /Other groups in your branches\s*12 people/ })).toBeInTheDocument();
+  });
+
   test("the rings carry the day and how much of it was reported", () => {
     render(<ReportsHome view={{ ...VIEW, day: "2026-12-12" }} />);
     const days = within(screen.getByRole("navigation", { name: "Choose a day" })).getAllByRole("link");

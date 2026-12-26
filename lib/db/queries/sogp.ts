@@ -460,6 +460,7 @@ export async function getSogpDashboardData(
   const tracks = trackRows.map(({ track, lesson, progress }) => {
     const normalizedProgress = {
       audioListened: progress?.audioListened ?? false,
+      audioListenedAt: progress?.audioListenedAt ?? null,
       notesRead: progress?.notesRead ?? false,
       quizPassed: progress?.quizPassed ?? false,
       writtenApproved: progress?.writtenApproved ?? false,
