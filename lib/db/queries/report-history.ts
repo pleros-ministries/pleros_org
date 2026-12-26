@@ -61,7 +61,10 @@ export async function getReportTotals(userId: string, from: string, to: string):
 
   const count = daysInRange(from, to);
   const ofDays = (days: number, of = count) => `${days} of ${plural(of, "day")}`;
-  const onlineCount = to < ONLINE_SINCE ? 0 : daysInRange(from > ONLINE_SINCE ? from : ONLINE_SINCE, to);
+// Shares filled in for just before then still show.
+  const onlineDays = [...new Set(online.map(row => row.day))].sort();
+  const onlineSince = [from, [ONLINE_SINCE, ...onlineDays].sort()[0]!].sort()[1]!;
+  const onlineCount = onlineSince > to ? 0 : daysInRange(onlineSince, to);
   const heard = new Set([...[...lessons, ...episodes].flatMap(row => row.at ? [toLagosDateKey(row.at)] : []), ...teachings.map(row => row.day)]);
   const evangelism = activities.filter(row => row.kind === "outreach"), discipleship = activities.filter(row => row.kind === "follow_up");
   const meetings = activities.length - evangelism.length - discipleship.length;
@@ -70,7 +73,7 @@ export async function getReportTotals(userId: string, from: string, to: string):
     ["Prayer Watch", `${prayer.filter(row => WATCHES.has(row.session)).length} of ${count * 3} watches`],
     ["Bible reading", `${ofDays(new Set(bible.map(row => row.day)).size)}${chapters ? ` · ${plural(chapters, "chapter")}` : ""}`],
     ["Hearing the word", ofDays(heard.size)],
-    ...(onlineCount ? [["Online ministry", ofDays(new Set(online.map(row => row.day).filter(day => day >= ONLINE_SINCE)).size, onlineCount)] as [string, string]] : []),
+    ...(onlineCount ? [["Online ministry", ofDays(onlineDays.length, onlineCount)] as [string, string]] : []),
     ["Evangelism", evangelism.length ? partLine("evangelism", evangelism) : "No one reached"],
     ["Discipleship", discipleship.length ? partLine("discipleship", discipleship) : "No one followed up"],
     ["Meetings", meetings ? plural(meetings, "meeting") : "No meetings"],
