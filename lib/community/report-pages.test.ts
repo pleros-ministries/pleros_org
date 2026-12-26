@@ -28,14 +28,15 @@ describe("the daily report routes", () => {
     expect(edit).toContain("This day can no longer be changed.");
   });
 
-  test("report history shows week cards with totals and the month", () => {
-    const history = read(...reportDir, "history", "page.tsx");
-    expect(history).toContain("listActivitiesForUser");
-    expect(history).toContain("getActivityRange");
-    const view = read("components", "community", "report", "report-history-view.tsx");
-    expect(view).toContain("Last 7 days");
-    expect(view).toContain("This month");
-    expect(view).toContain("days complete");
+  test("history reads from the first report, and each period and day opens", () => {
+    const home = read(...reportDir, "history", "page.tsx");
+    expect(home).toContain("getFirstReportDay");
+    expect(home).toContain("canAccessReporting");
+    const period = read(...reportDir, "history", "[period]", "page.tsx");
+    expect(period).toContain("getReportTotals");
+    expect(period).toContain("canAccessReporting");
+    const day = read(...reportDir, "history", "day", "[date]", "page.tsx");
+    expect(day).toContain("capabilities.reporting");
   });
 
   test("the tabs are Report, People and History", () => {

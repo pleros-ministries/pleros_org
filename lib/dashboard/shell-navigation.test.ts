@@ -97,6 +97,10 @@ describe("connected dashboard navigation", () => {
     expect(dashboardParentForPath("/dashboard/community/contacts")).toEqual({ href: "/dashboard/community/groups", label: "Back to Groups" });
     expect(dashboardParentForPath("/dashboard/community/enrollees")).toEqual({ href: "/dashboard/community/groups", label: "Back to Groups" });
     expect(dashboardParentForPath("/dashboard/community/report/history")).toEqual({ href: "/dashboard/community/report", label: "Back to My reports" });
+    // A day steps back to its week, a week to History, a month to History's months.
+    expect(dashboardTrailForPath("/dashboard/community/report/history/day/2026-12-09").map(crumb => crumb.label)).toEqual(["My reports", "History", "7 to 13 December"]);
+    expect(dashboardParentForPath("/dashboard/community/report/history/2026-12-07_2026-12-13").href).toBe("/dashboard/community/report/history");
+    expect(dashboardFocusForPath("/dashboard/community/report/history/2026-11-01_2026-11-30")).toEqual({ title: "November", back: { href: "/dashboard/community/report/history?view=months", label: "Back to History" } });
   });
 });
 

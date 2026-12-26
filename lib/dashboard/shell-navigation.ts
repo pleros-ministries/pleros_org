@@ -1,3 +1,6 @@
+import { HISTORY_PATH, mondayOf, monthName, parsePeriod, periodOf, periodSlug, rangeLabel } from "@/lib/community/report-history";
+import { shiftDate } from "@/lib/sogp/daily-date";
+
 import type { DashboardArea } from "./swipe-tabs";
 import type { DashboardNavSection } from "./navigation";
 
@@ -87,7 +90,17 @@ const DASHBOARD_FOCUS: Array<[RegExp, (match: RegExpMatchArray) => DashboardFocu
   [/^\/dashboard\/community\/contacts\/(\d+)\/invite$/, m => ({ title: "Share group invitation", back: { href: `/dashboard/community/contacts/${m[1]}`, label: "Back to contact" } })],
   [/^\/dashboard\/community\/contacts\/(new|\d+)$/, m => ({ title: m[1] === "new" ? "Add contact" : "Contact details", back: { href: "/dashboard/community/contacts", label: "Back to saved contacts" } })],
   [/^\/dashboard\/community\/contacts$/, () => ({ title: "Saved contacts", back: GROUPS })],
-  [/^\/dashboard\/community\/report\/(history|new|assignment|\d+)$/, m => ({ title: m[1] === "history" ? "Report history" : m[1] === "new" ? "New report" : m[1] === "assignment" ? "Natural assignment" : "Edit activity", back: REPORTS })],
+  // History (user, 26 December 2026): a week, month or chosen dates, then a day, which steps back to its week.
+  [/^\/dashboard\/community\/report\/history\/day\/(\d{4}-\d{2}-\d{2})$/, m => {
+    const week = periodOf(mondayOf(m[1]), shiftDate(mondayOf(m[1]), 6));
+    return { title: DAY_TITLE_FORMAT.format(new Date(`${m[1]}T00:00:00.000Z`)), back: { href: `${HISTORY_PATH}/${periodSlug(week)}`, label: `Back to ${rangeLabel(week.from, week.to)}` } };
+  }],
+  [/^\/dashboard\/community\/report\/history\/([\d_-]+)$/, m => {
+    const period = parsePeriod(m[1]);
+    const title = !period ? "History" : period.kind === "month" ? monthName(period.from) : rangeLabel(period.from, period.to);
+    return { title, back: { href: period?.kind === "month" ? `${HISTORY_PATH}?view=months` : HISTORY_PATH, label: "Back to History" } };
+  }],
+  [/^\/dashboard\/community\/report\/(history|new|assignment|\d+)$/, m => ({ title: m[1] === "history" ? "History" : m[1] === "new" ? "New report" : m[1] === "assignment" ? "Natural assignment" : "Edit activity", back: REPORTS })],
   [/^\/dashboard\/community\/report\/.+$/, () => ({ title: "My reports", back: REPORTS })],
   // Community deep screens. Groups left the bottom bar (18 October), so it steps back to Community.
   [/^\/dashboard\/community\/groups$/, () => ({ title: "Groups", back: COMMUNITY })],
