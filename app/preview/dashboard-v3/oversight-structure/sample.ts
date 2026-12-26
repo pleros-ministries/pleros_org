@@ -41,8 +41,8 @@ const PEOPLE = [
 export const SAMPLE_OVERSIGHT: GroupOversightData = {
   role: "pastor", scopeLabel: "The whole church", under: null, day: "2026-10-21", people: PEOPLE,
   groups: [{ id: 1, name: "Sunday workers", members: 3, reportedToday: 2 }, { id: 2, name: "Elders", members: 2, reportedToday: 2 }],
-  memberOf: null, branches: [], waiting: [],
-  totals: { people: PEOPLE.length, reportedToday: 15, atRisk: 0, waiting: 0, silent: 0 },
+  memberOf: null, branches: [],
+  totals: { people: PEOPLE.length, reportedToday: 15, atRisk: 0, silent: 0 },
 };
 
 export const sampleFor = (role: "pastor" | "branch_pastor"): GroupOversightData =>

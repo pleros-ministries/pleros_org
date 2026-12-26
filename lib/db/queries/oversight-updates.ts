@@ -1,44 +1,33 @@
 import "server-only";
 
-import { and, eq, gt, inArray, sql } from "drizzle-orm";
+import { and, eq, gt, sql } from "drizzle-orm";
 
 import { CommunityError } from "@/lib/community/errors";
+import { LEFT_DAYS, OWN_QUESTION_WAIT_DAYS, QUIET_LOOKBACK_DAYS, buildOversightUpdates, isOversightUpdateKey, type OversightUpdate } from "@/lib/community/oversight-updates";
 import { db } from "@/lib/db";
 import * as s from "@/lib/db/schema";
+import { lagosToday, shiftDate } from "@/lib/sogp/daily-date";
 
-import type { GroupOversightData } from "./group-oversight";
+import { loadReportedUsersByDay } from "./church-reports";
+import { loadNames, type GroupOversightData } from "./group-oversight";
+import { listOwnWaitingQuestions } from "./sogp-episode-questions";
+
+export type { OversightUpdate };
 
 /**
- * Oversight's Updates (Pastor, 20 October): the old "Needs you" as a list an
- * overseer works through, oldest first, and ticks off. Updates are computed
- * live from the people in view; `oversight_update_dones` (migration 0072)
- * only remembers what this viewer marked Done. Names and counts only, never
- * question, answer, check-in or prayer text.
+ * Oversight's Updates: what changed for the people you lead directly, oldest
+ * first, ticked off with Done. The rules are in `lib/community/oversight-updates.ts`;
+ * this reads the facts. `oversight_update_dones` (migration 0072) remembers what
+ * this viewer marked Done. Names and counts only, never question, answer,
+ * check-in or prayer text.
  */
 
-export type OversightUpdate = {
-  key: string;
-  kind: "silent" | "question" | "risk" | "joined";
-  title: string;
-  detail: string;
-  href: string;
-  /** When it started, for ordering and the time line; null when only the day is known. */
-  at: string | null;
-  done: boolean;
-};
-
-/** A quiet person or an at-risk one comes back as new a week after it was ticked off. */
-const RECUR_MS = 7 * 86_400_000;
-const JOINED_DAYS = 7;
-const OVERSIGHT_PATH = "/dashboard/community/oversight";
-
-const first = (name: string) => name.split(" ")[0] || name;
-const plural = (n: number, word: string) => `${n} ${word}${n === 1 ? "" : "s"}`;
+const DAY_MS = 86_400_000;
 
 /** A missing table (migration 0072 not yet applied) reads as nothing marked done. */
 async function loadDones(viewerId: string) {
   try {
-    return await db.select({ key: s.oversightUpdateDones.updateKey, doneAt: s.oversightUpdateDones.doneAt })
+    return await db.select({ key: s.oversightUpdateDones.updateKey })
       .from(s.oversightUpdateDones).where(eq(s.oversightUpdateDones.userId, viewerId));
   } catch (error) {
     if (String((error as { cause?: { code?: string } })?.cause?.code ?? (error as { code?: string })?.code) === "42P01") return [];
@@ -47,49 +36,38 @@ async function loadDones(viewerId: string) {
 }
 
 export async function getOversightUpdates(viewerId: string, data: GroupOversightData): Promise<OversightUpdate[]> {
-  const focus = data.under?.userId ?? viewerId;
+  const underId = data.under?.userId ?? null;
+  const focus = underId ?? viewerId;
   // Step by step (Pastor, 21 October): only the people you lead directly, named
   // one by one. Anything further down is their leader's to follow up.
   const direct = data.people.filter(person => person.overseerId === focus);
   const ids = direct.map(person => person.userId);
-  const byId = new Map(data.people.map(person => [person.userId, person]));
-  const since = new Date(Date.now() - JOINED_DAYS * 86_400_000);
-  const [dones, joined] = await Promise.all([
+  const today = lagosToday();
+  const [dones, days, own, left] = await Promise.all([
     loadDones(viewerId),
-    ids.length ? db.select({ id: s.discipleshipMemberships.id, userId: s.discipleshipMemberships.memberUserId, joinedAt: s.discipleshipMemberships.joinedAt })
-      .from(s.discipleshipMemberships)
-      .where(and(inArray(s.discipleshipMemberships.memberUserId, ids), eq(s.discipleshipMemberships.status, "active"), gt(s.discipleshipMemberships.joinedAt, since))) : [],
+    loadReportedUsersByDay(ids, Array.from({ length: QUIET_LOOKBACK_DAYS }, (_, index) => shiftDate(today, -index))),
+    // Only your own: another leader's questions are theirs to answer (user, 26 December 2026).
+    underId ? [] : listOwnWaitingQuestions(viewerId, new Date(Date.now() - OWN_QUESTION_WAIT_DAYS * DAY_MS)),
+    db.select({ membershipId: s.discipleshipMemberships.id, userId: s.discipleshipMemberships.memberUserId, groupId: s.discipleshipGroups.id, groupName: s.discipleshipGroups.name, endedAt: s.discipleshipMemberships.endedAt })
+      .from(s.discipleshipMemberships).innerJoin(s.discipleshipGroups, eq(s.discipleshipGroups.id, s.discipleshipMemberships.groupId))
+      // Only people who chose to leave: a removal or a closed group is the leader's own doing.
+      .where(and(eq(s.discipleshipGroups.leaderUserId, focus), eq(s.discipleshipGroups.status, "active"), eq(s.discipleshipMemberships.status, "left"), gt(s.discipleshipMemberships.endedAt, new Date(Date.now() - LEFT_DAYS * DAY_MS)))),
   ]);
-  const doneAt = new Map(dones.map(row => [row.key, row.doneAt.getTime()]));
-  const recurring = (key: string) => (doneAt.get(key) ?? 0) > Date.now() - RECUR_MS;
-  const reportHref = (userId: string) => `/dashboard/church/${encodeURIComponent(userId)}`;
-
-  const updates: OversightUpdate[] = [];
-  const directIds = new Set(ids);
-  for (const person of direct) {
-    if (person.silentDays < 3 && !person.atRisk) continue;
-    const key = `quiet:${person.userId}`;
-    const parts = [person.silentDays >= 3 ? `hasn’t reported in ${person.silentDays} days` : null, person.atRisk ? "is falling behind in SOGP" : null].filter(Boolean);
-    updates.push({ key, kind: person.silentDays >= 3 ? "silent" : "risk", title: `${first(person.name)} ${parts.join(" and ")}`, detail: person.groupName ?? "", href: reportHref(person.userId), at: null, done: recurring(key) });
-  }
-  // Questions waiting on a leader you lead directly, never on someone further down.
-  for (const row of data.waiting.filter(row => directIds.has(row.userId))) {
-    const key = `questions:${row.userId}`;
-    const at = new Date(Date.now() - row.oldestDays * 86_400_000).toISOString();
-    updates.push({ key, kind: "question", title: `${plural(row.waiting, "question")} waiting over 3 days`, detail: `${first(row.name)}’s group`, href: `${OVERSIGHT_PATH}/questions`, at, done: recurring(key) });
-  }
-  for (const row of joined) {
-    const person = row.userId ? byId.get(row.userId) : undefined;
-    if (!person) continue;
-    const key = `joined:${row.id}`;
-    updates.push({ key, kind: "joined", title: `${first(person.name)} joined ${person.groupName ?? "your group"}`, detail: "", href: reportHref(person.userId), at: row.joinedAt.toISOString(), done: doneAt.has(key) });
-  }
-  // Oldest first, so they can be worked through in order; undated ones (today's state) last.
-  return updates.sort((a, b) => (a.at ?? "9") < (b.at ?? "9") ? -1 : (a.at ?? "9") > (b.at ?? "9") ? 1 : a.title.localeCompare(b.title));
+  const back = new Set(data.people.flatMap(person => person.memberships.map(item => `${person.userId}:${item.groupId}`)));
+  const gone = left.flatMap(({ userId, endedAt, ...row }) => userId && endedAt && !back.has(`${userId}:${row.groupId}`) ? [{ ...row, userId, at: endedAt.toISOString() }] : []);
+  const names = await loadNames([...new Set(gone.map(row => row.userId))]);
+  return buildOversightUpdates({
+    today,
+    underId,
+    people: direct.map(person => ({ userId: person.userId, name: person.name, groupName: person.groupName, reportedDays: [...days].flatMap(([day, users]) => users.has(person.userId) ? [day] : []) })),
+    own,
+    left: gone.map(({ userId, ...row }) => ({ ...row, name: names.get(userId)?.name ?? "Member" })),
+    done: new Set(dones.map(row => row.key)),
+  });
 }
 
 export async function markOversightUpdateDone(viewerId: string, key: string, done: boolean) {
-  if (!/^(quiet|questions|joined):[\w-]{1,80}$/.test(key)) throw new CommunityError("That update can’t be ticked off.");
+  if (!isOversightUpdateKey(key)) throw new CommunityError("That update can’t be ticked off.");
   try {
     if (done) {
       await db.insert(s.oversightUpdateDones).values({ userId: viewerId, updateKey: key })

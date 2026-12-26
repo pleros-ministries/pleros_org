@@ -114,7 +114,8 @@ Related: `CLAUDE.md` (how to work here), `docs/handover/2026-10-20-full-handover
 - **Fields:** 38–42px with 16px text.
 - **List rows:** about 40–48px; with an avatar, about 56–60px.
 - **Never 44/48px fat controls on the dashboard.** The public site and auth keep their own sizes.
-- **Segmented toggles:** a `#eceef2` track with 3px padding. The active segment is white with a 1px shadow, and the 32px segments use 13px medium text. Used for Structure/Reports/Updates, To do/Done and Plan the day/End of day.
+- **Segmented toggles:** a `#eceef2` track with 3px padding. The active segment is white with a 1px shadow, and the 32px segments use 13px medium text. Used for Structure/Reports/Updates and Plan the day/End of day.
+- **Line tabs under a segmented toggle** (user, 26 December 2026): never stack two segmented toggles. The second level (Updates' To do/Done) is line tabs: left-aligned 13.5px medium labels on a hairline, the chosen one in ink with a 2px blue underline.
 - **Chips:** `sheetStyles.chip` with `aria-pressed` and a check icon when on. Used for picking any of several (SOGP, Podcast, Other; discipleship actions).
 - **Quiet links:** `styles.quiet`, blue 12.5px medium, no border. Used for "Their groups ›", "See all", "Back to …".
 - **Count badges:** an 18px round badge, `inline-grid place-items-center`, `box-border`, `leading-none`, `tabular-nums`, 11px medium. That combination keeps the number centred.
