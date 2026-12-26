@@ -127,7 +127,7 @@ export function HomeTasks({ data, name }: { data: DashboardHomeData; name?: stri
       }
       if (task.key === "teaching" && task.heard && heardNow !== null) {
         const base = task.detail.replace(/^Listened · /, "");
-        return { ...task, heard: { ...task.heard, listened: heardNow }, done: heardNow && task.heard.finishes, detail: heardNow ? `Listened · ${base}` : base };
+        return { ...task, heard: { ...task.heard, listened: heardNow }, done: heardNow, detail: heardNow ? `Listened · ${base}` : base };
       }
       if (task.key === "online" && task.platforms && onlineNow) {
         // Where the word was shared online, shown at once once saved.

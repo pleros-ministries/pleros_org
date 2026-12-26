@@ -17,8 +17,8 @@ export const withUnder = (path: string, under: string | null | undefined, extra 
 };
 export const reported = (person: GroupOversightPerson) => Object.values(person.statuses ?? {}).some(status => status !== "missing");
 export const missingFirst = (a: GroupOversightPerson, b: GroupOversightPerson) => Number(reported(a)) - Number(reported(b)) || a.name.localeCompare(b.name);
-export const otherGroupsTitle = (data: GroupOversightData) => data.role === "pastor" ? "Every other group" : "Other groups in your branches";
-export const acrossTitle = (data: GroupOversightData) => data.role === "pastor" ? "Across Pleros" : "Across your branches";
+/** Branch pastors only: the Pastor asked not to see every other group (26 December 2026). */
+export const OTHER_GROUPS_TITLE = "Other groups in your branches";
 
 export type ViewGroup = { id: number; name: string; leaderId: string | null; leaderName: string | null; members: GroupOversightPerson[] };
 type Membership = GroupOversightPerson["memberships"][number];
@@ -38,7 +38,7 @@ function collectGroups(people: GroupOversightPerson[], keep: (item: Membership) 
   return [...map.values()].sort((a, b) => (a.leaderName ?? "").localeCompare(b.leaderName ?? "") || a.name.localeCompare(b.name));
 }
 
-/** The focus person's groups, the groups their members lead, and (Pastor and branch pastors) every other group in view. */
+/** The focus person's groups, the groups their members lead, and every other group in view (shown to branch pastors). */
 export function groupsOf(data: GroupOversightData) {
   // Someone in several groups (multi-group membership, 29 October) appears in each of them, and counts once in totals.
   const inTree = data.people.filter(person => person.depth != null);
