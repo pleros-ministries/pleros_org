@@ -3,7 +3,7 @@
 import { CalendarRangeIcon, CheckIcon, ChevronLeftIcon, ChevronRightIcon } from "lucide-react";
 import { useState, type CSSProperties, type ReactNode } from "react";
 
-import { ReportSheet, sheetStyles } from "@/components/community/report/report-sheet";
+import { ReportSheet, Segmented, sheetStyles } from "@/components/community/report/report-sheet";
 
 import h from "./history.module.css";
 import { addMonths, dayLabel, dayNumber, daysBetween, daysIn, earlier, FIRST, later, monday, monthEnd, monthName, monthStart, rangeLabel, shift, toDate, TODAY, totals, weekdayName, type SampleDay } from "./sample";
@@ -19,37 +19,46 @@ function WeekRings({ from }: { from: string }) {
   return <div className={h.rings} aria-hidden="true">{Array.from({ length: 7 }, (_, index) => shift(from, index)).map(date => <span key={date}><small>{weekdayName(date).slice(0, 3)}</small><Ring date={date} day={daysIn(date, date)[0]} /></span>)}</div>;
 }
 
-const reportedLine = (from: string, to: string) => { const { reported, count } = totals(daysIn(from, to)); return `${reported} of ${count} days reported`; };
+const reportedLine = (from: string, to: string) => { const { reported, count } = totals(daysIn(from, to)); return `${reported} of ${count} ${count === 1 ? "day" : "days"} reported`; };
 
-/** This week or this month: how many days were reported, opening to each day and what you did. No counts here (user, 26 December 2026). */
-function SummaryCard({ title, period, children, onOpen }: { title: string; period: Period; children?: ReactNode; onOpen: (period: Period) => void }) {
-  const sum = totals(daysIn(period.from, period.to));
-  return <section className={h.card}>
-    <button type="button" className={h.cardHead} onClick={() => onOpen(period)}>
-      <span><h2 data-dashboard-learning-title>{title}</h2><span>{rangeLabel(period.from, period.to)}</span></span>
-      <ChevronRightIcon aria-hidden="true" />
-    </button>
-    <p className={h.reported}>{sum.reported} of {sum.count} days reported</p>
-    {children}
-  </section>;
+function Row({ title, line, lead, onClick }: { title: string; line: ReactNode; lead?: ReactNode; onClick: () => void }) {
+  return <li><button type="button" className={h.row} onClick={onClick}>{lead}<span><b>{title}</b><span className={h.line}>{line}</span></span><ChevronRightIcon aria-hidden="true" /></button></li>;
 }
 
-function Row({ title, line, onClick }: { title: string; line: ReactNode; onClick: () => void }) {
-  return <li><button type="button" className={h.row} onClick={onClick}><span><b>{title}</b><span className={h.line}>{line}</span></span><ChevronRightIcon aria-hidden="true" /></button></li>;
+/** How much of a week or month was reported: a ring that fills, or a tick when every day is in. The row's words say the same. */
+function Share({ from, to }: { from: string; to: string }) {
+  const { reported, count } = totals(daysIn(from, to));
+  return <i className={h.share} data-full={reported === count ? "" : undefined} style={{ "--share": count ? reported / count : 0 } as CSSProperties} aria-hidden="true">{reported === count ? <CheckIcon /> : null}</i>;
 }
 
-export function HistoryHome({ onOpen, onChoose }: { onOpen: (period: Period) => void; onChoose: () => void }) {
-  const week = monday(TODAY), month = monthStart(TODAY), last = shift(week, -7);
-  const months = [addMonths(TODAY, -1), addMonths(TODAY, -2)];
+export type View = "weeks" | "months";
+const VIEWS = [{ key: "weeks", label: "Weeks" }, { key: "months", label: "Months" }] as const;
+const SHOWN = 8;
+
+/** Every week, or every month, since they started, newest first. */
+function periodsOf(view: View): Period[] {
+  const list: Period[] = [];
+  if (view === "months") for (let start = monthStart(TODAY); monthEnd(start) >= FIRST; start = addMonths(start, -1)) list.push({ from: later(start, FIRST), to: earlier(monthEnd(start), TODAY), title: list.length ? monthName(start) : "This month" });
+  else for (let start = monday(TODAY); shift(start, 6) >= FIRST; start = shift(start, -7)) {
+    const from = later(start, FIRST), to = earlier(shift(start, 6), TODAY);
+    list.push({ from, to, title: ["This week", "Last week"][list.length] ?? rangeLabel(from, to) });
+  }
+  return list;
+}
+
+export function HistoryHome({ view, onView, onOpen, onChoose }: { view: View; onView: (view: View) => void; onOpen: (period: Period) => void; onChoose: () => void }) {
+  const [all, setAll] = useState(false);
+  const periods = periodsOf(view);
+  const shown = all ? periods : periods.slice(0, SHOWN);
   return <>
     <header className={h.head}><h1>History</h1><button type="button" className={h.choose} onClick={onChoose}><CalendarRangeIcon aria-hidden="true" />Choose dates</button></header>
-    <SummaryCard title="This week" period={{ from: week, to: TODAY, title: "This week" }} onOpen={onOpen}><WeekRings from={week} /></SummaryCard>
-    <SummaryCard title="This month" period={{ from: month, to: TODAY, title: "This month" }} onOpen={onOpen} />
-    <h2 className={h.section}>Earlier</h2>
-    <ul className={h.panel}>
-      <Row title="Last week" line={`${rangeLabel(last, shift(week, -1))} · ${reportedLine(last, shift(week, -1))}`} onClick={() => onOpen({ from: last, to: shift(week, -1), title: "Last week" })} />
-      {months.map(key => <Row key={key} title={monthName(key)} line={reportedLine(key, monthEnd(key))} onClick={() => onOpen({ from: key, to: monthEnd(key), title: monthName(key) })} />)}
-    </ul>
+    <Segmented label="Show your history by" options={VIEWS} value={view} onChange={onView} />
+    <ul className={h.panel}>{shown.map(period => {
+      const named = period.title.startsWith("This") || period.title.startsWith("Last");
+      return <Row key={period.from} title={period.title} lead={<Share from={period.from} to={period.to} />} onClick={() => onOpen(period)}
+        line={<>{named ? <>{view === "months" ? monthName(period.from) : rangeLabel(period.from, period.to)} · </> : null}{reportedLine(period.from, period.to)}</>} />;
+    })}</ul>
+    {shown.length < periods.length ? <button type="button" className={h.more} onClick={() => setAll(true)}>Show earlier weeks</button> : null}
   </>;
 }
 

@@ -12,7 +12,7 @@ import { emptyMinistryNumbers, reportableDateKeys } from "@/lib/community/minist
 import type { MemberActivity } from "@/lib/db/queries/ministry-activities";
 
 import f from "./frame.module.css";
-import { DatesSheet, DayView, HistoryHome, PeriodView, type Period } from "./history";
+import { DatesSheet, DayView, HistoryHome, PeriodView, type Period, type View } from "./history";
 import { dayLabel, TODAY } from "./sample";
 
 const DAYS = reportableDateKeys(TODAY);
@@ -24,6 +24,8 @@ const nameOf = (screen: Screen) => screen.at === "report" ? "My reports" : scree
 /** The live My reports, and the proposed History its link opens. A stack of screens stands in for real pages. */
 export function ReportHistoryPreview() {
   const [stack, setStack] = useState<Screen[]>([{ at: "report" }, { at: "history" }]);
+  // Kept here so stepping back from a month returns to Months.
+  const [view, setView] = useState<View>("weeks");
   const [choosing, setChoosing] = useState(false);
   const screen = stack[stack.length - 1];
   const show = (next: Screen[]) => { setStack(next); window.scrollTo({ top: 0, behavior: "instant" }); };
@@ -50,7 +52,7 @@ export function ReportHistoryPreview() {
           week={Object.fromEntries(DAYS.map(key => [key, key === TODAY ? "partial" : "complete"]))}
           assignment={{ goals: 0, todos: 0, done: 0 }} online={["whatsapp"]} popupsReady noReasons={{}} meetingReports={[]} venues={[]}
           lesson={{ lessonId: 1, title: "Biblical Origin and Ontology", href: "#", heard: true, assessed: true }} />
-          : screen.at === "history" ? <HistoryHome onOpen={period => open({ at: "period", period })} onChoose={() => setChoosing(true)} />
+          : screen.at === "history" ? <HistoryHome view={view} onView={setView} onOpen={period => open({ at: "period", period })} onChoose={() => setChoosing(true)} />
           : screen.at === "period" ? <PeriodView period={screen.period} onOpen={period => open({ at: "period", period })} onDay={day => day === TODAY ? show([{ at: "report" }]) : open({ at: "day", day })} onChoose={() => setChoosing(true)} />
           : <DayView day={screen.day} />}
       </div>
