@@ -6,7 +6,7 @@ import { useState, type CSSProperties, type ReactNode } from "react";
 import m from "./mockup.module.css";
 
 // Sample data only: nothing here is a real person's report. "Today" is Friday 18 December 2026.
-type View = "day" | "week" | "month";
+export type View = "day" | "week" | "month";
 
 /** One day as a leader sees it: each part in a line, what's left called out. */
 const TODAY_PARTS: { label: string; detail: string; left?: boolean }[] = [
@@ -18,6 +18,9 @@ const TODAY_PARTS: { label: string; detail: string; left?: boolean }[] = [
   { label: "Discipleship", detail: "2 people followed up" },
   { label: "Meetings", detail: "Not answered yet", left: true },
 ];
+
+const THURSDAY_PARTS: [string, string][] = [["Prayer Watch", "All three watches"], ["Bible reading", "Romans 3–4"], ["Hearing the word", "The Word of Truth"], ["Online ministry", "Shared on WhatsApp and TikTok"],
+  ["Evangelism", "2 people reached"], ["Discipleship", "1 person followed up"], ["Meetings", "Bible study"]];
 
 /** This week, Monday first: how much of each day was reported, and whether it was submitted. */
 type Day = { weekday: string; date: number; share: number; submitted?: string; later?: boolean; today?: boolean };
@@ -57,7 +60,7 @@ const MONTH_WEEKS: { label: string; line: string; missed?: number }[] = [
 const MONTH_TOTALS: [string, string][] = [["Prayer Watch", "39 of 54 watches"], ["Bible reading", "16 of 18 days · 41 chapters"], ["Hearing the word", "14 of 18 days"], ["Online ministry", "9 days"],
   ["Evangelism", "19 people reached · 4 saved"], ["Discipleship", "13 people followed up"], ["Meetings", "7 attended"]];
 
-function Tabs({ view, onView }: { view: View; onView: (view: View) => void }) {
+export function Tabs({ view, onView }: { view: View; onView: (view: View) => void }) {
   return <div className={m.tabs} role="tablist" aria-label="See your reports by">
     {(["day", "week", "month"] as const).map(key => <button key={key} type="button" role="tab" aria-selected={view === key} onClick={() => onView(key)}>
       {key === "day" ? "Day" : key === "week" ? "Week" : "Month"}
@@ -97,11 +100,13 @@ function DayView() {
   </>;
 }
 
-function WeekView() {
-  const [index, setIndex] = useState(WEEKS.length - 1);
-  const week = WEEKS[index];
+/** `submitted` is today handed in, so the week and month count it; `onDay` opens a day's card. */
+export function WeekView({ submitted = false, start = WEEKS.length - 1, onDay }: { submitted?: boolean; start?: number; onDay?: (date: number) => void }) {
+  const [index, setIndex] = useState(start);
+  const now = index === WEEKS.length - 1;
+  const week = now && submitted ? { ...WEEKS[index], line: "5 of 5 days submitted so far", days: WEEKS[index].days.map(day => day.today ? { ...day, share: 1, submitted: "8:47 pm" } : day) } : WEEKS[index];
   return <>
-    <Stepper label={index === WEEKS.length - 1 ? "This week" : week.label} onBack={index > 0 ? () => setIndex(index - 1) : undefined} onNext={index < WEEKS.length - 1 ? () => setIndex(index + 1) : undefined} />
+    <Stepper label={now ? "This week" : week.label} onBack={index > 0 ? () => setIndex(index - 1) : undefined} onNext={index < WEEKS.length - 1 ? () => setIndex(index + 1) : undefined} />
     <section className={m.card}>
       <p className={m.big}>{week.line}</p>
       <p className={m.cardSub}>{week.label}</p>
@@ -110,7 +115,7 @@ function WeekView() {
     <Totals rows={week.totals} />
     <div className={m.sectionTitle}><h3>Days</h3></div>
     <ul className={m.panel}>
-      {week.days.filter(day => !day.later).slice().reverse().map(day => <li key={day.date}><button type="button" className={m.row}>
+      {week.days.filter(day => !day.later).slice().reverse().map(day => <li key={day.date}><button type="button" className={m.row} onClick={() => onDay?.(day.date)}>
         <span className={m.words}><b>{day.today ? "Today" : `${day.weekday} ${day.date} December`}</b>
           {day.submitted ? <span className={m.status} data-done=""><CheckIcon aria-hidden="true" />Submitted · {day.submitted}</span>
             : day.today ? <span className={m.line}><span className={m.chip}><i />2 to answer</span>Not submitted yet</span>
@@ -122,26 +127,39 @@ function WeekView() {
   </>;
 }
 
-function MonthView() {
+/** A day opened from the week: the card a leader sees when they open you, and the way to change it. */
+export function DayCard({ onBack }: { onBack: () => void }) {
+  return <>
+    <button type="button" className={m.back} onClick={onBack}><ChevronLeftIcon aria-hidden="true" />This week</button>
+    <h3 className={m.dayTitle}>Thursday 17 December</h3>
+    <section className={m.card}>
+      <div className={m.cardHead}><span className={m.status} data-done=""><CheckIcon aria-hidden="true" />Submitted · 9:05 pm</span></div>
+      <ul className={m.facts}>{THURSDAY_PARTS.map(([label, detail]) => <li key={label}><b>{label}</b><span>{detail}</span></li>)}</ul>
+    </section>
+    <button type="button" className={m.edit}>Edit this day</button>
+  </>;
+}
+
+export function MonthView({ submitted = false, onWeek }: { submitted?: boolean; onWeek?: (index: number) => void }) {
   // 1 December 2026 is a Tuesday: one empty cell for Monday 30 November.
   return <>
     <Stepper label="December so far" onBack={() => undefined} />
     <section className={m.card}>
-      <p className={m.big}>14 of 18 days submitted</p>
+      <p className={m.big}>{submitted ? 14 : 13} of 18 days submitted</p>
       <p className={m.cardSub}>1 to 18 December</p>
       <div className={m.calendar}>
         {["M", "T", "W", "T", "F", "S", "S"].map((letter, index) => <small key={index}>{letter}</small>)}
         <span aria-hidden="true" />
-        {DECEMBER.map((share, index) => <span key={index}><Ring share={share} picked={index === 17}>{index + 1}</Ring></span>)}
+        {DECEMBER.map((share, index) => <span key={index}><Ring share={submitted && index === 17 ? 1 : share} picked={index === 17}>{index + 1}</Ring></span>)}
         {Array.from({ length: 13 }, (_, index) => <span key={`later-${index}`}><Ring share={0} muted>{index + 19}</Ring></span>)}
       </div>
     </section>
     <Totals rows={MONTH_TOTALS} />
     <div className={m.sectionTitle}><h3>Weeks</h3></div>
     <ul className={m.panel}>
-      {MONTH_WEEKS.map(week => <li key={week.label}><button type="button" className={m.row}>
+      {MONTH_WEEKS.map((week, index) => <li key={week.label}><button type="button" className={m.row} onClick={() => onWeek?.(WEEKS.length - 1 - index)}>
         <span className={m.words}><b>{week.label}</b>
-          <span className={m.line}>{week.missed ? <span className={m.chip}><i />{week.missed} not submitted</span> : null}{week.line}</span></span>
+          <span className={m.line}>{week.missed ? <span className={m.chip}><i />{week.missed} not submitted</span> : null}{submitted && index === 0 ? "5 of 5 days submitted so far" : week.line}</span></span>
         <ChevronRightIcon className={m.go} aria-hidden="true" />
       </button></li>)}
     </ul>

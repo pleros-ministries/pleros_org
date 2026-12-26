@@ -68,3 +68,9 @@
 .chip i { width: 6px; height: 6px; border-radius: 50%; background: #e08a12; }
 .status { display: inline-flex; align-items: center; gap: 5px; font-size: 12.5px; color: var(--color-community-green-ink, #2c6a22); }
 .status svg { width: 14px; height: 14px; }
+
+/* A day opened from the week. */
+.back { display: inline-flex; align-items: center; gap: 2px; justify-self: start; min-height: 32px; padding: 0; border: 0; background: none; color: var(--color-community-blue, #2056d6); font: inherit; font-size: 12.5px; font-weight: 500; cursor: pointer; }
+.back svg { width: 16px; height: 16px; }
+.dayTitle { margin: -8px 0 0; font-family: var(--font-dashboard-heading); font-size: 18px; line-height: 24px; font-weight: 500; letter-spacing: -0.02em; }
+.edit { justify-self: start; height: 36px; padding: 0 14px; border: 1px solid var(--dashboard-panel-edge, #e2e5ea); border-radius: 10px; background: white; color: var(--color-text-strong); font: inherit; font-size: 13px; font-weight: 500; cursor: pointer; }
