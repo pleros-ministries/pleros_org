@@ -180,12 +180,11 @@ describe("OversightStructure", () => {
     expect(markup(container)).toMatchSnapshot();
   });
 
-  test("the Pastor sees every other group and branch setup", () => {
+  test("the Pastor sees branch setup, and never every other group (26 December 2026)", () => {
     const { container } = render(<OversightStructure data={SAMPLE_OVERSIGHT} updates={0} />);
     expect(screen.getByText("The whole church · 22 people")).toBeInTheDocument();
-    expect(screen.getByRole("heading", { name: "Across Pleros" })).toBeInTheDocument();
-    expect(link(/Every other group/)).toHaveAttribute("href", OTHER_GROUPS_PATH);
-    expect(screen.getByText("4 groups · 10 people")).toBeInTheDocument();
+    expect(screen.queryByText(/other group/i)).not.toBeInTheDocument();
+    expect(screen.queryByRole("heading", { name: /Across/ })).not.toBeInTheDocument();
     expect(link("Branch setup")).toHaveAttribute("href", "/dashboard/community/oversight/branches");
     expect(markup(container)).toMatchSnapshot();
   });
@@ -193,7 +192,7 @@ describe("OversightStructure", () => {
   test("a branch pastor sees their branches' other groups, without branch setup", () => {
     render(<OversightStructure data={sampleFor("branch_pastor")} updates={0} />);
     expect(screen.getByRole("heading", { name: "Across your branches" })).toBeInTheDocument();
-    expect(screen.getByText("Other groups in your branches")).toBeInTheDocument();
+    expect(link(/Other groups in your branches/)).toHaveAttribute("href", OTHER_GROUPS_PATH);
     expect(screen.queryByText("Branch setup")).not.toBeInTheDocument();
   });
 
@@ -212,9 +211,9 @@ describe("OversightStructure", () => {
 });
 
 describe("OversightOtherGroups", () => {
-  test("every other group, each opening to its members with a reported dot", async () => {
+  test("the other groups, each opening to its members with a reported dot", async () => {
     const { container } = render(<OversightOtherGroups data={SAMPLE_OVERSIGHT} />);
-    expect(screen.getByRole("heading", { level: 1, name: "Every other group" })).toBeInTheDocument();
+    expect(screen.getByRole("heading", { level: 1, name: "Other groups in your branches" })).toBeInTheDocument();
     expect(screen.getByText("4 groups · 10 people · by leader")).toBeInTheDocument();
     expect(markup(container)).toMatchSnapshot();
     const ibadan = screen.getByRole("button", { name: /Ibadan youth/ });
@@ -233,7 +232,7 @@ describe("OversightOtherGroups", () => {
 });
 
 describe("OversightOtherReports", () => {
-  test("every other group's reports, groups opening to their members' day", async () => {
+  test("the other groups' reports, groups opening to their members' day", async () => {
     nav.pathname = OTHER_REPORTS_PATH;
     const { container } = render(<OversightOtherReports data={SAMPLE_OVERSIGHT} days={DAYS} today={DAYS[0]!} />);
     expect(screen.getByText("8 of 10 people reported · by leader")).toBeInTheDocument();
