@@ -499,7 +499,7 @@ export async function askEpisodeQuestionAction(input: {
   return run(async () => {
     const learner = await requireEnrolledLearner();
     const { askEpisodeQuestion } = await import("@/lib/db/queries/sogp-episode-questions");
-    const { disciplerUserId } = await askEpisodeQuestion(learner.userId, input);
+    const { disciplerUserId, groupId } = await askEpisodeQuestion(learner.userId, input);
     if (disciplerUserId) {
       after(() =>
         notifyDiscipleship({
@@ -507,6 +507,7 @@ export async function askEpisodeQuestionAction(input: {
           recipientUserIds: [disciplerUserId],
           actorUserId: learner.userId,
           actorFirstName: learner.firstName,
+          payload: { groupId },
         }).catch((error) => console.error("Episode question notify failed:", error)),
       );
     }
@@ -520,7 +521,7 @@ export async function replyToEpisodeQuestionAction(input: {
   return run(async () => {
     const learner = await requireEnrolledLearner();
     const { replyToEpisodeQuestion } = await import("@/lib/db/queries/sogp-episode-questions");
-    const { askerUserId } = await replyToEpisodeQuestion(learner.userId, input);
+    const { askerUserId, groupId } = await replyToEpisodeQuestion(learner.userId, input);
     if (askerUserId) {
       after(() =>
         notifyDiscipleship({
@@ -528,6 +529,7 @@ export async function replyToEpisodeQuestionAction(input: {
           recipientUserIds: [askerUserId],
           actorUserId: learner.userId,
           actorFirstName: learner.firstName,
+          payload: { groupId },
         }).catch((error) => console.error("Episode reply notify failed:", error)),
       );
     }

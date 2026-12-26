@@ -51,7 +51,7 @@ export type GroupOversightPerson = {
 
 export type GroupOversightGroup = { id: number; name: string; members: number; reportedToday: number };
 export type GroupOversightBranch = { id: number; name: string; pastors: string[]; people: number; reportedToday: number; learners: number };
-export type GroupOversightWaiting = { userId: string; name: string; waiting: number; oldestDays: number; messageUserId: string | null };
+export type GroupOversightWaiting = { userId: string; name: string; waiting: number; oldestDays: number; oldestAt: string; /** The newest waiting question: a later one is a new update. */ latestId: number; messageUserId: string | null };
 
 export type GroupOversightData = {
   role: "pastor" | "branch_pastor" | "leader";
@@ -176,9 +176,12 @@ export async function getGroupOversight(viewerId: string, options: { under?: str
       .from(s.discipleshipGroups).where(and(eq(s.discipleshipGroups.leaderUserId, focus), inArray(s.discipleshipGroups.status, ["active", "archived"])))
       .orderBy(desc(s.discipleshipGroups.isDefault), s.discipleshipGroups.createdAt),
     // Questions to anyone in view who leads, waiting past the limit: counts only, never text.
-    db.select({ leaderId: s.discipleshipGroups.leaderUserId, n: sql<number>`count(*)::int`, oldest: sql<Date>`min(${s.discipleshipEpisodeQuestions.createdAt})` })
+    // The viewer's own come from `listOwnWaitingQuestions`, since those they can open.
+    db.select({ leaderId: s.discipleshipGroups.leaderUserId, n: sql<number>`count(*)::int`, oldest: sql<Date>`min(${s.discipleshipEpisodeQuestions.createdAt})`, latestId: sql<number>`max(${s.discipleshipEpisodeQuestions.id})::int` })
       .from(s.discipleshipEpisodeQuestions).innerJoin(s.discipleshipGroups, eq(s.discipleshipGroups.id, s.discipleshipEpisodeQuestions.groupId))
-      .where(and(isNull(s.discipleshipEpisodeQuestions.repliedAt), lt(s.discipleshipEpisodeQuestions.createdAt, waitCutoff), inArray(s.discipleshipGroups.leaderUserId, [...new Set([...ids, focus])])))
+      // Only ones the leader can still answer: the group is open and the asker is still in it.
+      .innerJoin(s.discipleshipMemberships, and(eq(s.discipleshipMemberships.groupId, s.discipleshipEpisodeQuestions.groupId), eq(s.discipleshipMemberships.discipleEnrollmentId, s.discipleshipEpisodeQuestions.askerEnrollmentId), eq(s.discipleshipMemberships.status, "active")))
+      .where(and(eq(s.discipleshipGroups.status, "active"), isNull(s.discipleshipEpisodeQuestions.repliedAt), lt(s.discipleshipEpisodeQuestions.createdAt, waitCutoff), inArray(s.discipleshipGroups.leaderUserId, [...new Set(under ? [...ids, focus] : ids)])))
       .groupBy(s.discipleshipGroups.leaderUserId),
     role !== "leader" && !under ? db.select({ id: s.churchBranches.id, name: s.churchBranches.name }).from(s.churchBranches)
       .where(role === "branch_pastor" ? inArray(s.churchBranches.id, viewerBranches.length ? viewerBranches : [-1]) : undefined).orderBy(s.churchBranches.name) : [],
@@ -257,6 +260,8 @@ export async function getGroupOversight(viewerId: string, options: { under?: str
     name: names.get(row.leaderId)?.name ?? "Member",
     waiting: row.n,
     oldestDays: Math.floor((Date.now() - new Date(row.oldest).getTime()) / DAY_MS),
+    oldestAt: new Date(row.oldest).toISOString(),
+    latestId: row.latestId,
     messageUserId: canMessage(row.leaderId),
   }] : []).sort((a, b) => b.waiting - a.waiting);
 
