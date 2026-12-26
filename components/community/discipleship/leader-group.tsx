@@ -108,7 +108,7 @@ export function LeaderGroupView({ data, episodeQuestions, pendingInvites = [], c
 
   const teachingQuestions = episodeQuestions.length ? <>
     <div className={styles.sectionTitle}><h2>Questions about teachings</h2></div>
-    <div className={`${styles.panel} ${styles.tools}`}><LeaderEpisodeQuestionList questions={[...episodeQuestions].sort((a, b) => Number(Boolean(a.reply)) - Number(Boolean(b.reply)))} preview={false} /></div>
+    <div className={`${styles.panel} ${styles.tools}`}><LeaderEpisodeQuestionList questions={[...episodeQuestions].sort((a, b) => Number(Boolean(a.reply)) - Number(Boolean(b.reply)))} preview={false} named /></div>
   </> : null;
 
   return <div className={styles.page}>

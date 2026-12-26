@@ -6,13 +6,15 @@ import { useQuery } from "@tanstack/react-query";
 import { LockIcon, PenSquareIcon } from "lucide-react";
 
 import type { ConversationSummary } from "@/lib/db/queries/community-messages";
+import type { OwnWaitingQuestions } from "@/lib/community/oversight-updates";
 import { communityKeys } from "@/lib/community/query-keys";
 import { relativeTime } from "@/lib/community/time";
 
 import { Avatar } from "../avatar";
 import { NewMessageDialog } from "./new-message-dialog";
+import { WaitingQuestionsRow } from "./waiting-questions-row";
 
-export type Inbox = { conversations: ConversationSummary[]; unreadTotal: number };
+export type Inbox = { conversations: ConversationSummary[]; unreadTotal: number; questions: OwnWaitingQuestions[] };
 
 async function fetchInbox(): Promise<Inbox> {
   const res = await fetch("/api/community/messages", {
@@ -22,7 +24,7 @@ async function fetchInbox(): Promise<Inbox> {
   return (await res.json()) as Inbox;
 }
 
-/** The inbox: every conversation with at least one message, newest first. */
+/** The inbox: members' questions waiting for a leader, then every conversation with at least one message, newest first. */
 export function ConversationList({ activeId, initialInbox }: { activeId: number | null; initialInbox?: Inbox }) {
   const [composing, setComposing] = useState(false);
   // The server sends the list with the page, so it shows at once instead of after the scripts load
@@ -51,6 +53,7 @@ export function ConversationList({ activeId, initialInbox }: { activeId: number 
           New message
         </button>
       </div>
+      <WaitingQuestionsRow own={data?.questions ?? []} />
     <section className="overflow-hidden rounded-[10px] border border-[var(--dashboard-panel-edge,#e2e5ea)] bg-white">
 
       {isPending ? (

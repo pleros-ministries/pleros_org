@@ -6,6 +6,7 @@ import {
   getCommunityContext,
 } from "@/lib/community/context";
 import { listConversations } from "@/lib/db/queries/community-messages";
+import { listOwnWaitingQuestions } from "@/lib/db/queries/sogp-episode-questions";
 
 export default async function CommunityMessagesLayout({
   children,
@@ -21,9 +22,12 @@ export default async function CommunityMessagesLayout({
   }
 
   // The inbox comes with the page; if it can't be read here, the list loads it in the browser as before.
-  const conversations = await listConversations(ctx.userId).catch(() => null);
+  const [conversations, questions] = await Promise.all([
+    listConversations(ctx.userId).catch(() => null),
+    listOwnWaitingQuestions(ctx.userId).catch(() => []),
+  ]);
   const initialInbox = conversations
-    ? { conversations, unreadTotal: conversations.reduce((sum, c) => sum + c.unreadCount, 0) }
+    ? { conversations, questions, unreadTotal: conversations.reduce((sum, c) => sum + c.unreadCount, 0) }
     : undefined;
   return <MessagesShell initialInbox={initialInbox}>{children}</MessagesShell>;
 }

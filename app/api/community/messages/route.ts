@@ -9,6 +9,7 @@ import {
   countUnreadMessages,
   listConversations,
 } from "@/lib/db/queries/community-messages";
+import { listOwnWaitingQuestions } from "@/lib/db/queries/sogp-episode-questions";
 
 /** The viewer's inbox. `?summary=1` returns only the unread total (nav badge). */
 export async function GET(request: Request) {
@@ -29,9 +30,14 @@ export async function GET(request: Request) {
     );
   }
 
-  const conversations = await listConversations(ctx.userId);
+  const [conversations, questions] = await Promise.all([
+    listConversations(ctx.userId),
+    // The chats still show if the questions can't be read.
+    listOwnWaitingQuestions(ctx.userId).catch(() => []),
+  ]);
   return NextResponse.json({
     conversations,
+    questions,
     unreadTotal: conversations.reduce((sum, c) => sum + c.unreadCount, 0),
   });
 }
