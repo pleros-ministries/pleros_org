@@ -5,7 +5,7 @@ import { useRef, useState, useTransition } from "react";
 import { removeBibleReadingLogAction, saveBibleReadingLogAction, savePrayerOtherTimeAction, togglePrayerWatchAttendanceAction } from "@/app/_actions/prayer-watch-actions";
 import { BIBLE_BOOKS, getBibleBook } from "@/lib/bible-reading";
 import { PRAYER_WATCH_SESSIONS } from "@/lib/prayer-watch";
-import { PRAYER_WATCH_ANOTHER_TIME } from "@/lib/prayer-watch-session";
+import { PRAYER_WATCH_ANOTHER_TIME, prayerTimeLabel, prayerTimeOf, prayerTimeProblem, prayerTimeStart } from "@/lib/prayer-watch-session";
 import styles from "./daily-report-sections.module.css";
 
 /**
@@ -14,17 +14,13 @@ import styles from "./daily-report-sections.module.css";
  * Both use the same actions as the Prayer Watch page.
  */
 
-const clock = new Intl.DateTimeFormat("en-GB", { hour: "numeric", minute: "2-digit", hour12: true, timeZone: "UTC" });
-/** "22:15" → "10:15 pm". */
-export const prayerTimeLabel = (time: string) => clock.format(new Date(`1970-01-01T${time}:00Z`)).replace(/\s/g, " ").toLowerCase();
-
 /**
  * Optimistic (user request, 20 October): a tap shows at once and reports up
  * through `onChange`, so the report row updates without waiting; a failed save
  * rolls it back and says so. Nothing locks while saving.
  *
  * "Another time" (user request, 20 October, for people who miss Prayer Watch):
- * add the times you actually prayed. While any time is saved the day keeps its
+ * add the times you actually prayed, each from a start to an end (user, 26 December 2026). While any time is saved the day keeps its
  * `unspecified` session, which is what every attendance count reads.
  */
 export function PrayerWatchInline({ date, attended, times: initialTimes = [], disabled, onChange }: {
@@ -35,7 +31,8 @@ export function PrayerWatchInline({ date, attended, times: initialTimes = [], di
   const router = useRouter();
   const [on, setOn] = useState(() => new Set(attended));
   const [times, setTimes] = useState<string[]>(() => [...initialTimes].sort());
-  const [draft, setDraft] = useState("");
+  const [from, setFrom] = useState("");
+  const [to, setTo] = useState("");
   // The latest values, so a rollback after several quick taps undoes only its own change.
   const current = useRef({ on, times });
   const [error, setError] = useState<string | null>(null);
@@ -61,14 +58,16 @@ export function PrayerWatchInline({ date, attended, times: initialTimes = [], di
     });
   }
   function changeTime(time: string, remove: boolean) {
-    const nextTimes = remove ? current.current.times.filter(item => item !== time) : [...new Set([...current.current.times, time])].sort();
+    // Adding the same start again corrects its end.
+    const replaced = remove ? [] : current.current.times.filter(item => prayerTimeStart(item) === prayerTimeStart(time));
+    const nextTimes = remove ? current.current.times.filter(item => item !== time) : [...current.current.times.filter(item => !replaced.includes(item)), time].sort();
     const nextOn = new Set(current.current.on); if (nextTimes.length) nextOn.add(another); else nextOn.delete(another);
     apply({ on: nextOn, times: nextTimes });
-    setError(null); setDraft("");
+    setError(null); if (!remove) { setFrom(""); setTo(""); }
     start(async () => {
-      const result = await savePrayerOtherTimeAction({ date, time, remove }).catch(() => ({ error: "That couldn’t be saved. Try again." }));
+      const result = await savePrayerOtherTimeAction({ date, time: prayerTimeStart(time), end: time.split("-")[1], remove }).catch(() => ({ error: "That couldn’t be saved. Try again." }));
       if (result.error) return failed(result.error, () => {
-        const times = remove ? [...new Set([...current.current.times, time])].sort() : current.current.times.filter(item => item !== time);
+        const times = remove ? [...new Set([...current.current.times, time])].sort() : [...current.current.times.filter(item => item !== time), ...replaced].sort();
         const back = new Set(current.current.on); if (times.length) back.add(another); else back.delete(another);
         return { on: back, times };
       });
@@ -92,10 +91,14 @@ export function PrayerWatchInline({ date, attended, times: initialTimes = [], di
         {times.map(time => <button key={time} type="button" className={styles.timeChip} disabled={disabled} onClick={() => changeTime(time, true)} aria-label={`Remove ${prayerTimeLabel(time)}`}>{prayerTimeLabel(time)}<span aria-hidden="true">×</span></button>)}
         {untimed ? <button type="button" className={styles.timeChip} disabled={disabled} onClick={() => toggle(another)} aria-label="Remove another time">Another time<span aria-hidden="true">×</span></button> : null}
       </div> : null}
-      <form className={styles.timeAdd} onSubmit={event => { event.preventDefault(); if (draft) changeTime(draft, false); }}>
-        <label className={styles.srOnly} htmlFor={`prayer-time-${date}`}>Time you prayed</label>
-        <input id={`prayer-time-${date}`} type="time" value={draft} disabled={disabled} onChange={event => setDraft(event.target.value)} />
-        <button type="submit" className={styles.done} disabled={disabled || !draft}>Add</button>
+      <form className={styles.timeAdd} noValidate onSubmit={event => {
+        event.preventDefault();
+        const problem = prayerTimeProblem(from, to);
+        if (problem) setError(problem); else changeTime(prayerTimeOf(from, to), false);
+      }}>
+        <label><span>Start</span><input type="time" value={from} disabled={disabled} onChange={event => setFrom(event.target.value)} /></label>
+        <label><span>End</span><input type="time" value={to} disabled={disabled} onChange={event => setTo(event.target.value)} /></label>
+        <button type="submit" className={styles.done} disabled={disabled || !from || !to}>Add</button>
       </form>
     </div>
     {error ? <p role="alert" className={styles.error}>{error}</p> : null}

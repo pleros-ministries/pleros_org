@@ -1,5 +1,5 @@
 import Link from "next/link";
-import type { CSSProperties } from "react";
+import type { CSSProperties, ReactNode } from "react";
 import { CheckIcon } from "lucide-react";
 
 import { pastDayGroups, type PastDayTask } from "@/lib/dashboard/past-day";
@@ -18,10 +18,11 @@ const at = (key: string) => new Date(`${key}T00:00:00.000Z`);
  * /preview/dashboard-v3/home-numbered): what it held, read only, numbered and grouped as Home, then Edit
  * this day while it can still be reported. Editing happens in My reports, as it always has.
  */
-export function PastDayView({ day }: { day: PastDay }) {
-  return <div className={styles.page}>
+export function PastDayView({ day, status }: { day: PastDay; /** Report history's: whether the day was reported, and when. Its page already has the gutters. */ status?: ReactNode }) {
+  return <div className={styles.page} data-inset={status ? "" : undefined}>
     <h1 className={styles.title}>{longDay.format(at(day.dateKey))}</h1>
     <p className={styles.lead}>{day.total ? `${day.done} of ${day.total} done` : "Nothing to show for this day"}</p>
+    {status ? <p className={styles.status}>{status}</p> : null}
 
     {day.total ? <ol className={rows.list} aria-label={`What ${longDay.format(at(day.dateKey))} held`}>
       {pastDayGroups(day.tasks).map(group => {

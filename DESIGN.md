@@ -136,6 +136,7 @@ Related: `CLAUDE.md` (how to work here), `docs/handover/2026-10-20-full-handover
 - **Sidebar** (desktop): starts with a white Pleros logomark on a blue strip level with the top bar and collapses to a 72px icon rail (localStorage `pleros-sidebar-collapsed`). An area name opens the area; its chevron only folds or opens the list.
 - **Drawer:** tablet and phone get one drawer with the same contents as the sidebar.
 - **Grounded bottom bars** (phones and tablets), with a matching layout on desktop:
+  - They never move with the page. An area's page column is at least `100lvh` tall, never `dvh` alone: on a short page measured to the smaller screen, the bar rode up when the address bar hid (user, 26 December 2026).
   - **You:** Home · Learning · Library · Partner · Profile. Library is all our resources in one place (Pastor, 11 December 2026; see Library below); the Teachings Library left the app (user, 10 December 2026).
   - **Community:** Home · Feed · Inbox · Reports, plus Oversight for leaders, the Pastor and branch pastors.
 - **Area memory:** each area remembers its last page (session storage `pleros-area-positions`), and the other area is prefetched when idle.
@@ -254,7 +255,7 @@ Most of these classes come from `components/community/discipleship/discipleship-
 
 ### Interaction
 
-- **Pop-ups:** bottom sheets (`ReportSheet`) on phones. My reports never sends you to another page to fill a part.
+- **Pop-ups:** bottom sheets (`ReportSheet`) on phones. My reports never sends you to another page to fill a part. A sheet stays in the part of the screen the keyboard leaves, and one whose rows grow as you type (Evangelism, Discipleship) keeps one height with `steady`, so only its body scrolls (user, 26 December 2026).
 - **Optimistic saves:** update local state at once, run the server action, replace with the saved truth, or roll back and show the error in the sheet or page (`role="alert"`). Use temporary negative ids for rows not yet saved, and disable editing them until they are.
 - **Motion** (loosened by the user, 24 November: be inventive):
   - Use motion to explain what changed: a chosen card opening to its details, a count filling as you add things, a check popping in, a list item sliding to its new place. Reach for it wherever it makes a step feel alive, not only where it's required.
@@ -307,6 +308,7 @@ My reports (Community Home → Your reports, `components/community/report/daily-
 - **Saved names fold away** (user, 14 December 2026; mockup `/preview/dashboard-v3/report-saved-people`, `daily-report-sections/saved-part.tsx`): a saved Evangelism or Discipleship row reads the day's count ("2 people followed up", "3 people reached · 1 saved") and its control is the grey chevron, not the tick. Tapping it or the words folds open each report's people (28px initials circle, full name, and Saved, Filled or Healed for evangelism), discipleship's "what you did" once per report (it's saved per report), then Edit in blue and Remove in grey, once per report, never underlined. Two reports on one day sit one under the other with a hairline. With nothing to open (no names on a view-only day) the row keeps its tick. Never the old activity card here: no inner box, no icon, no second title.
 - **Submit at the foot** (Pastor, 15 December 2026: a report that sends itself feels flaky): a white panel after the rows with one line and a 38px blue "Submit today’s report" ("Submit Monday’s report" on an earlier day), the page's one primary action. Until Online ministry, Evangelism, Discipleship and Meetings are answered it is a pale disabled blue and the line names what's left ("Answer Online ministry and Meetings, then submit."); once ready, "Your oversight sees this report once you submit it." After submitting, the panel gives way to the blue tick line "Submitted to your oversight for today. Anything you add or change goes with it." Never a review step.
 - Never section cards, status pills or amber on this page.
+- **History** (user, 26 December 2026; preview `/preview/dashboard-v3/report-history`): My reports never gets Day, Week or Month tabs; looking back lives on History. "History" with a Choose dates button, then a Weeks | Months segmented toggle over one list: each row a 28px ring filling with the share of days reported (Home's pale tick when all are in), the name ("This week", "30 November to 6 December") and "6 of 7 days reported". No totals or count strips on the list (user: "I don't think those KPI stats are the best"). Opened, a week shows My reports' rings and a month its calendar of rings, then What you did, then its days or weeks. Choose dates is a sheet: quick ranges, then one calendar tapped for the first day and the last.
 
 ---
 

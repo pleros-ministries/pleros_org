@@ -88,8 +88,9 @@ a.row { padding: 8px 14px; }
 .otherTitle { font-size: 13px; font-weight: 500; color: var(--color-text-strong); }
 .timeChips { display: flex; flex-wrap: wrap; gap: 6px; }
 .timeChip { display: inline-flex; align-items: center; gap: 6px; height: 28px; padding: 0 10px; border: 1px solid var(--color-community-blue, #2056d6); border-radius: 99px; background: #e4ebfd; color: #2331ae; font: inherit; font-size: 12.5px; font-weight: 500; cursor: pointer; }
-.timeAdd { display: flex; gap: 8px; }
-.timeAdd input { flex: 1; min-width: 0; height: 38px; padding: 0 10px; border: 1px solid var(--color-line); border-radius: 10px; background: white; font: inherit; font-size: 16px; color: var(--color-text-strong); }
+.timeAdd { display: flex; align-items: flex-end; gap: 8px; }
+.timeAdd label { display: grid; flex: 1; gap: 4px; min-width: 0; font-size: 12px; line-height: 16px; color: var(--color-text-muted); }
+.timeAdd input { width: 100%; min-width: 0; height: 38px; padding: 0 10px; border: 1px solid var(--color-line); border-radius: 10px; background: white; font: inherit; font-size: 16px; color: var(--color-text-strong); }
 .srOnly { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
 
 

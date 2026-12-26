@@ -26,6 +26,10 @@
 .routePage[data-area="you"] > nav[aria-label="You"] { margin-top: auto; }
 /* A centred child of a flex column shrinks to its content; keep pages full width so wide layouts (Home on desktop) get their columns. */
 .routePage[data-area="you"] > :not(nav[aria-label="You"]) { width: 100%; }
+/* Community's own column fills the page too, so its bar stays put when the address bar hides on a short page (user, 26 December 2026). */
+.routePage[data-area="community"] { display: flex; flex-direction: column; }
+.routePage[data-area="community"] > * { width: 100%; }
+.routePage[data-area="community"] > section { flex: 1 0 auto; }
 .routeViewport[data-route-origin="community"] .routePage[data-area="you"] { left: -100%; }
 .routeViewport[data-route-origin="community"] .routePage[data-area="community"] { left: 0; }
 .liveDrawer { padding-bottom: max(24px, env(safe-area-inset-bottom)); }

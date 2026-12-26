@@ -610,6 +610,13 @@
    "when": 1794052800000,
    "tag": "0086_online_ministry_no",
    "breakpoints": true
+  },
+  {
+   "idx": 87,
+   "version": "7",
+   "when": 1794139200000,
+   "tag": "0087_prayer_time_end",
+   "breakpoints": true
   }
  ]
 }

@@ -844,6 +844,8 @@ export const prayerWatchOtherTimes = pgTable(
     userId: text("user_id").notNull().references(() => users.id, { onDelete: "cascade" }),
     prayedDate: date("prayed_date", { mode: "string" }).notNull(),
     prayedAt: time("prayed_at").notNull(),
+    /** When they finished (migration 0087); null on times saved before it. */
+    prayedUntil: time("prayed_until"),
     createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
   },
   (t) => [

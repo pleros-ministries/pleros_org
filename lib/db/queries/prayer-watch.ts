@@ -1,6 +1,7 @@
 import { and, asc, eq, gte, lte } from "drizzle-orm";
 
 import { db } from "@/lib/db";
+import { prayerTimeOf } from "@/lib/prayer-watch-session";
 
 import * as schema from "../schema";
 
@@ -97,21 +98,23 @@ export async function removePrayerWatchAttendance(
 
 /**
  * The times someone actually prayed under "Another time" (migration 0071),
- * as "HH:MM", earliest first. The day's `unspecified` attendance row follows
+ * as "HH:MM-HH:MM", or "HH:MM" for one saved before ends were kept, earliest first. The day's `unspecified` attendance row follows
  * them: it exists while at least one time does.
  */
 export async function listPrayerOtherTimes(userId: string, dateKey: string): Promise<string[]> {
   const rows = await db
-    .select({ prayedAt: schema.prayerWatchOtherTimes.prayedAt })
+    .select({ prayedAt: schema.prayerWatchOtherTimes.prayedAt, prayedUntil: schema.prayerWatchOtherTimes.prayedUntil })
     .from(schema.prayerWatchOtherTimes)
     .where(and(eq(schema.prayerWatchOtherTimes.userId, userId), eq(schema.prayerWatchOtherTimes.prayedDate, dateKey)))
     .orderBy(asc(schema.prayerWatchOtherTimes.prayedAt));
-  return rows.map(row => row.prayedAt.slice(0, 5));
+  return rows.map(row => prayerTimeOf(row.prayedAt.slice(0, 5), row.prayedUntil?.slice(0, 5)));
 }
 
-export async function addPrayerOtherTime(userId: string, dateKey: string, prayedAt: string) {
+export async function addPrayerOtherTime(userId: string, dateKey: string, prayedAt: string, prayedUntil: string) {
   // Both writes are idempotent, so a retry after a partial failure lands in the same place.
-  await db.insert(schema.prayerWatchOtherTimes).values({ userId, prayedDate: dateKey, prayedAt }).onConflictDoNothing();
+  // Adding the same start again corrects its end.
+  await db.insert(schema.prayerWatchOtherTimes).values({ userId, prayedDate: dateKey, prayedAt, prayedUntil })
+    .onConflictDoUpdate({ target: [schema.prayerWatchOtherTimes.userId, schema.prayerWatchOtherTimes.prayedDate, schema.prayerWatchOtherTimes.prayedAt], set: { prayedUntil } });
   await logPrayerWatchAttendance(userId, dateKey, "unspecified");
 }
 

@@ -1,7 +1,7 @@
 "use client";
 
 import { useRouter } from "next/navigation";
-import { useRef, useState, useTransition } from "react";
+import { useEffect, useRef, useState, useTransition } from "react";
 import { CheckIcon, PlusIcon, XIcon } from "lucide-react";
 
 import { createPrivateContactAction, saveUnifiedMinistryAction } from "@/app/(site)/dashboard/community/_actions/reporting-v3-actions";
@@ -37,10 +37,13 @@ function NameBox({ value, contacts, taken, label, onChange, onPick }: {
 }) {
   const [focused, setFocused] = useState(false);
   const matches = focused ? matchSavedNames(contacts, value, taken).filter(row => row.name.trim().toLowerCase() !== value.trim().toLowerCase()) : [];
+  // A list opening past the sheet's edge scrolls just enough to show it all.
+  const list = useRef<HTMLDivElement>(null);
+  useEffect(() => { if (matches.length) list.current?.scrollIntoView?.({ block: "nearest" }); }, [matches.length]);
   return <div className={own.nameWrap}>
     <input className={styles.input} value={value} placeholder="Name" aria-label={label} autoComplete="off" maxLength={CONTACT_NAME_MAX}
       onFocus={() => setFocused(true)} onBlur={() => setTimeout(() => setFocused(false), 150)} onChange={event => onChange(event.target.value)} />
-    {matches.length ? <div className={own.suggest}>
+    {matches.length ? <div ref={list} className={own.suggest}>
       {matches.map(row => <button key={row.key} type="button" onMouseDown={event => event.preventDefault()} onClick={() => { onPick(row); setFocused(false); }}>
         {/* Anyone you've reported before is offered (each name is kept when a report saves), so no
             "Saved contact" label: it read as if only people you'd saved yourself appear (user, 10 December 2026). */}
@@ -189,7 +192,7 @@ export function EvangelismSheet({ dateKey, contacts: initialContacts, initial, o
     return { ...common, style: "direct", method: edit?.style === "direct" ? edit.method : "In person", context: edit?.style === "direct" ? edit.context : "", contactOutcomes };
   }, close);
 
-  return <ReportSheet title="Evangelism" subtitle="Who did you reach today?" onClose={onClose}
+  return <ReportSheet title="Evangelism" steady subtitle="Who did you reach today?" onClose={onClose}
     footer={close => <button type="button" className={styles.primary} disabled={people.pending} onClick={() => submit(close)}>{people.pending ? "Saving…" : edit ? "Save changes" : "Save evangelism"}</button>}>
     {() => <>
       <div className={own.people}>
@@ -241,7 +244,7 @@ export function DiscipleshipSheet({ dateKey, contacts: initialContacts, initial,
     };
   }, close);
 
-  return <ReportSheet title="Discipleship" subtitle="Who did you disciple today?" onClose={onClose}
+  return <ReportSheet title="Discipleship" steady subtitle="Who did you disciple today?" onClose={onClose}
     footer={close => <button type="button" className={styles.primary} disabled={people.pending} onClick={() => submit(close)}>{people.pending ? "Saving…" : edit ? "Save changes" : "Save discipleship"}</button>}>
     {() => <>
       <div className={own.people}>
