@@ -1,6 +1,6 @@
 "use client";
 
-import { useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { Download, LoaderCircle, Pause, Play, RotateCcw, RotateCw, Volume2, VolumeX } from "lucide-react";
 import { resolveMediaDownload } from "@/lib/media-download";
 import { focusRing } from "@/components/dashboard/shared/ui";
@@ -14,8 +14,11 @@ function clock(seconds: number) {
   return `${hours ? `${hours}:` : ""}${hours ? String(minutes).padStart(2, "0") : minutes}:${String(total % 60).padStart(2, "0")}`;
 }
 
-/** Media controls only. Progress persistence belongs to the caller. */
-export function LessonAudioControls({ src, onProgress, initialPositionSeconds = 0, onSavePosition, label = "teaching", dashboard = false }: { src: string; onProgress?: (seconds: number, duration: number) => void; initialPositionSeconds?: number; onSavePosition?: (seconds: number) => void; label?: string; dashboard?: boolean }) {
+/**
+ * Media controls only. Progress persistence belongs to the caller. `autoPlay` starts it once, for a play
+ * button on another page (user, 27 December 2026); a browser that blocks that leaves the player ready to tap.
+ */
+export function LessonAudioControls({ src, onProgress, initialPositionSeconds = 0, onSavePosition, label = "teaching", dashboard = false, autoPlay = false }: { src: string; onProgress?: (seconds: number, duration: number) => void; initialPositionSeconds?: number; onSavePosition?: (seconds: number) => void; label?: string; dashboard?: boolean; autoPlay?: boolean }) {
   const audioRef = useRef<HTMLAudioElement>(null);
   const restored = useRef(false);
   const [playing, setPlaying] = useState(false);
@@ -30,6 +33,11 @@ export function LessonAudioControls({ src, onProgress, initialPositionSeconds = 
   const ready = duration > 0;
   const progress = ready ? Math.min(100, time / duration * 100) : 0;
   const smallControl = `relative grid size-10 shrink-0 place-items-center min-[360px]:size-11 rounded-full text-(--color-brand-blue) transition-colors hover:bg-(--color-brand-sky) disabled:opacity-40 ${focusRing}`;
+
+  // Asked for straight away, while the tap that opened the page still counts; the saved place is restored
+  // as soon as the recording's length is known, before any sound.
+  const startsItself = useRef(autoPlay);
+  useEffect(() => { if (startsItself.current) audioRef.current?.play().catch(() => undefined); }, []);
 
   async function toggle() {
     const audio = audioRef.current;

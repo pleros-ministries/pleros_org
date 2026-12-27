@@ -7,6 +7,7 @@ import { CheckIcon, ChevronDownIcon, ChevronRightIcon, PlayIcon, PlusIcon } from
 import { FAMILY_LOOK } from "@/components/dashboard/v3/home-look";
 import rows from "@/components/dashboard/v3/home-rows.module.css";
 import type { HomeFamily } from "@/lib/dashboard/home-tasks";
+import { playHref } from "@/lib/sogp/play-href";
 import styles from "../daily-report-sections.module.css";
 
 type ControlKind = "check" | "done" | "plus" | "go" | "play" | "more";
@@ -14,7 +15,7 @@ const GLYPH: Record<ControlKind, ReactNode> = { check: null, done: <CheckIcon st
 
 /** The one round control on a row, as on You Home: a button, a link, or a quiet tick when nothing can be done. */
 export function Control({ kind, label, onClick, href, expanded }: { kind: ControlKind; label: string; onClick?: () => void; href?: string; expanded?: boolean }) {
-  if (href) return <Link href={href} className={rows.control} data-kind={kind} aria-label={label}><i>{GLYPH[kind]}</i></Link>;
+  if (href) return <Link href={kind === "play" ? playHref(href) : href} className={rows.control} data-kind={kind} aria-label={label}><i>{GLYPH[kind]}</i></Link>;
   if (!onClick) return kind === "done" ? <span className={rows.control} data-kind="done" role="img" aria-label={label}><i>{GLYPH.done}</i></span> : null;
   return <button type="button" className={rows.control} data-kind={kind} aria-label={label} aria-expanded={expanded} onClick={onClick}><i>{GLYPH[kind]}</i></button>;
 }

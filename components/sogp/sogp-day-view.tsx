@@ -21,6 +21,7 @@ import {
 } from "lucide-react";
 
 import { SogpAudioPlayer } from "./sogp-audio-player";
+import { forgetPlay } from "@/lib/sogp/play-href";
 import { safeHtml } from "@/lib/safe-html";
 
 type Track = {
@@ -122,6 +123,10 @@ export function SogpDayView({ dayNumber }: { dayNumber: number }) {
   const searchParams = useSearchParams();
   const requestedTab = searchParams.get("tab") as LessonTab | null;
   const [tab, setTab] = useState<LessonTab>(requestedTab && LESSON_TABS.includes(requestedTab) ? requestedTab : "notes");
+  // A play button opened this lesson: start the teaching once, and drop the ask from the address so
+  // reloading or coming back never starts it again (user, 27 December 2026).
+  const [autoPlay] = useState(() => searchParams.get("play") === "1");
+  useEffect(() => { if (autoPlay) forgetPlay(); }, [autoPlay]);
   // Keep the tab in the address so a shared or reloaded link reopens it.
   function chooseTab(next: LessonTab) {
     setTab(next);
@@ -227,7 +232,7 @@ export function SogpDayView({ dayNumber }: { dayNumber: number }) {
       </div>}
       <div className={lesson.playerWrap}>
         <button type="button" className={lesson.listenToggle} aria-pressed={listened} disabled={listenedMutation.isPending} onClick={() => listenedMutation.mutate(!listened)}>{listened ? <><Check className="size-3.5" aria-hidden /> Listened</> : "Mark listened"}</button>
-        {data.track.lesson.audioUrl ? <SogpAudioPlayer key={dayNumber} dayNumber={dayNumber} src={data.track.lesson.audioUrl} listened={listened} onFirstListen={openShare => ask.prompt({ guid: `sogp-lesson-${data.track.lesson.id}`, title: data.track.lesson.title }, openShare)}/> : <p className={lesson.notice}>Teaching audio is being prepared.</p>}
+        {data.track.lesson.audioUrl ? <SogpAudioPlayer key={dayNumber} dayNumber={dayNumber} src={data.track.lesson.audioUrl} autoPlay={autoPlay} listened={listened} onFirstListen={openShare => ask.prompt({ guid: `sogp-lesson-${data.track.lesson.id}`, title: data.track.lesson.title }, openShare)}/> : <p className={lesson.notice}>Teaching audio is being prepared.</p>}
       </div>
       {listenOnly ? null : <>
       <div className={lesson.lessonTabs} role="tablist" aria-label="Lesson sections">

@@ -1,12 +1,13 @@
 "use client";
 import Link from "next/link";
-import { useRef, useState, useTransition } from "react";
+import { useEffect, useRef, useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
 import { useQueryClient } from "@tanstack/react-query";
 import { saveSogpPlaybackAction, setSogpListenedAction } from "@/app/_actions/sogp-learning-actions";
 import { readPodcastPlan } from "@/lib/sogp/podcast-plan";
 import { learningResume, learningWriteNotice, type LearningEpisode, type LearningViewData } from "@/lib/sogp/learning-view";
 import { followedEpisodes,followingSince } from "@/lib/sogp/podcast-follow";
+import { forgetPlay } from "@/lib/sogp/play-href";
 import { LessonAudioControls } from "@/components/media/lesson-audio-controls";
 import { DashboardIcon } from "@/components/dashboard/v3/primitives";
 import { ChevronRightIcon, HeadphonesIcon, LibraryIcon, ListMusicIcon, ListOrderedIcon } from "lucide-react";
@@ -14,7 +15,7 @@ import { useAskAfterTeaching } from "../ask-after-teaching";
 import { DisciplerQuestion } from "../discipler-question";
 import styles from "./learning.module.css";
 
-function PodcastPlayer({ episode,position,canWrite }: { episode: LearningEpisode;position?: { positionSeconds: number;revision: number };canWrite: boolean }) {
+function PodcastPlayer({ episode,position,canWrite,autoPlay }: { episode: LearningEpisode;position?: { positionSeconds: number;revision: number };canWrite: boolean;autoPlay: boolean }) {
   const persistence = useRef({ revision: position?.revision ?? 0,desired: position?.positionSeconds ?? 0,saved: position?.positionSeconds ?? 0,busy: false });
   const [error,setError] = useState<string | null>(null);
   const [status,setStatus] = useState("");
@@ -35,7 +36,7 @@ function PodcastPlayer({ episode,position,canWrite }: { episode: LearningEpisode
     if (pending.desired !== requested) void save(pending.desired);
   }
   return <div className={styles.stack}>
-    {episode.audioUrl ? <LessonAudioControls key={episode.guid} src={episode.audioUrl} label="podcast" dashboard initialPositionSeconds={position?.positionSeconds ?? 0} onSavePosition={seconds => { void save(seconds); }} onProgress={seconds => { persistence.current.desired = seconds;if (Math.abs(seconds - persistence.current.saved) >= 15) void save(seconds); }} /> : <p className={styles.muted}>Audio is unavailable for this episode. Your history is preserved.</p>}
+    {episode.audioUrl ? <LessonAudioControls key={episode.guid} src={episode.audioUrl} label="podcast" dashboard autoPlay={autoPlay} initialPositionSeconds={position?.positionSeconds ?? 0} onSavePosition={seconds => { void save(seconds); }} onProgress={seconds => { persistence.current.desired = seconds;if (Math.abs(seconds - persistence.current.saved) >= 15) void save(seconds); }} /> : <p className={styles.muted}>Audio is unavailable for this episode. Your history is preserved.</p>}
     <p role="status" className={styles.meta}>{status}</p>
     {error ? <div className={styles.stack}><p role="alert" className={styles.error}>{error}</p><div className={styles.tools}><button type="button" onClick={() => { void save(persistence.current.desired); }}>Retry saving position</button><button type="button" onClick={() => window.location.reload()}>Reload saved state</button></div></div> : null}
   </div>;
@@ -46,7 +47,7 @@ function dayLength(durations: (string | undefined)[]) {
 }
 
 
-export function ListeningPage({ data,requestedDay,requestedEpisode }: { data: LearningViewData;requestedDay?: number;requestedEpisode?: string }) {
+export function ListeningPage({ data,requestedDay,requestedEpisode,play = false }: { data: LearningViewData;requestedDay?: number;requestedEpisode?: string;play?: boolean }) {
   const [dayNumber] = useState(requestedDay ?? learningResume(data.state)?.dayNumber ?? 1);
   const [error,setError] = useState<string | null>(null);
   const [saving,startMark] = useTransition();
@@ -72,6 +73,9 @@ export function ListeningPage({ data,requestedDay,requestedEpisode }: { data: Le
       } catch { setError("The listened mark could not be saved. Try again; your progress is unchanged."); }
     });
   }
+  // Opened from a play button (user, 27 December 2026): start the first one not heard yet, once.
+  const [playGuid] = useState(() => play ? (day?.episodes.find(item => !item.listened) ?? day?.episodes[0])?.episodeGuid ?? null : null);
+  useEffect(() => { if (play) forgetPlay(); }, [play]);
   const listenedCount = day ? day.episodes.filter(episode => episode.listened).length : 0;
   return <section className={styles.page}>
     <header className={styles.header}><p className={styles.eyebrow}>{isNew ? "Podcast · New episode" : `Podcast · ${state?.plan?.episodesPerDay === 2 ? "30" : "15"} min/day`}</p><h1>{day ? day.episodes.length === 2 ? "Your two episodes" : isNew ? "Your new episode" : "Your next episode" : "Your listening plan"}</h1>{day && !isNew ? <p className={styles.muted}>Day {day.dayNumber}{dayLength(day.episodes.map(item => data.episodes.find(row => row.guid === item.episodeGuid)?.duration))}</p> : null}</header>
@@ -94,7 +98,7 @@ export function ListeningPage({ data,requestedDay,requestedEpisode }: { data: Le
             <div className={styles.rowCopy}><h2 className={styles.episodeTitle}>{episode?.title ?? "Episode no longer in the catalogue"}</h2><span className={styles.meta}>{day.episodes.length > 1 ? `Episode ${index + 1} · ` : "Podcast · "}{episode?.duration || "Duration unavailable"}{saved}</span></div>
             <span className={styles.pill} data-tone={item.listened ? "done" : undefined}>{item.listened ? "Listened" : "To listen"}</span>
           </div>
-          {episode ? <PodcastPlayer episode={episode} position={position} canWrite={data.canWrite} /> : <p className={styles.muted}>Your completion and saved position remain in your history.</p>}
+          {episode ? <PodcastPlayer episode={episode} position={position} canWrite={data.canWrite} autoPlay={item.episodeGuid === playGuid} /> : <p className={styles.muted}>Your completion and saved position remain in your history.</p>}
           <button type="button" className={item.listened ? styles.secondary : styles.primary} disabled={saving || !data.canWrite} onClick={() => mark(item.episodeGuid,!item.listened)}>{saving ? "Saving…" : item.listened ? "Undo listened mark" : "Mark listened"}<DashboardIcon name="check" size={16} /></button>
           {episode ? <DisciplerQuestion guid={item.episodeGuid} title={episode.title} kind="episode" disabled={!data.canWrite} /> : null}
         </article>;

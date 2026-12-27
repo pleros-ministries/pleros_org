@@ -1,176 +1,163 @@
-import Link from "next/link";
-import type { CSSProperties, ReactNode } from "react";
-import { ArrowRightIcon, AwardIcon, ChevronRightIcon, HistoryIcon, RefreshCcwIcon, RouteIcon } from "lucide-react";
+"use client";
 
-import groupStyles from "@/components/community/discipleship/discipleship-group.module.css";
+import Link from "next/link";
+import { useRef, useState, useSyncExternalStore, type CSSProperties, type ReactNode } from "react";
+import { useRouter } from "next/navigation";
+import { AwardIcon, CheckIcon, ChevronDownIcon, HistoryIcon, MessageCircleQuestionIcon, RefreshCcwIcon, RouteIcon, UserRoundIcon, type LucideIcon } from "lucide-react";
+
+import { FAMILY_LOOK } from "@/components/dashboard/v3/home-look";
+import rows from "@/components/dashboard/v3/home-rows.module.css";
+import home from "@/components/dashboard/v3/home-tasks.module.css";
+import { Control } from "@/components/dashboard/v3/row-control";
+import { saveHeard } from "@/components/dashboard/v3/save-heard";
+import { useAskAfterTeaching, type QuestionRoute } from "@/components/sogp/ask-after-teaching";
+import { ShareLearningProgressDialog } from "@/components/sogp/share-learning-progress-dialog";
+import { SogpQueryProvider } from "@/components/sogp/sogp-query-provider";
 import type { LearningHubData } from "@/lib/dashboard/learning-hub";
+import { learningCount, learningHeading, minutesLeft, type LearningFold, type LearningListen } from "@/lib/dashboard/learning-today";
+import { parseLessonPosition, rawLessonPosition } from "@/lib/sogp/lesson-position";
 import type { LearningViewData } from "@/lib/sogp/learning-view";
 
-import styles from "./learning-hub.module.css";
-import { LEVEL_ART } from "./level-art";
-import { YourLearning } from "./your-learning";
-import { daysLeftLabel } from "@/lib/learning/month-calendar";
+import styles from "./learning-steps.module.css";
 
-/** The daily time, folded into the card's one top line (user, 24 November); the path itself is named under Your path. */
-const PACE: Record<NonNullable<LearningHubData["path"]>, string> = { traditional: "1 hr a day", podcast_one: "15 min a day", podcast_two: "30 min a day" };
-
-/** What heads Learning for each path. */
-const PATH_NAMES: Record<NonNullable<LearningHubData["path"]>, string> = { traditional: "Doctrinal path", podcast_one: "Podcast", podcast_two: "Podcast" };
-
-/** A day as a small calendar leaf (user, 27 November): weekday over the date; today in soft blue. */
-function DateTile({ weekday, day, today }: { weekday: string; day: string; today: boolean }) {
-  return <span className={styles.dateTile} data-today={today || undefined} aria-label={today ? `Today, ${weekday} ${day}` : `${weekday} ${day}`}>
-    <span aria-hidden="true">{today ? "Today" : weekday}</span>
-    <b aria-hidden="true">{day}</b>
-  </span>;
+const never = () => () => undefined;
+/** Where they stopped: from the server for an episode, from this device for a Doctrinal teaching. */
+function usePosition(item: LearningListen | undefined) {
+  const raw = useSyncExternalStore(never, () => rawLessonPosition(item?.audioUrl), () => null);
+  return !item || item.listened ? null : item.position ?? parseLessonPosition(raw);
 }
 
-/** How each path runs, in words, for Your path's first row. */
-/** A 36px tinted icon chip leading a Your path row (user, 2 December 2026), as the days lead with a date tile. */
-export function RowIcon({ tone, children }: { tone: "blue" | "sand" | "grey"; children: ReactNode }) {
-  const [bg, fg] = tone === "blue" ? ["#e4ebfd", "#2331ae"] : tone === "grey" ? ["#eceef2", "#3d4553"] : ["#f0dcb4", "#5a3d0c"];
-  return <span className="grid size-9 shrink-0 place-items-center rounded-full [&>svg]:size-[17px]" style={{ background: bg, color: fg }} aria-hidden="true">{children}</span>;
+function Tile({ icon: Icon, bg, fg }: { icon: LucideIcon; bg: string; fg: string }) {
+  return <span className={rows.tile} style={{ background: bg, color: fg }} aria-hidden="true"><Icon strokeWidth={2} /></span>;
+}
+function StepNumber({ value }: { value: number }) {
+  return <span className={rows.number} style={{ background: FAMILY_LOOK.devotion.tile, color: FAMILY_LOOK.devotion.number }} aria-hidden="true">{value}</span>;
+}
+/** One of the Homes' rows: a number or an icon, the words, one round control. */
+function Row({ lead, title, line, done, control, href, onOpen, tour }: { lead: ReactNode; title: string; line: ReactNode; done?: boolean; control: ReactNode; href?: string; onOpen?: () => void; tour?: string }) {
+  const words = <><b>{title}</b>{typeof line === "string" ? line ? <span>{line}</span> : null : line}</>;
+  return <li className={rows.row} data-done={done ? "" : undefined} data-tour={tour}><div className={rows.main}>
+    {lead}
+    {href ? <Link href={href} prefetch={false} className={rows.words}>{words}</Link> : <button type="button" className={rows.words} onClick={onOpen} disabled={!onOpen}>{words}</button>}
+    {control}
+  </div></li>;
 }
 
-/** Learning's title (user, 2 December 2026): where you are on your path, then start or continue today's. */
-export function learningHeading(hub: Pick<LearningHubData, "state" | "path" | "doneCount" | "card"> & { planless?: boolean }, finished: boolean): { welcome: string; line: string | null } {
-  if (hub.state === "start" || !hub.path) return { welcome: "Welcome to Learning", line: "Choose a path to begin" };
-  if (hub.state === "withdrawn") return { welcome: "Welcome back", line: null };
-  if (finished) return { welcome: "You’ve finished every level", line: "Here’s what’s next" };
-  // A plan still to build says so, not "today's teaching" (user, 2 December 2026).
-  if (hub.planless) return { welcome: "You’re starting the Podcast path", line: "Pick what you’ll listen to" };
-  if (hub.card.eyebrow === "Up to date") return { welcome: "You’re currently on the Podcast path", line: "You’re up to date" };
-  if (hub.card.eyebrow === "Plan complete") return { welcome: "You’ve finished your plan", line: "Here’s what’s next" };
-  const listening = hub.path === "podcast_one" || hub.path === "podcast_two";
-  const where = hub.path === "traditional" ? "the Doctrinal path" : "the Podcast path";
-  // The Doctrinal path counts its own order; the other paths count any listen.
-  const started = hub.path === "traditional" ? hub.card.done > 0 : hub.doneCount > 0 || hub.card.done > 0;
-  return { welcome: `You’re currently on ${where}`, line: `${started ? "Continue with" : "Start"} today’s ${listening ? "listening" : "teaching"}` };
+/** Something to hear today: play starts it where they stopped, the tick is for one heard somewhere else. */
+function ListenRow({ item, number, noun, onMark }: { item: LearningListen; number: number; noun: string; onMark: (listened: boolean) => void }) {
+  const position = usePosition(item);
+  const line = item.listened ? "Listened" : position
+    ? <span className={styles.progress}><i style={{ "--share": `${Math.round(position.seconds / position.duration * 100)}%` } as CSSProperties} aria-hidden="true" />{minutesLeft(position)}</span>
+    : item.line;
+  return <Row lead={<StepNumber value={number} />} title={item.title} line={line} done={item.listened} href={item.href}
+    control={<span className={rows.pair}>
+      <Control kind="play" label={`Listen to ${item.title}`} href={item.href} />
+      {item.mark ? <Control kind={item.listened ? "done" : "check"} label={item.listened ? `Listened to this ${noun}` : `Mark this ${noun} as listened`} onClick={() => onMark(!item.listened)} /> : null}
+    </span>} />;
 }
 
-export const HISTORY_LINE = "The teachings and episodes you finished";
-
-const PACE_LINE: Record<NonNullable<LearningHubData["path"]>, string> = { traditional: "A track a day, about an hour", podcast_one: "One episode a day, about 15 minutes", podcast_two: "Two episodes a day, about 30 minutes" };
+/** The level, the plan or this week's episodes, quiet at the foot and folded shut (user, 27 December 2026). */
+function Fold({ fold }: { fold: LearningFold }) {
+  const [open, setOpen] = useState(false);
+  return <div className={styles.fold}>
+    <button type="button" aria-expanded={open} onClick={() => setOpen(value => !value)}><span><b>{fold.title}</b><small>{fold.line}</small></span><ChevronDownIcon aria-hidden="true" /></button>
+    <div className={rows.fold} data-open={open ? "" : undefined} inert={!open || undefined}><div>
+      <ul>{fold.items.map(item => <li key={item.key} data-later={!item.done && !item.today && !item.href ? "" : undefined}>
+        <em>{item.lead}</em>
+        {item.href ? <Link href={item.href} prefetch={false}>{item.title}</Link> : <span>{item.title}</span>}
+        {item.done ? <CheckIcon strokeWidth={3} role="img" aria-label="Listened" /> : item.today ? <small>Today</small> : null}
+      </li>)}</ul>
+    </div></div>
+  </div>;
+}
 
 /**
- * Learning below the card (user, 27 November): the rest of the month in
- * words, then your path, History and the certificate. No counts strips, no level list: the
- * certificate opens the readiness page.
+ * Learning (Pastor and user, 27 December 2026; mockup /preview/dashboard-v3/learning-home): a warm welcome,
+ * today's steps numbered from one, then change path, ask a question, certificate and history, in the same
+ * rows as the Homes. Nothing still to come is listed; the level waits folded at the foot. `children` are
+ * notices that sit under the welcome.
  */
-function MonthAndPath({ hub }: { hub: LearningHubData }) {
-  const month = hub.month!;
-  const plan = hub.path === "podcast_one" || hub.path === "podcast_two";
-  const certificate = hub.certificate.available ? "Ready to download"
-    : plan && !hub.card.total ? "Podcasts don’t count towards it"
-    : plan ? `${hub.card.done} of ${hub.card.total} episodes listened`
-    // The certificate needs every level, so it counts all of them, not just the chosen one.
-    : `${hub.doneCount} of ${hub.levels.reduce((sum, level) => sum + level.total, 0) || hub.card.total} tracks done`;
-  const row = (title: string, meta: string, href: string | null, end?: string, lead?: ReactNode) => {
-    const body = <>
-      {lead}
-      <span className={groupStyles.rowCopy}><span className={groupStyles.rowTitle}>{title}</span><span className={groupStyles.rowMeta}>{meta}</span></span>
-      {end ? <span className={groupStyles.rowMeta}>{end}</span> : null}
-      {href ? <ChevronRightIcon className={`${groupStyles.chev} size-4`} strokeWidth={2} aria-hidden="true" /> : null}
-    </>;
-    return href ? <Link href={href} className={groupStyles.row}>{body}</Link> : <div className={groupStyles.row}>{body}</div>;
+export function LearningHub({ hub, followUp, name, askRoute, children }: {
+  hub: LearningHubData; followUp: LearningViewData["followUp"]; name?: string;
+  /** Previews and the demo: where a question would go, so nothing is asked of the server or sent. */
+  askRoute?: QuestionRoute; children?: ReactNode;
+}) {
+  const router = useRouter();
+  const ask = useAskAfterTeaching(askRoute);
+  const [heardNow, setHeardNow] = useState<Record<string, boolean>>({});
+  const [saving, setSaving] = useState(0);
+  const [error, setError] = useState<string | null>(null);
+  const [share, setShare] = useState<"unopened" | "open" | "closed">("unopened");
+  const saves = useRef<{ queue: Promise<unknown>; revision: number }>({ queue: Promise.resolve(), revision: 0 });
+  // Fresh data from the server takes over once every tick is saved.
+  const [seen, setSeen] = useState(hub);
+  if (seen !== hub) { setSeen(hub); if (!saving) setHeardNow({}); }
+
+  const today = hub.today ? { ...hub.today, listens: hub.today.listens.map(item => ({ ...item, listened: heardNow[item.href] ?? item.listened })) } : null;
+  const count = learningCount(today);
+  const started = Boolean(usePosition(today?.listens[0]));
+  const heading = learningHeading({ state: hub.state, planless: hub.planless, finished: hub.finished, today, started });
+
+  // Ticked at once, saved one after another at the latest revision, and put back with a message if it fails.
+  const mark = (item: LearningListen, listened: boolean) => {
+    if (!item.mark) return;
+    const target = item.mark;
+    setHeardNow(now => ({ ...now, [item.href]: listened }));
+    setSaving(value => value + 1);
+    setError(null);
+    saves.current.queue = saves.current.queue.then(async () => {
+      const result = await saveHeard(target, listened, saves.current.revision);
+      saves.current.revision = Math.max(saves.current.revision, result.revision);
+      if (result.error) { setHeardNow(now => ({ ...now, [item.href]: !listened })); setError(result.error); }
+      setSaving(value => value - 1);
+      router.refresh();
+    });
   };
-  return <>
-    {/* Following new episodes (user, 27 December 2026): this week's, so a missed one is easy to find. */}
-    {hub.newEpisodes ? <>
-      <div className={groupStyles.sectionTitle}><h2>This week’s new episodes</h2></div>
-      <div className={groupStyles.panel}><ul className={groupStyles.list}>{hub.newEpisodes.map(item => <li key={item.day + (item.href ?? "")}>{row(item.title, item.meta, item.href, undefined, <DateTile weekday={item.weekday} day={item.day} today={item.today} />)}</li>)}</ul></div>
-    </> : null}
-    <div className={groupStyles.sectionTitle}><h2>Rest of {month.name}</h2><Link href="/dashboard/sogp/month" className={`${groupStyles.quiet} inline-flex items-center gap-0.5`}>See {month.name}<ChevronRightIcon className="size-3.5" strokeWidth={2.2} aria-hidden="true" /></Link></div>
-    <div className={groupStyles.panel} data-tour="your-path">{month.rows.length
-      ? <ul className={groupStyles.list}>{month.rows.map(item => <li key={item.day + item.title}>{row(item.title, item.meta, item.href, undefined, <DateTile weekday={item.weekday} day={item.day} today={item.today} />)}</li>)}</ul>
-      : <p className={groupStyles.empty}>{month.empty}</p>}</div>
 
-    <div className={groupStyles.sectionTitle}><h2>Your path</h2><Link href="/dashboard/sogp/path" className={`${groupStyles.quiet} inline-flex items-center gap-0.5`}>Change<ChevronRightIcon className="size-3.5" strokeWidth={2.2} aria-hidden="true" /></Link></div>
-    <div className={groupStyles.panel}><ul className={groupStyles.list}>
-      {/* Opens where the path and pace are changed, with the same arrow as Certificate (user, 2 December 2026). */}
-      <li>{row(PATH_NAMES[hub.path ?? "traditional"], hub.listening ?? PACE_LINE[hub.path ?? "traditional"], hub.listening ? "/dashboard/sogp/path?open=podcast" : "/dashboard/sogp/path", undefined, <RowIcon tone="blue"><RouteIcon /></RowIcon>)}</li>
-      {/* What you completed, by level or by month (user, 10 December 2026). */}
-      <li>{row("History", HISTORY_LINE, "/dashboard/sogp/history", undefined, <RowIcon tone="grey"><HistoryIcon /></RowIcon>)}</li>
-      <li>{row("Certificate", certificate, "/dashboard/sogp/readiness", undefined, <RowIcon tone="sand"><AwardIcon /></RowIcon>)}</li>
-    </ul></div>
-    {month.note ? <p className={groupStyles.note}>{month.note}</p> : null}
-  </>;
-}
+  const listens = today?.listens ?? [];
+  let number = listens.length;
+  const step = (title: string, line: string, part: { done: boolean; href: string }) => <Row key={title} lead={<StepNumber value={++number} />} title={title} line={part.done ? "Done" : line} done={part.done} href={part.href}
+    control={<Control kind={part.done ? "done" : "go"} label={part.done ? `${title} done` : title} href={part.href} />} />;
+  const linkChoice = followUp?.source === "link" && followUp.choice == null ? followUp : null;
+  const about = today?.about;
+  const enrolled = hub.state !== "withdrawn";
+  const pathLine = hub.path === "traditional" ? "You’re on the Doctrinal path" : hub.listening ?? "You’re on the Podcast path";
+  const certificate = hub.certificate.available ? "Ready to download"
+    : hub.path !== "traditional" && !hub.certificate.done ? "For the PPC teachings, on the Doctrinal path"
+    : `${hub.certificate.done} of ${hub.certificate.total} PPC teachings done`;
 
-const initials = (name: string) => name.trim().split(/\s+/).slice(0, 2).map(part => part[0] ?? "").join("").toUpperCase();
-
-/**
- * Learning (Pastor, 21 October): what you're learning now, then the rest of the
- * month, your path, and Your learning at the foot (the SOGP page folded in here,
- * 2 December 2026). Home keeps today's tasks.
- */
-export function LearningHub({ hub, learning }: { hub: LearningHubData; learning: LearningViewData }) {
-  const art = LEVEL_ART[hub.card.level] ?? LEVEL_ART[1]!;
-  const share = hub.card.total ? Math.min(100, Math.round((hub.card.done / hub.card.total) * 100)) : 0;
-  const podcast = hub.path === "podcast_one" || hub.path === "podcast_two";
-  // Every published track done: the card celebrates instead of resuming.
-  // Finished SOGP means every level (the certificate); finishing one level offers the next.
-  const finished = hub.next.finished && !podcast;
-  const heading = learningHeading(hub, finished);
-
-  const resume = hub.state === "start"
-    ? <section data-tour="learning-card" className={styles.card} style={{ "--hub-art": `url("/assets/dashboard/learning-card/${art.image}")`, "--hub-art-wide": `url("/assets/dashboard/learning-card/${art.wide}")`, "--hub-field": art.field, "--hub-ink": art.ink, "--hub-accent": art.accent } as CSSProperties}>
-      {/* The cohort is already under the page heading; the card says only what's next. */}
-      <div className={styles.cardTop}><span>Not chosen yet</span></div>
-      <div><h2 data-dashboard-learning-title>Choose your SOGP path</h2><span className={styles.cardMeta}>The Doctrinal path or the podcast</span></div>
-      <Link href="/dashboard/sogp/path" className={styles.resume}>Choose a path <ArrowRightIcon className="size-4" strokeWidth={2} aria-hidden="true" /></Link>
-    </section>
-    : finished ? <section data-tour="learning-card" className={styles.card} aria-label="SOGP finished" style={{ "--hub-art": `url("/assets/dashboard/learning-card/${LEVEL_ART[2]!.image}")`, "--hub-art-wide": `url("/assets/dashboard/learning-card/${LEVEL_ART[2]!.wide}")`, "--hub-field": LEVEL_ART[2]!.field, "--hub-ink": LEVEL_ART[2]!.ink } as CSSProperties}>
-      <div className={styles.cardTop}><span>{hub.cohortTitle ?? "SOGP"} · Completed</span></div>
-      <div><h2 data-dashboard-learning-title>You’ve finished every level</h2><span className={styles.cardMeta}>{hub.doneCount} tracks{hub.certificate.available ? " · certificate ready" : " complete"}</span></div>
-      {hub.next.canChoose
-        ? <Link href="/dashboard/sogp/path" className={styles.resume}>Choose what’s next <ArrowRightIcon className="size-4" strokeWidth={2} aria-hidden="true" /></Link>
-        : <Link href={hub.certificate.available ? "/dashboard/sogp/certificate" : "/dashboard/sogp/readiness"} className={styles.resume}>{hub.certificate.available ? "View your certificate" : "Check your certificate"} <ArrowRightIcon className="size-4" strokeWidth={2} aria-hidden="true" /></Link>}
-    </section>
-    : <section data-tour="learning-card" className={styles.card} aria-label="Resume learning" style={{ "--hub-art": `url("/assets/dashboard/learning-card/${art.image}")`, "--hub-art-wide": `url("/assets/dashboard/learning-card/${art.wide}")`, "--hub-field": art.field, "--hub-ink": art.ink, "--hub-accent": art.accent } as CSSProperties}>
-      <div className={styles.cardTop}><span>{[hub.card.eyebrow, hub.path && !hub.newEpisodes ? PACE[hub.path] : null].filter(Boolean).join(" · ")}</span></div>
-      <div>
-        <h2 data-dashboard-learning-title>{hub.card.title}</h2>
-        <span className={styles.cardMeta}>{hub.card.progress}</span>
-        {hub.card.total ? <div className={styles.meterRow}><div className={styles.meter} aria-hidden="true"><i style={{ width: `${share}%` }} /></div><span>{Math.round(share)}%</span></div> : null}
-      </div>
-      {hub.state === "withdrawn"
-        ? <span className={styles.cardMeta}>Your enrolment is withdrawn. Your history stays here.</span>
-        : <Link href={hub.card.href} className={styles.resume}>{hub.card.action} <ArrowRightIcon className="size-4" strokeWidth={2} aria-hidden="true" /></Link>}
-    </section>;
-
-  // A learner who joined by someone's link chooses whether to keep them (user, 18 October).
-  const linkChoicePending = learning.followUp?.source === "link" && learning.followUp.choice == null;
   return <div className={styles.page}>
-    <div className={styles.column}>
-      {linkChoicePending ? <Link href="/dashboard/sogp/follow-up/welcome" data-tour="leader-banner" className={`${styles.panel} ${styles.row}`} style={{ display: "flex", background: "#eef3fe", borderColor: "#d6e0fb" }}>
-        <span className={styles.avatar} aria-hidden="true">{initials(learning.followUp!.name)}</span>
-        <span className={styles.rowCopy}><span className={styles.rowTitle} style={{ fontWeight: 500 }}>{learning.followUp!.name.split(" ")[0]} invited you</span><span className={styles.rowMeta}>Keep them as the person who looks after you, or ask for someone else</span></span>
-        <ChevronRightIcon className="size-4 shrink-0 text-[#a6abb2]" strokeWidth={2} />
-      </Link> : null}
-
-      {/* The month frames the page (Pastor, 27 November); the cohort line only before a path. */}
-      {/* A conversational title (user, 2 December 2026): a welcome to the path, then what to do now. */}
-      <div className={styles.titleBlock}><h1><span className={styles.titleLead}>{heading.welcome}</span>{heading.line ? <span className="block [text-wrap:balance]">{heading.line}</span> : null}</h1>{/* The calendar month, always (user, 2 December 2026), never the cohort. */}<p className={groupStyles.sub}>{hub.journey.month} · {daysLeftLabel(hub.journey.daysLeft)}</p></div>
-
-      {resume}
-
-      {hub.state === "preparing" ? <p className={styles.notice}>Your cohort hasn’t started yet. Pre-SOGP is open now, and your first teachings unlock on the start date.</p> : null}
-      {hub.next.canChoose && !hub.planless ? <p className={styles.notice}>{hub.next.finished ? "Choose another path or level so you always have something to learn and share." : <>{hub.month?.rows.length ? "Your cohort has ended. Your plan carries on below at your own pace." : "Your cohort has ended. Your history and any remaining lessons stay open."} <Link href="/dashboard/sogp/path" className={groupStyles.quiet}>Choose what’s next</Link></>}</p>
-        : hub.state === "completed" && !hub.planless ? <p className={styles.notice}>Your cohort has ended. Your history and any remaining lessons stay open here.</p> : null}
-
-      {hub.catchUp && hub.state === "active" ? <div className={styles.catch}>
-        <span className={styles.catchIcon} aria-hidden="true"><RefreshCcwIcon className="size-4" strokeWidth={2.2} /></span>
-        <span className={styles.rowCopy}>
-          <span className={styles.rowTitle} style={{ fontWeight: 500 }}>{hub.catchUp.count} {hub.catchUp.count === 1 ? "lesson" : "lessons"} from earlier</span>
-          <span className={styles.rowMeta}>{hub.catchUp.days.join(", ")} · you can still do {hub.catchUp.count === 1 ? "it" : "them"} any time</span>
-        </span>
-        <Link href={hub.catchUp.href} className={styles.btn}>Catch up</Link>
-      </div> : null}
-
-
-      {hub.month ? <MonthAndPath hub={hub} /> : null}
-      <YourLearning hub={hub} />
+    <div className={home.hero}>
+      <h1 className={home.title}>{name ? `Welcome, ${name}` : "Welcome"}<span>{heading.title}</span></h1>
+      <p className={home.lead}>{heading.line}</p>
     </div>
+    {children}
+    {linkChoice ? <ul className={rows.list} style={{ marginTop: 16 }}><Row tour="leader-banner" lead={<Tile icon={UserRoundIcon} bg="#efeaff" fg="#6b4fd8" />} title={`${linkChoice.name} invited you`} line="Keep them as the person who looks after you, or ask for someone else" href="/dashboard/sogp/follow-up/welcome" control={<Control kind="go" label={`Choose whether to keep ${linkChoice.name}`} href="/dashboard/sogp/follow-up/welcome" />} /></ul> : null}
+
+    {listens.length || hub.prompt || hub.catchUp ? <ol className={rows.list} aria-label="Today" data-tour="learning-card">
+      {listens.map((item, index) => <ListenRow key={item.href} item={item} number={index + 1} noun={today!.noun} onMark={listened => mark(item, listened)} />)}
+      {today?.assessment ? step("Assessment", "A few questions on this teaching", today.assessment) : null}
+      {today?.written ? step("Written response", "What it means for you, in your words", today.written) : null}
+      {today?.noun === "episode" && listens.length ? <Row lead={<StepNumber value={++number} />} title="Share what you learnt" line="A reflection card or a short video" onOpen={() => setShare("open")} control={<Control kind="share" label="Share what you learnt" onClick={() => setShare("open")} />} /> : null}
+      {hub.prompt ? <Row lead={<StepNumber value={++number} />} title={hub.prompt.title} line={hub.prompt.line} href={hub.prompt.href} control={<Control kind="go" label={hub.prompt.title} href={hub.prompt.href} />} /> : null}
+      {hub.catchUp ? <Row lead={<Tile icon={RefreshCcwIcon} bg="#fdf0dc" fg="#8a4b08" />} title={`${hub.catchUp.count} ${hub.catchUp.count === 1 ? "teaching" : "teachings"} from earlier`} line={`${hub.catchUp.days.join(", ")} · do ${hub.catchUp.count === 1 ? "it" : "them"} any time`} href={hub.catchUp.href} control={<Control kind="go" label="Catch up" href={hub.catchUp.href} />} /> : null}
+    </ol> : null}
+    {error ? <p role="alert" className={rows.error}>{error}</p> : null}
+
+    <ul className={rows.list} aria-label="Your learning" data-tour="your-path">
+      <li className={rows.pill} aria-hidden="true" style={{ "--bg": "#fff1d6", "--fg": "#8a5300" } as CSSProperties}>Your learning</li>
+      {enrolled && hub.path ? <Row lead={<Tile icon={RouteIcon} bg="#e9efff" fg="#2f5be0" />} title="Change path" line={pathLine} href="/dashboard/sogp/path" control={<Control kind="go" label="Change path" href="/dashboard/sogp/path" />} /> : null}
+      {about && enrolled
+        ? <Row lead={<Tile icon={MessageCircleQuestionIcon} bg="#e1f1ff" fg="#1877c9" />} title="Ask a question" line="About anything you’re learning" onOpen={() => ask.open(about)} control={<Control kind="go" label="Ask a question" onClick={() => ask.open(about)} />} />
+        : <Row lead={<Tile icon={MessageCircleQuestionIcon} bg="#e1f1ff" fg="#1877c9" />} title="Ask a question" line="About anything you’re learning" href="/dashboard/community/ask" control={<Control kind="go" label="Ask a question" href="/dashboard/community/ask" />} />}
+      <Row lead={<Tile icon={AwardIcon} bg="#fff1d6" fg="#8a5300" />} title="Certificate" line={certificate} href="/dashboard/sogp/readiness" control={<Control kind="go" label="Certificate" href="/dashboard/sogp/readiness" />} />
+      {hub.state === "start" ? null : <Row lead={<Tile icon={HistoryIcon} bg="#eceef2" fg="#3d4553" />} title="History" line="What you’ve finished so far" href="/dashboard/sogp/history" control={<Control kind="go" label="History" href="/dashboard/sogp/history" />} />}
+    </ul>
+
+    {hub.folds.length ? <div className={styles.folds}>{hub.folds.map(fold => <Fold key={fold.key} fold={fold} />)}</div> : null}
+    {hub.state === "completed" && !hub.finished && count.total ? <p className={styles.note}>Your cohort has ended. Carry on at your own pace</p> : null}
+
+    {ask.ui}
+    {share === "unopened" ? null : <SogpQueryProvider><ShareLearningProgressDialog open={share === "open"} onOpenChange={value => { if (!value) setShare("closed"); }} track="sogp" /></SogpQueryProvider>}
   </div>;
 }

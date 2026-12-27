@@ -12,8 +12,6 @@ export type Arrival = "direct" | "link";
 
 const DAY = 86_400_000;
 const start = Date.now();
-/** A day's calendar tile, as Learning shows it: "Sat" over "28". */
-const dayParts = (offset: number) => { const date = new Date(start + offset * DAY); return { weekday: date.toLocaleDateString("en-GB", { weekday: "short", timeZone: "Africa/Lagos" }), day: date.toLocaleDateString("en-GB", { day: "numeric", timeZone: "Africa/Lagos" }) }; };
 
 const podcastEpisodes = suggestions.suggested60EpisodeDefault.map(row => ({ guid: `yt:${row.videoId}`, title: row.title, duration: row.duration, audioUrl: "" }));
 const teachings = [
@@ -36,19 +34,19 @@ export function learningView(arrival: Arrival): LearningViewData {
   };
 }
 
-const base: LearningHubData = { ...SAMPLE_HUB, cohortTitle: "SOGP November 2026", weekLabel: "Week 1 of 4", doneCount: 0, catchUp: null, review: null };
+const listen = (title: string, line: string) => ({ title, line, href: "#", listened: false, mark: null });
+const newLearner = { ...SAMPLE_HUB, catchUp: null, certificate: { available: false, done: 0, total: 50 } };
+const LEVEL_ONE = SOGP_LEVELS[0]!.tracks.map(track => track.title);
 
 export const HUB: Record<TourPath | "none", LearningHubData> = {
-  none: { ...base, path: null, state: "start", month: null, card: { ...base.card, level: 1 } },
-  sogp: { ...base, path: "traditional", state: "active",
-    card: { eyebrow: "Level 1", title: "Gospel: The Word of Truth", progress: "Track 1 of 18 · ready to start", done: 0, total: 18, href: "#", action: "Start today’s teaching", level: 1 },
-    month: { name: new Date(start).toLocaleDateString("en-GB", { month: "long", timeZone: "Africa/Lagos" }), daysLeft: 30, rows: [0, 1, 2].map(day => ({ weekday: dayParts(day).weekday, day: dayParts(day).day, today: day === 0, title: SOGP_LEVELS[0]!.tracks[day]?.title ?? "Sample track", meta: `Level 1 · track ${day + 1}`, href: "#" })), note: "A track a day, with a group review at the end of each level.", empty: null } },
-  podcast: { ...base, path: "podcast_two", state: "active",
-    card: { eyebrow: "Episode 1 of 60", title: "The Reality of God’s Purpose", progress: "0 of 2 episodes today · 0 of 60 in your plan", done: 0, total: 60, href: "#", action: "Listen now", level: 1 },
-    month: { name: new Date(start).toLocaleDateString("en-GB", { month: "long", timeZone: "Africa/Lagos" }), daysLeft: 30, rows: [0, 1, 2].map(day => ({ weekday: dayParts(day).weekday, day: dayParts(day).day, today: day === 0, title: "The Reality of God’s Purpose", meta: `Episodes ${day * 2 + 1} and ${day * 2 + 2}`, href: "#" })), note: "When your plan is done, SOGP follows from level 1.", empty: null } },
-  doctrinal: { ...base, path: "traditional", state: "active",
-    card: { eyebrow: "Teaching 1 of 5", title: "Understanding the Gospel", progress: "Faith & Growth · 0 of 5 teachings", done: 0, total: 5, href: "#", action: "Listen now", level: 1 },
-    month: { name: new Date(start).toLocaleDateString("en-GB", { month: "long", timeZone: "Africa/Lagos" }), daysLeft: 30, rows: library.slice(0, 3).map((item, day) => ({ weekday: dayParts(day).weekday, day: dayParts(day).day, today: day === 0, title: item.title, meta: item.series, href: "#" })), note: "Add teachings from the Library at any time.", empty: null } },
+  none: { ...newLearner, path: null, state: "start", today: null, folds: [], prompt: { title: "Choose your SOGP path", line: "The Doctrinal path or the podcast", href: "/dashboard/sogp/path" } },
+  sogp: { ...newLearner,
+    today: { ...SAMPLE_HUB.today!, about: { guid: "sample", title: LEVEL_ONE[0]! }, listens: [listen(LEVEL_ONE[0]!, "Press play to start")] },
+    folds: [{ key: "level", title: "Level 1 · Foundations", line: `0 of ${LEVEL_ONE.length} listened`, items: LEVEL_ONE.map((title, index) => ({ key: title, lead: String(index + 1), title, done: false, today: index === 0, href: null })) }] },
+  podcast: { ...newLearner, path: "podcast_one", listening: "New episodes",
+    today: { noun: "episode", note: null, about: { guid: "sample", title: "The Reality of God’s Purpose (Part 1)" }, assessment: null, written: null, listens: [listen("The Reality of God’s Purpose (Part 1)", "New today · 16 min")] }, folds: [] },
+  doctrinal: { ...newLearner,
+    today: { ...SAMPLE_HUB.today!, about: { guid: "sample", title: "Understanding the Gospel" }, listens: [listen("Understanding the Gospel", "Press play to start")] }, folds: [] },
 };
 
 /** The shared month from today to its end, one planned item a day (sample titles). */

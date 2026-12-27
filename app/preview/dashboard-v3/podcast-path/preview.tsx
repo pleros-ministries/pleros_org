@@ -8,11 +8,12 @@ import { DashboardHomeView } from "@/components/dashboard/v3/home-view";
 import { LearningHub } from "@/components/sogp/learning/learning-hub";
 import { LearningWritesProvider, type LearningWrites } from "@/components/sogp/learning/learning-writes";
 import { PathChooser } from "@/components/sogp/learning/path-chooser";
+import type { LearningHubData } from "@/lib/dashboard/learning-hub";
 import { followedTeaching } from "@/lib/dashboard/followed-teaching";
 import type { HomePodcastTeaching } from "@/lib/dashboard/home";
 import type { SogpLearningState } from "@/lib/db/queries/sogp-learning";
 import type { LearningEpisode, LearningViewData } from "@/lib/sogp/learning-view";
-import { followedWeek, minutesLabel, newEpisodeHref, newEpisodeLabel, newEpisodeToday, newTodayNote, podcastChoiceLine } from "@/lib/sogp/podcast-follow";
+import { followedWeek, minutesLabel, newEpisodeLabel, newEpisodeToday, newTodayNote, podcastChoiceLine } from "@/lib/sogp/podcast-follow";
 import { partOf, seriesOf } from "@/lib/sogp/podcast-series";
 
 import { home, HUB, learningView } from "../guided-tour/sample";
@@ -57,14 +58,21 @@ export function PodcastPathPreview({ view, listen, moment }: { view: "new" | "ch
   const sample = home("podcast");
   const homeData = { ...sample, sogp: { ...sample.sogp!, month: null, today: { ...sample.sogp!.today!, teaching: teaching ? { dayNumber: null, podcast: true, questionGuid: null, ...teaching, ...(teaching.items ? {} : { heard: { listened: teaching.done, mark: { kind: "plan" as const, ...teaching.plan! } } }) } : null } } };
   const fresh = today?.kind === "episode" ? today.episode : null;
-  const hub = { ...HUB.podcast, path: state?.path ?? null, listening: podcastChoiceLine(Boolean(since), remaining.map(guid => titles.get(guid)!)),
-    card: fresh ? { eyebrow: newEpisodeLabel(today as Extract<typeof today, { kind: "episode" }>), title: seriesOf(fresh.title)!, progress: `${partOf(fresh.title)} · ${minutesLabel(fresh.duration)}`, done: 0, total: 0, href: "#", action: "Listen now", level: 1 }
-      : today && !plan ? { eyebrow: "Up to date", title: newTodayNote(today)!, progress: "Every episode is in the podcast library", done: 0, total: 0, href: "#", action: "See every episode", level: 1 } : { ...HUB.podcast.card, eyebrow: "Episode 6 of 18", title: "The Mind of Man", progress: "0 of 1 episode today · 5 of 18 in your plan", done: 5, total: 18 },
-    month: { ...HUB.podcast.month!, name: "December", rows: remaining.slice(0, 3).map((guid, index) => ({ weekday: ["Thu", "Fri", "Sat"][index]!, day: String(24 + index), today: index === 0, title: seriesOf(titles.get(guid)!)!, meta: partOf(titles.get(guid)!), href: "#" })), note: null, empty: "A new episode comes out each day, Monday to Saturday." },
-    newEpisodes: since ? followedWeek({ episodes, since, listened: heard, todayKey }).map(day => ({ weekday: ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"][new Date(`${day.dateKey}T00:00:00Z`).getUTCDay()]!, day: String(Number(day.dateKey.slice(8))), today: day.dateKey === todayKey,
-      title: day.episode?.title ?? "New episode", meta: day.episode ? `${day.episode.part} · ${day.heard ? "Heard" : day.dateKey === todayKey ? "New today" : "Not heard yet"}` : day.dateKey === todayKey ? newTodayNote(today!)! : "Still to come", href: day.episode ? newEpisodeHref(day.episode.guid) : null, heard: day.heard })) : null };
+  const listens = [
+    ...(fresh ? [{ title: fresh.title, line: `${newEpisodeLabel(today as Extract<typeof today, { kind: "episode" }>)} · ${minutesLabel(fresh.duration)}`, href: "#new", listened: false, mark: null }] : []),
+    ...(plan ? [{ title, line: since ? "Past episode · 15 min" : "15 min", href: "#plan", listened: false, mark: null }] : []),
+  ];
+  const week = since ? followedWeek({ episodes, since, listened: heard, todayKey }) : [], missed = week.filter(item => item.episode && !item.heard).length;
+  const planGuids = state?.plan?.episodeGuids ?? [];
+  const hub: LearningHubData = { ...HUB.podcast, path: state?.path ?? null, listening: podcastChoiceLine(Boolean(since), remaining.map(guid => titles.get(guid)!)),
+    today: { noun: "episode", listens, assessment: null, written: null, note: today ? newTodayNote(today) : null, about: listens[0] ? { guid: "sample", title: listens[0].title } : null },
+    prompt: listens.length ? null : { title: "Podcast library", line: "Every episode, to hear any time", href: "#" },
+    folds: [
+      ...(week.length ? [{ key: "week", title: "This week’s new episodes", line: missed ? `${missed} not heard yet` : "All heard", items: week.map(({ dateKey, episode, heard: done }) => ({ key: dateKey, lead: ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"][new Date(`${dateKey}T00:00:00Z`).getUTCDay()]!, title: episode?.title ?? "Still to come", done, today: dateKey === todayKey, href: episode ? "#" : null })) }] : []),
+      ...(planGuids.length ? [{ key: "plan", title: since ? "Your past episodes" : "Your podcast plan", line: `${planGuids.filter(guid => heard.has(guid)).length} of ${planGuids.length} listened`, items: planGuids.map((guid, index) => ({ key: guid, lead: String(index + 1), title: titles.get(guid)!, done: heard.has(guid), today: guid === first, href: null })) }] : []),
+    ] };
 
   return <QueryClientProvider client={client}><LearningWritesProvider value={writes}>
-    {view === "home" ? <DashboardHomeView name="Sam" data={homeData} /> : view === "learning" ? <LearningHub hub={hub} learning={data} /> : <PathChooser key={state?.revision ?? 0} data={data} />}
+    {view === "home" ? <DashboardHomeView name="Sam" data={homeData} /> : view === "learning" ? <LearningHub hub={hub} followUp={data.followUp} name="Sam" askRoute={{ kind: "ask-pleros" }} /> : <PathChooser key={state?.revision ?? 0} data={data} />}
   </LearningWritesProvider></QueryClientProvider>;
 }

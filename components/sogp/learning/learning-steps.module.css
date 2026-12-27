@@ -1,0 +1,27 @@
+/* Learning as today's steps (user, 27 December 2026; mockup /preview/dashboard-v3/learning-home). The rows are the
+   Homes' (home-rows.module.css) and the sky band is You Home's (home-tasks.module.css); only what's here is its own. */
+.page { padding: 28px var(--dashboard-gutter, 16px) max(28px, env(safe-area-inset-bottom)); color: var(--color-text-strong); }
+@media (min-width: 64rem) { .page { max-width: 680px; margin-inline: auto; } }
+
+/* How far into the recording, and what's left of it. */
+.progress { display: flex; align-items: center; gap: 8px; margin-top: 3px; font-variant-numeric: tabular-nums; }
+.progress i { flex: 0 0 72px; height: 4px; overflow: hidden; border-radius: 2px; background: #e4e7ec; }
+.progress i::before { content: ""; display: block; width: var(--share); height: 100%; border-radius: 2px; background: #2056d6; }
+
+/* The level, the plan or this week's episodes: quiet, folded shut, at the foot. */
+.folds { display: grid; margin-top: 14px; }
+.fold > button { display: flex; align-items: center; justify-content: space-between; gap: 12px; width: 100%; min-height: 52px; padding: 4px 12px 4px 4px; border: 0; background: none; color: inherit; font: inherit; text-align: left; cursor: pointer; }
+.fold > button b { display: block; font-size: 13.5px; line-height: 19px; font-weight: 500; }
+.fold > button small { display: block; font-size: 12.5px; line-height: 18px; color: var(--color-text-muted); font-variant-numeric: tabular-nums; }
+.fold > button > svg { flex: none; width: 16px; height: 16px; color: #4b5260; transition: transform 220ms var(--ease-out); }
+.fold > button[aria-expanded="true"] > svg { transform: rotate(180deg); }
+.fold ul { margin: 0 0 10px; padding: 0 12px 0 0; list-style: none; }
+.fold li { display: grid; grid-template-columns: 38px minmax(0, 1fr) auto; align-items: center; gap: 10px; min-height: 44px; font-size: 13.5px; line-height: 19px; }
+.fold li + li { border-top: 1px solid rgb(15 23 40 / 6%); }
+.fold li[data-later] { color: var(--color-text-muted); }
+.fold li em { font-style: normal; font-size: 13px; font-weight: 500; text-align: center; color: var(--color-text-muted); font-variant-numeric: tabular-nums; }
+.fold li a { padding: 11px 0; color: inherit; text-decoration: none; }
+.fold li small { font-size: 12px; color: var(--color-text-muted); }
+.fold li svg { width: 13px; height: 13px; color: #2056d6; }
+.note { margin: 10px 4px 0; font-size: 12.5px; line-height: 18px; color: var(--color-text-muted); }
+@media (prefers-reduced-motion: reduce) { .fold > button > svg { transition: none; } }

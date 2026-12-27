@@ -31,5 +31,5 @@ export function DemoScreen({ screen }: { screen: "home" | "choose" | "plan" | "l
   if (screen === "home") return <DashboardHomeView name={DEMO_NAME} data={demoHome(state)} />;
   if (screen === "choose") return <PathChooser key={state?.revision ?? 0} data={data} />;
   if (screen === "plan") return needsPath ? null : <PlanEditor key={state?.path} data={data} />;
-  return <LearningHub hub={demoHub(state)} learning={data} />;
+  return <LearningHub hub={demoHub(state)} followUp={data.followUp} name={DEMO_NAME} askRoute={{ kind: "ask-pleros" }} />;
 }
