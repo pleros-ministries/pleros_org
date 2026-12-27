@@ -20,11 +20,12 @@ const Bar = ({ heard, total }: Totals) => <span className={styles.bar} style={{ 
  * Library (Pastor, 12 December 2026 voice note; user, 14 December 2026 chose the course across the top):
  * three section cards you tap into, the Pleros Perfecting Course across the top and the Pleros Podcast and
  * Advanced PPC side by side under it, each opening its own page; then two portrait cards, the Welcome Pack
- * and Video series. `videoCount` is every video behind Video series. `links` points the course, Advanced PPC
- * and Video series cards somewhere else (the preview).
+ * and Video series. `advanced` counts Advanced PPC's published teachings: none (or unreadable) keeps it Coming
+ * soon. `videoCount` is every video behind Video series. `links` points the course, Advanced PPC and Video series
+ * cards somewhere else (the preview).
  */
-export function LibraryHome({ course, enrolled, podcast, videoCount, links = { course: "/dashboard/library/ppc", advanced: "/dashboard/library/advanced-ppc", videos: "/dashboard/library/videos" } }: {
-  course: Totals; enrolled: boolean; podcast: Totals | null; videoCount: number; links?: { course: string; advanced: string; videos: string };
+export function LibraryHome({ course, enrolled, podcast, advanced, videoCount, links = { course: "/dashboard/library/ppc", advanced: "/dashboard/library/advanced-ppc", videos: "/dashboard/library/videos" } }: {
+  course: Totals; enrolled: boolean; podcast: Totals | null; advanced: Totals | null; videoCount: number; links?: { course: string; advanced: string; videos: string };
 }) {
 
   return <div className={styles.page}>
@@ -45,7 +46,9 @@ export function LibraryHome({ course, enrolled, podcast, videoCount, links = { c
       <li><Link href={links.advanced} className={styles.card} style={art("advanced", "#e6dbfb", "#3e1876")}>
         <span className={styles.art} aria-hidden="true" />
         <span className={styles.top}><b>Advanced PPC</b><span>PPC 5, after PPC 1 to 3</span></span>
-        <span className={styles.foot}><span className={styles.soon}>Coming soon</span></span>
+        <span className={styles.foot}>{advanced && advanced.total
+          ? enrolled ? <>{advanced.heard} of {advanced.total} listened<Bar {...advanced} /></> : `${advanced.total} teachings`
+          : <span className={styles.soon}>Coming soon</span>}</span>
       </Link></li>
     </ul>
 

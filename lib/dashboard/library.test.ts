@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 
-import { courseTotals, levelLine, libraryLevels, libraryVideoCount, podcastProgress } from "./library";
+import { advancedCourses, advancedPlace, courseTotals, levelLine, libraryLevels, libraryVideoCount, podcastProgress } from "./library";
 import type { SogpDashboardTrack } from "@/lib/sogp/types";
 
 const track = (id: number, level: number, order: number, title: string, extra: { heard?: boolean; open?: boolean; status?: "draft" | "published"; day?: number | null } = {}) => ({
@@ -59,5 +59,55 @@ describe("podcastProgress", () => {
 describe("libraryVideoCount", () => {
   it("adds the foundations to every series", () => {
     expect(libraryVideoCount(10, [{ videoCount: 5 }, { videoCount: 12 }, { videoCount: 7 }])).toBe(34);
+  });
+});
+
+const teaching = (lessonId: number, lessonNumber: number, title: string, heard = false) => ({ lessonId, lessonNumber, title, heard });
+
+describe("advancedCourses", () => {
+  it("groups teachings into their CDO courses by number, in course order, and counts what was heard", () => {
+    const courses = advancedCourses([
+      teaching(1, 901, "Eschatology – Introduction to the Last Days 1"),
+      teaching(2, 201, "God – Introduction to Theology", true),
+      teaching(3, 202, "God – His Mind 1"),
+      teaching(4, 501, "God’s Wisdom toward Redemption – Introduction 1", true),
+    ]);
+    expect(courses.map(course => [course.cdo, course.title, course.heard, course.total])).toEqual([[2, "God", 1, 2], [5, "God’s wisdom toward redemption", 1, 1], [9, "Eschatology", 0, 1]]);
+  });
+
+  it("leaves the course's name off each title in its list", () => {
+    const [god] = advancedCourses([teaching(2, 201, "God – Introduction to Theology"), teaching(3, 216, "His Character 4")]);
+    expect(god!.teachings.map(item => item.shortTitle)).toEqual(["Introduction to Theology", "His Character 4"]);
+  });
+
+  it("puts teachings numbered outside the courses last, under More teachings", () => {
+    const courses = advancedCourses([teaching(5, 3, "Added at Content"), teaching(6, 401, "Sin and Its Implication – Part 1")]);
+    expect(courses.map(course => [course.cdo, course.title, course.teachings[0]!.shortTitle])).toEqual([[4, "Sin and its implication", "Part 1"], [0, "More teachings", "Added at Content"]]);
+  });
+});
+
+describe("advancedPlace", () => {
+  const teachings = [
+    teaching(7, 201, "God – Introduction to Theology"),
+    teaching(3, 202, "God – His Mind 1"),
+    teaching(9, 401, "Sin and Its Implication – Part 1"),
+  ];
+
+  it("places a teaching in its course, with the ones either side across the courses", () => {
+    expect(advancedPlace(teachings, 3)).toEqual({
+      shortTitle: "His Mind 1", course: "God", position: 2, total: 2,
+      previous: { lessonId: 7, title: "God – Introduction to Theology", course: "God", cdo: 2 },
+      next: { lessonId: 9, title: "Sin and Its Implication – Part 1", course: "Sin and its implication", cdo: 4 },
+    });
+  });
+
+  it("has nothing before the first or after the last", () => {
+    expect(advancedPlace(teachings, 7)).toMatchObject({ position: 1, previous: null, next: { lessonId: 3 } });
+    expect(advancedPlace(teachings, 9)).toMatchObject({ course: "Sin and its implication", position: 1, total: 1, previous: { lessonId: 3 }, next: null });
+  });
+
+  it("is null for a lesson that isn't one of them", () => {
+    expect(advancedPlace(teachings, 4)).toBeNull();
+    expect(advancedPlace([], 4)).toBeNull();
   });
 });
