@@ -45,6 +45,15 @@ describe("Learning", () => {
     expect(await screen.findByRole("alert")).toHaveTextContent("Couldn’t save that.");
     expect(screen.getByRole("button", { name: "Mark this teaching as listened" })).toBeInTheDocument();
   });
+  it("lets them tick a teaching they've only part heard", async () => {
+    saveHeard.mockResolvedValue({ error: null, revision: 0 });
+    show({ ...hub, today: { ...hub.today!, listens: [{ ...hub.today!.listens[0]!, position: { seconds: 1020, duration: 2880 } }] } });
+    expect(screen.getByText("31 min left")).toBeInTheDocument();
+    screen.getByRole("button", { name: "Mark this teaching as listened" }).click();
+    expect(await screen.findByRole("button", { name: "Listened to this teaching" })).toBeInTheDocument();
+    expect(screen.queryByText("31 min left")).toBeNull();
+    await waitFor(() => expect(saveHeard).toHaveBeenCalledWith({ kind: "day", dayNumber: 9 }, true, 0));
+  });
   it("offers one thing to do before a path is chosen", () => {
     show({ ...hub, path: null, state: "start", today: null, folds: [], prompt: { title: "Choose your SOGP path", line: "", href: "/dashboard/sogp/path" } });
     expect(within(screen.getByRole("list", { name: "Today" })).getAllByRole("listitem")).toHaveLength(1);
