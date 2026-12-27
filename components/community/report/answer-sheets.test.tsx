@@ -31,16 +31,15 @@ describe("ReasonSheet", () => {
   });
 });
 
-describe("No reasons (Pastor, 14 December 2026)", () => {
-  const chips = () => screen.getAllByRole("button").map(button => button.textContent).filter(text => text && !/Save|Close|Change to Yes/.test(text));
-
-  test("discipleship offers Failed to engage first, then health and travel", () => {
-    render(<ReasonSheet part="discipleship" onSave={vi.fn()} onClose={vi.fn()} />);
-    expect(chips().slice(0, 3)).toEqual(["Failed to engage in discipleship", "Health reasons", "Travel reasons"]);
-  });
-
-  test("evangelism offers Not my outreach day first", () => {
-    render(<ReasonSheet part="evangelism" onSave={vi.fn()} onClose={vi.fn()} />);
-    expect(chips().slice(0, 3)).toEqual(["Not my outreach day", "Health reasons", "Travel reasons"]);
+describe("No reasons (27 December 2026)", () => {
+  test.each([
+    ["evangelism", ["Not my outreach day", "Failed to engage in evangelism"]],
+    ["discipleship", ["Failed to engage in discipleship"]],
+    ["meetings", ["There was no meeting today", "I couldn’t attend", "Failed to engage in meetings"]],
+    ["online", ["Failed to engage in online ministry"]],
+  ] as const)("%s offers Failed to engage, and never health or travel", (part, reasons) => {
+    render(<ReasonSheet part={part} onSave={vi.fn()} onClose={vi.fn()} />);
+    const chips = screen.getAllByRole("button").filter(button => button.hasAttribute("aria-pressed")).map(button => button.textContent);
+    expect(chips).toEqual(reasons);
   });
 });

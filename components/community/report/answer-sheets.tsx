@@ -46,12 +46,12 @@ type DayWord = "today" | "this day";
 const noMeeting = (dayWord: DayWord) => `There was no meeting ${dayWord === "today" ? "today" : "that day"}`;
 const noTitle = (part: NoPart, dayWord: DayWord) => ({ evangelism: `Why no evangelism ${dayWord}?`, discipleship: `Why no discipleship ${dayWord}?`, meetings: `Why no meeting ${dayWord}?`, online: `Why no online ministry ${dayWord}?` })[part];
 const noExamples = (part: NoPart, dayWord: DayWord) => ({
-  // Plain reasons (Pastor, 22 October; user, 23 October). The most likely comes first, and discipleship offers
-  // an honest "Failed to engage" ahead of health and travel (Pastor, 14 December 2026).
-  evangelism: ["Not my outreach day", "Health reasons", "Travel reasons"],
-  discipleship: ["Failed to engage in discipleship", "Health reasons", "Travel reasons"],
-  meetings: [noMeeting(dayWord), "I couldn’t attend"],
-  online: ["Failed to engage in online ministry", "Health reasons"],
+  // Plain reasons (Pastor, 22 October; user, 23 October). The most likely comes first, and every part offers
+  // an honest "Failed to engage"; health and travel are gone (27 December 2026).
+  evangelism: ["Not my outreach day", "Failed to engage in evangelism"],
+  discipleship: ["Failed to engage in discipleship"],
+  meetings: [noMeeting(dayWord), "I couldn’t attend", "Failed to engage in meetings"],
+  online: ["Failed to engage in online ministry"],
 })[part];
 
 /** Says what to write, in the person's own words (user, 23 October). */

@@ -64,10 +64,10 @@ describe("Online ministry answers Yes or No (user, 16 December 2026)", () => {
   test("sharing from the No sheet saves a ready reason on the way and opens the share pop-up", async () => {
     row();
     await userEvent.click(screen.getByRole("button", { name: "No" }));
-    await userEvent.click(screen.getByRole("button", { name: "Health reasons" }));
+    await userEvent.click(screen.getByRole("button", { name: "Failed to engage in online ministry" }));
     await userEvent.click(screen.getByRole("button", { name: /Share what you learnt/ }));
     expect(screen.getByTestId("share")).toBeInTheDocument();
-    expect(actions.saveNoReasonAction).toHaveBeenCalledWith({ dateKey: "2026-12-16", part: "online", reason: "Health reasons" });
+    expect(actions.saveNoReasonAction).toHaveBeenCalledWith({ dateKey: "2026-12-16", part: "online", reason: "Failed to engage in online ministry" });
   });
 
   test("a failed No comes back to the question with a message", async () => {
@@ -75,7 +75,7 @@ describe("Online ministry answers Yes or No (user, 16 December 2026)", () => {
     const onAnswered = vi.fn();
     row({ onAnswered });
     await userEvent.click(screen.getByRole("button", { name: "No" }));
-    await userEvent.click(screen.getByRole("button", { name: "Health reasons" }));
+    await userEvent.click(screen.getByRole("button", { name: "Failed to engage in online ministry" }));
     await userEvent.click(screen.getByRole("button", { name: "Save" }));
     expect(await screen.findByRole("alert")).toHaveTextContent("Couldn’t save that.");
     expect(screen.getByText("Did you do any online ministry today?")).toBeInTheDocument();
