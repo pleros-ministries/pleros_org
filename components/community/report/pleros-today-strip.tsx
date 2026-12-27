@@ -12,6 +12,7 @@ const ACTIVITY_LINKS: Record<ActivityLine["key"], string> = {
   prayerWatch: "/dashboard/prayer-watch",
   sogp: "/dashboard/sogp",
   podcast: "/dashboard/podcast",
+  video: "/dashboard/sogp",
 };
 
 /**

@@ -6,7 +6,7 @@ import { DashboardHomeView } from "@/components/dashboard/v3/home-view";
 import { LearningHub } from "@/components/sogp/learning/learning-hub";
 import { PathChooser } from "@/components/sogp/learning/path-chooser";
 import { PlanEditor } from "@/components/sogp/learning/plan-editor";
-import { isPlanPath } from "@/lib/sogp/learning-input";
+import { isPodcastPath } from "@/lib/sogp/learning-input";
 
 import { DEMO_NAME, DEMO_ROUTES, demoHome, demoHub, demoLearning } from "./demo-data";
 import { useDemo } from "./demo-shell";
@@ -24,7 +24,7 @@ export function DemoScreen({ screen }: { screen: "home" | "choose" | "plan" | "l
   const router = useRouter();
   const data = demoLearning(arrival, state);
   // Like the real plan page: no plan path saved yet means choosing one first.
-  const needsPath = screen === "plan" && !isPlanPath(state?.path);
+  const needsPath = screen === "plan" && !isPodcastPath(state?.path);
   useEffect(() => { if (needsPath) router.replace(DEMO_ROUTES.choose); }, [needsPath, router]);
 
   if (!browser) return null;

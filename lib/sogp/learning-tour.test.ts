@@ -9,7 +9,7 @@ describe("learning tour steps", () => {
     expect(tourSteps(null, names).map(step => step.id)).toEqual(["welcome", "start", "paths", "pick"]);
   });
   it("follows each path through to Home, with ids unique within a tour", () => {
-    for (const path of ["sogp", "podcast"] as const) {
+    for (const path of ["sogp", "podcast", "video"] as const) {
       const ids = tourSteps(path, names).map(step => step.id);
       expect(new Set(ids).size).toBe(ids.length);
       expect(ids.at(-1)).toBe("done");

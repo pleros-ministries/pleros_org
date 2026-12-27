@@ -240,6 +240,11 @@ describe("activityLines", () => {
     expect(activityCount(full)).toBe(4);
   });
 
+  test("names videos watched apart from the podcast, only when there were some", () => {
+    expect(activityLines({ ...full, videos: 2 }).at(-1)).toEqual({ key: "video", label: "Video series", detail: "2 videos" });
+    expect(activityLines({ ...full, videos: 0 }).some((line) => line.key === "video")).toBe(false);
+  });
+
   test("leaves SOGP out for someone not in a cohort and marks empty areas", () => {
     const lines = activityLines(NO_DAY_ACTIVITY);
     expect(lines.map((line) => line.key)).toEqual(["bible", "prayerWatch", "podcast"]);

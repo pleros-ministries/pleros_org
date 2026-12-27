@@ -201,6 +201,8 @@ export type DayActivity = {
   bible: { chapters: number; book: string; chapter: number } | null;
   prayerWatch: PrayerWatchSession[];
   podcastEpisodes: number;
+  /** Videos watched on the Video series path; left out when none. */
+  videos?: number;
   /** null when the member is not in a cohort. */
   sogp: {
     /** null when no teaching was released that day. */
@@ -237,7 +239,7 @@ export function sogpSteps(sogp: NonNullable<DayActivity["sogp"]>): string[] {
 }
 
 export type ActivityLine = {
-  key: "bible" | "prayerWatch" | "sogp" | "podcast";
+  key: "bible" | "prayerWatch" | "sogp" | "podcast" | "video";
   label: string;
   /** What was done, or null when nothing was recorded. */
   detail: string | null;
@@ -284,6 +286,8 @@ export function activityLines(activity: DayActivity): ActivityLine[] {
         ? plural(activity.podcastEpisodes, "episode")
         : null,
   });
+  // Only when something was watched, so it never reads as one more thing missed.
+  if (activity.videos) lines.push({ key: "video", label: "Video series", detail: plural(activity.videos, "video") });
   return lines;
 }
 

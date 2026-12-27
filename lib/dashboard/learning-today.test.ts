@@ -29,6 +29,12 @@ describe("Learning's welcome", () => {
     expect(heading({ today: { ...podcast, note } }).line).toBe(`0 of 1 done · ${note}`);
     expect(heading({ today: { ...podcast, listens: [], note } })).toEqual({ title: "You’re up to date", line: note });
   });
+  it("speaks of videos on the Video series path", () => {
+    const video = teaching({ noun: "video", assessment: null, written: null });
+    expect(heading({ today: video }).title).toBe("Here’s today’s video for you");
+    expect(heading({ today: { ...video, listens: [listen(), listen(false, "/b")] } }).title).toBe("Here are today’s videos for you");
+    expect(heading({ today: null, finished: "videos" }).title).toBe("You’ve watched them all");
+  });
   it("asks for a path or a plan first, and never offers a teaching to someone withdrawn", () => {
     expect(heading({ state: "start", today: null }).title).toBe("Choose a path to begin");
     expect(heading({ planless: true, today: null }).title).toBe("Pick what you’ll listen to");

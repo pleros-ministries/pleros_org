@@ -12,7 +12,7 @@ import type { SogpLearningState } from "@/lib/db/queries/sogp-learning";
 import { tourSteps, type TourMode, type TourPath } from "@/lib/sogp/learning-tour";
 import { createPodcastPlan } from "@/lib/sogp/podcast-plan";
 
-import { DEMO_ROUTES, demoHref, demoNames, jumpTo, savePath, savePodcast, type Arrival } from "./demo-data";
+import { DEMO_ROUTES, demoHref, demoNames, jumpTo, savePath, savePodcast, saveVideo, type Arrival } from "./demo-data";
 import styles from "./demo.module.css";
 
 type Demo = { arrival: Arrival; state: SogpLearningState | null };
@@ -22,7 +22,7 @@ export const useDemo = () => useContext(DemoContext);
 type Tour = { key: number; arrival: Arrival; resume: { step: string | null; path: TourPath | null; mode: TourMode | null } };
 type ChooseResult = Awaited<ReturnType<LearningWrites["choosePath"]>>;
 const pause = (ms: number) => new Promise(resolve => setTimeout(resolve, ms));
-const PATHS: Array<[TourPath, string]> = [["sogp", "Doctrinal"], ["podcast", "Podcast"]];
+const PATHS: Array<[TourPath, string]> = [["sogp", "Doctrinal"], ["podcast", "Podcast"], ["video", "Video"]];
 
 /**
  * /demo (user, 27 November): the newcomer's guided tour over the real screens
@@ -63,6 +63,12 @@ export function DemoShell({ children }: { children: ReactNode }) {
     savePodcast: async input => {
       await pause(350);
       const next = savePodcast(current.current, input as Parameters<typeof savePodcast>[1]);
+      commit(next);
+      return { ok: true, value: next } as ChooseResult;
+    },
+    saveVideo: async input => {
+      await pause(350);
+      const next = saveVideo(current.current, input as Parameters<typeof saveVideo>[1]);
       commit(next);
       return { ok: true, value: next } as ChooseResult;
     },

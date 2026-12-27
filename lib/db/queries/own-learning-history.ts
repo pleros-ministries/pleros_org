@@ -6,6 +6,7 @@ import { db } from "@/lib/db";
 import * as s from "@/lib/db/schema";
 import { lagosToday } from "@/lib/sogp/daily-date";
 import { toLagosDateKey } from "@/lib/sogp/daily-participation";
+import { isVideoKey } from "@/lib/sogp/learning-input";
 import { pastLearning, type PastLearning } from "@/lib/sogp/past-learning";
 
 import { getSogpDashboardData } from "./sogp";
@@ -24,7 +25,7 @@ export async function getOwnLearningHistory(userId: string): Promise<PastLearnin
     lessonIds.length ? db.select({ lessonId: s.studentProgress.lessonId, listenedAt: s.studentProgress.audioListenedAt, quiz: s.studentProgress.highestQuizScore })
       .from(s.studentProgress)
       .where(and(eq(s.studentProgress.userId, userId), inArray(s.studentProgress.lessonId, lessonIds))) : [],
-    db.select({ at: s.podcastEpisodeProgress.listenedAt })
+    db.select({ guid: s.podcastEpisodeProgress.episodeGuid, at: s.podcastEpisodeProgress.listenedAt })
       .from(s.podcastEpisodeProgress)
       .where(and(eq(s.podcastEpisodeProgress.userId, userId), not(like(s.podcastEpisodeProgress.episodeGuid, "teaching:%")))),
     db.select({ at: s.quizAttempts.createdAt }).from(s.quizAttempts).where(eq(s.quizAttempts.userId, userId)),
@@ -52,7 +53,8 @@ export async function getOwnLearningHistory(userId: string): Promise<PastLearnin
         open: track.accessible,
       };
     }),
-    episodeDays: episodes.map(row => toLagosDateKey(row.at)),
+    episodeDays: episodes.filter(row => !isVideoKey(row.guid)).map(row => toLagosDateKey(row.at)),
+    videoDays: episodes.filter(row => isVideoKey(row.guid)).map(row => toLagosDateKey(row.at)),
     otherDays: [...quizzes, ...written, ...preparation, ...again].flatMap(row => row.at ? [toLagosDateKey(row.at)] : []),
   });
 }

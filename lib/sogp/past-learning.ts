@@ -27,6 +27,7 @@ export type PastMonth = { key: string; name: string; daysLearnt: number };
 export type PastLearning = {
   levels: PastLevel[];
   podcast: { episodes: number; firstOn: string | null; lastOn: string | null };
+  videos: { watched: number; firstOn: string | null; lastOn: string | null };
   months: PastMonth[];
 };
 
@@ -38,11 +39,13 @@ const monthName = new Intl.DateTimeFormat("en-GB", { month: "long", timeZone: "U
  * episodes you've heard, and every month from your cohort's start to now,
  * newest first, with the days you learnt in it.
  */
-export function pastLearning({ todayKey, startKey, tracks, episodeDays, otherDays = [] }: {
+export function pastLearning({ todayKey, startKey, tracks, episodeDays, videoDays = [], otherDays = [] }: {
   todayKey: string;
   startKey: string;
   tracks: readonly PastTrack[];
   episodeDays: readonly string[];
+  /** The day each video was watched. */
+  videoDays?: readonly string[];
   /** Other days that count as learnt on the calendar: quizzes, written answers, Pre-SOGP. */
   otherDays?: readonly string[];
 }): PastLearning {
@@ -61,8 +64,8 @@ export function pastLearning({ todayKey, startKey, tracks, episodeDays, otherDay
     }];
   });
 
-  const episodes = [...episodeDays].sort();
-  const learnt = new Set([...episodes, ...otherDays, ...tracks.flatMap(track => track.listenedOn ? [track.listenedOn] : [])]);
+  const episodes = [...episodeDays].sort(), videos = [...videoDays].sort();
+  const learnt = new Set([...episodes, ...videos, ...otherDays, ...tracks.flatMap(track => track.listenedOn ? [track.listenedOn] : [])]);
   const months: PastMonth[] = [];
   // The month page steps back as far as the cohort's start, so History lists the same months.
   const first = startKey.slice(0, 7);
@@ -70,7 +73,7 @@ export function pastLearning({ todayKey, startKey, tracks, episodeDays, otherDay
     months.push({ key, name: monthName.format(new Date(`${key}-01T00:00:00.000Z`)), daysLearnt: [...learnt].filter(day => day.startsWith(key)).length });
   }
 
-  return { levels, podcast: { episodes: episodes.length, firstOn: episodes[0] ?? null, lastOn: episodes.at(-1) ?? null }, months };
+  return { levels, podcast: { episodes: episodes.length, firstOn: episodes[0] ?? null, lastOn: episodes.at(-1) ?? null }, videos: { watched: videos.length, firstOn: videos[0] ?? null, lastOn: videos.at(-1) ?? null }, months };
 }
 
 function previousMonth(key: string) {

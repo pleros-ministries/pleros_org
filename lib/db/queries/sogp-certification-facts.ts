@@ -36,7 +36,8 @@ export async function getOwnCertificationFacts(userId:string,loadedState?:Awaite
   const satisfied=new Set(attendance.filter(row=>row.status==="attended").map(row=>`${row.reviewId}:${row.enrollmentId}`));
   for (const row of missed) if (makeups.some(makeup=>makeup.reviewId===row.reviewId&&makeup.enrollmentId===row.enrollmentId)) satisfied.add(`${row.reviewId}:${row.enrollmentId}`);
   const outstanding=owedReviews.filter(review=>!memberships.some(m=>m.groupId===review.groupId&&satisfied.has(`${review.id}:${m.enrollmentId}`)));
-  const podcast=state?.path!==undefined&&state.path!=="traditional";
+  // Podcast or Video series: neither counts towards the certificate (user, 27 December 2026).
+  const podcast=state?.path!==undefined&&state.path!=="traditional",video=state?.path==="video";
   // The certificate is only about the PPC levels (Pastor, 6 December 2026): every teaching of
   // Levels 1 to 3 with its assessment, on any path. Podcast listening never counts towards it.
   const published=dashboard.tracks.filter(track=>track.lesson.status==="published");
@@ -55,10 +56,10 @@ export async function getOwnCertificationFacts(userId:string,loadedState?:Awaite
   const prayerPass=prayerTotal>0&&prayerPercent>=prayerRequired;
   const next=learningResume(state);
   return {
-    pathLabel:podcast?state?.path==="podcast_two"?"Two podcasts a day":"One podcast a day":"Doctrinal path",
-    podcast,levels,learningDone,learningTotal,learningPass,
+    pathLabel:video?"Video series":podcast?state?.path==="podcast_two"?"Two podcasts a day":"One podcast a day":"Doctrinal path",
+    podcast,video,levels,learningDone,learningTotal,learningPass,
     learningLabel:"PPC teachings with their assessments",
-    resumeHref:podcast?next?`/dashboard/sogp/listen?day=${next.dayNumber}`:"/dashboard/sogp":"/dashboard/sogp/traditional",
+    resumeHref:video?"/dashboard/sogp/watch":podcast?next?`/dashboard/sogp/listen?day=${next.dayNumber}`:"/dashboard/sogp":"/dashboard/sogp/traditional",
     reviews:{attended,missed:missed.length,madeUp,outstandingMakeups:missed.length-madeUp,owed:owedReviews.length,outstanding:outstanding.length,reviewPass},
     prayer:{present:prayerPresent,total:prayerTotal,percent:prayerPercent,required:prayerRequired,pass:prayerPass},
     meetsRequirements:learningPass&&reviewPass&&prayerPass,

@@ -137,8 +137,8 @@ function bibleDetailOf(shown: DevotionOverride, logged: BibleDay["logged"], read
   return popupsReady ? "Choose a chapters-a-day plan" : "Not recorded";
 }
 
-function teachingDetailOf(shown: DevotionOverride, sogp: string | null, podcast: string | null, teaching: TeachingReport | null) {
-  return shown.teaching ?? ([sogp ? `SOGP: ${sogp}` : null, podcast ? `podcast: ${podcast}` : null].filter(Boolean).join(" · ")
+function teachingDetailOf(shown: DevotionOverride, sogp: string | null, podcast: string | null, video: string | null, teaching: TeachingReport | null) {
+  return shown.teaching ?? ([sogp ? `SOGP: ${sogp}` : null, podcast ? `podcast: ${podcast}` : null, video ? `${video} watched` : null].filter(Boolean).join(" · ")
     || (teaching ? `${teachingLabel(teaching.source, teaching.otherTitle)}${teaching.note ? " · note added" : ""}` : "SOGP, podcast or other"));
 }
 
@@ -147,19 +147,19 @@ export function devotionState({ pleros, devotion, teaching, shown, bibleDay, pop
   pleros: ActivityLine[]; devotion: Devotion | undefined; teaching: TeachingReport | null; shown: DevotionOverride; bibleDay: BibleDay | undefined; popupsReady: boolean;
 }) {
   const line = (key: ActivityLine["key"]) => pleros.find(row => row.key === key)?.detail ?? null;
-  const sogpDetail = line("sogp"), podcastDetail = line("podcast");
+  const sogpDetail = line("sogp"), podcastDetail = line("podcast"), videoDetail = line("video");
   const plan = bibleDay?.plan ?? null, reading = bibleDay?.reading ?? null;
   const bibleLogged = bibleDay?.logged ?? devotion?.bible ?? null;
   const prayerLine = prayerLineOf(shown, devotion, line);
   return {
     sogpDetail, podcastDetail, plan, reading, bibleLogged, prayerLine,
-    teachingDone: Boolean(sogpDetail || podcastDetail || teaching || shown.teaching),
+    teachingDone: Boolean(sogpDetail || podcastDetail || videoDetail || teaching || shown.teaching),
     bibleDone: shown.bible !== undefined ? Boolean(shown.bible) : Boolean(devotion?.bible ?? line("bible")),
     prayerDone: Boolean(prayerLine),
     kept: shown.prayer ?? devotion?.prayerWatch ?? [],
     otherTimes: shown.times ?? devotion?.prayerTimes ?? [],
     bibleDetail: bibleDetailOf(shown, bibleLogged, reading, popupsReady),
-    teachingDetail: teachingDetailOf(shown, sogpDetail, podcastDetail, teaching),
+    teachingDetail: teachingDetailOf(shown, sogpDetail, podcastDetail, videoDetail, teaching),
   };
 }
 export type DevotionState = ReturnType<typeof devotionState>;

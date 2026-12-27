@@ -1,0 +1,23 @@
+/* Watching a video on the Video series path (user, 27 December 2026). */
+.page { display: grid; gap: 14px; padding: 0 var(--dashboard-gutter, 16px) 28px; color: var(--color-text-strong); }
+.player { display: grid; justify-items: center; margin: 0 calc(-1 * var(--dashboard-gutter, 16px)); overflow: hidden; background: #10131c; }
+.player > * { display: block; width: 100%; aspect-ratio: 16 / 9; border: 0; background: #10131c; }
+/* The foundations videos are tall: as much of the screen as leaves the title and Mark watched in view. */
+.player[data-portrait] > * { width: auto; height: min(62svh, 560px); aspect-ratio: 9 / 16; }
+@media (min-width: 64rem) { .page { max-width: 680px; margin-inline: auto; padding-top: 20px; } .player { margin: 0; border-radius: 14px; } }
+.now { display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; }
+.now h1 { margin: 0; font-family: var(--font-dashboard-heading); font-size: 21px; line-height: 28px; font-weight: 500; letter-spacing: -.02em; }
+.now p { margin: 0; font-size: 13px; line-height: 19px; color: var(--color-text-muted); }
+.mark { display: inline-flex; flex: none; align-items: center; gap: 5px; height: 36px; padding: 0 12px; border: 1px solid #cfd5de; border-radius: 10px; background: white; color: var(--color-text-strong); font: inherit; font-size: 12.5px; font-weight: 500; cursor: pointer; }
+.mark svg { width: 13px; height: 13px; }
+.mark[aria-pressed="true"] { border-color: transparent; background: #dfe7fb; color: #2056d6; }
+.error { margin: 0; font-size: 12.5px; line-height: 18px; color: var(--destructive); }
+.next { display: grid; grid-template-columns: 20px minmax(0, 1fr) 16px; align-items: center; gap: 10px; min-height: 48px; padding: 6px 12px; color: inherit; font-size: 13.5px; line-height: 19px; }
+.next span { color: var(--color-text-muted); font-variant-numeric: tabular-nums; }
+.next b { font-weight: 500; }
+.next small { display: block; font-size: 12px; line-height: 17px; font-weight: 400; color: var(--color-text-muted); }
+.next svg { width: 16px; height: 16px; color: #9aa0a8; }
+.item + .item { border-top: 1px solid #eef0f3; }
+.empty { display: grid; justify-items: start; gap: 10px; padding-top: 24px; }
+.empty p { margin: 0; font-size: 14px; line-height: 22px; color: var(--color-text-muted); }
+.empty a { display: inline-flex; align-items: center; height: 38px; padding: 0 14px; border-radius: 10px; background: #2056d6; color: white; font-size: 13px; font-weight: 500; }

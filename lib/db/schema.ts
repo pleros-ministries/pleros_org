@@ -2823,14 +2823,14 @@ export const learningTourProgress = pgTable("learning_tour_progress", {
   userId: text("user_id").primaryKey().references(() => users.id, { onDelete: "cascade" }),
   status: text("status").$type<"active" | "done" | "skipped">().notNull().default("active"),
   step: text("step"),
-  path: text("path").$type<"sogp" | "podcast" | "doctrinal">(),
+  path: text("path").$type<"sogp" | "podcast" | "doctrinal" | "video">(),
   planMode: text("plan_mode").$type<"suggested" | "own">(),
   startedAt: timestamp("started_at", { withTimezone: true }).notNull().defaultNow(),
   updatedAt: timestamp("updated_at", { withTimezone: true }).notNull().defaultNow(),
   finishedAt: timestamp("finished_at", { withTimezone: true }),
 }, t => [
   check("learning_tour_progress_status_check", sql`${t.status} in ('active','done','skipped')`),
-  check("learning_tour_progress_path_check", sql`${t.path} is null or ${t.path} in ('sogp','podcast','doctrinal')`),
+  check("learning_tour_progress_path_check", sql`${t.path} is null or ${t.path} in ('sogp','podcast','doctrinal','video')`),
   check("learning_tour_progress_mode_check", sql`${t.planMode} is null or ${t.planMode} in ('suggested','own')`),
   check("learning_tour_progress_step_check", sql`${t.step} is null or length(${t.step}) between 1 and 40`),
 ]);
@@ -2839,7 +2839,8 @@ export const learningTourProgress = pgTable("learning_tour_progress", {
 export const sogpLearningPreferences = pgTable("sogp_learning_preferences", {
   userId: text("user_id").primaryKey().references(() => users.id, { onDelete: "cascade" }),
   // "doctrinal" (migration 0079): a plan of Library teachings, one a day, under "teaching:<id>" keys.
-  path: text("path").$type<"traditional" | "podcast_one" | "podcast_two" | "doctrinal">().notNull(),
+  // "video" (migration 0090): videos from the Video series, one or two a day, under "video:<series>:<id>" keys.
+  path: text("path").$type<"traditional" | "podcast_one" | "podcast_two" | "doctrinal" | "video">().notNull(),
   episodesPerDay: integer("episodes_per_day").notNull(),
   hasPodcastPlan: boolean("has_podcast_plan").notNull().default(false),
   revision: integer("revision").notNull().default(1),
@@ -2851,8 +2852,8 @@ export const sogpLearningPreferences = pgTable("sogp_learning_preferences", {
   updatedAt: timestamp("updated_at", { withTimezone: true }).notNull().defaultNow(),
 }, t => [
   check("sogp_learning_preferences_doctrinal_level_check", sql`${t.doctrinalLevel} is null or ${t.doctrinalLevel} between 1 and 4`),
-  check("sogp_learning_preferences_path_check", sql`${t.path} in ('traditional','podcast_one','podcast_two','doctrinal')`),
-  check("sogp_learning_preferences_pace_check", sql`${t.episodesPerDay} in (1,2) and (${t.path} = 'traditional' or (${t.path} in ('podcast_one','doctrinal') and ${t.episodesPerDay} = 1) or (${t.path} = 'podcast_two' and ${t.episodesPerDay} = 2))`),
+  check("sogp_learning_preferences_path_check", sql`${t.path} in ('traditional','podcast_one','podcast_two','doctrinal','video')`),
+  check("sogp_learning_preferences_pace_check", sql`${t.episodesPerDay} in (1,2) and (${t.path} in ('traditional','video') or (${t.path} in ('podcast_one','doctrinal') and ${t.episodesPerDay} = 1) or (${t.path} = 'podcast_two' and ${t.episodesPerDay} = 2))`),
   check("sogp_learning_preferences_revision_check", sql`${t.revision} > 0`),
 ]);
 

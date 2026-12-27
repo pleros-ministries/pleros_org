@@ -83,6 +83,7 @@ export function rangeActivity(activity: DayActivitySummary | null): string {
     activity.prayerWatch ? "Prayer Watch" : null,
     activity.sogp ? "SOGP" : null,
     activity.podcastEpisodes > 0 ? "Podcast" : null,
+    activity.videos ? "Video series" : null,
   ].filter(Boolean);
   return done.length > 0 ? done.join(" · ") : "—";
 }

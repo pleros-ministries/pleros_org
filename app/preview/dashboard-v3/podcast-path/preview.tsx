@@ -43,6 +43,7 @@ export function PodcastPathPreview({ view, listen, moment }: { view: "new" | "ch
   });
   const writes = useMemo<LearningWrites>(() => ({
     choosePath: async () => ({ ok: false, error: "Preview only." }), editPlan: async () => ({ ok: false, error: "Preview only." }),
+    saveVideo: async () => ({ ok: false, error: "Preview only." }),
     savePodcast: async input => { const next = savePodcast(state, input as Parameters<typeof savePodcast>[1]); setState(next); return { ok: true, value: next }; },
     href: path => path === "/dashboard/sogp" ? `?view=change&listen=${listen}` : "#",
   }), [state, listen]);

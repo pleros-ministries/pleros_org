@@ -8,13 +8,15 @@ import type { SogpLearningState } from "@/lib/db/queries/sogp-learning";
 import { SOGP_LEVELS } from "@/lib/sogp/curriculum";
 import { lagosToday } from "@/lib/sogp/daily-date";
 import { doctrinalOrder, doctrinalPicks } from "@/lib/sogp/doctrinal-order";
-import { isPlanPath, type SogpLearningPath } from "@/lib/sogp/learning-input";
+import { isPodcastPath, type SogpLearningPath } from "@/lib/sogp/learning-input";
 import { learningResume, planDayHeardToday, type LearningEpisode } from "@/lib/sogp/learning-view";
 import { followedWeek, followingSince, minutesLabel, newEpisodeHref, newEpisodeLabel, newEpisodeToday, newTodayNote, podcastChoiceLine } from "@/lib/sogp/podcast-follow";
 import { partOf, seriesOf } from "@/lib/sogp/podcast-series";
+import { chosenSeries, videoChoiceLine, videoLabel, videoOf, watchHref } from "@/lib/sogp/video-series";
 
 import { todaysSogpTrack } from "./home";
 import { lagosMinutes } from "./home-tasks";
+import { videosToday } from "./video-teaching";
 import type { LearningFold, LearningListen, LearningPhase, LearningPrompt, LearningToday } from "./learning-today";
 
 const weekdayFormat = new Intl.DateTimeFormat("en-GB", { weekday: "short", timeZone: "UTC" });
@@ -23,13 +25,13 @@ const weekdayOf = (dateKey: string) => weekdayFormat.format(new Date(`${dateKey}
 export type LearningHubData = {
   /** null before the learner has chosen a path. */
   path: SogpLearningPath | null;
-  /** On the podcast path, what they chose: "New episodes · Faith Stand". */
+  /** On the podcast path, what they chose: "New episodes · Faith Stand"; on Video series, the series. */
   listening: string | null;
   state: LearningPhase;
   /** A podcast path chosen but nothing picked to hear yet. */
   planless: boolean;
-  /** Every level, or the whole podcast plan, is done: what's next is chosen on the path page. */
-  finished: "levels" | "plan" | null;
+  /** Every level, the whole podcast plan or every video chosen is done: what's next is chosen on the path page. */
+  finished: "levels" | "plan" | "videos" | null;
   today: LearningToday | null;
   /** What to do when there's no teaching for today, or after finishing. */
   prompt: LearningPrompt | null;
@@ -49,17 +51,17 @@ const secondsOf = (duration: string) => duration.split(":").map(Number).reduce((
 export async function getLearningHubData(userId: string, state: SogpLearningState | null): Promise<LearningHubData | null> {
   const day = lagosToday();
   const since = followingSince(state);
-  const podcast = Boolean(isPlanPath(state?.path) && (state?.plan || since));
+  const podcast = Boolean(isPodcastPath(state?.path) && (state?.plan || since)), video = Boolean(state?.path === "video" && state.plan);
   const [course, journey, episodes, heardTodayGuids] = await Promise.all([
     getSogpDashboardData(userId),
     getActiveSogpJourney(userId).catch(() => null),
     podcast ? getLearningCatalogue().catch(() => []) : Promise.resolve([]),
-    podcast ? listEpisodesHeardOn(userId, day).catch(() => []) : Promise.resolve([]),
+    podcast || video ? listEpisodesHeardOn(userId, day).catch(() => []) : Promise.resolve([]),
   ]);
   if (!course) return null;
 
   const path = state?.revision ? state.path : course.tracks.some(track => track.completed) ? "traditional" : null;
-  const planless = isPlanPath(path) && !state?.plan && !since;
+  const planless = isPodcastPath(path) && !state?.plan && !since;
   // Cohort status isn't kept current, so the cohort's own dates decide the phase.
   const now = Date.now();
   // No path yet asks for one first, whatever the cohort's dates (fix 1, 17 November walkthrough).
@@ -72,18 +74,21 @@ export async function getLearningHubData(userId: string, state: SogpLearningStat
   const published = course.tracks.filter((track): track is typeof track & { dayNumber: number } => track.lesson.status === "published" && track.dayNumber != null);
   // The Doctrinal path in the order it's taken: the learner's own picks, or Level 1, 2 then 3.
   const ordered = doctrinalOrder(published, state);
-  const levelsDone = !podcast && ordered.length > 0 && ordered.every(track => track.completed);
+  const levelsDone = !podcast && !video && ordered.length > 0 && ordered.every(track => track.completed);
 
   const catalogue = new Map<string, LearningEpisode>(episodes.map(row => [row.guid, row]));
   const heard = new Set(state?.progress.listenedEpisodeGuids ?? []), heardToday = new Set(heardTodayGuids);
-  const waiting = podcast ? learningResume(state) : null;
+  const waiting = podcast || video ? learningResume(state) : null;
   const newToday = since ? newEpisodeToday({ episodes, since, listened: heard, heardToday, todayKey: day, minutesNow: lagosMinutes() }) : null;
   const planDone = podcast && !since && !waiting;
-  const finished = levelsDone ? "levels" : planDone ? "plan" : null;
+  const finished = levelsDone ? "levels" : planDone ? "plan" : video && !waiting ? "videos" : null;
 
   let today: LearningToday | null = null;
   if (phase === "withdrawn" || phase === "start" || planless) today = null;
-  else if (podcast) {
+  else if (video) {
+    const listens: LearningListen[] = videosToday(state, heardToday).map(item => ({ ...item, audioUrl: videoOf(item.mark.guids[0]!)?.src ?? null }));
+    today = { noun: "video", listens, assessment: null, written: null, note: null, about: listens[0] ? { guid: videosToday(state, heardToday)[0]!.mark.guids[0]!, title: listens[0].title } : null };
+  } else if (podcast) {
     const revision = state?.revision ?? 0;
     // One recording's saved place; a day of two starts at the first not heard.
     const positionOf = (guids: string[]) => {
@@ -125,15 +130,15 @@ export async function getLearningHubData(userId: string, state: SogpLearningStat
   }
 
   const prompt: LearningPrompt | null = phase === "withdrawn" ? null
-    : phase === "start" ? { title: "Choose your SOGP path", line: "The Doctrinal path or the podcast", href: "/dashboard/sogp/path" }
+    : phase === "start" ? { title: "Choose your SOGP path", line: "Doctrinal teachings, the podcast or video series", href: "/dashboard/sogp/path" }
     : planless ? { title: "Choose what to listen to", line: "New episodes, past ones, or both", href: "/dashboard/sogp/path?open=podcast" }
     : finished ? { title: "Choose what’s next", line: "Another path or level, so you always have something to learn", href: "/dashboard/sogp/path" }
     : podcast && !today?.listens.length ? { title: "Podcast library", line: "Every episode, to hear any time", href: "/dashboard/podcast" }
-    : !podcast && !today ? { title: "Pre-SOGP", line: "Open now, while you wait for your first teaching", href: "/dashboard/pre-sogp" }
+    : !podcast && !video && !today ? { title: "Pre-SOGP", line: "Open now, while you wait for your first teaching", href: "/dashboard/pre-sogp" }
     : null;
 
   // Missed earlier days with an open, unfinished teaching. Never blocks today.
-  const missed = !podcast && phase === "active" && journey ? journey.days.filter(row => row.dateKey < day && row.track?.accessible && !row.track.assessmentComplete) : [];
+  const missed = !podcast && !video && phase === "active" && journey ? journey.days.filter(row => row.dateKey < day && row.track?.accessible && !row.track.assessmentComplete) : [];
   const catchUp = missed.length ? { count: missed.length, days: missed.slice(-3).map(row => weekdayOf(row.dateKey)), href: `/dashboard/sogp/course/day/${missed[0]!.track!.dayNumber}` } : null;
 
   const folds: LearningFold[] = [];
@@ -150,7 +155,12 @@ export async function getLearningHubData(userId: string, state: SogpLearningStat
       folds.push({ key: "plan", title: since ? "Your past episodes" : "Your podcast plan", line: `${guids.filter(guid => heard.has(guid)).length} of ${guids.length} listened`,
         items: guids.map((guid, index) => ({ key: guid, lead: String(index + 1), title: catalogue.get(guid)?.title ?? "Episode", done: heard.has(guid), today: current.has(guid), href: null })) });
     }
-    if (!podcast) {
+    if (video && state?.plan) {
+      const guids = [...new Set([...state.plan.historyEpisodeGuids, ...state.plan.episodeGuids])], current = new Set(waiting?.episodeGuids ?? []);
+      folds.push({ key: "videos", title: "Your videos", line: `${guids.filter(guid => heard.has(guid)).length} of ${guids.length} watched`,
+        items: guids.map((guid, index) => ({ key: guid, lead: String(index + 1), title: videoLabel(guid), done: heard.has(guid), today: current.has(guid), href: videoOf(guid) ? watchHref(guid) : null })) });
+    }
+    if (!podcast && !video) {
       const now = ordered.find(track => track.lesson.id === Number(today?.about?.guid.replace("sogp-lesson-", ""))) ?? ordered.at(-1);
       const own = Boolean(doctrinalPicks(state)), level = now?.curriculumLevel ?? 1;
       const tracks = own ? ordered : ordered.filter(track => track.curriculumLevel === level);
@@ -161,7 +171,7 @@ export async function getLearningHubData(userId: string, state: SogpLearningStat
 
   return {
     path, state: phase, planless, finished, today, prompt, catchUp, folds,
-    listening: podcast ? podcastChoiceLine(Boolean(since), (state?.plan?.episodeGuids ?? []).filter(guid => !heard.has(guid)).flatMap(guid => catalogue.get(guid)?.title ?? [])) || null : null,
+    listening: video ? videoChoiceLine(chosenSeries(state?.plan, heard)) || null : podcast ? podcastChoiceLine(Boolean(since), (state?.plan?.episodeGuids ?? []).filter(guid => !heard.has(guid)).flatMap(guid => catalogue.get(guid)?.title ?? [])) || null : null,
     certificate: { available: Boolean(course.certificate && !course.certificate.revokedAt), done: published.filter(track => track.completed).length, total: published.length },
   };
 }

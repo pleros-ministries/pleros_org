@@ -1,8 +1,11 @@
 import { HUB, home, learningView, type Arrival } from "@/app/preview/dashboard-v3/guided-tour/sample";
 import type { DashboardHomeData } from "@/lib/dashboard/home";
 import { lagosToday } from "@/lib/sogp/daily-date";
+import type { LearningHubData } from "@/lib/dashboard/learning-hub";
+import { videosToday, videoTeaching } from "@/lib/dashboard/video-teaching";
+import { chosenSeries, videoChoiceLine, videoPlan } from "@/lib/sogp/video-series";
 import type { SogpLearningState } from "@/lib/db/queries/sogp-learning";
-import { isPlanPath, type SogpLearningPath } from "@/lib/sogp/learning-input";
+import { isPodcastPath, type SogpLearningPath } from "@/lib/sogp/learning-input";
 import { tourSteps, type TourPath, type TourRoute, type TourStep } from "@/lib/sogp/learning-tour";
 import type { LearningViewData } from "@/lib/sogp/learning-view";
 import { createPodcastPlan } from "@/lib/sogp/podcast-plan";
@@ -29,7 +32,7 @@ export function demoHref(href: string): string | null {
 }
 
 export const tourPathOf = (path: SogpLearningPath | null | undefined): TourPath | null =>
-  path === "traditional" ? "sogp" : path ? "podcast" : null;
+  path === "traditional" ? "sogp" : path === "video" ? "video" : path ? "podcast" : null;
 
 export function demoLearning(arrival: Arrival, state: SogpLearningState | null): LearningViewData {
   return { ...learningView(arrival), state };
@@ -38,12 +41,22 @@ export function demoLearning(arrival: Arrival, state: SogpLearningState | null):
 /** Home shows the path's day once it's ready to start; before that, the card that opens the chooser. */
 export function demoHome(state: SogpLearningState | null): DashboardHomeData {
   const ready = state && (state.path === "traditional" || state.plan || state.followsNewSince) ? tourPathOf(state.path) : null;
+  if (ready === "video") {
+    // The saved videos themselves, on the sample learner's Home.
+    const data = home("podcast"), sogp = data.sogp!, teaching = videoTeaching(state, new Set());
+    return { ...data, card: undefined, sogp: { ...sogp, today: { ...sogp.today!, teaching: teaching ? { dayNumber: null, podcast: true, questionGuid: null, ...teaching, ...(teaching.plan ? { heard: { listened: teaching.done, mark: { kind: "plan", ...teaching.plan } } } : {}) } : null } } };
+  }
   const data = home(ready);
   return ready ? data : { ...data, card: { kind: "start", href: "/dashboard/sogp/path" } };
 }
 
-export function demoHub(state: SogpLearningState | null) {
+export function demoHub(state: SogpLearningState | null): LearningHubData {
   const path = state && (state.path === "traditional" || state.plan || state.followsNewSince) ? tourPathOf(state.path) : null;
+  if (path === "video") {
+    const listens = videosToday(state, new Set()), first = listens[0];
+    return { ...HUB.podcast, path: "video", listening: videoChoiceLine(chosenSeries(state!.plan, new Set())),
+      today: { noun: "video", note: null, assessment: null, written: null, listens: listens.map(item => ({ ...item, mark: null })), about: first ? { guid: first.mark.guids[0]!, title: first.title } : null } };
+  }
   return HUB[path ?? "none"];
 }
 
@@ -53,7 +66,7 @@ const empty = { listenedEpisodeGuids: [], playbackPositions: [] };
 export function savePath(current: SogpLearningState | null, path: SogpLearningPath, episodeGuids?: string[]): SogpLearningState {
   const pace = path === "podcast_two" ? 2 : 1;
   const keep = current?.plan && current.path === path ? current.plan : null;
-  return { path, revision: (current?.revision ?? 0) + 1, plan: episodeGuids ? createPodcastPlan(episodeGuids, pace) : isPlanPath(path) ? keep : null, progress: current?.progress ?? empty };
+  return { path, revision: (current?.revision ?? 0) + 1, plan: episodeGuids ? createPodcastPlan(episodeGuids, pace) : isPodcastPath(path) ? keep : null, progress: current?.progress ?? empty };
 }
 
 /** What the podcast sheet's save does, in memory. */
@@ -62,6 +75,12 @@ export function savePodcast(current: SogpLearningState | null, { followNew, pace
   const again = new Set(hearAgain), before = current?.progress ?? empty;
   const progress = again.size ? { ...before, listenedEpisodeGuids: before.listenedEpisodeGuids.filter(guid => !again.has(guid)), hearingAgain: hearAgain } : before;
   return { path: plan && pace === 2 ? "podcast_two" : "podcast_one", revision: (current?.revision ?? 0) + 1, plan, followsNewSince: followNew ? current?.followsNewSince ?? lagosToday() : null, progress };
+}
+
+/** What the Video series sheet's save does, in memory. */
+export function saveVideo(current: SogpLearningState | null, { pace, series }: { pace: 1 | 2; series: string[] }): SogpLearningState {
+  const progress = current?.progress ?? empty;
+  return { path: "video", revision: (current?.revision ?? 0) + 1, plan: videoPlan(series, pace, new Set(progress.listenedEpisodeGuids)), progress };
 }
 
 export type Jump = { path: TourPath | null; step: TourStep; state: SogpLearningState | null; prime: string[] };
@@ -73,7 +92,7 @@ export function jumpTo(arrival: Arrival, path: TourPath | null, id: string): Jum
   const step = steps[index]!;
   const go = steps.findIndex(entry => entry.id === "go");
   // The podcast sheet opens on New episodes, so that's what a later step finds saved.
-  const state = !path || go < 0 || index <= go ? null : path === "sogp" ? savePath(null, "traditional") : savePodcast(null, { followNew: true, pace: 1, episodeGuids: null });
+  const state = !path || go < 0 || index <= go ? null : path === "sogp" ? savePath(null, "traditional") : path === "video" ? saveVideo(null, { pace: 1, series: ["foundations"] }) : savePodcast(null, { followNew: true, pace: 1, episodeGuids: null });
   const prime = step.route === "choose" && path && index > steps.findIndex(entry => entry.id === "pick") ? [`[data-tour-path="${path}"] button[aria-haspopup]`] : [];
   return { path, step, state, prime };
 }

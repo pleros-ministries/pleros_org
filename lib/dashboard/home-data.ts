@@ -10,7 +10,9 @@ import { followedTeaching } from "./followed-teaching";
 import { followingSince, newEpisodeHref, newEpisodeToday } from "@/lib/sogp/podcast-follow";
 import { partOf, seriesOf } from "@/lib/sogp/podcast-series";
 import { getLearningCatalogue } from "@/lib/db/queries/learning-catalogue";
-import { isPlanPath } from "@/lib/sogp/learning-input";
+import { isPlanPath, isPodcastPath } from "@/lib/sogp/learning-input";
+import { chosenSeries, videoChoiceLine } from "@/lib/sogp/video-series";
+import { videoTeaching } from "./video-teaching";
 import { lagosToday } from "@/lib/sogp/daily-date";
 import { reportableDateKeys } from "@/lib/community/ministry-report";
 import { readDayDevotion } from "./day-devotion";
@@ -60,14 +62,16 @@ export async function getDashboardHomeData(viewer: NonNullable<Awaited<ReturnTyp
   const last = ordered.filter(track => track.accessible).at(-1);
   const lesson = next ?? last;
   const waiting = learningResume(state);
-  const podcast = isPlanPath(state?.path) && state?.plan;
+  const podcast = isPodcastPath(state?.path) && state?.plan;
+  // The Video series path (user, 27 December 2026): today's videos, from the plan.
+  const video = state?.path === "video" && state.plan ? videoTeaching(state, new Set(heardToday)) : undefined;
   // Following new episodes, alone or with a plan of past ones (user, 27 December 2026).
   const since = followingSince(state);
   const heardSet = new Set(state?.progress.listenedEpisodeGuids ?? []);
   const newToday = since ? newEpisodeToday({ episodes: await catalogueRead, since, listened: heardSet, heardToday: new Set(heardToday), todayKey: day, minutesNow: lagosMinutes() }) : null;
   // A podcast path saved before anything was chosen (user, 24 November).
-  const planless = Boolean(state?.revision && isPlanPath(state.path) && !state.plan && !since);
-  const planned = podcast ? new Set([...state.plan!.episodeGuids,...state.plan!.historyEpisodeGuids]) : null;
+  const planless = Boolean(state?.revision && isPodcastPath(state.path) && !state.plan && !since);
+  const planned = podcast || video !== undefined ? new Set([...state!.plan!.episodeGuids,...state!.plan!.historyEpisodeGuids]) : null;
   const podcastCard = async (planDay: { dayNumber: number; episodeGuids: string[] }): Promise<Extract<DashboardHomeData["card"], { kind: "podcast" }>> => {
     const catalogue = new Map((await catalogueRead).map(row => [row.guid, row]));
     const positions = new Map(state!.progress.playbackPositions.map(row => [row.episodeGuid, row.positionSeconds]));
@@ -87,6 +91,8 @@ export async function getDashboardHomeData(viewer: NonNullable<Awaited<ReturnTyp
     card = { kind: "start", href: course ? "/dashboard/sogp/path" : "/sogp/enrol" };
   } else if (planless) {
     card = { kind: "start", href: "/dashboard/sogp/path?open=podcast", meta: "Podcast", title: "Choose what to listen to", summary: "New episodes, past ones, or both", action: "Choose episodes" };
+  } else if (video !== undefined) {
+    // Today's teaching carries the videos themselves; with none left, the finished card below says so.
   } else if (podcast && waiting) {
     card = await podcastCard(waiting);
   } else if (since) {
@@ -113,11 +119,13 @@ export async function getDashboardHomeData(viewer: NonNullable<Awaited<ReturnTyp
     const chosen = Boolean(state?.revision || course.tracks.some(track => track.completed));
     const published = course.tracks.filter(track => track.lesson.status === "published" && track.dayNumber != null);
     // Finished means every teaching in the order taken: all three levels, or every pick.
-    const doneAll = !podcast && !since && ordered.length > 0 && ordered.every(track => track.completed);
+    const doneAll = !podcast && video === undefined && !since && ordered.length > 0 && ordered.every(track => track.completed);
     const endsAt = course.cohort?.endsAt;
     const ended = course.learnerState === "completed" || (endsAt ? Date.now() > new Date(endsAt).getTime() : false);
     if (course.learnerState === "withdrawn") {
       if (chosen) card = { kind: "withdrawn", title: card?.kind === "traditional" ? card.title : card?.kind === "podcast" ? card.series : "Your SOGP journey" };
+    } else if (chosen && video !== undefined && !waiting) {
+      card = { kind: "finished", tracks: published.length, certificate: Boolean(course.certificate && !course.certificate.revokedAt), plan: { listened: state!.progress.listenedEpisodeGuids.filter(guid => planned!.has(guid)).length, unit: "video" } };
     } else if (chosen && podcast && !waiting && !since) {
       card = { kind: "finished", tracks: published.length, certificate: Boolean(course.certificate && !course.certificate.revokedAt), plan: { listened: state.progress.listenedEpisodeGuids.filter(guid => planned!.has(guid)).length, unit: "episode" } };
     } else if (chosen && doneAll) {
@@ -135,7 +143,7 @@ export async function getDashboardHomeData(viewer: NonNullable<Awaited<ReturnTyp
   const teachingDay = heardCard ? finishedDay : waiting;
   const planTeaching: HomePodcastTeaching = teachingCard && (teachingDay || !since) ? { title: `${teachingCard.series} · ${teachingCard.episodes.map(episode => episode.part.replace(" ", "\u00a0")).join(" and ")}`, href: teachingCard.href, done: teachingCard.episodes.every(episode => episode.listened),
     ...(teachingDay ? { plan: { guids: teachingDay.episodeGuids, revision: state?.revision ?? 0 } } : {}) } : null;
-  const podcastTeaching = newToday ? followedTeaching(newToday, planTeaching, state?.revision ?? 0) : planTeaching;
+  const podcastTeaching = video !== undefined ? video : newToday ? followedTeaching(newToday, planTeaching, state?.revision ?? 0) : planTeaching;
   const sogp: HomeSogp | null = journey ? {
     cohortTitle: journey.cohort.title,
     weekLabel: cohortWeekLabel(journey.cohort.startsAt, journey.cohort.endsAt, day),
@@ -152,7 +160,11 @@ export async function getDashboardHomeData(viewer: NonNullable<Awaited<ReturnTyp
     day, card, sogp,
     tasks: { reports: reports?.rows ?? null, ministry: reports?.kinds ?? null, online, reasons: reasons ?? {}, assignment: assignment ? { goals: assignment.goals } : null, minutesNow: lagosMinutes() },
     leaderboard: leaderboard ? previewMonthlyLeaderboard(leaderboard) : null,
-    learning: podcast ? {
+    learning: video !== undefined ? {
+      title: video?.title ?? "Your video series is complete", href: video?.href ?? "/dashboard/sogp/path?open=video", action: video ? "Watch" : "Choose a series",
+      completed: state!.progress.listenedEpisodeGuids.filter(guid => planned!.has(guid)).length, total: planned!.size, enrolled: true, unit: "videos",
+      pathLabel: videoChoiceLine(chosenSeries(state!.plan, heardSet)) || "Video series",
+    } : podcast ? {
       title: waiting ? `Day ${waiting.dayNumber} is waiting for you` : "Your current plan is complete",
       href: waiting ? `/dashboard/sogp/listen?day=${waiting.dayNumber}` : "/dashboard/sogp/path?open=podcast",
       action: waiting ? "Resume listening" : "Choose episodes",

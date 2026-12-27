@@ -1,6 +1,7 @@
 import { and, asc, desc, eq, gte, inArray, lt, lte, sql, type SQL } from "drizzle-orm";
 
 import { db } from "@/lib/db";
+import { isVideoKey } from "@/lib/sogp/learning-input";
 import * as schema from "@/lib/db/schema";
 import { transactionDb } from "@/lib/db/transaction";
 import { CommunityError } from "@/lib/community/errors";
@@ -588,7 +589,9 @@ async function loadDayActivity(
     db
       .select({
         userId: schema.podcastListens.userId,
-        episodes: sql<number>`count(*)::int`,
+        // Videos share the table under "video:" keys, and are never counted as episodes.
+        episodes: sql<number>`(count(*) filter (where ${schema.podcastListens.episodeGuid} not like 'video:%'))::int`,
+        videos: sql<number>`(count(*) filter (where ${schema.podcastListens.episodeGuid} like 'video:%'))::int`,
       })
       .from(schema.podcastListens)
       .where(
@@ -644,7 +647,7 @@ async function loadDayActivity(
       row.session,
     ]);
   }
-  const podcastByUser = new Map(podcastRows.map((row) => [row.userId, row.episodes]));
+  const podcastByUser = new Map(podcastRows.map((row) => [row.userId, row]));
   const prepDone = new Set(prepRows.map((row) => row.enrollmentId));
   const sogpByEnrollment = new Map(
     sogpRows.flat().map((row) => [row.enrollmentId, row]),
@@ -661,7 +664,8 @@ async function loadDayActivity(
         ? { chapters: bible.chapters, book: bible.book, chapter: bible.chapter }
         : null,
       prayerWatch: prayerByUser.get(member.userId) ?? [],
-      podcastEpisodes: podcastByUser.get(member.userId) ?? 0,
+      podcastEpisodes: podcastByUser.get(member.userId)?.episodes ?? 0,
+      videos: podcastByUser.get(member.userId)?.videos ?? 0,
       sogp:
         member.enrollmentId != null
           ? {
@@ -712,6 +716,7 @@ export type DayActivitySummary = {
   bible: boolean;
   prayerWatch: boolean;
   podcastEpisodes: number;
+  videos?: number;
   /** null when the member is not in a cohort. */
   sogp: boolean | null;
 };
@@ -747,7 +752,7 @@ export async function getActivityRange(
         ),
       ),
     db
-      .select({ listenedAt: schema.podcastListens.listenedAt })
+      .select({ guid: schema.podcastListens.episodeGuid, listenedAt: schema.podcastListens.listenedAt })
       .from(schema.podcastListens)
       .where(
         and(
@@ -781,7 +786,9 @@ export async function getActivityRange(
   for (const row of bibleRows) day(row.dateKey).bible = true;
   for (const row of prayerRows) day(row.dateKey).prayerWatch = true;
   for (const row of podcastRows) {
-    day(toLagosDateKey(row.listenedAt)).podcastEpisodes += 1;
+    const entry = day(toLagosDateKey(row.listenedAt));
+    if (isVideoKey(row.guid)) entry.videos = (entry.videos ?? 0) + 1;
+    else entry.podcastEpisodes += 1;
   }
   for (const row of sogpRows) {
     if (row.listened === true || row.reviewAttended === true) {

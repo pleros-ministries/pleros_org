@@ -125,8 +125,8 @@ export function HomeTasks({ data, name, groupInvite = null }: { data: DashboardH
         return { ...task, watches: watchesNow, done: count > 0, detail: count ? `${count} of 3 watches kept` : "Tap each watch you kept" };
       }
       if (task.key === "teaching" && task.heard && heardNow !== null) {
-        const base = task.detail.replace(/^Listened · /, "");
-        return { ...task, heard: { ...task.heard, listened: heardNow }, done: heardNow, detail: heardNow ? `Listened · ${base}` : base };
+        const base = task.detail.replace(/^(Listened|Watched) · /, "");
+        return { ...task, heard: { ...task.heard, listened: heardNow }, done: heardNow, detail: heardNow ? `${task.watch ? "Watched" : "Listened"} · ${base}` : base };
       }
       if (task.listens?.length) {
         const listens = task.listens.map(item => ({ ...item, listened: listensNow[item.href] ?? item.listened }));
@@ -246,12 +246,12 @@ export function HomeTasks({ data, name, groupInvite = null }: { data: DashboardH
     // Following new episodes (user, 27 December 2026): the new one and any past one, each played and ticked apart.
     if (task.listens?.length) {
       const open = Boolean(unfolded.teaching);
-      return { control: <Control kind="more" label={open ? "Hide today’s episodes" : "Show today’s episodes"} expanded={open} onClick={() => flip("teaching")} />, onWords: () => flip("teaching"),
+      return { control: <Control kind="more" label={`${open ? "Hide" : "Show"} today’s ${task.watch ? "videos" : "episodes"}`} expanded={open} onClick={() => flip("teaching")} />, onWords: () => flip("teaching"),
         subs: task.listens.map((item, index) => <li key={item.href} className={rows.sub}>
           <span>{item.title}<small>{item.line}</small></span>
           <div className={rows.pair}>
-            <Control kind="play" label={`Listen to ${item.title}`} href={item.href} tour={index ? undefined : "home-learning"} />
-            <Control kind={item.listened ? "done" : "check"} label={item.listened ? `Listened to ${item.title}` : `Mark ${item.title} as listened`} onClick={() => markListen(item, !item.listened)} />
+            <Control kind="play" label={`${task.watch ? "Watch" : "Listen to"} ${item.title}`} href={item.href} tour={index ? undefined : "home-learning"} />
+            <Control kind={item.listened ? "done" : "check"} label={task.watch ? item.listened ? `Watched ${item.title}` : `Mark ${item.title} as watched` : item.listened ? `Listened to ${item.title}` : `Mark ${item.title} as listened`} onClick={() => markListen(item, !item.listened)} />
           </div>
         </li>) };
     }
@@ -261,7 +261,7 @@ export function HomeTasks({ data, name, groupInvite = null }: { data: DashboardH
       const heard = task.heard;
       return { control: <span className={rows.pair}>
         <Control kind="play" label={task.action.label} href={task.action.href} tour="home-learning" />
-        <Control kind={heard.listened ? "done" : "check"} label={heard.listened ? "Listened" : "Mark as listened"} onClick={() => markHeard(heard.mark, !heard.listened)} />
+        <Control kind={heard.listened ? "done" : "check"} label={task.watch ? heard.listened ? "Watched" : "Mark as watched" : heard.listened ? "Listened" : "Mark as listened"} onClick={() => markHeard(heard.mark, !heard.listened)} />
       </span> };
     }
     if (task.key === "bible" && task.reading) return { control: <Control kind="check" label="I’ve read it" onClick={readToday} />, onWords: () => act(task) };

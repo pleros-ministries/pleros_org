@@ -169,7 +169,7 @@ export async function getOversightPersonDay(viewerId: string, subjectId: string,
   const reasonOf = (part: ReasonPart) => reasons.find(row => row.part === part)?.reason;
   const devotionLeft = facts.statuses.devotional === "missing";
   // Prayer Watch first, as on Home; the teaching under its Home name; details start with a capital.
-  const order = ["prayerWatch", "bible", "sogp", "podcast"] as const;
+  const order = ["prayerWatch", "bible", "sogp", "podcast", "video"] as const;
   const label = (line: (typeof facts.lines)[number]) => line.key === "sogp" ? "Hearing the word" : line.label;
   const devotion = [...facts.lines].filter(line => line.detail || line.key === "prayerWatch" || line.key === "bible")
     .sort((a, b) => order.indexOf(a.key) - order.indexOf(b.key))

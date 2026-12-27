@@ -631,6 +631,13 @@
    "when": 1794312000000,
    "tag": "0089_hear_again",
    "breakpoints": true
+  },
+  {
+   "idx": 90,
+   "version": "7",
+   "when": 1794398400000,
+   "tag": "0090_video_series_path",
+   "breakpoints": true
   }
  ]
 }

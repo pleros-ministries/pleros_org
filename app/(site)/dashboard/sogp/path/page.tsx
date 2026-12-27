@@ -10,5 +10,6 @@ export default async function LearningPathPage({ searchParams }: { searchParams:
   if (!session) redirect("/login?returnTo=/dashboard/sogp/path");
   const data = await getOwnLearningView(session.user.id);
   if (!data) redirect("/sogp/enrol");
-  return <LearningBoundary mode="path" initialData={data} openPodcast={(await searchParams).open === "podcast"} />;
+  const { open } = await searchParams;
+  return <LearningBoundary mode="path" initialData={data} openSheet={open === "podcast" || open === "video" ? open : null} />;
 }

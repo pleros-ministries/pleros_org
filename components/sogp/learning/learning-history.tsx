@@ -1,6 +1,6 @@
 import Link from "next/link";
 import type { ReactNode } from "react";
-import { ChevronRightIcon, HeadphonesIcon } from "lucide-react";
+import { ChevronRightIcon, HeadphonesIcon, PlayIcon } from "lucide-react";
 
 import group from "@/components/community/discipleship/discipleship-group.module.css";
 import monthStyles from "@/components/dashboard/month/month-calendar.module.css";
@@ -33,11 +33,11 @@ function Toggle({ view }: { view: HistoryView }) {
 
 const levelMeta = (level: PastLevel) => `${level.done} of ${plural(level.total, "teaching")}${level.finishedOn ? ` · finished ${short(level.finishedOn)}` : ""}`;
 
-/** History: what you completed in SOGP, by level and the podcast, or month by month. */
+/** History: what you completed in SOGP, by level, the podcast and videos, or month by month. */
 export function LearningHistoryView({ history, view }: { history: PastLearning; view: HistoryView }) {
   const doctrinalDone = history.levels.reduce((sum, level) => sum + level.done, 0);
   const doctrinalTotal = history.levels.reduce((sum, level) => sum + level.total, 0);
-  const nothing = !history.levels.length && !history.podcast.episodes;
+  const nothing = !history.levels.length && !history.podcast.episodes && !history.videos.watched;
   return <section className={monthStyles.page}>
     <header>
       <h1>Your history</h1>
@@ -50,7 +50,7 @@ export function LearningHistoryView({ history, view }: { history: PastLearning; 
           href={month.key === history.months[0]?.key ? "/dashboard/sogp/month" : `/dashboard/sogp/month?month=${month.key}`}
           chip={<Chip bg="#e4ebfd" fg="#2331ae"><span className="text-[11px]">{month.name.slice(0, 3)}</span></Chip>}
           title={month.name} meta={month.daysLearnt ? `${plural(month.daysLearnt, "day")} learnt` : "Prayer Watch and Bible reading"} />)}</ul></div>
-      : nothing ? <p className={`${group.panel} ${group.empty}`}>Nothing yet. The teachings and episodes you finish will show here.</p>
+      : nothing ? <p className={`${group.panel} ${group.empty}`}>Nothing yet. The teachings, episodes and videos you finish will show here.</p>
       : <>
         {history.levels.length ? <>
           <div className={group.sectionTitle}><h2>Doctrinal path</h2><span className={group.rowMeta}>{doctrinalDone} of {doctrinalTotal} done</span></div>
@@ -64,6 +64,12 @@ export function LearningHistoryView({ history, view }: { history: PastLearning; 
           <div className={group.panel}><ul className={group.list}><Row href="/dashboard/podcast"
             chip={<Chip bg="#d4e8fc" fg="#16406e"><HeadphonesIcon /></Chip>}
             title="Pleros Podcast" meta={`${plural(history.podcast.episodes, "episode")} listened${history.podcast.firstOn && history.podcast.lastOn ? ` · ${short(history.podcast.firstOn)} to ${short(history.podcast.lastOn)}` : ""}`} /></ul></div>
+        </> : null}
+        {history.videos.watched ? <>
+          <div className={group.sectionTitle}><h2>Video series</h2><span className={group.rowMeta}>{plural(history.videos.watched, "video")}</span></div>
+          <div className={group.panel}><ul className={group.list}><Row href="/dashboard/library/videos"
+            chip={<Chip bg="#fbeab4" fg="#5a4308"><PlayIcon /></Chip>}
+            title="Video series" meta={`${plural(history.videos.watched, "video")} watched${history.videos.firstOn && history.videos.lastOn ? ` · ${short(history.videos.firstOn)} to ${short(history.videos.lastOn)}` : ""}`} /></ul></div>
         </> : null}
       </>}
   </section>;
