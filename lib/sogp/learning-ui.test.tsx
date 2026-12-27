@@ -7,7 +7,7 @@ import { ListeningPage } from "@/components/sogp/learning/listening-page";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import type { LearningViewData } from "./learning-view";
 vi.mock("next/navigation", () => ({ useRouter: () => ({ push: vi.fn(),refresh: vi.fn() }) }));
-vi.mock("@/app/_actions/sogp-learning-actions", () => ({ chooseSogpPathAction: vi.fn(),editSogpPlanAction: vi.fn(),savePodcastChoiceAction: vi.fn(),setSogpListenedAction: vi.fn(),saveSogpPlaybackAction: vi.fn() }));
+vi.mock("@/app/_actions/sogp-learning-actions", () => ({ chooseSogpPathAction: vi.fn(),editSogpPlanAction: vi.fn(),savePodcastChoiceAction: vi.fn(), saveVideoChoiceAction: vi.fn(),setSogpListenedAction: vi.fn(),saveSogpPlaybackAction: vi.fn() }));
 const data: LearningViewData = { state: { path: "podcast_two", revision: 3, plan: { episodesPerDay: 2, episodeGuids: ["a","b"], historyEpisodeGuids: [] }, progress: { listenedEpisodeGuids: ["a"], playbackPositions: [] } }, episodes: [], canWrite: true,writeBlockReason: null, traditional: { completed: 2,total: 24,nextTitle: "Saved traditional lesson",resumeHref: "/dashboard/sogp/course/day/3",levels: [] } };
 test("resume exposes the incomplete podcast day and retains traditional tools", () => {
   const html = renderToStaticMarkup(<LearningHome data={data} />);
