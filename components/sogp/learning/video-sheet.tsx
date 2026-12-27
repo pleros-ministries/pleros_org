@@ -6,6 +6,7 @@ import { useQueryClient } from "@tanstack/react-query";
 import { ReportSheet, sheetStyles } from "@/components/community/report/report-sheet";
 import type { LearningViewData } from "@/lib/sogp/learning-view";
 import { chosenSeries, VIDEO_SERIES } from "@/lib/sogp/video-series";
+import { saveFailure } from "@/lib/stale-page";
 
 import { useLearningWrites } from "./learning-writes";
 import { PaceChoice } from "./pace-choice";
@@ -41,7 +42,7 @@ export function VideoSheet({ data, onClose }: { data: LearningViewData; onClose:
         query.setQueryData<LearningViewData>(["sogp", "learning-v3"], old => ({ ...(old ?? data), state: result.value }));
         router.push(writes.href("/dashboard/sogp"));
         router.refresh();
-      } catch { setError("Couldn’t save that. Check your connection and try again."); }
+      } catch (cause) { setError(saveFailure(cause, "Couldn’t save that. Check your connection and try again.")); }
     });
   }
 

@@ -11,6 +11,7 @@ import { useAskAfterTeaching } from "@/components/sogp/ask-after-teaching";
 import { learningResume, type LearningViewData } from "@/lib/sogp/learning-view";
 import { forgetPlay } from "@/lib/sogp/play-href";
 import { videoOf, VIDEO_SERIES, watchHref } from "@/lib/sogp/video-series";
+import { saveFailure } from "@/lib/stale-page";
 
 import { SeriesPlayer } from "./series-player";
 import styles from "./watch-page.module.css";
@@ -46,7 +47,7 @@ export function WatchPage({ data, requestedVideo, play = false }: { data: Learni
       query.setQueryData<LearningViewData>(["sogp", "learning-v3"], old => ({ ...(old ?? data), state: result.value }));
       router.refresh();
       if (next) ask.prompt({ guid, title: video.title });
-    } catch { setNow({ guid, watched: !next }); setError("Couldn’t save that. Check your connection and try again."); }
+    } catch (cause) { setNow({ guid, watched: !next }); setError(saveFailure(cause, "Couldn’t save that. Check your connection and try again.")); }
     finally { setSaving(false); }
   }
 
