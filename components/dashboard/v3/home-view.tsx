@@ -4,6 +4,7 @@ import Link from "next/link";
 import { useState, type ReactNode } from "react";
 import { CheckIcon, CopyIcon, Share2Icon, UserPlusIcon } from "lucide-react";
 import type { DashboardHomeData, HomeSogp } from "@/lib/dashboard/home";
+import type { PendingGroupInvite } from "@/lib/sogp/pending-group-invite";
 import { HomeTasks } from "./home-tasks";
 import { buildReferralShareMessage } from "@/lib/sogp/referral";
 import { LeaderboardPreview } from "@/components/sogp/learning/leaderboard-preview";
@@ -63,14 +64,14 @@ function InvitePanel({ invite }: { invite: NonNullable<HomeSogp["invite"]> }) {
   </section>;
 }
 
-export function DashboardHomeView({ name, data }: { name?: string; data: DashboardHomeData }) {
+export function DashboardHomeView({ name, data, groupInvite = null }: { name?: string; data: DashboardHomeData; groupInvite?: PendingGroupInvite | null }) {
   const sogp = data.sogp;
 
   return <div className={`${styles.content} ${styles.homeContent}`}>
     {/* Today's tasks in God's purpose, numbered (Pastor, 6 December 2026): the teaching is one of them,
         and "Check in with your community" left for Community. */}
     <div className={styles.homeMain}>
-      <HomeTasks data={data} name={name} />
+      <HomeTasks data={data} name={name} groupInvite={groupInvite} />
     </div>
     <div className={styles.homeSide}>
       {sogp?.invite ? <InvitePanel invite={sogp.invite} /> : null}

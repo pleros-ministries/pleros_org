@@ -1,6 +1,6 @@
 import { redirect } from "next/navigation";
 
-import { DiscipleshipInviteBanner } from "@/components/sogp/discipleship-invite-banner";
+import { FinishJoiningRow } from "@/components/sogp/finish-joining-row";
 import { LearningBoundary } from "@/components/sogp/learning/learning-boundary";
 import { LearningHub } from "@/components/sogp/learning/learning-hub";
 import { getLearningHubData } from "@/lib/dashboard/learning-hub";
@@ -13,6 +13,7 @@ import {
 } from "@/lib/db/queries/sogp";
 import { canOfferJoinAnotherCohort } from "@/lib/sogp/status";
 import { traditionalDateHref } from "@/lib/sogp/learning-view";
+import { getPendingGroupInvite } from "@/lib/sogp/pending-group-invite";
 
 // Reads the session on every request (Cache Components).
 export const instant = false;
@@ -28,11 +29,12 @@ export default async function SogpDashboardPage({ searchParams }: { searchParams
   // and reuses that state (a second state read would queue behind the same learner lock).
   const learningRead = getOwnLearningView(session.user.id);
   const hubRead = learningRead.then(view => view ? getLearningHubData(session.user.id, view.state).catch(() => null) : null);
-  const [rows, openCohort, learning, hub] = await Promise.all([
+  const [rows, openCohort, learning, hub, groupInvite] = await Promise.all([
     getSogpEnrollmentsWithCohortByUserId(session.user.id),
     getOpenSogpCohort(),
     learningRead,
     hubRead,
+    getPendingGroupInvite(session.user.id),
   ]);
   if (rows.length === 0) redirect("/sogp/enrol");
 
@@ -51,7 +53,7 @@ export default async function SogpDashboardPage({ searchParams }: { searchParams
           }}
         />
       ) : null}
-      <DiscipleshipInviteBanner enrollmentId={rows[0]!.enrollment.id} />
+      {groupInvite ? <FinishJoiningRow invite={groupInvite} className="mb-4" /> : null}
       {hub ? <LearningHub hub={hub} learning={learning} /> : <LearningBoundary initialData={learning} />}
     </>
   );
