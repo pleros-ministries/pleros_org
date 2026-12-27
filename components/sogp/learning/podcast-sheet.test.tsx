@@ -61,7 +61,8 @@ test("a dropped connection still says so, and can be tried again", async () => {
   open(null).mockRejectedValue(new TypeError("Failed to fetch"));
   click("Start listening");
   expect(await screen.findByRole("alert")).toHaveTextContent("Check your connection");
-  expect(screen.getByRole("button", { name: "Start listening" })).toBeEnabled();
+  // The message can show a moment before the button stops saying "Saving…".
+  expect(await screen.findByRole("button", { name: "Start listening" })).toBeEnabled();
 });
 
 test("a finished series can be heard again, whole or one part at a time", async () => {
