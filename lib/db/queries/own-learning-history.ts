@@ -20,7 +20,7 @@ export async function getOwnLearningHistory(userId: string): Promise<PastLearnin
   if (!course) return null;
   const lessonIds = course.tracks.map(track => track.lesson.id);
   // The days learnt count what the month calendar counts: listening, quizzes, written answers and Pre-SOGP.
-  const [progress, episodes, quizzes, written, preparation] = await Promise.all([
+  const [progress, episodes, quizzes, written, preparation, again] = await Promise.all([
     lessonIds.length ? db.select({ lessonId: s.studentProgress.lessonId, listenedAt: s.studentProgress.audioListenedAt, quiz: s.studentProgress.highestQuizScore })
       .from(s.studentProgress)
       .where(and(eq(s.studentProgress.userId, userId), inArray(s.studentProgress.lessonId, lessonIds))) : [],
@@ -30,6 +30,8 @@ export async function getOwnLearningHistory(userId: string): Promise<PastLearnin
     db.select({ at: s.quizAttempts.createdAt }).from(s.quizAttempts).where(eq(s.quizAttempts.userId, userId)),
     db.select({ at: s.writtenSubmissions.submittedAt }).from(s.writtenSubmissions).where(and(eq(s.writtenSubmissions.userId, userId), isNotNull(s.writtenSubmissions.submittedAt))),
     db.select({ at: s.sogpPreparationCompletions.completedAt }).from(s.sogpPreparationCompletions).where(eq(s.sogpPreparationCompletions.enrollmentId, course.enrollment.id)),
+    // Hearing an episode again is a day learnt, never another episode finished (27 December 2026).
+    db.select({ at: s.sogpEpisodeRelistens.heardAt }).from(s.sogpEpisodeRelistens).where(eq(s.sogpEpisodeRelistens.userId, userId)),
   ]);
   const byLesson = new Map(progress.map(row => [row.lessonId, row]));
   const dateOf = (value: Date | null) => value ? toLagosDateKey(value) : null;
@@ -51,6 +53,6 @@ export async function getOwnLearningHistory(userId: string): Promise<PastLearnin
       };
     }),
     episodeDays: episodes.map(row => toLagosDateKey(row.at)),
-    otherDays: [...quizzes, ...written, ...preparation].flatMap(row => row.at ? [toLagosDateKey(row.at)] : []),
+    otherDays: [...quizzes, ...written, ...preparation, ...again].flatMap(row => row.at ? [toLagosDateKey(row.at)] : []),
   });
 }

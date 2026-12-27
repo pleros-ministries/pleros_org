@@ -39,7 +39,7 @@ export function PodcastPathPreview({ view, listen, moment }: { view: "new" | "ch
   const [state, setState] = useState<SogpLearningState | null>(() => view === "new" ? null : {
     path: "podcast_one", revision: 2, followsNewSince: listen === "past" ? null : "2026-12-14",
     plan: listen === "new" ? null : { episodesPerDay: 1, episodeGuids: Array.from({ length: 18 }, (_, index) => `The Mind of Man-${index + 1}`), historyEpisodeGuids: [] },
-    progress: { playbackPositions: [], listenedEpisodeGuids: [1, 2, 3, 4, 5].map(part => `The Mind of Man-${part}`).concat([1, 2, 3, 4, 5, 6, 7, 8, 9, ...(moment === "sunday" ? [10, 11, 12] : moment === "sunday-missed" ? [10, 12] : [])].map(part => `${NEW}-${part}`)) },
+    progress: { playbackPositions: [], listenedEpisodeGuids: [1, 2, 3, 4, 5].map(part => `The Mind of Man-${part}`).concat([1, 2, 3, 4].map(part => `The Place of the Gospel in Your Life-${part}`)).concat([1, 2, 3, 4, 5, 6, 7, 8, 9, ...(moment === "sunday" ? [10, 11, 12] : moment === "sunday-missed" ? [10, 12] : [])].map(part => `${NEW}-${part}`)) },
   });
   const writes = useMemo<LearningWrites>(() => ({
     choosePath: async () => ({ ok: false, error: "Preview only." }), editPlan: async () => ({ ok: false, error: "Preview only." }),

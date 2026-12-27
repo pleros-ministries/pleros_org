@@ -32,8 +32,6 @@ test("someone on a series can change it; saving waits for a change", async () =>
   const save = open(onMind);
   expect(screen.getByRole("button", { name: "Save" })).toBeDisabled();
   click(/^Mind/);
-  // Heard parts can't be picked again.
-  expect(screen.getByRole("button", { name: /Part 1 ?Heard/, hidden: true })).toBeDisabled();
   click("Remove Mind");
   expect(screen.getByRole("button", { name: "Done" })).toBeDisabled();
   click("Add Hope");
@@ -64,4 +62,19 @@ test("a dropped connection still says so, and can be tried again", async () => {
   click("Start listening");
   expect(await screen.findByRole("alert")).toHaveTextContent("Check your connection");
   expect(screen.getByRole("button", { name: "Start listening" })).toBeEnabled();
+});
+
+test("a finished series can be heard again, whole or one part at a time", async () => {
+  const save = open({ ...onMind!, plan: null, followsNewSince: "2026-12-01", progress: { listenedEpisodeGuids: ["Hope-1", "Hope-2", "Mind-1"], playbackPositions: [] } });
+  fireEvent.click(screen.getByRole("checkbox", { name: /Past episodes/ }));
+  fireEvent.click(screen.getByRole("button", { name: /Change/ }));
+  expect(screen.getByText("2 episodes · all heard")).toBeInTheDocument();
+  click("Hear Hope again");
+  expect(screen.getByText("2 episodes · to hear again")).toBeInTheDocument();
+  // Part-way through, the circle adds what's left; a heard part can still be added by hand.
+  click("Add Mind");
+  fireEvent.click(screen.getByRole("button", { name: /Part 1 ?Heard/, hidden: true }));
+  click("Done");
+  click("Save");
+  await waitFor(() => expect(save).toHaveBeenCalledWith({ expectedRevision: 4, followNew: true, pace: 1, episodeGuids: ["Hope-1", "Hope-2", "Mind-1", "Mind-2", "Mind-3"], hearAgain: ["Hope-1", "Hope-2", "Mind-1"] }));
 });

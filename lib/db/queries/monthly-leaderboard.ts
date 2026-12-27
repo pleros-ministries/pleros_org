@@ -49,7 +49,7 @@ async function readMonthCounts(startKey: string, todayKey: string) {
   const [learning, prayer, bible, invitations] = await Promise.all([
     db.execute<CountRow>(sql`
       select user_id, count(*) as n from (
-        select user_id, ${lagosDay("listened_at")} as day from podcast_episode_progress
+        select user_id, ${lagosDay("listened_at")} as day from podcast_listens
           where listened_at >= ${start} and listened_at < ${end}
         union
         select user_id, ${lagosDay("audio_listened_at")} from student_progress

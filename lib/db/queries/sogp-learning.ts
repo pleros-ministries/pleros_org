@@ -1,5 +1,5 @@
 import "server-only";
-import { and, asc, eq, sql } from "drizzle-orm";
+import { and, asc, eq, gte, inArray, sql } from "drizzle-orm";
 import { fetchAnchorEpisodes } from "@/lib/anchor-rss";
 import { CommunityError } from "@/lib/community/errors";
 import { createPodcastPlan, editPodcastPlan, replacePodcastPlan, switchPodcastPace, type PodcastLearningPlan, type PodcastLearningProgress, type PodcastPace } from "@/lib/sogp/podcast-plan";
@@ -17,7 +17,8 @@ export type SogpLearningState = {
   plan: PodcastLearningPlan | null;
   /** The Lagos day they began following new podcast episodes; null or absent when they don't. */
   followsNewSince?: string | null;
-  progress: { listenedEpisodeGuids: string[]; playbackPositions: { episodeGuid: string; positionSeconds: number; revision: number }[] };
+  /** `listenedEpisodeGuids` leaves out what's waiting to be heard again; `hearingAgain` holds those. */
+  progress: { listenedEpisodeGuids: string[]; hearingAgain?: string[]; playbackPositions: { episodeGuid: string; positionSeconds: number; revision: number }[] };
 };
 
 async function requireEnrollment(tx: LearningTx, userId: string, writing = false) {
@@ -35,7 +36,7 @@ async function loadState(tx: LearningTx, userId: string): Promise<SogpLearningSt
   // One locked transaction uses one connection; queries must not overlap.
   const preferences = await tx.select().from(s.sogpLearningPreferences).where(eq(s.sogpLearningPreferences.userId,userId)).limit(1);
   const items = await tx.select().from(s.sogpLearningPlanItems).where(eq(s.sogpLearningPlanItems.userId,userId)).orderBy(asc(s.sogpLearningPlanItems.source),asc(s.sogpLearningPlanItems.position));
-  const listens = await tx.select({ episodeGuid: s.podcastEpisodeProgress.episodeGuid }).from(s.podcastEpisodeProgress).where(eq(s.podcastEpisodeProgress.userId,userId));
+  const listens = await tx.select({ episodeGuid: s.podcastEpisodeProgress.episodeGuid, listenedAt: s.podcastEpisodeProgress.listenedAt }).from(s.podcastEpisodeProgress).where(eq(s.podcastEpisodeProgress.userId,userId));
   const playback = await tx.select({ episodeGuid: s.sogpEpisodePlayback.episodeGuid, positionSeconds: s.sogpEpisodePlayback.positionSeconds, revision: s.sogpEpisodePlayback.revision }).from(s.sogpEpisodePlayback).where(eq(s.sogpEpisodePlayback.userId,userId)).orderBy(s.sogpEpisodePlayback.episodeGuid);
   const row = preferences[0], listened = new Set(listens.map(item => item.episodeGuid));
   // Legacy Undo is retained. An archived reference whose canonical mark was
@@ -43,11 +44,18 @@ async function loadState(tx: LearningTx, userId: string): Promise<SogpLearningSt
   const history = items.filter(item => item.source === "history").map(item => item.episodeGuid);
   const restored = history.filter(guid => !listened.has(guid));
   const episodeGuids = [...restored,...items.filter(item => item.source === "queue").map(item => item.episodeGuid)];
-  const progress = { listenedEpisodeGuids: [...listened], playbackPositions: playback };
+  // Queued to hear again (migration 0089): it waits until it's heard after it was queued. The first listen is untouched.
+  const againItems = items.filter(item => item.source === "queue" && item.againSince);
+  const relistens = againItems.length ? await tx.select({ episodeGuid: s.sogpEpisodeRelistens.episodeGuid, heardAt: s.sogpEpisodeRelistens.heardAt }).from(s.sogpEpisodeRelistens).where(and(eq(s.sogpEpisodeRelistens.userId,userId),inArray(s.sogpEpisodeRelistens.episodeGuid,againItems.map(item => item.episodeGuid)))) : [];
+  const hearingAgain = againItems.filter(item => listened.has(item.episodeGuid)
+    && ![...relistens,...listens.map(row => ({ episodeGuid: row.episodeGuid,heardAt: row.listenedAt }))].some(row => row.episodeGuid === item.episodeGuid && row.heardAt >= item.againSince!)).map(item => item.episodeGuid);
+  const waitingAgain = new Set(hearingAgain);
+  const again = Object.fromEntries(againItems.map(item => [item.episodeGuid,item.againSince!.toISOString()]));
+  const progress = { listenedEpisodeGuids: [...listened].filter(guid => !waitingAgain.has(guid)), ...(hearingAgain.length ? { hearingAgain } : {}), playbackPositions: playback };
   // The Personalised path was removed (user, 4 December 2026): a row still on it reads as no path
   // chosen yet, so the learner chooses again. Its listens stay; its old plan is set aside.
   if (!row || row.path === "doctrinal") return { path: "traditional", revision: 0, plan: null, progress };
-  const plan = row.hasPodcastPlan ? { episodesPerDay: row.episodesPerDay as PodcastPace, episodeGuids, historyEpisodeGuids: history.filter(guid => listened.has(guid)) } : null;
+  const plan = row.hasPodcastPlan ? { episodesPerDay: row.episodesPerDay as PodcastPace, episodeGuids, historyEpisodeGuids: history.filter(guid => listened.has(guid)), ...(againItems.length ? { again } : {}) } : null;
   return { path: row.path, revision: row.revision, plan, followsNewSince: row.followsNewSince, progress };
 }
 
@@ -95,9 +103,11 @@ async function persist(tx: LearningTx, userId: string, current: SogpLearningStat
   await tx.insert(s.sogpLearningPreferences).values({ userId,path,revision,hasPodcastPlan: plan !== null,episodesPerDay,doctrinalLevel: null,followsNewSince }).onConflictDoUpdate({ target: s.sogpLearningPreferences.userId, set: { path,revision,hasPodcastPlan: plan !== null,episodesPerDay,doctrinalLevel: null,followsNewSince,updatedAt: sql`now()` } });
   await tx.delete(s.sogpLearningPlanItems).where(eq(s.sogpLearningPlanItems.userId,userId));
   if (plan) {
-    const rows = (["queue","history"] as const).flatMap(source => (source === "queue" ? plan.episodeGuids : plan.historyEpisodeGuids).map((episodeGuid,position) => ({ userId,source,position,episodeGuid })));
+    const rows = (["queue","history"] as const).flatMap(source => (source === "queue" ? plan.episodeGuids : plan.historyEpisodeGuids).map((episodeGuid,position) => ({ userId,source,position,episodeGuid,againSince: source === "queue" && plan.again?.[episodeGuid] ? new Date(plan.again[episodeGuid]) : null })));
     if (rows.length) await tx.insert(s.sogpLearningPlanItems).values(rows);
   }
+  // Queuing something to hear again, or dropping it, changes what counts as heard.
+  if (current.plan?.again || plan?.again) return loadState(tx,userId);
   return { ...current,path,revision,plan,followsNewSince };
 }
 
@@ -141,13 +151,15 @@ export async function chooseOwnSogpPath(userId: string, value: unknown): Promise
 /**
  * The podcast sheet's one save (user, 27 December 2026): new episodes, past ones, or both, and how
  * many past ones a day. `episodeGuids` left out keeps the saved episodes, null has none, and a list
- * replaces them; what's been heard stays in history either way.
+ * replaces them; what's been heard stays in history either way. `hearAgain` names those of the list
+ * already heard that they want again: those start from the top.
  */
 export async function saveOwnPodcastChoice(userId: string, value: unknown): Promise<SogpLearningState> {
   requireSogpLearningWrites();
-  const input = learningRequest(value), expectedRevision = learningRevision(input.expectedRevision), { followNew, pace, episodeGuids } = input;
+  const input = learningRequest(value), expectedRevision = learningRevision(input.expectedRevision), { followNew, pace, episodeGuids, hearAgain = [] } = input;
   if (typeof followNew !== "boolean" || (pace !== 1 && pace !== 2)) throw new CommunityError("Choose what to listen to.");
   if (episodeGuids !== undefined && episodeGuids !== null && !Array.isArray(episodeGuids)) throw new CommunityError("Choose your episodes again.");
+  if (!Array.isArray(hearAgain) || hearAgain.some(guid => typeof guid !== "string")) throw new CommunityError("Choose your episodes again.");
   const available = Array.isArray(episodeGuids) ? await availableEpisodes() : null;
   return withSogpLearningLock(userId, async tx => {
     await requireEnrollment(tx,userId,true);
@@ -157,12 +169,16 @@ export async function saveOwnPodcastChoice(userId: string, value: unknown): Prom
     let plan: PodcastLearningPlan | null = null;
     if (episodeGuids === undefined && saved) plan = domain(() => switchPodcastPace(saved,pace,facts(current)));
     else if (Array.isArray(episodeGuids)) {
-      plan = domain(() => replacePodcastPlan(saved,episodeGuids as string[],pace,facts(current)));
+      plan = domain(() => replacePodcastPlan(saved,episodeGuids as string[],pace,facts(current),{ guids: new Set(hearAgain as string[]),now: new Date().toISOString() }));
       if (plan.episodeGuids.some(guid => !available!.has(guid))) throw new CommunityError("One of those episodes is not available. Your choice is unchanged.");
       if (!plan.episodeGuids.length) throw new CommunityError("You’ve heard all of those. Choose some others.");
     }
     if (!plan && !followNew) throw new CommunityError("Choose new episodes, past ones, or both.");
-    return persist(tx,userId,current,plan && pace === 2 ? "podcast_two" : "podcast_one",plan,expectedRevision,followNew ? followingSince(current) ?? lagosToday() : null);
+    const fromTheTop = Object.keys(plan?.again ?? {}).filter(guid => plan!.again![guid] !== current.plan?.again?.[guid]);
+    const next = await persist(tx,userId,current,plan && pace === 2 ? "podcast_two" : "podcast_one",plan,expectedRevision,followNew ? followingSince(current) ?? lagosToday() : null);
+    if (!fromTheTop.length) return next;
+    await tx.update(s.sogpEpisodePlayback).set({ positionSeconds: 0,revision: sql`${s.sogpEpisodePlayback.revision} + 1`,updatedAt: sql`now()` }).where(and(eq(s.sogpEpisodePlayback.userId,userId),inArray(s.sogpEpisodePlayback.episodeGuid,fromTheTop)));
+    return loadState(tx,userId);
   });
 }
 
@@ -211,6 +227,13 @@ export async function setOwnSogpListened(userId: string, value: unknown): Promis
     if (!planned && !isFollowed(current,released)) throw new CommunityError("That episode is not in your learning plan.");
     if (current.progress.listenedEpisodeGuids.includes(episodeGuid) === input.listened) return current;
     if (revision !== current.revision) throw new CommunityError(CHANGED);
+    // Heard again: kept apart, so the first listen and its day stay as they were.
+    const againSince = current.plan?.again?.[episodeGuid];
+    if (againSince && (input.listened ? current.progress.hearingAgain?.includes(episodeGuid) : true)) {
+      const changed = input.listened ? await tx.insert(s.sogpEpisodeRelistens).values({ userId,episodeGuid,heardAt: new Date() }).returning({ id: s.sogpEpisodeRelistens.id })
+        : await tx.delete(s.sogpEpisodeRelistens).where(and(eq(s.sogpEpisodeRelistens.userId,userId),eq(s.sogpEpisodeRelistens.episodeGuid,episodeGuid),gte(s.sogpEpisodeRelistens.heardAt,new Date(againSince)))).returning({ id: s.sogpEpisodeRelistens.id });
+      if (changed.length) { await bumpSogpLearningRevision(tx,userId);return loadState(tx,userId); }
+    }
     if (input.listened) await tx.insert(s.podcastEpisodeProgress).values({ userId,episodeGuid }).onConflictDoNothing({ target: [s.podcastEpisodeProgress.userId,s.podcastEpisodeProgress.episodeGuid] });
     else await tx.delete(s.podcastEpisodeProgress).where(and(eq(s.podcastEpisodeProgress.userId,userId),eq(s.podcastEpisodeProgress.episodeGuid,episodeGuid)));
     await bumpSogpLearningRevision(tx,userId);

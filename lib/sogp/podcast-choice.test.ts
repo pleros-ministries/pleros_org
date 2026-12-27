@@ -5,7 +5,7 @@ import { beforeEach, expect, it, vi } from "vitest";
 
 import * as schema from "@/lib/db/schema";
 
-/** The podcast sheet's save against a real, in-memory PostgreSQL with migration 0088 applied. */
+/** The podcast sheet's save against a real, in-memory PostgreSQL with migrations 0088 and 0089 applied. */
 const runtime = vi.hoisted(() => ({ db: null as unknown as { transaction: (run: (tx: unknown) => Promise<unknown>) => Promise<unknown> } }));
 vi.mock("server-only", () => ({}));
 vi.mock("@/lib/db", () => ({ db: new Proxy({}, { get: (_, key) => (runtime.db as never)[key] }) }));
@@ -16,6 +16,7 @@ vi.mock("@/lib/anchor-rss", () => ({ fetchAnchorEpisodes: async () => [["new", "
 
 import { chooseOwnSogpPath, getOwnSogpLearning, saveOwnPodcastChoice, saveOwnSogpPlayback, setOwnSogpListened } from "@/lib/db/queries/sogp-learning";
 
+let query: (text: string) => Promise<unknown[]>;
 beforeEach(async () => {
   const client = new PGlite();
   await client.exec(`create table users(id text primary key);
@@ -28,7 +29,8 @@ beforeEach(async () => {
     insert into users values('u'),('old');insert into sogp_enrollments(user_id,status) values('u','active'),('old','active');
     insert into sogp_learning_preferences(user_id,path,episodes_per_day,has_podcast_plan) values('old','podcast_one',1,true);
     insert into sogp_learning_plan_items values('old','queue',0,'a'),('old','queue',1,'b');`);
-  await client.exec(await readFile("drizzle/0088_podcast_follow_new.sql", "utf8"));
+  for (const file of ["0088_podcast_follow_new", "0089_hear_again"]) await client.exec(await readFile(`drizzle/${file}.sql`, "utf8"));
+  query = async text => (await client.query(text)).rows;
   runtime.db = drizzle(client, { schema }) as never;
 });
 
@@ -61,4 +63,37 @@ it("refuses nothing at all, episodes already heard, unknown ones and a stale pag
   await expect(save({ expectedRevision: 9, episodeGuids: ["c"] })).rejects.toThrow("another tab");
   await setOwnSogpListened("old", { episodeGuid: "a", listened: true, expectedRevision: 1 });
   await expect(save({ expectedRevision: 2, episodeGuids: ["a"] })).rejects.toThrow("heard all of those");
+});
+
+it("hears a finished series again from the top, and never touches the first listen", async () => {
+  await query("insert into podcast_episode_progress(user_id,episode_guid,listened_at) values('u','a','2026-11-01T12:00:00Z'),('u','b','2026-11-02T12:00:00Z')");
+  await query("insert into sogp_episode_playback(user_id,episode_guid,position_seconds,revision) values('u','a',880,3)");
+  const save = (input: object) => saveOwnPodcastChoice("u", { followNew: false, pace: 1, ...input });
+  const tick = (episodeGuid: string, listened: boolean, expectedRevision: number) => setOwnSogpListened("u", { episodeGuid, listened, expectedRevision });
+
+  let state = await save({ expectedRevision: 0, episodeGuids: ["a", "b", "c"], hearAgain: ["a", "b"] });
+  expect(state.plan?.episodeGuids).toEqual(["a", "b", "c"]);
+  expect(state.progress).toMatchObject({ listenedEpisodeGuids: [], hearingAgain: ["a", "b"], playbackPositions: [{ episodeGuid: "a", positionSeconds: 0, revision: 4 }] });
+
+  state = await tick("a", true, state.revision);
+  expect(state.progress).toMatchObject({ listenedEpisodeGuids: ["a"], hearingAgain: ["b"] });
+  // Both listens show for their own days.
+  expect(await query("select count(*)::int as n from podcast_listens where user_id='u' and episode_guid='a'")).toEqual([{ n: 2 }]);
+  state = await tick("a", false, state.revision);
+  expect(state.progress.hearingAgain).toEqual(["a", "b"]);
+  state = await tick("a", true, state.revision);
+
+  // A new pace keeps what's still waiting; dropping it leaves both finished, on their first days.
+  state = await save({ expectedRevision: state.revision, pace: 2 });
+  expect(state.plan?.episodeGuids).toEqual(["b", "c"]);
+  expect(state.progress.hearingAgain).toEqual(["b"]);
+  state = await save({ expectedRevision: state.revision, episodeGuids: ["c"] });
+  expect(state.progress.hearingAgain).toBeUndefined();
+  expect([...state.progress.listenedEpisodeGuids].sort()).toEqual(["a", "b"]);
+  expect(await query("select episode_guid as g, to_char(listened_at at time zone 'UTC','YYYY-MM-DD') as d from podcast_episode_progress where user_id='u' order by g")).toEqual([{ g: "a", d: "2026-11-01" }, { g: "b", d: "2026-11-02" }]);
+
+  // A third time round waits again, though it was heard again before.
+  state = await save({ expectedRevision: state.revision, episodeGuids: ["a"], hearAgain: ["a"] });
+  expect(state.progress.hearingAgain).toEqual(["a"]);
+  expect(await getOwnSogpLearning("u")).toEqual(state);
 });

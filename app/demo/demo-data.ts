@@ -57,9 +57,11 @@ export function savePath(current: SogpLearningState | null, path: SogpLearningPa
 }
 
 /** What the podcast sheet's save does, in memory. */
-export function savePodcast(current: SogpLearningState | null, { followNew, pace, episodeGuids }: { followNew: boolean; pace: 1 | 2; episodeGuids?: string[] | null }): SogpLearningState {
+export function savePodcast(current: SogpLearningState | null, { followNew, pace, episodeGuids, hearAgain = [] }: { followNew: boolean; pace: 1 | 2; episodeGuids?: string[] | null; hearAgain?: string[] }): SogpLearningState {
   const plan = episodeGuids ? createPodcastPlan(episodeGuids, pace) : episodeGuids === null ? null : current?.plan ?? null;
-  return { path: plan && pace === 2 ? "podcast_two" : "podcast_one", revision: (current?.revision ?? 0) + 1, plan, followsNewSince: followNew ? current?.followsNewSince ?? lagosToday() : null, progress: current?.progress ?? empty };
+  const again = new Set(hearAgain), before = current?.progress ?? empty;
+  const progress = again.size ? { ...before, listenedEpisodeGuids: before.listenedEpisodeGuids.filter(guid => !again.has(guid)), hearingAgain: hearAgain } : before;
+  return { path: plan && pace === 2 ? "podcast_two" : "podcast_one", revision: (current?.revision ?? 0) + 1, plan, followsNewSince: followNew ? current?.followsNewSince ?? lagosToday() : null, progress };
 }
 
 export type Jump = { path: TourPath | null; step: TourStep; state: SogpLearningState | null; prime: string[] };
