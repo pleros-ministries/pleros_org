@@ -1,13 +1,9 @@
-/* My learning: one card to resume, an optional catch-up, the week, what's
-   next, and the learning tools. Sits on the white You canvas. */
+/* The leaderboard board shared by Home and the board's page, and the old learning card kept for the onboarding
+   preview. Learning itself is learning-steps.module.css. */
 
 .page { display: grid; gap: 14px; max-width: 640px; margin-inline: auto; padding: 16px 16px max(28px, env(safe-area-inset-bottom)); color: var(--color-text-strong); }
 
 /* The same card as Home's (user, 2 December 2026): pill, 24px title, lime bar with the share, arrow button. */
-/* The title (user, 2 December 2026): where you are as a quiet lead line, the action as the heading, the month under it, and room before the card. */
-.titleBlock { display: grid; gap: 2px; margin-bottom: 8px; }
-.titleBlock h1 { display: grid; gap: 2px; }
-.titleLead { display: block; font-family: var(--font-be-vietnam-pro), sans-serif; font-size: 14px; line-height: 20px; font-weight: 400; letter-spacing: 0; color: var(--color-text-muted); }
 .card { position: relative; display: grid; align-content: space-between; gap: 14px; min-height: 252px; padding: 20px; overflow: hidden; border-radius: var(--dashboard-card-radius, 16px); container-type: inline-size; background-color: var(--hub-field, #2056d6); background-image: var(--hub-art); background-position: right -22px bottom -30px; background-repeat: no-repeat; background-size: auto 114%; color: white; box-shadow: 0 12px 28px rgb(32 86 214 / 18%); }
 .cardTop { display: flex; align-items: center; justify-content: flex-start; gap: 8px; min-width: 0; }
 .cardTop > span { overflow: hidden; min-width: 0; padding: 2px 9px; border-radius: 999px; background: rgb(255 255 255 / 16%); color: #eef4ff; font-size: 11.5px; line-height: 18px; font-weight: 500; white-space: nowrap; text-overflow: ellipsis; }
@@ -15,42 +11,11 @@
 .card h2 { max-width: 100%; margin: 0; overflow: hidden; font-family: var(--font-dashboard-heading); font-size: clamp(18px, 7cqi, 24px); line-height: 1.34; font-weight: 500; letter-spacing: -0.02em; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; }
 /* The line stays clear of the art's lit doorway on phones (user, 24 November). */
 .cardMeta { display: block; max-width: 100%; margin-top: 5px; overflow: hidden; color: #eef4ff; font-size: clamp(13px, 4.2cqi, 14px); line-height: 22px; white-space: nowrap; text-overflow: ellipsis; }
-.meterRow { display: flex; align-items: center; gap: 12px; width: 72%; max-width: 420px; margin-top: 16px; color: white; font-size: 13px; line-height: 20px; font-weight: 500; }
-.meter { flex: 1; height: 4px; overflow: hidden; border-radius: 999px; background: rgb(255 255 255 / 24%); }
-.meter > i { display: block; height: 100%; border-radius: inherit; background: var(--hub-accent, #d8ff65); }
 /* Sizes to its label on one line; a fixed 62% wrapped "Start today’s teaching" (user, 24 November). */
 .resume { display: inline-flex; align-items: center; gap: 6px; width: auto; max-width: 100%; justify-self: start; white-space: nowrap; height: var(--dashboard-control-height, 38px); padding: 0 14px; border-radius: var(--dashboard-control-radius, 10px); background: white; color: var(--hub-ink, #2056d6); font-size: 14px; font-weight: 500; text-decoration: none; }
 
-.catch { display: flex; align-items: center; gap: 12px; padding: 12px 14px; border: 1px solid #f3dcb8; border-radius: 10px; background: #fff8ed; }
-.catchIcon { display: grid; flex: none; place-items: center; width: 36px; height: 36px; border-radius: 10px; background: #f7e4cd; color: #92400e; }
-
-.notice { margin: 0; padding: 12px 14px; border-radius: 10px; background: var(--color-surface-muted, #f4f5f7); font-size: 13px; line-height: 20px; color: var(--color-text-muted); }
-
-.sectionTitle { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin: 10px 1px -4px; }
-.sectionTitle h2 { margin: 0; font-family: var(--font-dashboard-heading); font-size: 15px; line-height: 22px; font-weight: 500; }
-.sectionTitle a, .sectionTitle span { font-size: 12.5px; font-weight: 500; color: var(--color-brand-blue); text-decoration: none; }
-.sectionTitle span { color: var(--color-text-muted); font-weight: 400; }
-
-
-.panel { overflow: hidden; border: 1px solid var(--dashboard-panel-edge, #e2e5ea); border-radius: 10px; background: white; }
-.list { margin: 0; padding: 0; list-style: none; }
-.row { position: relative; display: flex; align-items: center; gap: 12px; min-width: 0; padding: 11px 14px; color: inherit; text-decoration: none; }
-.list > li + li .row::before { content: ""; position: absolute; top: 0; left: 14px; right: 14px; height: 1px; background: var(--color-line, #e7e9ec); }
-a.row:hover { background: #f8f9fb; }
-.num { display: grid; flex: none; place-items: center; width: 28px; height: 28px; border-radius: 8px; background: #f1f2f5; color: var(--color-text-muted); font-size: 12px; font-weight: 600; }
-.num[data-current] { background: var(--color-brand-blue); color: white; }
-.num[data-rank="1"] { background: #fff1c2; color: #8a5a00; }
 .rowCopy { display: grid; flex: 1; min-width: 0; }
-.rowTitle { overflow: hidden; font-size: 13.5px; line-height: 18px; font-weight: 600; text-overflow: ellipsis; white-space: nowrap; }
 .rowMeta { overflow: hidden; font-size: 12px; line-height: 16px; color: var(--color-text-muted); text-overflow: ellipsis; white-space: nowrap; }
-.points { flex: none; font-size: 12px; font-weight: 500; color: var(--color-text-muted); }
-.me { background: #f4f7fe; }
-
-
-.btn { display: inline-flex; flex: none; align-items: center; justify-content: center; gap: 6px; height: 30px; padding: 0 11px; border: 1px solid var(--color-brand-blue); border-radius: 10px; background: var(--color-brand-blue); color: white; font-size: 12.5px; font-weight: 500; text-decoration: none; white-space: nowrap; }
-.btn[data-quiet] { border-color: var(--dashboard-panel-edge, #e2e5ea); background: white; color: var(--color-text-strong); }
-
-.avatar { display: grid; flex: none; place-items: center; width: 36px; height: 36px; border-radius: 50%; background: #e4ebfd; color: #2331ae; font-size: 12px; font-weight: 600; }
 
 .column { display: grid; align-content: start; gap: 14px; min-width: 0; }
 
@@ -59,8 +24,6 @@ a.row:hover { background: #f8f9fb; }
   .page { padding-top: 24px; }
   .card { min-height: 260px; }
 }
-
-/* Your path and Every day rows. */
 
 /* Leaderboard preview (Pastor, 18 October): compact, top five, medal tints for
    the top three, and your own rank pinned below when you're outside them. */
@@ -102,10 +65,3 @@ a.row:hover { background: #f8f9fb; }
 @container (min-width: 350px) {
   .card { background-image: var(--hub-art-wide, var(--hub-art)); background-size: cover; background-position: right bottom; }
 }
-
-/* Rest of the month: each day as a small calendar leaf (user, 27 November). */
-.dateTile { display: grid; flex: none; grid-template-rows: auto 1fr; justify-items: center; align-items: center; width: 40px; height: 42px; overflow: hidden; border: 1px solid var(--dashboard-panel-edge, #e2e5ea); border-radius: 10px; background: #f6f7f9; color: var(--color-community-ink); }
-.dateTile > span { width: 100%; padding: 2px 0 1px; background: white; border-bottom: 1px solid var(--dashboard-panel-edge, #e2e5ea); font-size: 10px; line-height: 12px; font-weight: 500; text-align: center; color: var(--color-community-muted); }
-.dateTile > b { font-family: var(--font-dashboard-heading); font-size: 16px; line-height: 20px; font-weight: 500; font-variant-numeric: tabular-nums; }
-.dateTile[data-today] { border-color: #c9d6fb; background: #e4ebfd; color: #2331ae; }
-.dateTile[data-today] > span { background: #2331ae; border-color: #2331ae; color: white; }

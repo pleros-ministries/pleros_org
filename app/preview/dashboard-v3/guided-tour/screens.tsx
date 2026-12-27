@@ -20,7 +20,7 @@ export function TourScreens({ screen, arrival }: { screen: Screen; arrival: Arri
     : screen === "choose" ? <PathChooser data={data} />
     : screen === "plan-podcast" ? <PlanEditor data={data} requestedPath="podcast_two" />
     : screen === "plan-doctrinal" ? <PlanEditor data={data} requestedPath="traditional" />
-    : screen.startsWith("learning-") ? <LearningHub hub={HUB[screen.slice(9) as TourPath]} learning={data} />
+    : screen.startsWith("learning-") ? <LearningHub hub={HUB[screen.slice(9) as TourPath]} followUp={data.followUp} name={name} askRoute={{ kind: "ask-pleros" }} />
     : <DashboardHomeView name={name} data={home(screen.slice(5) as TourPath)} />;
   return <QueryClientProvider client={client}>{view}</QueryClientProvider>;
 }

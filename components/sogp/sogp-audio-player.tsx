@@ -4,6 +4,7 @@ import { useRef, useState } from "react";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 
 import { LessonAudioControls } from "@/components/media/lesson-audio-controls";
+import { parseLessonPosition, rawLessonPosition, saveLessonPosition } from "@/lib/sogp/lesson-position";
 import { ShareLearningProgressDialog } from "./share-learning-progress-dialog";
 
 export function SogpAudioPlayer({
@@ -11,16 +12,22 @@ export function SogpAudioPlayer({
   src,
   listened,
   onFirstListen,
+  autoPlay = false,
 }: {
   dayNumber: number;
   src: string;
   listened: boolean;
   /** The first time the teaching passes 90%: the page asks its question, then opens sharing. */
   onFirstListen?: (openShare: () => void) => void;
+  /** Opened from a play button, so it starts itself. */
+  autoPlay?: boolean;
 }) {
   const notified = useRef(listened);
   const wasAlreadyListened = useRef(listened);
   const [shareOpen, setShareOpen] = useState(false);
+  // Where they stopped on this device, so play carries on from there (user, 27 December 2026).
+  const [resumeAt] = useState(() => parseLessonPosition(rawLessonPosition(src))?.seconds ?? 0);
+  const length = useRef(0), savedAt = useRef(resumeAt);
   const queryClient = useQueryClient();
   const mutation = useMutation({
     mutationFn: async () => {
@@ -45,7 +52,9 @@ export function SogpAudioPlayer({
 
   return (
     <div className="min-w-0 rounded-[12px] bg-[var(--color-brand-sky-soft)] p-3 min-[360px]:p-3.5 sm:p-4">
-      <LessonAudioControls key={`${dayNumber}:${src}`} src={src} onProgress={(seconds, duration) => {
+      <LessonAudioControls key={`${dayNumber}:${src}`} src={src} autoPlay={autoPlay} initialPositionSeconds={resumeAt} onSavePosition={seconds => saveLessonPosition(src, seconds, length.current)} onProgress={(seconds, duration) => {
+        length.current = duration;
+        if (Math.abs(seconds - savedAt.current) >= 5) { savedAt.current = seconds; saveLessonPosition(src, seconds, duration); }
         if (!notified.current && Number.isFinite(duration) && duration > 0 && seconds / duration >= 0.9) {
           notified.current = true;
           mutation.mutate();
