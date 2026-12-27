@@ -59,5 +59,5 @@ export default async function HomePreview({ searchParams }: { searchParams: Prom
       { category: "ministry", title: "Ministry", description: "", status: "Not reported", tone: "neutral" },
       { category: "meetings", title: "Meetings", description: "", status: "Not reported", tone: "neutral" },
     ] } };
-  return <div className={`${dashboardFont.className} ${dashboardHeadingFont.variable} ${styles.root}`} data-dashboard-v3><p className="px-4 py-2 text-xs text-(--color-text-muted)">Visual preview · sample data · nothing saved</p><DashboardHomeView name="Tolu" data={data} groupInvite={invite ? { href: "#", leaderFirstName: "Ada", groupName: "Ada’s discipleship group" } : null} /></div>;
+  return <div className={`${dashboardFont.className} ${dashboardHeadingFont.variable} ${styles.root}`} data-dashboard-v3><p className="px-4 py-2 text-xs text-(--color-text-muted)">Visual preview · sample data · nothing saved</p><DashboardHomeView name="Tolu" data={data} groupInvite={invite ? { href: "#", title: "You’re invited to Ada’s discipleship group", detail: "Ada Obi invited you. Accept or decline" } : null} /></div>;
 }
