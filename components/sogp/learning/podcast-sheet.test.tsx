@@ -46,7 +46,7 @@ test("someone on a series can change it; saving waits for a change", async () =>
 test("adding new episodes or changing the pace keeps the saved episodes as they are", async () => {
   const save = open(onMind);
   click(/New episodes/, "checkbox");
-  click("2", "tab");
+  click("2 episodes", "radio");
   click("Save");
   await waitFor(() => expect(save).toHaveBeenCalledWith({ expectedRevision: 4, followNew: true, pace: 2, episodeGuids: undefined }));
 });
