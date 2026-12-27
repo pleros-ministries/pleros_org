@@ -54,7 +54,7 @@ test("uses the approved curriculum, structure, and enrollment copy", () => {
   );
   // PPC's Levels 1 to 3 (Pastor, 2 December 2026): 5, 11 and 34 teachings.
   expect(sogpLandingContent.curriculum.tracks.filter((track) => track.level === "Level 1").map((track) => track.title)).toEqual([
-    "Gospel: The Word of Truth", "God’s Purpose: Why We Exist", "The New Creation: Who You Are in Christ", "Faith Stand: How to Grow in Christ", "Commitment: How to Fulfil Purpose",
+    "Gospel: The Word of Truth", "God’s Purpose: Why We Exist", "The New Creation: Who You Are in Christ", "Faith Stand: How to Grow in Christ", "Discipline: How to Fulfil Purpose",
   ]);
   expect(sogpLandingContent.curriculum.tracks.filter((track) => track.level === "Level 2")).toHaveLength(11);
   expect(sogpLandingContent.curriculum.tracks.filter((track) => track.level === "Level 3")).toHaveLength(34);

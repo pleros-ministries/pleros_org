@@ -30,7 +30,7 @@ const levelDefinitions = [
       [1, 2, "God’s Purpose: Why We Exist"],
       [1, 3, "The New Creation: Who You Are in Christ"],
       [1, 4, "Faith Stand: How to Grow in Christ"],
-      [1, 5, "Commitment: How to Fulfil Purpose"],
+      [1, 5, "Discipline: How to Fulfil Purpose"],
     ],
   },
   {
