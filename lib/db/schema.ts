@@ -2844,6 +2844,8 @@ export const sogpLearningPreferences = pgTable("sogp_learning_preferences", {
   revision: integer("revision").notNull().default(1),
   // The Doctrinal path's level (migration 0083): each level is its own path. Null means Level 1.
   doctrinalLevel: integer("doctrinal_level"),
+  // The Lagos day they began following new podcast episodes (migration 0088); null when they don't.
+  followsNewSince: date("follows_new_since"),
   createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
   updatedAt: timestamp("updated_at", { withTimezone: true }).notNull().defaultNow(),
 }, t => [

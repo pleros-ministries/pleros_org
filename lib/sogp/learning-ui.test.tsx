@@ -7,7 +7,7 @@ import { ListeningPage } from "@/components/sogp/learning/listening-page";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import type { LearningViewData } from "./learning-view";
 vi.mock("next/navigation", () => ({ useRouter: () => ({ push: vi.fn(),refresh: vi.fn() }) }));
-vi.mock("@/app/_actions/sogp-learning-actions", () => ({ chooseSogpPathAction: vi.fn(),editSogpPlanAction: vi.fn(),setSogpListenedAction: vi.fn(),saveSogpPlaybackAction: vi.fn() }));
+vi.mock("@/app/_actions/sogp-learning-actions", () => ({ chooseSogpPathAction: vi.fn(),editSogpPlanAction: vi.fn(),savePodcastChoiceAction: vi.fn(),setSogpListenedAction: vi.fn(),saveSogpPlaybackAction: vi.fn() }));
 const data: LearningViewData = { state: { path: "podcast_two", revision: 3, plan: { episodesPerDay: 2, episodeGuids: ["a","b"], historyEpisodeGuids: [] }, progress: { listenedEpisodeGuids: ["a"], playbackPositions: [] } }, episodes: [], canWrite: true,writeBlockReason: null, traditional: { completed: 2,total: 24,nextTitle: "Saved traditional lesson",resumeHref: "/dashboard/sogp/course/day/3",levels: [] } };
 test("resume exposes the incomplete podcast day and retains traditional tools", () => {
   const html = renderToStaticMarkup(<LearningHome data={data} />);
@@ -46,8 +46,8 @@ test("both learning paths remain available with a read-only explanation during a
   expect(html).toContain("Your current path");
   expect(html).toContain("Switch to another path");
   expect(html).toContain("Doctrinal path");
-  // Pace choices live in the Podcast drawer now (user, 2 December 2026); the card names both.
-  expect(html).toContain("15 or 30 min a day");
+  // The Podcast card names what they're listening to, and is where it's changed (user, 27 December 2026).
+  expect(html).toContain("Change episodes or pace");
   // The Personalised path was removed (user, 4 December 2026).
   expect(html).not.toContain("Personalised path");
   expect(html).toContain("Your existing learning remains available");

@@ -6,7 +6,7 @@
  * Pure, so the page, the preview and the tests share it.
  */
 import { onlineLine } from "@/lib/community/online-ministry";
-import type { HomeLearningCard, HomeMonth, HomeReport, HomeToday, TeachingHeard } from "./home";
+import type { HomeLearningCard, HomeListen, HomeMonth, HomeReport, HomeToday, TeachingHeard } from "./home";
 
 export type HomeFamily = "devotion" | "ministry" | "assignment";
 export type HomeTaskKey = "prayer" | "bible" | "teaching" | "assessment" | "online" | "evangelism" | "discipleship" | "meetings" | "assignment";
@@ -27,6 +27,8 @@ export type HomeTask = {
   watches?: string[];
   /** Hearing the word: ticked as heard in one tap, beside Listen (user, 11 December 2026). */
   heard?: TeachingHeard;
+  /** Following new episodes: each thing to hear today, played and ticked on its own line. */
+  listens?: HomeListen[];
   /** Bible reading: today's planned reading, logged with one tap. */
   reading?: string;
   /** Online ministry: where the word was shared online today, reported in place; absent when it can't be reported. */
@@ -65,6 +67,12 @@ const ORDER: HomeTaskKey[] = ["prayer", "bible", "teaching", "assessment", "onli
 const WATCHES = [{ at: 5 * 60 + 30, label: "5:30 am" }, { at: 12 * 60 + 30, label: "12:30 pm" }, { at: 20 * 60 + 30, label: "8:30 pm" }];
 const reportDone = (row: HomeReport | undefined) => row?.status === "Reported" || row?.status === "Nil declared";
 const people = (count: number, verb: string) => `${count} ${count === 1 ? "person" : "people"} ${verb}`;
+
+/** "2 to hear today", then "All heard for today"; a new episode still to come this morning keeps the row open. */
+export function listensState(items: Pick<HomeListen, "listened">[], about: { note?: string; waiting?: boolean } | null | undefined) {
+  const left = items.filter(item => !item.listened).length, done = !left && !about?.waiting;
+  return { done, detail: done ? "All heard for today" : about?.note ?? `${left} to hear today` };
+}
 
 export function homeTasks({ day, card, today, month, reports, ministry, online, reasons, assignment, minutesNow }: HomeTasksInput): HomeTask[] {
   const tasks: HomeTask[] = [];
@@ -107,7 +115,12 @@ export function homeTasks({ day, card, today, month, reports, ministry, online, 
       teaching = { title: card.kind === "traditional" ? `${card.level ? `Level ${card.level} · ` : ""}${card.title}` : card.series, href: card.href,
         done: card.kind === "podcast" && card.episodes.every(episode => episode.listened) };
     }
-    if (teaching) {
+    const following = today?.teaching?.items;
+    if (teaching && following) {
+      const { note, optional } = today!.teaching!;
+      tasks.push({ key: "teaching", family: "devotion", title: "Hearing the word", ...(following.length ? listensState(following, today!.teaching) : { done: false, detail: note ?? "" }), counted: !optional, listens: following,
+        action: { kind: "link", href: teaching.href, label: following.length ? "Listen" : "See every episode" } });
+    } else if (teaching) {
       tasks.push({ key: "teaching", family: "devotion", title: "Hearing the word", detail: teaching.done ? `Listened · ${teaching.title}` : teaching.title, done: teaching.done, counted: true,
         ...(today?.teaching?.heard ? { heard: today.teaching.heard } : {}),
         action: { kind: "link", href: teaching.href, label: teaching.done ? "Listen again" : "Listen" } });

@@ -7,7 +7,7 @@ import styles from "./learning.module.css";
 export function LearningHome({ data }: { data: LearningViewData }) {
   const podcast = data.state?.path && data.state.path !== "traditional";
   const next = learningResume(data.state);
-  const resumeHref = podcast ? next ? `/dashboard/sogp/listen?day=${next.dayNumber}` : "/dashboard/sogp/plan" : data.traditional.resumeHref;
+  const resumeHref = podcast ? next ? `/dashboard/sogp/listen?day=${next.dayNumber}` : "/dashboard/sogp/path?open=podcast" : data.traditional.resumeHref;
   return <section className={`${styles.page} ${styles.homePage}`}>
     <header className={`${styles.header} ${styles.homeHeader}`}><h1>Your learning, your pace</h1><p className={styles.muted}>Your current plan and history stay with you.</p></header>
     <article className={styles.card}>

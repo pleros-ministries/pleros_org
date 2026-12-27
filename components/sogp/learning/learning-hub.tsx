@@ -38,7 +38,8 @@ export function learningHeading(hub: Pick<LearningHubData, "state" | "path" | "d
   if (hub.state === "withdrawn") return { welcome: "Welcome back", line: null };
   if (finished) return { welcome: "You’ve finished every level", line: "Here’s what’s next" };
   // A plan still to build says so, not "today's teaching" (user, 2 December 2026).
-  if (hub.planless) return { welcome: "You’re starting the Podcast path", line: "Pick what you’ll learn this month" };
+  if (hub.planless) return { welcome: "You’re starting the Podcast path", line: "Pick what you’ll listen to" };
+  if (hub.card.eyebrow === "Up to date") return { welcome: "You’re currently on the Podcast path", line: "You’re up to date" };
   if (hub.card.eyebrow === "Plan complete") return { welcome: "You’ve finished your plan", line: "Here’s what’s next" };
   const listening = hub.path === "podcast_one" || hub.path === "podcast_two";
   const where = hub.path === "traditional" ? "the Doctrinal path" : "the Podcast path";
@@ -60,6 +61,7 @@ function MonthAndPath({ hub }: { hub: LearningHubData }) {
   const month = hub.month!;
   const plan = hub.path === "podcast_one" || hub.path === "podcast_two";
   const certificate = hub.certificate.available ? "Ready to download"
+    : plan && !hub.card.total ? "Podcasts don’t count towards it"
     : plan ? `${hub.card.done} of ${hub.card.total} episodes listened`
     // The certificate needs every level, so it counts all of them, not just the chosen one.
     : `${hub.doneCount} of ${hub.levels.reduce((sum, level) => sum + level.total, 0) || hub.card.total} tracks done`;
@@ -73,6 +75,11 @@ function MonthAndPath({ hub }: { hub: LearningHubData }) {
     return href ? <Link href={href} className={groupStyles.row}>{body}</Link> : <div className={groupStyles.row}>{body}</div>;
   };
   return <>
+    {/* Following new episodes (user, 27 December 2026): this week's, so a missed one is easy to find. */}
+    {hub.newEpisodes ? <>
+      <div className={groupStyles.sectionTitle}><h2>This week’s new episodes</h2></div>
+      <div className={groupStyles.panel}><ul className={groupStyles.list}>{hub.newEpisodes.map(item => <li key={item.day + (item.href ?? "")}>{row(item.title, item.meta, item.href, undefined, <DateTile weekday={item.weekday} day={item.day} today={item.today} />)}</li>)}</ul></div>
+    </> : null}
     <div className={groupStyles.sectionTitle}><h2>Rest of {month.name}</h2><Link href="/dashboard/sogp/month" className={`${groupStyles.quiet} inline-flex items-center gap-0.5`}>See {month.name}<ChevronRightIcon className="size-3.5" strokeWidth={2.2} aria-hidden="true" /></Link></div>
     <div className={groupStyles.panel} data-tour="your-path">{month.rows.length
       ? <ul className={groupStyles.list}>{month.rows.map(item => <li key={item.day + item.title}>{row(item.title, item.meta, item.href, undefined, <DateTile weekday={item.weekday} day={item.day} today={item.today} />)}</li>)}</ul>
@@ -81,7 +88,7 @@ function MonthAndPath({ hub }: { hub: LearningHubData }) {
     <div className={groupStyles.sectionTitle}><h2>Your path</h2><Link href="/dashboard/sogp/path" className={`${groupStyles.quiet} inline-flex items-center gap-0.5`}>Change<ChevronRightIcon className="size-3.5" strokeWidth={2.2} aria-hidden="true" /></Link></div>
     <div className={groupStyles.panel}><ul className={groupStyles.list}>
       {/* Opens where the path and pace are changed, with the same arrow as Certificate (user, 2 December 2026). */}
-      <li>{row(PATH_NAMES[hub.path ?? "traditional"], PACE_LINE[hub.path ?? "traditional"], "/dashboard/sogp/path", undefined, <RowIcon tone="blue"><RouteIcon /></RowIcon>)}</li>
+      <li>{row(PATH_NAMES[hub.path ?? "traditional"], hub.listening ?? PACE_LINE[hub.path ?? "traditional"], hub.listening ? "/dashboard/sogp/path?open=podcast" : "/dashboard/sogp/path", undefined, <RowIcon tone="blue"><RouteIcon /></RowIcon>)}</li>
       {/* What you completed, by level or by month (user, 10 December 2026). */}
       <li>{row("History", HISTORY_LINE, "/dashboard/sogp/history", undefined, <RowIcon tone="grey"><HistoryIcon /></RowIcon>)}</li>
       <li>{row("Certificate", certificate, "/dashboard/sogp/readiness", undefined, <RowIcon tone="sand"><AwardIcon /></RowIcon>)}</li>
@@ -121,7 +128,7 @@ export function LearningHub({ hub, learning }: { hub: LearningHubData; learning:
         : <Link href={hub.certificate.available ? "/dashboard/sogp/certificate" : "/dashboard/sogp/readiness"} className={styles.resume}>{hub.certificate.available ? "View your certificate" : "Check your certificate"} <ArrowRightIcon className="size-4" strokeWidth={2} aria-hidden="true" /></Link>}
     </section>
     : <section data-tour="learning-card" className={styles.card} aria-label="Resume learning" style={{ "--hub-art": `url("/assets/dashboard/learning-card/${art.image}")`, "--hub-art-wide": `url("/assets/dashboard/learning-card/${art.wide}")`, "--hub-field": art.field, "--hub-ink": art.ink, "--hub-accent": art.accent } as CSSProperties}>
-      <div className={styles.cardTop}><span>{[hub.card.eyebrow, hub.path ? PACE[hub.path] : null].filter(Boolean).join(" · ")}</span></div>
+      <div className={styles.cardTop}><span>{[hub.card.eyebrow, hub.path && !hub.newEpisodes ? PACE[hub.path] : null].filter(Boolean).join(" · ")}</span></div>
       <div>
         <h2 data-dashboard-learning-title>{hub.card.title}</h2>
         <span className={styles.cardMeta}>{hub.card.progress}</span>

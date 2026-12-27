@@ -1,19 +1,17 @@
 "use client";
 import { SOGP_LEVELS } from "@/lib/sogp/curriculum";
-import { Fragment, useState, useTransition, type CSSProperties, type ReactNode } from "react";
+import { Fragment, useState, type CSSProperties, type ReactNode } from "react";
 import { useRouter } from "next/navigation";
-import { useQueryClient } from "@tanstack/react-query";
 
 import { ReportSheet, sheetStyles } from "@/components/community/report/report-sheet";
-import { describeMonthSplit } from "@/lib/learning/month-calendar";
-import { lagosToday } from "@/lib/sogp/daily-date";
 import { isPlanPath, isPodcastGuid, type SogpLearningPath } from "@/lib/sogp/learning-input";
 import { learningWriteNotice, type LearningViewData } from "@/lib/sogp/learning-view";
+import { followingSince, podcastChoiceLine } from "@/lib/sogp/podcast-follow";
 
 import { useLearningWrites } from "./learning-writes";
 import learn from "./learning.module.css";
 import styles from "./learning-paths.module.css";
-import { PaceSwitchConfirm, PathSwitchConfirm } from "./path-switch";
+import { PodcastSheet } from "./podcast-sheet";
 
 // Two paths: the Personalised path was removed (user, 4 December 2026).
 type PathKey = "sogp" | "podcast";
@@ -29,74 +27,29 @@ const look = (key: PathKey) => ({
   "--art-2x": `url("/assets/dashboard/learning-cards/${ART[key].art}-tile-384.webp")`,
 }) as CSSProperties;
 
-const longDate = new Intl.DateTimeFormat("en-GB", { day: "numeric", month: "long", timeZone: "Africa/Lagos" });
 const keyOf = (path: SogpLearningPath | null): PathKey | null => path === "traditional" ? "sogp" : path ? "podcast" : null;
 
 /**
- * Choose your SOGP path (user and Pastor, 18–24 November). Three coloured
- * cards; tapping one opens its details in a panel under it (tap again to
- * close). The path saves on Continue, before any plan is built, and every
- * path ends on Learning. Existing learners still preview a switch first.
+ * Choose your SOGP path (user and Pastor, 18–24 November). Two coloured cards; tapping one opens
+ * its sheet. The Doctrinal path is planned on its own page; the Podcast sheet chooses new episodes,
+ * past ones or both and saves there (user, 27 December 2026), and is where they're changed later.
  */
-export function PathChooser({ data }: { data: LearningViewData }) {
+export function PathChooser({ data, openPodcast = false }: { data: LearningViewData; openPodcast?: boolean }) {
   const current = data.state?.revision ? data.state.path : null;
-  const plan = data.state?.plan ?? null;
-  const planHoldsTeachings = Boolean(plan && [...plan.episodeGuids, ...plan.historyEpisodeGuids].some(guid => !isPodcastGuid(guid)));
   // Drawers (user, 2 December 2026): the page is calm path cards; tapping one opens its sheet.
-  const [open, setOpen] = useState<PathKey | null>(null);
-  const [pace, setPace] = useState<1 | 2 | null>(current === "podcast_two" ? 2 : current === "podcast_one" ? 1 : null);
+  const [open, setOpen] = useState<PathKey | null>(openPodcast ? "podcast" : null);
   const taught = data.traditional.levels.filter(level => level.tracks.length);
-  // Read once when the chooser opens, so dates stay stable across renders.
-  const [openedAt] = useState(() => Date.now());
-  const [confirming, setConfirming] = useState(false);
-  const [error, setError] = useState<string | null>(null);
-  const [saving, startSave] = useTransition();
   const router = useRouter();
-  const query = useQueryClient();
   const writes = useLearningWrites();
-
-  const target: SogpLearningPath | null = open === "sogp" ? "traditional" : open === "podcast" && pace ? pace === 2 ? "podcast_two" : "podcast_one" : null;
-  const ready = target !== null && data.canWrite;
-
-  function save(path: SogpLearningPath) {
-    setError(null);
-    startSave(async () => {
-      try {
-        const result = await writes.choosePath({ path, expectedRevision: data.state?.revision ?? 0, });
-        if (!result.ok) { setError(result.error); return; }
-        query.setQueryData<LearningViewData>(["sogp", "learning-v3"], old => ({ ...(old ?? data), state: result.value }));
-        // A plan path without its plan goes on to build it; everything else ends on Learning.
-        router.push(writes.href(isPlanPath(path) && !result.value.plan ? `/dashboard/sogp/plan?path=${path}` : "/dashboard/sogp"));
-        router.refresh();
-      } catch { setError("Couldn’t save your path. Check your connection and try again; your previous choice is unchanged."); }
-    });
-  }
-
-  function proceed() {
-    if (!target) return;
-    // The Doctrinal path is planned on its own page, Suggested path or Choose your path (PPC levels, 3 December 2026).
-    if (target === "traditional") { router.push(writes.href("/dashboard/sogp/plan?path=traditional")); return; }
-    if (target === current) { router.push(writes.href(isPlanPath(target) && !plan ? `/dashboard/sogp/plan?path=${target}` : "/dashboard/sogp")); return; }
-    // A plan still to be built saves together with its plan, so the builder opens at once
-    // instead of waiting on a save first (user, 2 December 2026).
-    const freshPlan = isPlanPath(target) && (!plan || planHoldsTeachings);
-    if (freshPlan) { router.push(writes.href(`/dashboard/sogp/plan?path=${target}`)); return; }
-    // Switching between saved plans previews what's kept first (Paper).
-    const podcastSide = (path: SogpLearningPath) => path === "traditional" || path === "podcast_one" || path === "podcast_two";
-    if (current && plan && !planHoldsTeachings && podcastSide(current) && podcastSide(target)) { setConfirming(true); return; }
-    save(target);
-  }
-
-  if (confirming && target && current) {
-    const props = { data, target, saving, error, onConfirm: () => save(target), onCancel: () => { setConfirming(false); setError(null); } };
-    return current !== "traditional" && target !== "traditional" ? <PaceSwitchConfirm {...props} /> : <PathSwitchConfirm {...props} />;
-  }
+  // On the Podcast path, the card names what they're listening to.
+  const heard = new Set(data.state?.progress.listenedEpisodeGuids ?? []), titles = new Map(data.episodes.map(episode => [episode.guid, episode.title]));
+  const listeningTo = isPlanPath(current) ? podcastChoiceLine(followingSince(data.state) !== null, (data.state?.plan?.episodeGuids ?? []).filter(guid => isPodcastGuid(guid) && !heard.has(guid)).flatMap(guid => titles.get(guid) ?? [])) : "";
 
   const card = (key: PathKey, title: string, line: string, fact: string) => {
     const isCurrent = keyOf(current) === key;
     return <div className={styles.slot} data-tour-path={key}>
       <div className={styles.path} data-on={isCurrent} style={look(key)}>
-        <button type="button" aria-haspopup="dialog" className={styles.head} onClick={() => { setOpen(key); setError(null); }}>
+        <button type="button" aria-haspopup="dialog" className={styles.head} onClick={() => { setOpen(key); }}>
           <span className={styles.art} aria-hidden="true" />
           <span className={styles.title}>{title}</span>
           <span className={styles.line}>{line}</span>
@@ -112,34 +65,12 @@ export function PathChooser({ data }: { data: LearningViewData }) {
     <p className={styles.lede} data-tour="level-finish">Take our suggested path through all three levels in order, or choose your own teachings.</p>
   </>;
 
-  const finishPodcast = (days: number) => longDate.format(new Date(openedAt + (days - 1) * 86_400_000));
-  const podcastBody = <>
-    <span className={styles.ask} id="pace">Choose your pace</span>
-    <div role="radiogroup" aria-labelledby="pace" className={styles.choices} data-tour="pace">
-      {([[1, "15 min a day", "1 episode"], [2, "30 min a day", "2 episodes"]] as const).map(([value, label, sub]) => <button key={value} type="button" role="radio" aria-checked={pace === value} className={styles.choice} onClick={() => { setPace(value); setError(null); }}><strong>{label}</strong><span>{sub}</span></button>)}
-    </div>
-    {/* The shared month (Pastor, 25 November 2026): the plan in the months it falls in, not 30 days of your own. */}
-    {pace ? <p className={styles.lede} data-tour="pace-finish">{pace * 30} episodes, {pace === 2 ? "two" : "one"} a day: {describeMonthSplit(lagosToday(), 30, pace)}, done by <b>{finishPodcast(30)}</b>.</p> : null}
-    {pace && planHoldsTeachings ? <p className={styles.lede}>Your own doctrinal order is set aside. Your listens stay.</p> : null}
-  </>;
-
-  // The current path says what tapping does next, never "Keep this path" (user, 2 December 2026).
-  const action = !target ? "Continue" : target === "traditional" ? (current === "traditional" ? "Change my plan" : "Plan my doctrinal path") : target === current ? (!plan ? "Build my podcast plan" : "Continue listening") : "Build my podcast plan";
-  const sheet = (key: PathKey, title: string, line: string, body: ReactNode) => open === key ? <ReportSheet title={title} subtitle={line} onClose={() => { setOpen(null); setError(null); }}
-    footer={() => <>
-      {error ? <p role="alert" className={learn.error}>{error}</p> : null}
-      {key === "podcast" && !pace ? <p className={styles.footNote}>Choose a pace to continue</p> : null}
-      <button type="button" className={sheetStyles.primary} disabled={!ready || saving} onClick={proceed} data-tour="path-continue">{saving ? "Saving…" : action}</button>
-    </>}>
-    {() => body}
-  </ReportSheet> : null;
-
   // Someone on a path sees it on its own, then the others to switch to; someone new
   // chooses from them all (user, 2 December 2026).
   const doctrinalFact = "1 hr a day · Levels 1, 2 and 3";
   const cards: Record<PathKey, ReactNode> = {
     sogp: card("sogp", "Doctrinal path", "A teaching, quiz and written response each day", doctrinalFact),
-    podcast: card("podcast", "Podcast", "Short episodes at your own pace", "15 or 30 min a day"),
+    podcast: card("podcast", "Podcast", listeningTo || "New episodes each day, past ones, or both", isPlanPath(current) ? "Change episodes or pace" : "From 15 min a day"),
   };
   const currentKey = keyOf(current);
   const order: PathKey[] = ["sogp", "podcast"];
@@ -163,7 +94,10 @@ export function PathChooser({ data }: { data: LearningViewData }) {
     </>}
     <p className={styles.lede}>Tap a path to see where it leads and start.</p>
     {!data.canWrite ? <p className={learn.muted}>{learningWriteNotice(data)}</p> : null}
-    {sheet("sogp", "Doctrinal path", "A teaching, quiz and written response each day, through three levels.", sogpBody)}
-    {sheet("podcast", "Podcast", "Short episodes at your own pace", podcastBody)}
+    {open === "sogp" ? <ReportSheet title="Doctrinal path" subtitle="A teaching, quiz and written response each day, through three levels." onClose={() => setOpen(null)}
+      footer={() => <button type="button" className={sheetStyles.primary} disabled={!data.canWrite} onClick={() => router.push(writes.href("/dashboard/sogp/plan?path=traditional"))} data-tour="path-continue">{current === "traditional" ? "Change my plan" : "Plan my doctrinal path"}</button>}>
+      {() => sogpBody}
+    </ReportSheet> : null}
+    {open === "podcast" ? <PodcastSheet data={data} onClose={() => setOpen(null)} /> : null}
   </section>;
 }

@@ -2,7 +2,9 @@ import "server-only";
 import { and, asc, eq, sql } from "drizzle-orm";
 import { fetchAnchorEpisodes } from "@/lib/anchor-rss";
 import { CommunityError } from "@/lib/community/errors";
-import { createPodcastPlan, editPodcastPlan, switchPodcastPace, type PodcastLearningPlan, type PodcastLearningProgress, type PodcastPace } from "@/lib/sogp/podcast-plan";
+import { createPodcastPlan, editPodcastPlan, replacePodcastPlan, switchPodcastPace, type PodcastLearningPlan, type PodcastLearningProgress, type PodcastPace } from "@/lib/sogp/podcast-plan";
+import { followingSince } from "@/lib/sogp/podcast-follow";
+import { lagosToday } from "@/lib/sogp/daily-date";
 import { SOGP_TRACK_COUNT } from "@/lib/sogp/curriculum";
 import { isLessonKey, isPlanPath, isPodcastGuid, learningGuid, learningPath, learningPosition, learningRequest, learningRevision, planPace, type SogpLearningPath } from "@/lib/sogp/learning-input";
 import { withSogpLearningLock, bumpSogpLearningRevision, type LearningTx } from "@/lib/db/sogp-learning-lock";
@@ -13,6 +15,8 @@ export type SogpLearningState = {
   path: SogpLearningPath;
   revision: number;
   plan: PodcastLearningPlan | null;
+  /** The Lagos day they began following new podcast episodes; null or absent when they don't. */
+  followsNewSince?: string | null;
   progress: { listenedEpisodeGuids: string[]; playbackPositions: { episodeGuid: string; positionSeconds: number; revision: number }[] };
 };
 
@@ -44,7 +48,7 @@ async function loadState(tx: LearningTx, userId: string): Promise<SogpLearningSt
   // chosen yet, so the learner chooses again. Its listens stay; its old plan is set aside.
   if (!row || row.path === "doctrinal") return { path: "traditional", revision: 0, plan: null, progress };
   const plan = row.hasPodcastPlan ? { episodesPerDay: row.episodesPerDay as PodcastPace, episodeGuids, historyEpisodeGuids: history.filter(guid => listened.has(guid)) } : null;
-  return { path: row.path, revision: row.revision, plan, progress };
+  return { path: row.path, revision: row.revision, plan, followsNewSince: row.followsNewSince, progress };
 }
 
 /** No automatic insert, inferred podcast choice or staff read bypass. */
@@ -54,6 +58,17 @@ export async function getOwnSogpLearning(userId: string): Promise<SogpLearningSt
 }
 async function availableEpisodes() {
   return new Set((await fetchAnchorEpisodes()).map(episode => episode.guid));
+}
+/** The Lagos day an episode came out, read before the learner's lock is taken. */
+async function releaseDay(episodeGuid: string) {
+  const { releasedOn } = await import("./learning-catalogue");
+  const episode = (await fetchAnchorEpisodes()).find(row => row.guid === episodeGuid);
+  return episode ? releasedOn(episode.pubDate) ?? null : null;
+}
+/** A new episode that's theirs to hear: out since they began following. */
+function isFollowed(state: Pick<SogpLearningState, "path" | "followsNewSince">, released: string | null) {
+  const since = followingSince(state);
+  return Boolean(since && released && released >= since);
 }
 /** What a plan may hold: podcast episodes, and on the Personalised path Library teachings and SOGP lessons too. */
 async function availableItems(guids: unknown) {
@@ -69,21 +84,21 @@ function nonPodcastPlan(state: SogpLearningState) {
 }
 const CHANGED = "Your learning plan changed in another tab. Reload before saving.";
 
-async function persist(tx: LearningTx, userId: string, current: SogpLearningState, path: SogpLearningPath, plan: PodcastLearningPlan | null, expectedRevision: number) {
-  if (current.revision > 0 && path === current.path && JSON.stringify(plan) === JSON.stringify(current.plan)) return current;
+async function persist(tx: LearningTx, userId: string, current: SogpLearningState, path: SogpLearningPath, plan: PodcastLearningPlan | null, expectedRevision: number, followsNewSince: string | null = current.followsNewSince ?? null) {
+  if (current.revision > 0 && path === current.path && followsNewSince === (current.followsNewSince ?? null) && JSON.stringify(plan) === JSON.stringify(current.plan)) return current;
   if (expectedRevision !== current.revision) throw new CommunityError(CHANGED);
   if (plan && new Set([...plan.episodeGuids,...plan.historyEpisodeGuids]).size !== plan.episodeGuids.length + plan.historyEpisodeGuids.length) throw new CommunityError("Completed history cannot be added to the remaining queue.");
   const revision = current.revision + 1;
   // A path may be saved before its plan (user, 24 November), so the pace follows the path.
   const episodesPerDay = plan?.episodesPerDay ?? (isPlanPath(path) ? planPace(path) : 1);
   // Levels are chosen by order now, not one at a time (PPC levels, 3 December 2026), so the old level is cleared.
-  await tx.insert(s.sogpLearningPreferences).values({ userId,path,revision,hasPodcastPlan: plan !== null,episodesPerDay,doctrinalLevel: null }).onConflictDoUpdate({ target: s.sogpLearningPreferences.userId, set: { path,revision,hasPodcastPlan: plan !== null,episodesPerDay,doctrinalLevel: null,updatedAt: sql`now()` } });
+  await tx.insert(s.sogpLearningPreferences).values({ userId,path,revision,hasPodcastPlan: plan !== null,episodesPerDay,doctrinalLevel: null,followsNewSince }).onConflictDoUpdate({ target: s.sogpLearningPreferences.userId, set: { path,revision,hasPodcastPlan: plan !== null,episodesPerDay,doctrinalLevel: null,followsNewSince,updatedAt: sql`now()` } });
   await tx.delete(s.sogpLearningPlanItems).where(eq(s.sogpLearningPlanItems.userId,userId));
   if (plan) {
     const rows = (["queue","history"] as const).flatMap(source => (source === "queue" ? plan.episodeGuids : plan.historyEpisodeGuids).map((episodeGuid,position) => ({ userId,source,position,episodeGuid })));
     if (rows.length) await tx.insert(s.sogpLearningPlanItems).values(rows);
   }
-  return { ...current,path,revision,plan };
+  return { ...current,path,revision,plan,followsNewSince };
 }
 
 export async function chooseOwnSogpPath(userId: string, value: unknown): Promise<SogpLearningState> {
@@ -123,6 +138,34 @@ export async function chooseOwnSogpPath(userId: string, value: unknown): Promise
   });
 }
 
+/**
+ * The podcast sheet's one save (user, 27 December 2026): new episodes, past ones, or both, and how
+ * many past ones a day. `episodeGuids` left out keeps the saved episodes, null has none, and a list
+ * replaces them; what's been heard stays in history either way.
+ */
+export async function saveOwnPodcastChoice(userId: string, value: unknown): Promise<SogpLearningState> {
+  requireSogpLearningWrites();
+  const input = learningRequest(value), expectedRevision = learningRevision(input.expectedRevision), { followNew, pace, episodeGuids } = input;
+  if (typeof followNew !== "boolean" || (pace !== 1 && pace !== 2)) throw new CommunityError("Choose what to listen to.");
+  if (episodeGuids !== undefined && episodeGuids !== null && !Array.isArray(episodeGuids)) throw new CommunityError("Choose your episodes again.");
+  const available = Array.isArray(episodeGuids) ? await availableEpisodes() : null;
+  return withSogpLearningLock(userId, async tx => {
+    await requireEnrollment(tx,userId,true);
+    const current = await loadState(tx,userId);
+    // The Doctrinal path's own picks aren't a podcast plan: the episodes start afresh.
+    const saved = nonPodcastPlan(current) ? null : current.plan;
+    let plan: PodcastLearningPlan | null = null;
+    if (episodeGuids === undefined && saved) plan = domain(() => switchPodcastPace(saved,pace,facts(current)));
+    else if (Array.isArray(episodeGuids)) {
+      plan = domain(() => replacePodcastPlan(saved,episodeGuids as string[],pace,facts(current)));
+      if (plan.episodeGuids.some(guid => !available!.has(guid))) throw new CommunityError("One of those episodes is not available. Your choice is unchanged.");
+      if (!plan.episodeGuids.length) throw new CommunityError("You’ve heard all of those. Choose some others.");
+    }
+    if (!plan && !followNew) throw new CommunityError("Choose new episodes, past ones, or both.");
+    return persist(tx,userId,current,plan && pace === 2 ? "podcast_two" : "podcast_one",plan,expectedRevision,followNew ? followingSince(current) ?? lagosToday() : null);
+  });
+}
+
 export async function editOwnSogpPlan(userId: string, value: unknown): Promise<SogpLearningState> {
   requireSogpLearningWrites();
   const input = learningRequest(value), expectedRevision = learningRevision(input.expectedRevision), catalogue = await availableItems(input.episodeGuids);
@@ -138,10 +181,14 @@ export async function editOwnSogpPlan(userId: string, value: unknown): Promise<S
 export async function saveOwnSogpPlayback(userId: string, value: unknown) {
   requireSogpLearningWrites();
   const input = learningRequest(value), episodeGuid = learningGuid(input.episodeGuid), positionSeconds = learningPosition(input.positionSeconds), expected = learningRevision(input.expectedPlaybackRevision);
+  const released = await releaseDay(episodeGuid);
   return withSogpLearningLock(userId, async tx => {
     await requireEnrollment(tx,userId,true);
     const [item] = await tx.select({ guid: s.sogpLearningPlanItems.episodeGuid }).from(s.sogpLearningPlanItems).where(and(eq(s.sogpLearningPlanItems.userId,userId),eq(s.sogpLearningPlanItems.episodeGuid,episodeGuid))).limit(1);
-    if (!item) throw new CommunityError("That episode is not in your learning plan.");
+    if (!item) {
+      const [row] = await tx.select({ path: s.sogpLearningPreferences.path, since: s.sogpLearningPreferences.followsNewSince }).from(s.sogpLearningPreferences).where(eq(s.sogpLearningPreferences.userId,userId)).limit(1);
+      if (!row || row.path === "doctrinal" || !isFollowed({ path: row.path,followsNewSince: row.since },released)) throw new CommunityError("That episode is not in your learning plan.");
+    }
     const [old] = await tx.select().from(s.sogpEpisodePlayback).where(and(eq(s.sogpEpisodePlayback.userId,userId),eq(s.sogpEpisodePlayback.episodeGuid,episodeGuid))).limit(1);
     if (old?.positionSeconds === positionSeconds) return { episodeGuid,positionSeconds,revision: old.revision };
     if (expected !== (old?.revision ?? 0)) throw new CommunityError("Your saved playback changed in another tab. Reload before saving.");
@@ -156,10 +203,12 @@ export async function setOwnSogpListened(userId: string, value: unknown): Promis
   requireSogpLearningWrites();
   const input = learningRequest(value), episodeGuid = learningGuid(input.episodeGuid), revision = learningRevision(input.expectedRevision);
   if (typeof input.listened !== "boolean") throw new CommunityError("Choose whether to mark this episode listened.");
+  const released = await releaseDay(episodeGuid);
   return withSogpLearningLock(userId,async tx => {
     await requireEnrollment(tx,userId,true);
     const current = await loadState(tx,userId);
-    if (!current.plan || ![...current.plan.episodeGuids,...current.plan.historyEpisodeGuids].includes(episodeGuid)) throw new CommunityError("That episode is not in your learning plan.");
+    const planned = current.plan ? [...current.plan.episodeGuids,...current.plan.historyEpisodeGuids].includes(episodeGuid) : false;
+    if (!planned && !isFollowed(current,released)) throw new CommunityError("That episode is not in your learning plan.");
     if (current.progress.listenedEpisodeGuids.includes(episodeGuid) === input.listened) return current;
     if (revision !== current.revision) throw new CommunityError(CHANGED);
     if (input.listened) await tx.insert(s.podcastEpisodeProgress).values({ userId,episodeGuid }).onConflictDoNothing({ target: [s.podcastEpisodeProgress.userId,s.podcastEpisodeProgress.episodeGuid] });

@@ -7,6 +7,7 @@ import { and, eq, isNotNull } from "drizzle-orm";
 import { db } from "@/lib/db";
 import { lessons } from "@/lib/db/schema";
 import { getAllTeachings } from "@/lib/db/queries/teachings";
+import { toLagosDateKey } from "@/lib/sogp/daily-participation";
 import { SOGP_LEVELS } from "@/lib/sogp/curriculum";
 import { lessonKey, teachingKey } from "@/lib/sogp/learning-input";
 import type { LearningEpisode } from "@/lib/sogp/learning-view";
@@ -20,6 +21,12 @@ function clock(seconds: number | null) {
   if (!seconds || seconds <= 0) return "";
   const h = Math.floor(seconds / 3600), m = Math.floor((seconds % 3600) / 60), s = Math.floor(seconds % 60);
   return [h, m, s].map(part => String(part).padStart(2, "0")).join(":");
+}
+
+/** The Lagos day an episode came out; undefined when the feed's date can't be read. */
+export function releasedOn(pubDate: string) {
+  const at = new Date(pubDate);
+  return Number.isNaN(at.getTime()) ? undefined : toLagosDateKey(at);
 }
 
 /** The Teachings Library as learning items, in Library order. Shares the Library's 60s cache shape. */
@@ -52,7 +59,7 @@ export const getSogpLessonItems = unstable_cache(
  */
 export async function getLearningCatalogue(): Promise<LearningEpisode[]> {
   const [episodes, teachings, sogpLessons] = await Promise.all([
-    fetchAnchorEpisodes().then(rows => rows.map(({ guid, title, duration, audioUrl }) => ({ guid, title, duration, audioUrl }))).catch(() => [] as LearningEpisode[]),
+    fetchAnchorEpisodes().then(rows => rows.map(({ guid, title, duration, audioUrl, pubDate }) => ({ guid, title, duration, audioUrl, released: releasedOn(pubDate) }))).catch(() => [] as LearningEpisode[]),
     getLibraryLearningItems().catch(() => [] as LearningEpisode[]),
     getSogpLessonItems().catch(() => [] as LearningEpisode[]),
   ]);

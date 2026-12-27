@@ -13,8 +13,12 @@ import { getLearningCatalogue } from "@/lib/db/queries/learning-catalogue";
 import type { SogpLearningState } from "@/lib/db/queries/sogp-learning";
 import { lagosToday } from "@/lib/sogp/daily-date";
 import { SOGP_LEVELS } from "@/lib/sogp/curriculum";
-import { learningResume } from "@/lib/sogp/learning-view";
+import { learningResume, type LearningEpisode } from "@/lib/sogp/learning-view";
 import { isPlanPath, type SogpLearningPath } from "@/lib/sogp/learning-input";
+import { listEpisodesHeardOn } from "@/lib/db/queries/month-activity";
+import { followedWeek, followingSince, minutesLabel, newEpisodeHref, newEpisodeLabel, newEpisodeToday, newTodayNote, podcastChoiceLine } from "@/lib/sogp/podcast-follow";
+import { partOf, seriesOf } from "@/lib/sogp/podcast-series";
+import { lagosMinutes } from "./home-tasks";
 import { monthWindow } from "@/lib/leaderboard/monthly";
 
 import { cohortWeekLabel, homeSogpToday } from "./home";
@@ -28,6 +32,10 @@ export type LearningHubData = {
   /** null before the learner has chosen a path. */
   path: SogpLearningPath | null;
   paceLabel: string;
+  /** On the podcast path, what they chose: "New episodes · Faith Stand". */
+  listening?: string | null;
+  /** Following new episodes: this week's, Monday to Saturday; days to come have no link. */
+  newEpisodes?: Array<{ weekday: string; day: string; today: boolean; title: string; meta: string; href: string | null; heard: boolean }> | null;
   state: "start" | "preparing" | "active" | "completed" | "withdrawn";
   cohortTitle: string | null;
   weekLabel: string | null;
@@ -101,7 +109,9 @@ export async function getLearningHubData(userId: string, state: SogpLearningStat
   const day = lagosToday();
   // Reads that need nothing else start at once (speed, 2 December 2026).
   const welcomePackRead = getAppInstalledAt(userId).then(at => at !== null).catch(() => false);
-  const catalogueRead = isPlanPath(state?.path) && state?.plan ? getLearningCatalogue().catch(() => []) : Promise.resolve([]);
+  const since = followingSince(state);
+  const catalogueRead = isPlanPath(state?.path) && (state?.plan || since) ? getLearningCatalogue().catch(() => []) : Promise.resolve([]);
+  const heardTodayRead = since ? listEpisodesHeardOn(userId, day).catch(() => []) : Promise.resolve([]);
   // Certification facts are left to the readiness page: they repeat every read below.
   const [course, journey, group, advancedInterest] = await Promise.all([
     getSogpDashboardData(userId),
@@ -112,17 +122,17 @@ export async function getLearningHubData(userId: string, state: SogpLearningStat
   if (!course) return null;
   // The month needs only the course and path, so it starts now, alongside the rest.
   const earlyPath = state?.revision ? state.path : course.tracks.some(track => track.completed) ? "traditional" : null;
-  const monthRead = earlyPath && !(isPlanPath(earlyPath) && !state?.plan) ? getMonthCalendarData(userId, { state, course }).catch(() => null) : Promise.resolve(null);
+  const monthRead = earlyPath && !(isPlanPath(earlyPath) && !state?.plan && !since) ? getMonthCalendarData(userId, { state, course }).catch(() => null) : Promise.resolve(null);
   const [welcomePackDone, preSogp] = await Promise.all([
     welcomePackRead,
     preSogpCounts(userId, course.cohort.id).catch(() => ({ done: 0, total: 0 })),
   ]);
 
-  const podcast = Boolean(isPlanPath(state?.path) && state?.plan);
+  const podcast = Boolean(isPlanPath(state?.path) && (state?.plan || since));
   const path = state?.revision ? state.path : course.tracks.some(track => track.completed) ? "traditional" : null;
   // A plan path saved before its plan is built (user, 24 November).
-  const planless = isPlanPath(path) && !state?.plan;
-  const paceLabel = path === "podcast_two" ? "30 min a day · Podcast" : path === "podcast_one" ? "15 min a day · Podcast" : "1 hr a day · Doctrinal path";
+  const planless = isPlanPath(path) && !state?.plan && !since;
+  const paceLabel = isPlanPath(path) && !state?.plan ? "Podcast" : path === "podcast_two" ? "30 min a day · Podcast" : path === "podcast_one" ? "15 min a day · Podcast" : "1 hr a day · Doctrinal path";
   // Cohort status isn't kept current, so the cohort's own dates decide the phase.
   const now = Date.now();
   const starts = new Date(course.cohort.startsAt).getTime();
@@ -145,9 +155,17 @@ export async function getLearningHubData(userId: string, state: SogpLearningStat
 
   let card: LearningHubData["card"];
   const unit = "episode";
-  const catalogue = podcast ? new Map((await catalogueRead).map(row => [row.guid, row])) : new Map<string, { title: string; series?: string }>();
+  const catalogue = podcast ? new Map((await catalogueRead).map(row => [row.guid, row])) : new Map<string, LearningEpisode>();
+  const heardGuids = new Set(state?.progress.listenedEpisodeGuids ?? []);
+  const newToday = since ? newEpisodeToday({ episodes: [...catalogue.values()], since, listened: heardGuids, heardToday: new Set(await heardTodayRead), todayKey: day, minutesNow: lagosMinutes() }) : null;
   if (planless) {
-    card = { eyebrow: "Podcast", title: "Finish building your plan", progress: `Your path is saved. Pick your ${path === "podcast_two" ? 60 : 30} episodes, or take ours`, done: 0, total: 0, href: `/dashboard/sogp/plan?path=${path}`, action: "Build my plan", level: 1 };
+    card = { eyebrow: "Podcast", title: "Choose what to listen to", progress: "New episodes, past ones, or both", done: 0, total: 0, href: "/dashboard/sogp/path?open=podcast", action: "Choose episodes", level: 1 };
+  } else if (podcast && newToday?.kind === "episode" && !newToday.heard) {
+    // The new episode first, then the plan's own day (user, 27 December 2026).
+    const { episode } = newToday;
+    card = { eyebrow: newEpisodeLabel(newToday), title: seriesOf(episode.title) ?? episode.title, progress: [seriesOf(episode.title) ? partOf(episode.title) : null, minutesLabel(episode.duration)].filter(Boolean).join(" · "), done: 0, total: 0, href: newEpisodeHref(episode.guid), action: "Listen now", level: 1 };
+  } else if (podcast && since && !learningResume(state)) {
+    card = { eyebrow: "Up to date", title: newToday && newTodayNote(newToday) || "You’ve heard today’s episode", progress: "Every episode is in the podcast library", done: 0, total: 0, href: "/dashboard/podcast", action: "See every episode", level: 1 };
   } else if (podcast) {
     const waiting = learningResume(state);
     const first = waiting ? catalogue.get(waiting.episodeGuids[0]!)?.title ?? "Your podcast plan" : "";
@@ -192,7 +210,7 @@ export async function getLearningHubData(userId: string, state: SogpLearningStat
       daysLeft: window.daysLeft,
       rows: (data?.rest ?? []).slice(0, 3).map(({ dateKey, item }) => ({ weekday: weekdayShort.format(addDays(dateKey, 0)), day: String(Number(dateKey.slice(8))), today: dateKey === day, title: item.title, meta: item.meta, href: item.href ?? null })),
       note: (data ? monthCarryNote(data) : null) ?? (path === "traditional" ? "A track a day, with a group review at the end of each level." : null),
-      empty: data?.rest.length ? null : podcast ? "Your plan is done. Choose what’s next." : `Nothing left to learn in ${window.name}.`,
+      empty: data?.rest.length ? null : since ? "A new episode comes out each day, Monday to Saturday." : podcast ? "Your plan is done. Choose what’s next." : `Nothing left to learn in ${window.name}.`,
     };
   }
 
@@ -200,9 +218,18 @@ export async function getLearningHubData(userId: string, state: SogpLearningStat
   const finishedSogp = (!podcast && ordered.length > 0 && orderedDone >= ordered.length) || (podcast && card.eyebrow === "Plan complete");
   const canChooseNext = learnerState !== "withdrawn" && (finishedSogp || learnerState === "completed");
 
+  const remaining = (state?.plan?.episodeGuids ?? []).filter(guid => !heardGuids.has(guid)).flatMap(guid => catalogue.get(guid)?.title ?? []);
+  const newEpisodes = since ? followedWeek({ episodes: [...catalogue.values()], since, listened: heardGuids, todayKey: day }).map(({ dateKey, episode, heard }) => ({
+    weekday: weekdayShort.format(addDays(dateKey, 0)), day: String(Number(dateKey.slice(8))), today: dateKey === day,
+    title: episode?.title ?? "New episode", meta: episode ? [episode.part, heard ? "Heard" : dateKey === day ? "New today" : "Not heard yet"].filter(Boolean).join(" · ") : dateKey === day ? newToday && newTodayNote(newToday) || "" : "Still to come",
+    href: episode ? newEpisodeHref(episode.guid) : null, heard,
+  })) : null;
+
   return {
     path,
     paceLabel,
+    listening: podcast ? podcastChoiceLine(Boolean(since), remaining) || null : null,
+    newEpisodes: newEpisodes?.length ? newEpisodes : null,
     state: learnerState,
     cohortTitle: course.cohort.title ?? null,
     weekLabel: journey ? cohortWeekLabel(journey.cohort.startsAt, journey.cohort.endsAt, day) : null,

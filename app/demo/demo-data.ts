@@ -1,8 +1,9 @@
 import { HUB, home, learningView, type Arrival } from "@/app/preview/dashboard-v3/guided-tour/sample";
 import type { DashboardHomeData } from "@/lib/dashboard/home";
+import { lagosToday } from "@/lib/sogp/daily-date";
 import type { SogpLearningState } from "@/lib/db/queries/sogp-learning";
-import { isPlanPath, isPodcastGuid, type SogpLearningPath } from "@/lib/sogp/learning-input";
-import { tourSteps, type TourMode, type TourPath, type TourRoute, type TourStep } from "@/lib/sogp/learning-tour";
+import { isPlanPath, type SogpLearningPath } from "@/lib/sogp/learning-input";
+import { tourSteps, type TourPath, type TourRoute, type TourStep } from "@/lib/sogp/learning-tour";
 import type { LearningViewData } from "@/lib/sogp/learning-view";
 import { createPodcastPlan } from "@/lib/sogp/podcast-plan";
 
@@ -36,13 +37,13 @@ export function demoLearning(arrival: Arrival, state: SogpLearningState | null):
 
 /** Home shows the path's day once it's ready to start; before that, the card that opens the chooser. */
 export function demoHome(state: SogpLearningState | null): DashboardHomeData {
-  const ready = state && (state.path === "traditional" || state.plan) ? tourPathOf(state.path) : null;
+  const ready = state && (state.path === "traditional" || state.plan || state.followsNewSince) ? tourPathOf(state.path) : null;
   const data = home(ready);
   return ready ? data : { ...data, card: { kind: "start", href: "/dashboard/sogp/path" } };
 }
 
 export function demoHub(state: SogpLearningState | null) {
-  const path = state && (state.path === "traditional" || state.plan) ? tourPathOf(state.path) : null;
+  const path = state && (state.path === "traditional" || state.plan || state.followsNewSince) ? tourPathOf(state.path) : null;
   return HUB[path ?? "none"];
 }
 
@@ -55,35 +56,22 @@ export function savePath(current: SogpLearningState | null, path: SogpLearningPa
   return { path, revision: (current?.revision ?? 0) + 1, plan: episodeGuids ? createPodcastPlan(episodeGuids, pace) : isPlanPath(path) ? keep : null, progress: current?.progress ?? empty };
 }
 
-/** The suggested plan, as "Use this plan" would save it. */
-function readyPlan(arrival: Arrival, path: TourPath) {
-  const items = learningView(arrival).episodes;
-  void path;
-  return items.filter(item => isPodcastGuid(item.guid)).slice(0, 60).map(item => item.guid);
+/** What the podcast sheet's save does, in memory. */
+export function savePodcast(current: SogpLearningState | null, { followNew, pace, episodeGuids }: { followNew: boolean; pace: 1 | 2; episodeGuids?: string[] | null }): SogpLearningState {
+  const plan = episodeGuids ? createPodcastPlan(episodeGuids, pace) : episodeGuids === null ? null : current?.plan ?? null;
+  return { path: plan && pace === 2 ? "podcast_two" : "podcast_one", revision: (current?.revision ?? 0) + 1, plan, followsNewSince: followNew ? current?.followsNewSince ?? lagosToday() : null, progress: current?.progress ?? empty };
 }
 
-export type Jump = { path: TourPath | null; mode: TourMode | null; step: TourStep; state: SogpLearningState | null; prime: string[] };
+export type Jump = { path: TourPath | null; step: TourStep; state: SogpLearningState | null; prime: string[] };
 
 /** Everything a jump to `id` needs: the saved state behind it and the taps that lead to it. */
-export function jumpTo(arrival: Arrival, path: TourPath | null, mode: TourMode | null, id: string): Jump {
-  const steps = tourSteps(path, path === "podcast" ? mode : null, demoNames(arrival));
+export function jumpTo(arrival: Arrival, path: TourPath | null, id: string): Jump {
+  const steps = tourSteps(path, demoNames(arrival));
   const index = Math.max(0, steps.findIndex(step => step.id === id));
   const step = steps[index]!;
   const go = steps.findIndex(entry => entry.id === "go");
-  const saved: SogpLearningPath | null = path === "sogp" ? "traditional" : path === "podcast" ? "podcast_two" : null;
-  const before = !path || go < 0 || index <= go;
-  const state = before || !saved ? null
-    : step.route === "plan" ? savePath(null, saved)
-    : savePath(null, saved, path === "sogp" ? undefined : readyPlan(arrival, path));
-  const prime: string[] = [];
-  if (step.route === "choose" && path && index > steps.findIndex(entry => entry.id === "pick")) {
-    prime.push(`[data-tour-path="${path}"] button[aria-expanded]`);
-    if (path === "podcast" && step.id !== "pace") prime.push('[data-tour="pace"] [role="radio"]:last-of-type');
-  }
-  if (step.route === "plan") {
-    if (path === "podcast" && step.id !== "tabs") prime.push(`[data-tour-mode="${mode === "own" ? "own" : "suggested"}"]`);
-    if (["own-tray", "own-order", "own-move", "own-start"].includes(step.id)) prime.push('[data-tour="plan-add"]');
-    if (["own-move", "own-start"].includes(step.id)) prime.push('[data-tour="plan-review"]');
-  }
-  return { path, mode: path === "podcast" ? mode : null, step, state, prime };
+  // The podcast sheet opens on New episodes, so that's what a later step finds saved.
+  const state = !path || go < 0 || index <= go ? null : path === "sogp" ? savePath(null, "traditional") : savePodcast(null, { followNew: true, pace: 1, episodeGuids: null });
+  const prime = step.route === "choose" && path && index > steps.findIndex(entry => entry.id === "pick") ? [`[data-tour-path="${path}"] button[aria-haspopup]`] : [];
+  return { path, step, state, prime };
 }
