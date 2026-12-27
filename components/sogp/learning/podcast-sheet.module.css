@@ -17,7 +17,13 @@
 button.lineRow { cursor: pointer; }
 .lineRow em { display: inline-flex; flex: none; align-items: center; gap: 2px; color: #2056d6; font-style: normal; font-size: 12.5px; font-weight: 500; }
 .lineRow em svg { width: 14px; height: 14px; }
-.pace { flex: none; width: 96px; }
+/* How many a day: the question, then its answers as radio buttons, one under the other. */
+.pace { min-width: 0; margin: 0; padding: 10px 0 4px; border: 0; border-top: 1px solid #e3e9f8; }
+.pace legend { float: left; width: 100%; padding: 0 0 2px; font-size: 13.5px; line-height: 19px; }
+.pace label { display: flex; clear: both; align-items: center; gap: 10px; min-height: 40px; font-size: 13.5px; line-height: 19px; cursor: pointer; }
+.pace input { appearance: none; flex: none; width: 20px; height: 20px; margin: 0; border: 1.5px solid #a6abb2; border-radius: 50%; background: white; cursor: pointer; transition: border-color 160ms var(--ease-out), border-width 160ms var(--ease-out); }
+.pace input:checked { border: 6px solid #2056d6; }
+.pace input:focus-visible { outline: 2px solid #2056d6; outline-offset: 2px; }
 .total { margin: 4px 0 0; text-align: center; font-size: 12.5px; line-height: 18px; color: var(--color-text-muted); }
 .option button:focus-visible, .series button:focus-visible { outline: 2px solid #2056d6; outline-offset: -2px; border-radius: 10px; }
 .error { margin: 0 0 8px; font-size: 12.5px; line-height: 18px; color: var(--destructive); }
@@ -42,4 +48,4 @@ button.seriesName { cursor: pointer; }
 .parts small { font-size: 11px; }
 .parts[data-single] { grid-template-columns: 1fr; }
 .parts[data-single] button { justify-content: space-between; padding: 6px 10px; text-align: left; }
-@media (prefers-reduced-motion: reduce) { .fold, .option, .box, .seriesName svg { transition: none; } }
+@media (prefers-reduced-motion: reduce) { .fold, .option, .box, .seriesName svg, .pace input { transition: none; } }

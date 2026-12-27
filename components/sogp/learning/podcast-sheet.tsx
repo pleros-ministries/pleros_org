@@ -11,7 +11,7 @@ import { followingSince } from "@/lib/sogp/podcast-follow";
 import { partOf, podcastGroups, seriesNames, seriesOf } from "@/lib/sogp/podcast-series";
 
 import { useLearningWrites } from "./learning-writes";
-import paths from "./learning-paths.module.css";
+import { PaceChoice } from "./pace-choice";
 import styles from "./podcast-sheet.module.css";
 
 /** A series in the order it was added, with the parts chosen from it. */
@@ -128,7 +128,7 @@ export function PodcastSheet({ data, onClose }: { data: LearningViewData; onClos
         </button>
         <div className={styles.fold} data-open={past} inert={!past}><div><div className={styles.lines}>
           <button type="button" className={styles.lineRow} onClick={() => setStep("picker")}><span>{pastName}</span><em>Change<ChevronRightIcon aria-hidden="true" /></em></button>
-          <div className={styles.lineRow}><span>Episodes a day</span><div className={`${paths.segmented} ${styles.pace}`} role="tablist" aria-label="Past episodes a day">{([1, 2] as const).map(value => <button key={value} type="button" role="tab" aria-selected={pace === value} onClick={() => setPace(value)}>{value}</button>)}</div></div>
+          <PaceChoice noun="episode" value={pace} onChange={setPace} />
         </div></div></div>
       </div>
       {minutes ? <p className={styles.total}>About {minutes} min a day</p> : null}
