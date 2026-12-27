@@ -7,9 +7,10 @@ import type { SogpLearningState } from "@/lib/db/queries/sogp-learning";
 import { monthWindow, type MonthWindow } from "@/lib/leaderboard/monthly";
 import { buildMonthPlan, type MonthActivity, type MonthItem, type MonthPlan } from "@/lib/learning/month-calendar";
 import { lagosToday } from "@/lib/sogp/daily-date";
-import { isPlanPath, type SogpLearningPath } from "@/lib/sogp/learning-input";
+import { isPlanPath, isPodcastPath, type SogpLearningPath } from "@/lib/sogp/learning-input";
 import { followingSince } from "@/lib/sogp/podcast-follow";
 import { readPodcastPlan } from "@/lib/sogp/podcast-plan";
+import { videoOf, watchHref } from "@/lib/sogp/video-series";
 import type { SogpDashboardData } from "@/lib/sogp/types";
 
 export type MonthCalendarData = MonthPlan & {
@@ -59,6 +60,8 @@ const PART = /^(.*?)\s*\((Part\s+\d+)\)\s*$/i;
 
 /** "The Reality of God’s Purpose" / "Part 3"; a Library teaching keeps its own title. */
 function episodeItem(guid: string, catalogue: Catalogue): MonthItem {
+  const video = videoOf(guid);
+  if (video) return { title: video.title, meta: video.series, href: watchHref(guid) };
   const entry = catalogue.get(guid);
   if (guid.startsWith("teaching:")) return { title: entry?.title ?? "Teaching", meta: entry?.series ?? "From the Library" };
   const match = PART.exec(entry?.title ?? "");
@@ -68,6 +71,8 @@ function episodeItem(guid: string, catalogue: Catalogue): MonthItem {
 /** A plan day of one or two episodes: "Part 3 and Part 4" under the first one's series. */
 function planDayItem(guids: readonly string[], catalogue: Catalogue, href: string): MonthItem {
   const items = guids.map(guid => episodeItem(guid, catalogue));
+  // Videos in a series have their own titles, so two a day are named one after the other.
+  if (items[0]!.href) return { title: items.map(item => item.title).join(" and "), meta: [...new Set(items.map(item => item.meta))].join(" and "), href: items[0]!.href };
   return { title: items[0]!.title, meta: items.map(item => item.meta).join(" and "), href };
 }
 
@@ -121,7 +126,7 @@ export async function getMonthCalendarData(userId: string, { state, course, mont
     month,
     path: state?.revision ? state.path : course?.tracks.some(track => track.completed) ? "traditional" : null,
     todayKey,
-    podcast: Boolean(plan) || followingSince(state) !== null,
+    podcast: Boolean(plan && isPodcastPath(state?.path)) || followingSince(state) !== null,
     morningPrayedToday: rows.morningPrayer.includes(todayKey),
     perDay: plan?.episodesPerDay ?? 1,
     itemsLeft: items.length,

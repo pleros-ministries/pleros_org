@@ -80,8 +80,8 @@ const DASHBOARD_FOCUS: Array<[RegExp, (match: RegExpMatchArray) => DashboardFocu
   [/^\/dashboard\/sogp\/invitations\/\d+$/, () => ({ title: "Group invitation", back: COMMUNITY })],
   [/^\/dashboard\/sogp\/history\/level\/(\d)$/, m => ({ title: `Level ${m[1]}`, back: { href: "/dashboard/sogp/history", label: "Back to your history" } })],
   [/^\/dashboard\/sogp\/history\/level\/(\d)$/, m => ({ title: `Level ${m[1]}`, back: { href: "/dashboard/sogp/history", label: "Back to your history" } })],
-  [/^\/dashboard\/sogp\/(month|path|plan|listen|follow-up|readiness|referrals|certificate|traditional|history)$/, m => ({
-    title: ({ month: "This month", history: "Your history", path: "Change SOGP path", plan: "Edit full plan", listen: "Today’s listening", "follow-up": "Your follow-up person", readiness: "Certification", referrals: "Invite someone", certificate: "Certificate", traditional: "Calendar and assessments" } as Record<string, string>)[m[1]],
+  [/^\/dashboard\/sogp\/(month|path|plan|listen|watch|follow-up|readiness|referrals|certificate|traditional|history)$/, m => ({
+    title: ({ month: "This month", history: "Your history", path: "Change SOGP path", plan: "Edit full plan", listen: "Today’s listening", watch: "Video series", "follow-up": "Your follow-up person", readiness: "Certification", referrals: "Invite someone", certificate: "Certificate", traditional: "Calendar and assessments" } as Record<string, string>)[m[1]],
     back: MY_SOGP,
   })],
   [/^\/dashboard\/sogp\/.+$/, () => ({ title: "Learning", back: MY_SOGP })],

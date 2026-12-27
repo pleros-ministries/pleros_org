@@ -5,7 +5,7 @@ import { useQueryClient } from "@tanstack/react-query";
 import { CheckIcon, ChevronDownIcon, ChevronRightIcon } from "lucide-react";
 
 import { ReportSheet, sheetStyles } from "@/components/community/report/report-sheet";
-import { isPlanPath, isPodcastGuid } from "@/lib/sogp/learning-input";
+import { isPodcastGuid, isPodcastPath } from "@/lib/sogp/learning-input";
 import { podcastSuggestion, type LearningViewData } from "@/lib/sogp/learning-view";
 import { followingSince } from "@/lib/sogp/podcast-follow";
 import { partOf, podcastGroups, seriesNames, seriesOf } from "@/lib/sogp/podcast-series";
@@ -45,7 +45,7 @@ export function PodcastSheet({ data, onClose }: { data: LearningViewData; onClos
       const pick = picks.find(item => item.id === id);
       if (pick) pick.guids.push(guid); else picks.push({ id, guids: [guid] });
     }
-    return { editing: isPlanPath(state?.path) && Boolean(plan || following), following, past: queue.length > 0, own, queue, pace, picks };
+    return { editing: isPodcastPath(state?.path) && Boolean(plan || following), following, past: queue.length > 0, own, queue, pace, picks };
   });
   const [fresh, setFresh] = useState(saved.editing ? saved.following : !saved.past);
   const [past, setPast] = useState(saved.past);

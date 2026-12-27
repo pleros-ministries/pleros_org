@@ -19,7 +19,7 @@ const categories: { key: DailyReportCategory; label: string; icon: IconName }[] 
 ];
 const devotionalRoutes: Record<ActivityLine["key"], string> = {
   prayerWatch: "/dashboard/prayer-watch", bible: "/dashboard/prayer-watch",
-  podcast: "/dashboard/podcast", sogp: "/dashboard/sogp",
+  podcast: "/dashboard/podcast", video: "/dashboard/sogp", sogp: "/dashboard/sogp",
 };
 const weekday = new Intl.DateTimeFormat("en-GB", { weekday: "long", timeZone: "UTC" });
 const dayMonth = new Intl.DateTimeFormat("en-GB", { day: "numeric", month: "long", timeZone: "UTC" });

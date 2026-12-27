@@ -1,56 +1,63 @@
 "use client";
 import { SOGP_LEVELS } from "@/lib/sogp/curriculum";
+import Image from "next/image";
+import { PlayIcon } from "lucide-react";
 import { Fragment, useState, type CSSProperties, type ReactNode } from "react";
 import { useRouter } from "next/navigation";
 
 import { ReportSheet, sheetStyles } from "@/components/community/report/report-sheet";
-import { isPlanPath, isPodcastGuid, type SogpLearningPath } from "@/lib/sogp/learning-input";
+import { isPodcastGuid, isPodcastPath, type SogpLearningPath } from "@/lib/sogp/learning-input";
 import { learningWriteNotice, type LearningViewData } from "@/lib/sogp/learning-view";
 import { followingSince, podcastChoiceLine } from "@/lib/sogp/podcast-follow";
+import { chosenSeries, videoChoiceLine, VIDEO_COUNT } from "@/lib/sogp/video-series";
+import { FOUNDATIONS_STILL } from "@/lib/dashboard/library";
 
 import { useLearningWrites } from "./learning-writes";
 import learn from "./learning.module.css";
 import styles from "./learning-paths.module.css";
 import { PodcastSheet } from "./podcast-sheet";
+import { VideoSheet } from "./video-sheet";
 
-// Two paths: the Personalised path was removed (user, 4 December 2026).
-type PathKey = "sogp" | "podcast";
+// Video series joined as the third (Pastor and user, 27 December 2026); the Personalised path was removed (user, 4 December 2026).
+type PathKey = "sogp" | "podcast" | "video";
 
-/** Each path takes its learning-card field and object (DESIGN.md). Podcast is the brighter sky (user, 24 November). */
-const ART: Record<PathKey, { art: string; field: string; ink: string }> = {
+/** Each path takes its learning-card field and object (DESIGN.md). Podcast is the brighter sky (user, 24 November); Video series shows a still of the speaker. */
+const ART: Record<PathKey, { art: string | null; field: string; ink: string }> = {
   sogp: { art: "sogp", field: "#fcd9c7", ink: "#6e2a17" },
   podcast: { art: "podcast-sky", field: "#d4e8fc", ink: "#16406e" },
+  video: { art: null, field: "#fbeab4", ink: "#5a4308" },
 };
 const look = (key: PathKey) => ({
   "--field": ART[key].field, "--ink": ART[key].ink,
-  "--art-1x": `url("/assets/dashboard/learning-cards/${ART[key].art}-tile-192.webp")`,
-  "--art-2x": `url("/assets/dashboard/learning-cards/${ART[key].art}-tile-384.webp")`,
+  ...(ART[key].art ? { "--art-1x": `url("/assets/dashboard/learning-cards/${ART[key].art}-tile-192.webp")`, "--art-2x": `url("/assets/dashboard/learning-cards/${ART[key].art}-tile-384.webp")` } : {}),
 }) as CSSProperties;
 
-const keyOf = (path: SogpLearningPath | null): PathKey | null => path === "traditional" ? "sogp" : path ? "podcast" : null;
+const keyOf = (path: SogpLearningPath | null): PathKey | null => path === "traditional" ? "sogp" : path === "video" ? "video" : path ? "podcast" : null;
 
 /**
- * Choose your SOGP path (user and Pastor, 18–24 November). Two coloured cards; tapping one opens
+ * Choose your SOGP path (user and Pastor, 18–24 November). Three coloured cards; tapping one opens
  * its sheet. The Doctrinal path is planned on its own page; the Podcast sheet chooses new episodes,
- * past ones or both and saves there (user, 27 December 2026), and is where they're changed later.
+ * past ones or both, and the Video series sheet whole series; each saves there, and is where it's changed later.
  */
-export function PathChooser({ data, openPodcast = false }: { data: LearningViewData; openPodcast?: boolean }) {
+export function PathChooser({ data, openSheet = null }: { data: LearningViewData; openSheet?: "podcast" | "video" | null }) {
   const current = data.state?.revision ? data.state.path : null;
   // Drawers (user, 2 December 2026): the page is calm path cards; tapping one opens its sheet.
-  const [open, setOpen] = useState<PathKey | null>(openPodcast ? "podcast" : null);
+  const [open, setOpen] = useState<PathKey | null>(openSheet);
   const taught = data.traditional.levels.filter(level => level.tracks.length);
   const router = useRouter();
   const writes = useLearningWrites();
   // On the Podcast path, the card names what they're listening to.
   const heard = new Set(data.state?.progress.listenedEpisodeGuids ?? []), titles = new Map(data.episodes.map(episode => [episode.guid, episode.title]));
-  const listeningTo = isPlanPath(current) ? podcastChoiceLine(followingSince(data.state) !== null, (data.state?.plan?.episodeGuids ?? []).filter(guid => isPodcastGuid(guid) && !heard.has(guid)).flatMap(guid => titles.get(guid) ?? [])) : "";
+  const listeningTo = isPodcastPath(current) ? podcastChoiceLine(followingSince(data.state) !== null, (data.state?.plan?.episodeGuids ?? []).filter(guid => isPodcastGuid(guid) && !heard.has(guid)).flatMap(guid => titles.get(guid) ?? [])) : "";
+
+  const watching = current === "video" ? videoChoiceLine(chosenSeries(data.state?.plan, heard)) : "";
 
   const card = (key: PathKey, title: string, line: string, fact: string) => {
     const isCurrent = keyOf(current) === key;
     return <div className={styles.slot} data-tour-path={key}>
       <div className={styles.path} data-on={isCurrent} style={look(key)}>
         <button type="button" aria-haspopup="dialog" className={styles.head} onClick={() => { setOpen(key); }}>
-          <span className={styles.art} aria-hidden="true" />
+          {ART[key].art ? <span className={styles.art} aria-hidden="true" /> : <span className={styles.still} aria-hidden="true"><Image src={FOUNDATIONS_STILL} alt="" fill sizes="80px" /><i><PlayIcon /></i></span>}
           <span className={styles.title}>{title}</span>
           <span className={styles.line}>{line}</span>
           <span className={styles.fact}>{fact}</span>
@@ -70,10 +77,11 @@ export function PathChooser({ data, openPodcast = false }: { data: LearningViewD
   const doctrinalFact = "1 hr a day · Levels 1, 2 and 3";
   const cards: Record<PathKey, ReactNode> = {
     sogp: card("sogp", "Doctrinal path", "A teaching, quiz and written response each day", doctrinalFact),
-    podcast: card("podcast", "Podcast", listeningTo || "New episodes each day, past ones, or both", isPlanPath(current) ? "Change episodes or pace" : "From 15 min a day"),
+    podcast: card("podcast", "Podcast", listeningTo || "New episodes each day, past ones, or both", isPodcastPath(current) ? "Change episodes or pace" : "From 15 min a day"),
+    video: card("video", "Video series", watching || "Watch the foundations of discipleship, then more", current === "video" ? "Change series or pace" : `${VIDEO_COUNT} videos`),
   };
   const currentKey = keyOf(current);
-  const order: PathKey[] = ["sogp", "podcast"];
+  const order: PathKey[] = ["sogp", "podcast", "video"];
 
   return <section className={`${learn.page} ${learn.choicePage}`}>
     {currentKey ? <>
@@ -99,5 +107,6 @@ export function PathChooser({ data, openPodcast = false }: { data: LearningViewD
       {() => sogpBody}
     </ReportSheet> : null}
     {open === "podcast" ? <PodcastSheet data={data} onClose={() => setOpen(null)} /> : null}
+    {open === "video" ? <VideoSheet data={data} onClose={() => setOpen(null)} /> : null}
   </section>;
 }

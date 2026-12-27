@@ -244,8 +244,16 @@ This block is written and re-added by `next dev` — verify at `node_modules/nex
 
 ## The Personalised path was removed (4 December 2026)
 
-- SOGP has two paths: the Doctrinal path (PPC Levels 1 to 3, Suggested path or Choose your path) and Podcast (user, 4 December 2026). The Personalised path (stored as `doctrinal`) is gone from the chooser, the plan builder, the tour and every card.
+- SOGP’s paths then were the Doctrinal path (PPC Levels 1 to 3, Suggested path or Choose your path) and Podcast (user, 4 December 2026); Video series joined them on 27 December 2026 (below). The Personalised path (stored as `doctrinal`) is gone from the chooser, the plan builder, the tour and every card.
 - Rows still holding `doctrinal` read as no path chosen (`loadState`), so those learners see "Choose your SOGP path" again; nothing was written to them and their listens stay. A tour saved on that path starts its path again. The database still allows the value, for those rows.
+
+## Video series is a third path (27 December 2026)
+
+- SOGP has three paths: Doctrinal, Podcast and **Video series** (Pastor and user, 27 December 2026; stored as `video`, migration 0089). The Video series sheet (`components/sogp/learning/video-sheet.tsx`, `/dashboard/sogp/path?open=video`) takes whole series in the order tapped, foundations first, and one or two videos a day. Preview `/preview/dashboard-v3/video-path`.
+- `lib/sogp/video-series.ts` lists the series, from the same content as the Library. A video is saved as `video:<series>:<id>` in the plan and `podcast_episode_progress` tables, so **never rename a series' or video's id**, and anything counting podcast episodes must leave those keys out (`isVideoKey`).
+- `isPlanPath` means podcast or video; `isPodcastPath` means podcast only. New episodes, part-listened places on the server and the plan editor are podcast only.
+- Videos **never count towards the certificate** (user), as podcasts don't. A day a video was watched counts as a day learnt, and as Hearing the word in reports.
+- `/dashboard/sogp/watch?video=…` plays one video and marks it watched; only videos in the person's plan can be marked. Our own videos start where they stopped, kept on the device; YouTube's don't. No "Rather listen?" panel (user).
 
 ## The Doctrinal path's levels are PPC's (3 December 2026)
 

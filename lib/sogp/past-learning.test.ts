@@ -32,4 +32,11 @@ describe("pastLearning", () => {
     expect(result.months.map(month => [month.key, month.name, month.daysLearnt])).toEqual([["2026-12", "December", 1], ["2026-11", "November", 2], ["2026-10", "October", 0], ["2026-09", "September", 1]]);
     expect(result.podcast).toEqual({ episodes: 4, firstOn: "2026-11-02", lastOn: "2026-12-01" });
   });
+
+  it("keeps videos apart from podcast episodes, and counts their days as learnt", () => {
+    const result = pastLearning({ todayKey: "2026-12-10", startKey: "2026-12-01", tracks: [], episodeDays: ["2026-12-02"], videoDays: ["2026-12-03", "2026-12-02"] });
+    expect(result.videos).toEqual({ watched: 2, firstOn: "2026-12-02", lastOn: "2026-12-03" });
+    expect(result.podcast.episodes).toBe(1);
+    expect(result.months[0]!.daysLearnt).toBe(2);
+  });
 });

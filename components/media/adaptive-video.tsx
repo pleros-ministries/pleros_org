@@ -7,7 +7,7 @@ import { useEffect, useRef, useState } from "react";
  * listing several sizes: hls.js picks between them, never one bigger than the player; Safari on iPhone
  * plays the playlist itself. `onReady` fires once there's something to show: the video, or why it can't play.
  */
-export function AdaptiveVideo({ src, title, className, autoPlay = false, onReady }: { src: string; title: string; className?: string; autoPlay?: boolean; onReady?: () => void }) {
+export function AdaptiveVideo({ src, title, poster, className, autoPlay = false, onReady }: { src: string; title: string; /** A still to show until it plays. */ poster?: string; className?: string; autoPlay?: boolean; onReady?: () => void }) {
   const ref = useRef<HTMLVideoElement>(null);
   const [failed, setFailed] = useState(false);
   const fail = () => { setFailed(true); onReady?.(); };
@@ -39,5 +39,5 @@ export function AdaptiveVideo({ src, title, className, autoPlay = false, onReady
   }, [src]);
 
   if (failed) return <p role="alert" className={className} style={{ display: "grid", placeItems: "center", padding: "0 24px", background: "#10131c", color: "white", textAlign: "center", fontSize: 13, lineHeight: "19px" }}>Couldn’t play this video. Check your connection, then open it again.</p>;
-  return <video ref={ref} title={title} className={className} controls autoPlay={autoPlay} playsInline onLoadedData={onReady} onError={() => { if (ref.current?.getAttribute("src")) fail(); }} />;
+  return <video ref={ref} title={title} poster={poster} className={className} controls autoPlay={autoPlay} playsInline onLoadedData={onReady} onError={() => { if (ref.current?.getAttribute("src")) fail(); }} />;
 }

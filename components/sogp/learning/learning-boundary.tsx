@@ -6,6 +6,7 @@ import { LearningHome } from "./learning-home";
 import { PathChooser } from "./path-chooser";
 import { PlanEditor } from "./plan-editor";
 import { ListeningPage } from "./listening-page";
+import { WatchPage } from "./watch-page";
 import type { LearningViewData } from "@/lib/sogp/learning-view";
 import styles from "./learning.module.css";
 
@@ -18,12 +19,13 @@ async function fetchLearning(): Promise<LearningViewData> {
 function useLearningView(initialData?: LearningViewData) {
   return useSuspenseQuery({ queryKey: learningQueryKey,queryFn: fetchLearning,initialData }).data;
 }
-function LearningRoute({ mode,initialData,requestedPath,requestedDay,requestedEpisode,openPodcast,play }: { mode: "home" | "path" | "plan" | "listen"; initialData?: LearningViewData; requestedPath?: "podcast_one" | "podcast_two" | "traditional";requestedDay?: number;requestedEpisode?: string;openPodcast?: boolean;play?: boolean }) {
+function LearningRoute({ mode,initialData,requestedPath,requestedDay,requestedEpisode,requestedVideo,openSheet,play }: { mode: "home" | "path" | "plan" | "listen" | "watch"; initialData?: LearningViewData; requestedPath?: "podcast_one" | "podcast_two" | "traditional";requestedDay?: number;requestedEpisode?: string;requestedVideo?: string;openSheet?: "podcast" | "video" | null;play?: boolean }) {
   const data = useLearningView(initialData);
   if (mode === "plan") return <PlanEditor data={data} requestedPath={requestedPath} />;
   if (mode === "listen") return <ListeningPage data={data} requestedDay={requestedDay} requestedEpisode={requestedEpisode} play={play} />;
-  return mode === "path" ? <PathChooser data={data} openPodcast={openPodcast} /> : <LearningHome data={data} />;
+  if (mode === "watch") return <WatchPage data={data} requestedVideo={requestedVideo} play={play} />;
+  return mode === "path" ? <PathChooser data={data} openSheet={openSheet} /> : <LearningHome data={data} />;
 }
-export function LearningBoundary({ mode = "home",initialData,requestedPath,requestedDay,requestedEpisode,openPodcast,play }: { mode?: "home" | "path" | "plan" | "listen";initialData?: LearningViewData;requestedPath?: "podcast_one" | "podcast_two" | "traditional";requestedDay?: number;requestedEpisode?: string;openPodcast?: boolean;play?: boolean }) {
-  return <SogpErrorBoundary><Suspense fallback={<section className={styles.page} aria-busy="true"><h1>My SOGP</h1><p role="status">Loading your learning…</p></section>}><LearningRoute mode={mode} initialData={initialData} requestedPath={requestedPath} requestedDay={requestedDay} requestedEpisode={requestedEpisode} openPodcast={openPodcast} play={play} /></Suspense></SogpErrorBoundary>;
+export function LearningBoundary({ mode = "home",initialData,requestedPath,requestedDay,requestedEpisode,requestedVideo,openSheet,play }: { mode?: "home" | "path" | "plan" | "listen" | "watch";initialData?: LearningViewData;requestedPath?: "podcast_one" | "podcast_two" | "traditional";requestedDay?: number;requestedEpisode?: string;requestedVideo?: string;openSheet?: "podcast" | "video" | null;play?: boolean }) {
+  return <SogpErrorBoundary><Suspense fallback={<section className={styles.page} aria-busy="true"><h1>My SOGP</h1><p role="status">Loading your learning…</p></section>}><LearningRoute mode={mode} initialData={initialData} requestedPath={requestedPath} requestedDay={requestedDay} requestedEpisode={requestedEpisode} requestedVideo={requestedVideo} openSheet={openSheet} play={play} /></Suspense></SogpErrorBoundary>;
 }

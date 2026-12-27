@@ -4,7 +4,7 @@
  */
 import { mondayOf, shiftDateKey } from "@/lib/notifications/zoned-time";
 
-import { isPlanPath, isPodcastGuid } from "./learning-input";
+import { isPodcastGuid, isPodcastPath, type SogpLearningPath } from "./learning-input";
 import { partOf, seriesNames, seriesOf } from "./podcast-series";
 
 /** `released` is the Lagos day it came out. */
@@ -23,8 +23,8 @@ const weekday = new Intl.DateTimeFormat("en-GB", { weekday: "long", timeZone: "U
 const weekdayOf = (dateKey: string) => weekday.format(new Date(`${dateKey}T00:00:00.000Z`));
 
 /** The day they began following, on the podcast path; null when they don't. */
-export function followingSince(state: { path: Parameters<typeof isPlanPath>[0]; followsNewSince?: string | null } | null | undefined) {
-  return state && isPlanPath(state.path) ? state.followsNewSince ?? null : null;
+export function followingSince(state: { path: SogpLearningPath | null | undefined; followsNewSince?: string | null } | null | undefined) {
+  return state && isPodcastPath(state.path) ? state.followsNewSince ?? null : null;
 }
 
 /** Episodes out since they began following, oldest first. */

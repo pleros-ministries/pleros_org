@@ -46,13 +46,14 @@ function Row({ lead, title, line, done, control, href, onOpen, tour }: { lead: R
 /** Something to hear today: play starts it where they stopped, the tick is for one heard somewhere else. */
 function ListenRow({ item, number, noun, onMark }: { item: LearningListen; number: number; noun: string; onMark: (listened: boolean) => void }) {
   const position = usePosition(item);
-  const line = item.listened ? "Listened" : position
+  const video = noun === "video", heard = video ? "Watched" : "Listened";
+  const line = item.listened ? heard : position
     ? <span className={styles.progress}><i style={{ "--share": `${Math.round(position.seconds / position.duration * 100)}%` } as CSSProperties} aria-hidden="true" />{minutesLeft(position)}</span>
     : item.line;
   return <Row lead={<StepNumber value={number} />} title={item.title} line={line} done={item.listened} href={item.href}
     control={<span className={rows.pair}>
-      <Control kind="play" label={`Listen to ${item.title}`} href={item.href} />
-      {item.mark ? <Control kind={item.listened ? "done" : "check"} label={item.listened ? `Listened to this ${noun}` : `Mark this ${noun} as listened`} onClick={() => onMark(!item.listened)} /> : null}
+      <Control kind="play" label={`${video ? "Watch" : "Listen to"} ${item.title}`} href={item.href} />
+      {item.mark ? <Control kind={item.listened ? "done" : "check"} label={item.listened ? video ? "Watched this video" : `Listened to this ${noun}` : `Mark this ${noun} as ${heard.toLowerCase()}`} onClick={() => onMark(!item.listened)} /> : null}
     </span>} />;
 }
 
@@ -65,7 +66,7 @@ function Fold({ fold }: { fold: LearningFold }) {
       <ul>{fold.items.map(item => <li key={item.key} data-later={!item.done && !item.today && !item.href ? "" : undefined}>
         <em>{item.lead}</em>
         {item.href ? <Link href={item.href} prefetch={false}>{item.title}</Link> : <span>{item.title}</span>}
-        {item.done ? <CheckIcon strokeWidth={3} role="img" aria-label="Listened" /> : item.today ? <small>Today</small> : null}
+        {item.done ? <CheckIcon strokeWidth={3} role="img" aria-label={fold.key === "videos" ? "Watched" : "Listened"} /> : item.today ? <small>Today</small> : null}
       </li>)}</ul>
     </div></div>
   </div>;
@@ -121,7 +122,7 @@ export function LearningHub({ hub, followUp, name, askRoute, children }: {
   const linkChoice = followUp?.source === "link" && followUp.choice == null ? followUp : null;
   const about = today?.about;
   const enrolled = hub.state !== "withdrawn";
-  const pathLine = hub.path === "traditional" ? "You’re on the Doctrinal path" : hub.listening ?? "You’re on the Podcast path";
+  const pathLine = hub.path === "traditional" ? "You’re on the Doctrinal path" : hub.listening ?? (hub.path === "video" ? "You’re on the Video series path" : "You’re on the Podcast path");
   const certificate = hub.certificate.available ? "Ready to download"
     : hub.path !== "traditional" && !hub.certificate.done ? "For the PPC teachings, on the Doctrinal path"
     : `${hub.certificate.done} of ${hub.certificate.total} PPC teachings done`;
@@ -138,7 +139,7 @@ export function LearningHub({ hub, followUp, name, askRoute, children }: {
       {listens.map((item, index) => <ListenRow key={item.href} item={item} number={index + 1} noun={today!.noun} onMark={listened => mark(item, listened)} />)}
       {today?.assessment ? step("Assessment", "A few questions on this teaching", today.assessment) : null}
       {today?.written ? step("Written response", "What it means for you, in your words", today.written) : null}
-      {today?.noun === "episode" && listens.length ? <Row lead={<StepNumber value={++number} />} title="Share what you learnt" line="A reflection card or a short video" onOpen={() => setShare("open")} control={<Control kind="share" label="Share what you learnt" onClick={() => setShare("open")} />} /> : null}
+      {today && today.noun !== "teaching" && listens.length ? <Row lead={<StepNumber value={++number} />} title="Share what you learnt" line="A reflection card or a short video" onOpen={() => setShare("open")} control={<Control kind="share" label="Share what you learnt" onClick={() => setShare("open")} />} /> : null}
       {hub.prompt ? <Row lead={<StepNumber value={++number} />} title={hub.prompt.title} line={hub.prompt.line} href={hub.prompt.href} control={<Control kind="go" label={hub.prompt.title} href={hub.prompt.href} />} /> : null}
       {hub.catchUp ? <Row lead={<Tile icon={RefreshCcwIcon} bg="#fdf0dc" fg="#8a4b08" />} title={`${hub.catchUp.count} ${hub.catchUp.count === 1 ? "teaching" : "teachings"} from earlier`} line={`${hub.catchUp.days.join(", ")} · do ${hub.catchUp.count === 1 ? "it" : "them"} any time`} href={hub.catchUp.href} control={<Control kind="go" label="Catch up" href={hub.catchUp.href} />} /> : null}
     </ol> : null}

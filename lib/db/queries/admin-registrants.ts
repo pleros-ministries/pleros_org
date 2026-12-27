@@ -1,3 +1,5 @@
+import { notLike } from "drizzle-orm";
+
 import {
   buildAdminRegistrantSummaries,
   type AdminRegistrantSummary,
@@ -22,7 +24,8 @@ export async function getAdminRegistrantList(): Promise<AdminRegistrantSummary[]
         userId: schema.podcastEpisodeProgress.userId,
         listenedAt: schema.podcastEpisodeProgress.listenedAt,
       })
-      .from(schema.podcastEpisodeProgress),
+      .from(schema.podcastEpisodeProgress)
+      .where(notLike(schema.podcastEpisodeProgress.episodeGuid, "video:%")),
   ]);
 
   return buildAdminRegistrantSummaries({

@@ -27,14 +27,14 @@ export type HomeLearningCard =
   | { kind: "podcast"; pace: 1 | 2; href: string; doctrinal?: boolean; series: string; episodes: { part: string; duration: string; durationSeconds: number; positionSeconds: number; listened: boolean }[]; dayNumber: number; ended?: boolean }
   // The same states as Learning's card (user, 27 November).
   // Finished every level, or a podcast or personalised plan: what's next is another path (user, 2 December 2026).
-  | { kind: "finished"; tracks: number; certificate: boolean; plan?: { listened: number; unit: "episode" | "teaching" } }
+  | { kind: "finished"; tracks: number; certificate: boolean; plan?: { listened: number; unit: "episode" | "teaching" | "video" } }
   | { kind: "withdrawn"; title: string };
 
 export type HomeToday = {
   dateKey: string;
   dateLabel: string;
   /** Today's teaching: the traditional track (ticked when listened) or the podcast day (ticked by the player). */
-  teaching: { title: string; href: string; done: boolean; dayNumber: number | null; podcast: boolean; questionGuid: string | null; level?: number; heard?: TeachingHeard; items?: HomeListen[]; note?: string; waiting?: boolean; optional?: boolean } | null;
+  teaching: { title: string; href: string; done: boolean; dayNumber: number | null; podcast: boolean; questionGuid: string | null; level?: number; heard?: TeachingHeard; items?: HomeListen[]; note?: string; waiting?: boolean; optional?: boolean; /** Videos: watched, not listened to. */ watch?: boolean } | null;
   /** The 5:30 am Prayer Watch, every day of the month (Pastor, 25 November 2026). */
   prayerWatch: { complete: boolean };
   /** The traditional path's quiz and written response, marked done when finished; null on the podcast path. */
@@ -66,7 +66,7 @@ export type HomeLeaderboard = ReturnType<typeof previewMonthlyLeaderboard>;
 export type DashboardHomeData = {
   day: string;
   card?: HomeLearningCard;
-  learning: { title: string; href: string; action: string; completed: number; total: number; enrolled: boolean; unit?: "tracks" | "episodes"; pathLabel?: string };
+  learning: { title: string; href: string; action: string; completed: number; total: number; enrolled: boolean; unit?: "tracks" | "episodes" | "videos"; pathLabel?: string };
   sogp?: HomeSogp | null;
   leaderboard?: HomeLeaderboard | null;
   /** Today's tasks beyond SOGP (Pastor, 6 December 2026): report parts and the natural assignment, for people who report. */
@@ -95,7 +95,7 @@ export type HomeListen = { title: string; line: string; href: string; listened: 
  * On the podcast path, today's listening. Someone following new episodes (user, 27 December 2026) can
  * have several things to hear (`items`) and a line on the new one (`note`), `waiting` while it's still to come; `optional` when nothing's out.
  */
-export type HomePodcastTeaching = { title: string; href: string; done: boolean; plan?: { guids: string[]; revision: number }; items?: HomeListen[]; note?: string; waiting?: boolean; optional?: boolean } | null;
+export type HomePodcastTeaching = { title: string; href: string; done: boolean; plan?: { guids: string[]; revision: number }; items?: HomeListen[]; note?: string; waiting?: boolean; optional?: boolean; watch?: boolean } | null;
 
 const REVIEW_DAY_FORMAT = new Intl.DateTimeFormat("en-GB", { weekday: "long", day: "numeric", month: "long", timeZone: "Africa/Lagos" });
 const SHORT_WEEKDAY_FORMAT = new Intl.DateTimeFormat("en-GB", { weekday: "short", timeZone: "UTC" });
@@ -153,7 +153,7 @@ export function homeSogpToday(days: JourneyDay[], todayKey: string, podcast?: Ho
   const heard = track ? track.audioListened && (!after || heardOn(track, todayKey)) : false;
   const teaching: HomeToday["teaching"] = podcast ? { title: podcast.title, href: podcast.href, done: podcast.done, dayNumber: null, podcast: true, questionGuid: null,
       ...(podcast.plan?.guids.length ? { heard: { listened: podcast.done, mark: { kind: "plan" as const, ...podcast.plan } } } : {}),
-      ...(podcast.items ? { items: podcast.items } : {}), ...(podcast.note ? { note: podcast.note } : {}), ...(podcast.waiting ? { waiting: true } : {}), ...(podcast.optional ? { optional: true } : {}) }
+      ...(podcast.items ? { items: podcast.items } : {}), ...(podcast.note ? { note: podcast.note } : {}), ...(podcast.waiting ? { waiting: true } : {}), ...(podcast.optional ? { optional: true } : {}), ...(podcast.watch ? { watch: true } : {}) }
     : track ? { title: track.title, href: `/dashboard/sogp/course/day/${track.dayNumber}`, done: heard, dayNumber: track.dayNumber, podcast: false, questionGuid: `sogp-lesson-${track.lessonId}`, level: track.curriculumLevel,
       heard: { listened: track.audioListened, mark: { kind: "day" as const, dayNumber: track.dayNumber } } }
     : null;

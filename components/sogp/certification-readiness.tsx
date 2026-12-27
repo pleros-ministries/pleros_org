@@ -8,7 +8,7 @@ import styles from "./learning-tools.module.css";
 /**
  * The certificate is only about the PPC levels (Pastor, 6 December 2026): every
  * teaching of Levels 1 to 3 with its assessment, then group reviews and Prayer
- * Watch. Podcast learners are told plainly and shown the Doctrinal path.
+ * Watch. Podcast and Video series learners are told plainly and shown the Doctrinal path.
  */
 export function CertificationReadiness({ data }: { data: CertificationFacts; name?: string }) {
   const doctrinalHref = data.podcast ? "/dashboard/sogp/path" : data.resumeHref;
@@ -21,7 +21,7 @@ export function CertificationReadiness({ data }: { data: CertificationFacts; nam
     {data.podcast ? <section className={rows.section}>
       <ol className={rows.list}>
         <li className={rows.task}>
-          <span className={rows.copy}><b>Podcasts don’t count towards it</b><span>The certificate is for the PPC levels. Take them on the Doctrinal path, a teaching a day</span></span>
+          <span className={rows.copy}><b>{data.video ? "Videos" : "Podcasts"} don’t count towards it</b><span>The certificate is for the PPC levels. Take them on the Doctrinal path, a teaching a day</span></span>
           <Link href="/dashboard/sogp/path" prefetch={false} className={rows.action} data-primary="">See the path</Link>
         </li>
       </ol>

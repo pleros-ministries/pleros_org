@@ -19,7 +19,7 @@ export type LearningListen = {
 };
 export type LearningStep = { done: boolean; href: string };
 export type LearningToday = {
-  noun: "teaching" | "episode";
+  noun: "teaching" | "episode" | "video";
   listens: LearningListen[];
   assessment: LearningStep | null;
   written: LearningStep | null;
@@ -41,17 +41,17 @@ export function learningCount(today: LearningToday | null) {
 }
 
 export function learningHeading({ state, planless, finished, today, started }: {
-  state: LearningPhase; planless: boolean; finished: "levels" | "plan" | null; today: LearningToday | null; /** Part-way through a recording. */ started: boolean;
+  state: LearningPhase; planless: boolean; finished: "levels" | "plan" | "videos" | null; today: LearningToday | null; /** Part-way through a recording. */ started: boolean;
 }): { title: string; line: string } {
   if (state === "withdrawn") return { title: "Your history is still here", line: "Your enrolment is withdrawn" };
   if (state === "start") return { title: "Choose a path to begin", line: "Pick one you can keep up with" };
   if (planless) return { title: "Pick what you’ll listen to", line: "You’re on the Podcast path" };
   const { done, total } = learningCount(today);
-  if (finished && done === total) return { title: finished === "levels" ? "You’ve finished every level" : "You’ve finished your plan", line: "Well done. Here’s what’s next" };
+  if (finished && done === total) return { title: finished === "levels" ? "You’ve finished every level" : finished === "videos" ? "You’ve watched them all" : "You’ve finished your plan", line: "Well done. Here’s what’s next" };
   if (!today || !total) return today?.note ? { title: "You’re up to date", line: today.note } : { title: "Your teachings open soon", line: "Your cohort hasn’t started yet" };
   if (done === total && !today.note) return { title: "You’re all done for today", line: "Well done" };
-  const what = today.listens.length > 1 || today.listens.some(item => item.mark?.kind === "plan" && item.mark.guids.length > 1) ? "listening" : today.noun;
-  return { title: done || started ? `Carry on with today’s ${what}` : `Here’s today’s ${what} for you`, line: [`${done} of ${total} done`, today.note].filter(Boolean).join(" · ") };
+  const what = today.noun === "video" ? today.listens.length > 1 ? "videos" : "video" : today.listens.length > 1 || today.listens.some(item => item.mark?.kind === "plan" && item.mark.guids.length > 1) ? "listening" : today.noun;
+  return { title: done || started ? `Carry on with today’s ${what}` : `Here ${what === "videos" ? "are" : "is"} today’s ${what} for you`.replace("Here is", "Here’s"), line: [`${done} of ${total} done`, today.note].filter(Boolean).join(" · ") };
 }
 
 /** "31 min left", for a recording stopped part-way. */

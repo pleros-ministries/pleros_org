@@ -4,7 +4,7 @@ import { useEffect, useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
 import { useQueryClient } from "@tanstack/react-query";
 import { moveRemainingEpisode, podcastSuggestion, learningWriteNotice, type LearningViewData } from "@/lib/sogp/learning-view";
-import { isPlanPath, isPodcastGuid } from "@/lib/sogp/learning-input";
+import { isPodcastGuid, isPodcastPath } from "@/lib/sogp/learning-input";
 import { DoctrinalPlanner } from "./plan-builder";
 import { DashboardIcon } from "@/components/dashboard/v3/primitives";
 import { GripVerticalIcon, LockIcon } from "lucide-react";
@@ -25,7 +25,7 @@ type PlanPathRequest = "podcast_one" | "podcast_two" | "traditional";
 export function PlanEditor({ data,requestedPath }: { data: LearningViewData;requestedPath?: PlanPathRequest }) {
   // The Doctrinal path is planned on its own: Suggested path or Choose your path (PPC levels, 3 December 2026).
   if (requestedPath === "traditional" || (!requestedPath && data.state?.path === "traditional")) return <DoctrinalPlanner data={data} />;
-  const path = requestedPath ?? (isPlanPath(data.state?.path) ? data.state.path : undefined);
+  const path = requestedPath ?? (isPodcastPath(data.state?.path) ? data.state.path : undefined);
   return <PlanEdit data={data} requestedPath={path} />;
 }
 

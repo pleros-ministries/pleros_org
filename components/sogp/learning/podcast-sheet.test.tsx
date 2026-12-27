@@ -3,7 +3,7 @@ import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { cleanup, fireEvent, render, screen, waitFor } from "@testing-library/react";
 import { afterEach, expect, test, vi } from "vitest";
 
-vi.mock("@/app/_actions/sogp-learning-actions", () => ({ chooseSogpPathAction: vi.fn(), editSogpPlanAction: vi.fn(), savePodcastChoiceAction: vi.fn() }));
+vi.mock("@/app/_actions/sogp-learning-actions", () => ({ chooseSogpPathAction: vi.fn(), editSogpPlanAction: vi.fn(), savePodcastChoiceAction: vi.fn(), saveVideoChoiceAction: vi.fn() }));
 vi.mock("next/navigation", () => ({ useRouter: () => ({ push: vi.fn(), refresh: vi.fn() }) }));
 
 import type { LearningViewData } from "@/lib/sogp/learning-view";
@@ -16,7 +16,7 @@ const view = (state: LearningViewData["state"]): LearningViewData => ({ state, e
 const onMind: LearningViewData["state"] = { path: "podcast_one", revision: 4, followsNewSince: null, plan: { episodesPerDay: 1, episodeGuids: ["Mind-1", "Mind-2", "Mind-3"], historyEpisodeGuids: [] }, progress: { listenedEpisodeGuids: ["Mind-1"], playbackPositions: [] } };
 function open(state: LearningViewData["state"]) {
   const savePodcast = vi.fn().mockResolvedValue({ ok: false, error: "Not saved" });
-  render(<QueryClientProvider client={new QueryClient()}><LearningWritesProvider value={{ choosePath: vi.fn(), editPlan: vi.fn(), savePodcast, href: path => path }}><PodcastSheet data={view(state)} onClose={() => undefined} /></LearningWritesProvider></QueryClientProvider>);
+  render(<QueryClientProvider client={new QueryClient()}><LearningWritesProvider value={{ choosePath: vi.fn(), editPlan: vi.fn(), savePodcast, saveVideo: vi.fn(), href: path => path }}><PodcastSheet data={view(state)} onClose={() => undefined} /></LearningWritesProvider></QueryClientProvider>);
   return savePodcast;
 }
 const click = (name: string | RegExp, role = "button") => fireEvent.click(screen.getByRole(role, { name }));

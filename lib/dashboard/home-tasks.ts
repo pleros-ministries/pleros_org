@@ -29,6 +29,8 @@ export type HomeTask = {
   heard?: TeachingHeard;
   /** Following new episodes: each thing to hear today, played and ticked on its own line. */
   listens?: HomeListen[];
+  /** Hearing the word on the Video series path: watched, not listened to. */
+  watch?: boolean;
   /** Bible reading: today's planned reading, logged with one tap. */
   reading?: string;
   /** Online ministry: where the word was shared online today, reported in place; absent when it can't be reported. */
@@ -68,10 +70,10 @@ const WATCHES = [{ at: 5 * 60 + 30, label: "5:30 am" }, { at: 12 * 60 + 30, labe
 const reportDone = (row: HomeReport | undefined) => row?.status === "Reported" || row?.status === "Nil declared";
 const people = (count: number, verb: string) => `${count} ${count === 1 ? "person" : "people"} ${verb}`;
 
-/** "2 to hear today", then "All heard for today"; a new episode still to come this morning keeps the row open. */
-export function listensState(items: Pick<HomeListen, "listened">[], about: { note?: string; waiting?: boolean } | null | undefined) {
+/** "2 to hear today", then "All heard for today" ("to watch", "All watched" for videos); a new episode still to come this morning keeps the row open. */
+export function listensState(items: Pick<HomeListen, "listened">[], about: { note?: string; waiting?: boolean; watch?: boolean } | null | undefined) {
   const left = items.filter(item => !item.listened).length, done = !left && !about?.waiting;
-  return { done, detail: done ? "All heard for today" : about?.note ?? `${left} to hear today` };
+  return { done, detail: done ? `All ${about?.watch ? "watched" : "heard"} for today` : about?.note ?? `${left} to ${about?.watch ? "watch" : "hear"} today` };
 }
 
 export function homeTasks({ day, card, today, month, reports, ministry, online, reasons, assignment, minutesNow }: HomeTasksInput): HomeTask[] {
@@ -115,15 +117,15 @@ export function homeTasks({ day, card, today, month, reports, ministry, online, 
       teaching = { title: card.kind === "traditional" ? `${card.level ? `Level ${card.level} · ` : ""}${card.title}` : card.series, href: card.href,
         done: card.kind === "podcast" && card.episodes.every(episode => episode.listened) };
     }
-    const following = today?.teaching?.items;
+    const following = today?.teaching?.items, watch = Boolean(today?.teaching?.watch), verb = watch ? "Watch" : "Listen", heardWord = watch ? "Watched" : "Listened";
     if (teaching && following) {
       const { note, optional } = today!.teaching!;
-      tasks.push({ key: "teaching", family: "devotion", title: "Hearing the word", ...(following.length ? listensState(following, today!.teaching) : { done: false, detail: note ?? "" }), counted: !optional, listens: following,
-        action: { kind: "link", href: teaching.href, label: following.length ? "Listen" : "See every episode" } });
+      tasks.push({ key: "teaching", family: "devotion", title: "Hearing the word", ...(following.length ? listensState(following, today!.teaching) : { done: false, detail: note ?? "" }), counted: !optional, listens: following, ...(watch ? { watch } : {}),
+        action: { kind: "link", href: teaching.href, label: following.length ? verb : "See every episode" } });
     } else if (teaching) {
-      tasks.push({ key: "teaching", family: "devotion", title: "Hearing the word", detail: teaching.done ? `Listened · ${teaching.title}` : teaching.title, done: teaching.done, counted: true,
+      tasks.push({ key: "teaching", family: "devotion", title: "Hearing the word", detail: teaching.done ? `${heardWord} · ${teaching.title}` : teaching.title, done: teaching.done, counted: true, ...(watch ? { watch } : {}),
         ...(today?.teaching?.heard ? { heard: today.teaching.heard } : {}),
-        action: { kind: "link", href: teaching.href, label: teaching.done ? "Listen again" : "Listen" } });
+        action: { kind: "link", href: teaching.href, label: teaching.done ? `${verb} again` : verb } });
       if (today?.assessment) {
         tasks.push({ key: "assessment", family: "devotion", title: "Assessment", done: today.assessment.complete, counted: true,
           detail: today.assessment.complete ? "Answered" : "A few questions on today’s teaching", action: { kind: "link", href: today.assessment.href, label: today.assessment.complete ? "View" : "Answer" } });

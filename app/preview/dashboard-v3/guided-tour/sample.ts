@@ -39,7 +39,7 @@ const newLearner = { ...SAMPLE_HUB, catchUp: null, certificate: { available: fal
 const LEVEL_ONE = SOGP_LEVELS[0]!.tracks.map(track => track.title);
 
 export const HUB: Record<TourPath | "none", LearningHubData> = {
-  none: { ...newLearner, path: null, state: "start", today: null, folds: [], prompt: { title: "Choose your SOGP path", line: "The Doctrinal path or the podcast", href: "/dashboard/sogp/path" } },
+  none: { ...newLearner, path: null, state: "start", today: null, folds: [], prompt: { title: "Choose your SOGP path", line: "Doctrinal teachings, the podcast or video series", href: "/dashboard/sogp/path" } },
   sogp: { ...newLearner,
     today: { ...SAMPLE_HUB.today!, about: { guid: "sample", title: LEVEL_ONE[0]! }, listens: [listen(LEVEL_ONE[0]!, "Press play to start")] },
     folds: [{ key: "level", title: "Level 1 · Foundations", line: `0 of ${LEVEL_ONE.length} listened`, items: LEVEL_ONE.map((title, index) => ({ key: title, lead: String(index + 1), title, done: false, today: index === 0, href: null })) }] },

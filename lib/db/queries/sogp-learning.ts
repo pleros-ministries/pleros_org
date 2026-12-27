@@ -5,8 +5,9 @@ import { CommunityError } from "@/lib/community/errors";
 import { createPodcastPlan, editPodcastPlan, replacePodcastPlan, switchPodcastPace, type PodcastLearningPlan, type PodcastLearningProgress, type PodcastPace } from "@/lib/sogp/podcast-plan";
 import { followingSince } from "@/lib/sogp/podcast-follow";
 import { lagosToday } from "@/lib/sogp/daily-date";
+import { videoPlan } from "@/lib/sogp/video-series";
 import { SOGP_TRACK_COUNT } from "@/lib/sogp/curriculum";
-import { isLessonKey, isPlanPath, isPodcastGuid, learningGuid, learningPath, learningPosition, learningRequest, learningRevision, planPace, type SogpLearningPath } from "@/lib/sogp/learning-input";
+import { isLessonKey, isPodcastGuid, isPodcastPath, isVideoKey, learningGuid, learningPath, learningPosition, learningRequest, learningRevision, planPace, type SogpLearningPath } from "@/lib/sogp/learning-input";
 import { withSogpLearningLock, bumpSogpLearningRevision, type LearningTx } from "@/lib/db/sogp-learning-lock";
 import * as s from "@/lib/db/schema";
 import { requireSogpLearningWrites, sogpLearningSchemaReady } from "./sogp-learning-gate";
@@ -61,6 +62,7 @@ async function availableEpisodes() {
 }
 /** The Lagos day an episode came out, read before the learner's lock is taken. */
 async function releaseDay(episodeGuid: string) {
+  if (!isPodcastGuid(episodeGuid)) return null;
   const { releasedOn } = await import("./learning-catalogue");
   const episode = (await fetchAnchorEpisodes()).find(row => row.guid === episodeGuid);
   return episode ? releasedOn(episode.pubDate) ?? null : null;
@@ -78,7 +80,7 @@ async function availableItems(guids: unknown) {
   const { getLearningCatalogue } = await import("./learning-catalogue");
   return new Set((await getLearningCatalogue()).map(item => item.guid));
 }
-/** A saved plan that isn't a Podcast plan: the Doctrinal path's own picks. */
+/** A saved plan that isn't a Podcast plan: the Doctrinal path's own picks, or videos. */
 function nonPodcastPlan(state: SogpLearningState) {
   return Boolean(state.plan && [...state.plan.episodeGuids,...state.plan.historyEpisodeGuids].some(guid => !isPodcastGuid(guid)));
 }
@@ -90,7 +92,7 @@ async function persist(tx: LearningTx, userId: string, current: SogpLearningStat
   if (plan && new Set([...plan.episodeGuids,...plan.historyEpisodeGuids]).size !== plan.episodeGuids.length + plan.historyEpisodeGuids.length) throw new CommunityError("Completed history cannot be added to the remaining queue.");
   const revision = current.revision + 1;
   // A path may be saved before its plan (user, 24 November), so the pace follows the path.
-  const episodesPerDay = plan?.episodesPerDay ?? (isPlanPath(path) ? planPace(path) : 1);
+  const episodesPerDay = plan?.episodesPerDay ?? (isPodcastPath(path) ? planPace(path) : 1);
   // Levels are chosen by order now, not one at a time (PPC levels, 3 December 2026), so the old level is cleared.
   await tx.insert(s.sogpLearningPreferences).values({ userId,path,revision,hasPodcastPlan: plan !== null,episodesPerDay,doctrinalLevel: null,followsNewSince }).onConflictDoUpdate({ target: s.sogpLearningPreferences.userId, set: { path,revision,hasPodcastPlan: plan !== null,episodesPerDay,doctrinalLevel: null,followsNewSince,updatedAt: sql`now()` } });
   await tx.delete(s.sogpLearningPlanItems).where(eq(s.sogpLearningPlanItems.userId,userId));
@@ -109,7 +111,7 @@ export async function chooseOwnSogpPath(userId: string, value: unknown): Promise
     await requireEnrollment(tx,userId,true);
     const current = await loadState(tx,userId);
     let plan = current.plan;
-    if (isPlanPath(path)) {
+    if (isPodcastPath(path)) {
       const pace = planPace(path);
       // A Podcast plan holds only episodes. Moving from the Doctrinal path's own picks starts
       // the plan afresh; listens are kept.
@@ -166,6 +168,26 @@ export async function saveOwnPodcastChoice(userId: string, value: unknown): Prom
   });
 }
 
+/**
+ * The Video series sheet's one save (user, 27 December 2026): whole series in the order chosen, one or two
+ * videos a day. What's been watched stays in history and is never queued again.
+ */
+export async function saveOwnVideoChoice(userId: string, value: unknown): Promise<SogpLearningState> {
+  requireSogpLearningWrites();
+  const input = learningRequest(value), expectedRevision = learningRevision(input.expectedRevision), { pace, series } = input;
+  if (pace !== 1 && pace !== 2) throw new CommunityError("Choose how many videos a day.");
+  if (!Array.isArray(series) || series.some(id => typeof id !== "string")) throw new CommunityError("Choose a video series.");
+  return withSogpLearningLock(userId, async tx => {
+    await requireEnrollment(tx,userId,true);
+    const current = await loadState(tx,userId);
+    const plan = domain(() => videoPlan(series as string[],pace,facts(current).listenedEpisodeGuids));
+    // Videos watched earlier from a series no longer chosen stay in the plan's history.
+    const kept = new Set([...plan.episodeGuids,...plan.historyEpisodeGuids]);
+    const earlier = current.plan ? [...current.plan.historyEpisodeGuids,...current.plan.episodeGuids].filter(guid => isVideoKey(guid) && !kept.has(guid) && current.progress.listenedEpisodeGuids.includes(guid)) : [];
+    return persist(tx,userId,current,"video",{ ...plan,historyEpisodeGuids: [...earlier,...plan.historyEpisodeGuids] },expectedRevision);
+  });
+}
+
 export async function editOwnSogpPlan(userId: string, value: unknown): Promise<SogpLearningState> {
   requireSogpLearningWrites();
   const input = learningRequest(value), expectedRevision = learningRevision(input.expectedRevision), catalogue = await availableItems(input.episodeGuids);
@@ -173,6 +195,7 @@ export async function editOwnSogpPlan(userId: string, value: unknown): Promise<S
     await requireEnrollment(tx,userId,true);
     const current = await loadState(tx,userId);
     if (!current.plan) throw new CommunityError("Build your plan first.");
+    if (current.path === "video") throw new CommunityError("Change your videos from Change path.");
     const plan = domain(() => editPodcastPlan(current.plan!,input.episodeGuids as string[],facts(current),catalogue));
     return persist(tx,userId,current,current.path,plan,expectedRevision);
   });

@@ -24,6 +24,9 @@ button.lineRow { cursor: pointer; }
 .pace input { appearance: none; flex: none; width: 20px; height: 20px; margin: 0; border: 1.5px solid #a6abb2; border-radius: 50%; background: white; cursor: pointer; transition: border-color 160ms var(--ease-out), border-width 160ms var(--ease-out); }
 .pace input:checked { border: 6px solid #2056d6; }
 .pace input:focus-visible { outline: 2px solid #2056d6; outline-offset: 2px; }
+/* Standing on its own under the video series, with no line above it. */
+.paceAlone { padding: 0 12px; }
+.paceAlone .pace { border-top: 0; }
 .total { margin: 4px 0 0; text-align: center; font-size: 12.5px; line-height: 18px; color: var(--color-text-muted); }
 .option button:focus-visible, .series button:focus-visible { outline: 2px solid #2056d6; outline-offset: -2px; border-radius: 10px; }
 .error { margin: 0 0 8px; font-size: 12.5px; line-height: 18px; color: var(--destructive); }

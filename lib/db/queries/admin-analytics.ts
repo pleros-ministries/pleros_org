@@ -2,6 +2,7 @@ import { gte, sql } from "drizzle-orm";
 
 import { db } from "@/lib/db";
 
+import { isVideoKey } from "@/lib/sogp/learning-input";
 import * as schema from "../schema";
 
 export type DashboardVisitAnalytics = {
@@ -171,7 +172,7 @@ export async function getSuperAdminOverviewMetrics(): Promise<SuperAdminOverview
       .from(schema.bibleReadingLogs)
       .where(gte(schema.bibleReadingLogs.readingDate, thirtyDaysAgoDateKey)),
     db
-      .select({ userId: schema.podcastEpisodeProgress.userId })
+      .select({ userId: schema.podcastEpisodeProgress.userId, guid: schema.podcastEpisodeProgress.episodeGuid })
       .from(schema.podcastEpisodeProgress)
       .where(gte(schema.podcastEpisodeProgress.listenedAt, thirtyDaysAgo)),
   ]);
@@ -183,11 +184,12 @@ export async function getSuperAdminOverviewMetrics(): Promise<SuperAdminOverview
   );
   const prayerParticipants = new Set(prayerRows.map((row) => row.userId));
   const bibleParticipants = new Set(bibleRows.map((row) => row.userId));
-  const podcastParticipants = new Set(podcastRows.map((row) => row.userId));
+  const podcastParticipants = new Set(podcastRows.filter((row) => !isVideoKey(row.guid)).map((row) => row.userId));
   const devotionParticipants = new Set([
     ...prayerParticipants,
     ...bibleParticipants,
-    ...podcastParticipants,
+    // Videos watched count as devotion, though not as the podcast.
+    ...podcastRows.map((row) => row.userId),
   ]);
 
   return {

@@ -1,9 +1,9 @@
 /**
  * Play in one tap (user, 27 December 2026): a play button opens the teaching's page and starts it there.
- * Only the lesson and listening pages know `play`; anywhere else the link stays as it is.
+ * Only the lesson, listening and watch pages know `play`; anywhere else the link stays as it is.
  */
 export function playHref(href: string) {
-  if (!/^\/dashboard\/sogp\/(listen|course\/day\/\d+)(\?|$)/.test(href)) return href;
+  if (!/^\/dashboard\/sogp\/(listen|watch|course\/day\/\d+)(\?|$)/.test(href)) return href;
   return `${href}${href.includes("?") ? "&" : "?"}play=1`;
 }
 
