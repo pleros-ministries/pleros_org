@@ -50,8 +50,8 @@ export async function getReportTotals(userId: string, from: string, to: string):
       .where(and(eq(s.bibleReadingLogs.userId, userId), gt(s.bibleReadingLogs.chaptersRead, 0), between(s.bibleReadingLogs.readingDate))),
     db.select({ at: s.studentProgress.audioListenedAt }).from(s.studentProgress)
       .where(and(eq(s.studentProgress.userId, userId), eq(s.studentProgress.audioListened, true), isNotNull(s.studentProgress.audioListenedAt), during(s.studentProgress.audioListenedAt))),
-    db.select({ at: s.podcastEpisodeProgress.listenedAt }).from(s.podcastEpisodeProgress)
-      .where(and(eq(s.podcastEpisodeProgress.userId, userId), during(s.podcastEpisodeProgress.listenedAt))),
+    db.select({ at: s.podcastListens.listenedAt }).from(s.podcastListens)
+      .where(and(eq(s.podcastListens.userId, userId), during(s.podcastListens.listenedAt))),
     // A teaching heard elsewhere; unreadable (migration 0068 missing) leaves it out.
     db.select({ day: s.dailyTeachingReports.reportDate }).from(s.dailyTeachingReports)
       .where(and(eq(s.dailyTeachingReports.userId, userId), between(s.dailyTeachingReports.reportDate))).catch(() => []),

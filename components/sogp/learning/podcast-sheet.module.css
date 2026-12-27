@@ -44,7 +44,8 @@ button.seriesName { cursor: pointer; }
 .parts { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; padding: 2px 12px 12px; }
 .parts button { display: flex; align-items: center; justify-content: center; gap: 5px; min-height: 36px; padding: 0 4px; border: 1px solid #e2e5ea; border-radius: 8px; background: white; color: inherit; font: inherit; font-size: 12.5px; cursor: pointer; }
 .parts button[aria-pressed="true"] { border-color: #2056d6; background: #eaf0fd; color: #1f48b3; }
-.parts button:disabled { border-color: transparent; background: #f1f3f6; color: var(--color-text-muted); cursor: default; }
+/* Heard already: quieter, but still there to hear again. */
+.parts button[data-heard][aria-pressed="false"] { border-color: transparent; background: #f1f3f6; color: var(--color-text-muted); }
 .parts small { font-size: 11px; }
 .parts[data-single] { grid-template-columns: 1fr; }
 .parts[data-single] button { justify-content: space-between; padding: 6px 10px; text-align: left; }

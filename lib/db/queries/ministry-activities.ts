@@ -587,20 +587,20 @@ async function loadDayActivity(
       ),
     db
       .select({
-        userId: schema.podcastEpisodeProgress.userId,
+        userId: schema.podcastListens.userId,
         episodes: sql<number>`count(*)::int`,
       })
-      .from(schema.podcastEpisodeProgress)
+      .from(schema.podcastListens)
       .where(
         and(
-          gte(schema.podcastEpisodeProgress.listenedAt, start),
-          lt(schema.podcastEpisodeProgress.listenedAt, end),
+          gte(schema.podcastListens.listenedAt, start),
+          lt(schema.podcastListens.listenedAt, end),
           narrow
-            ? inArray(schema.podcastEpisodeProgress.userId, userIds)
+            ? inArray(schema.podcastListens.userId, userIds)
             : undefined,
         ),
       )
-      .groupBy(schema.podcastEpisodeProgress.userId),
+      .groupBy(schema.podcastListens.userId),
     enrollmentIds.length > 0
       ? db
           .select({
@@ -747,13 +747,13 @@ export async function getActivityRange(
         ),
       ),
     db
-      .select({ listenedAt: schema.podcastEpisodeProgress.listenedAt })
-      .from(schema.podcastEpisodeProgress)
+      .select({ listenedAt: schema.podcastListens.listenedAt })
+      .from(schema.podcastListens)
       .where(
         and(
-          eq(schema.podcastEpisodeProgress.userId, userId),
-          gte(schema.podcastEpisodeProgress.listenedAt, start),
-          lt(schema.podcastEpisodeProgress.listenedAt, end),
+          eq(schema.podcastListens.userId, userId),
+          gte(schema.podcastListens.listenedAt, start),
+          lt(schema.podcastListens.listenedAt, end),
         ),
       ),
     member.enrollmentId != null && member.cohortId != null

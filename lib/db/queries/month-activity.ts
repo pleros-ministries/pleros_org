@@ -31,10 +31,10 @@ export async function getMonthActivityRows(userId: string, startKey: string, tod
   const within = (column: AnyColumn) => and(gte(column, start), lt(column, end));
 
   const [episodes, listened, quizzes, written, preparation, prayer, bible] = await Promise.all([
-    db.select({ guid: s.podcastEpisodeProgress.episodeGuid, at: s.podcastEpisodeProgress.listenedAt })
-      .from(s.podcastEpisodeProgress)
-      .where(and(eq(s.podcastEpisodeProgress.userId, userId), within(s.podcastEpisodeProgress.listenedAt)))
-      .orderBy(s.podcastEpisodeProgress.listenedAt),
+    db.select({ guid: s.podcastListens.episodeGuid, at: s.podcastListens.listenedAt })
+      .from(s.podcastListens)
+      .where(and(eq(s.podcastListens.userId, userId), within(s.podcastListens.listenedAt)))
+      .orderBy(s.podcastListens.listenedAt),
     db.select({ lessonId: s.studentProgress.lessonId, title: s.lessons.title, at: s.studentProgress.audioListenedAt })
       .from(s.studentProgress)
       .innerJoin(s.lessons, eq(s.lessons.id, s.studentProgress.lessonId))
@@ -84,7 +84,7 @@ export async function getMonthActivityRows(userId: string, startKey: string, tod
 /** Podcast episodes marked listened on one Lagos day, for keeping today's teaching in place. */
 export async function listEpisodesHeardOn(userId: string, dayKey: string): Promise<string[]> {
   const { start, end } = lagosRange(dayKey, dayKey);
-  const rows = await db.select({ guid: s.podcastEpisodeProgress.episodeGuid }).from(s.podcastEpisodeProgress)
-    .where(and(eq(s.podcastEpisodeProgress.userId, userId), gte(s.podcastEpisodeProgress.listenedAt, start), lt(s.podcastEpisodeProgress.listenedAt, end)));
+  const rows = await db.select({ guid: s.podcastListens.episodeGuid }).from(s.podcastListens)
+    .where(and(eq(s.podcastListens.userId, userId), gte(s.podcastListens.listenedAt, start), lt(s.podcastListens.listenedAt, end)));
   return rows.map(row => row.guid);
 }
