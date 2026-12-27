@@ -29,6 +29,7 @@
     "dotenv": "^17.4.2",
     "drizzle-orm": "^0.45.1",
     "googleapis": "^174.0.1",
+    "hls.js": "^1.7.5",
     "isomorphic-dompurify": "^4.10.0",
     "libphonenumber-js": "^1.13.11",
     "lucide-react": "^0.577.0",

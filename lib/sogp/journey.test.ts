@@ -79,6 +79,10 @@ test("classifies supported Pre-SOGP lesson media providers", () => {
     kind: "embed",
     src: "https://drive.google.com/file/d/111KUfwXwvnuOcK1X-IKlU7MH3e8Fn07n/preview",
   });
+  expect(classify("https://media.example.com/lesson/master.m3u8")).toEqual({
+    kind: "adaptive",
+    src: "https://media.example.com/lesson/master.m3u8",
+  });
   expect(classify("https://example.com/watch/lesson")).toEqual({
     kind: "external",
     src: "https://example.com/watch/lesson",

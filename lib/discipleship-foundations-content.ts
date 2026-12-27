@@ -6,103 +6,101 @@ const sharedPlayIconSrc =
 const sharedVideoDescription =
   "Your daily dose of God's Word helping you fulfil God's purpose";
 
-function buildDriveThumbnailSrc(fileId: string): string {
-  return `https://lh3.googleusercontent.com/d/${fileId}=w1200`;
-}
-
-function buildDrivePreviewSrc(fileId: string): string {
-  return `https://drive.google.com/file/d/${fileId}/preview`;
-}
+/**
+ * On Cloudflare (moved from Google Drive, user, 27 December 2026): each video in four sizes, so quality
+ * follows the connection, with its cover beside it. Made and uploaded as in docs/handover/2026-12-27-foundations-videos.md.
+ */
+const base = "https://media.pleros.org/videos/discipleship-foundations";
 
 export const discipleshipFoundationsVideos: DiscipleshipJourneyVideoItem[] = [
   {
     id: "salvation",
     title: "Salvation",
     description: sharedVideoDescription,
-    thumbnailSrc: buildDriveThumbnailSrc("1wyg_cPKQCxmLLMmkVEXGjE4fFu0w2Nnb"),
+    thumbnailSrc: `${base}/salvation/cover.jpg`,
     playIconSrc: sharedPlayIconSrc,
-    href: buildDrivePreviewSrc("1wyg_cPKQCxmLLMmkVEXGjE4fFu0w2Nnb"),
+    href: `${base}/salvation/master.m3u8`,
     orientation: "portrait",
   },
   {
     id: "baptism-of-the-holy-ghost",
     title: "Baptism of the Holy Ghost",
     description: sharedVideoDescription,
-    thumbnailSrc: buildDriveThumbnailSrc("1vry4HoSC-9Y7KD5fOazSqbDqW_S5bhL5"),
+    thumbnailSrc: `${base}/baptism-of-the-holy-ghost/cover.jpg`,
     playIconSrc: sharedPlayIconSrc,
-    href: buildDrivePreviewSrc("1vry4HoSC-9Y7KD5fOazSqbDqW_S5bhL5"),
+    href: `${base}/baptism-of-the-holy-ghost/master.m3u8`,
     orientation: "portrait",
   },
   {
     id: "healing",
     title: "Healing",
     description: sharedVideoDescription,
-    thumbnailSrc: buildDriveThumbnailSrc("10NSBE6QDZ8sds28_evwUQop7Xb7HpF5T"),
+    thumbnailSrc: `${base}/healing/cover.jpg`,
     playIconSrc: sharedPlayIconSrc,
-    href: buildDrivePreviewSrc("10NSBE6QDZ8sds28_evwUQop7Xb7HpF5T"),
+    href: `${base}/healing/master.m3u8`,
     orientation: "portrait",
   },
   {
     id: "intro-to-gods-purpose",
     title: "Intro to God's Purpose",
     description: sharedVideoDescription,
-    thumbnailSrc: buildDriveThumbnailSrc("1QYQeYUwJJUDnP7zp6Q-i313vnFY_IDwK"),
+    thumbnailSrc: `${base}/intro-to-gods-purpose/cover.jpg`,
     playIconSrc: sharedPlayIconSrc,
-    href: buildDrivePreviewSrc("1QYQeYUwJJUDnP7zp6Q-i313vnFY_IDwK"),
+    href: `${base}/intro-to-gods-purpose/master.m3u8`,
     orientation: "portrait",
   },
   {
     id: "the-new-creation",
     title: "The New Creation",
     description: sharedVideoDescription,
-    thumbnailSrc: buildDriveThumbnailSrc("1c8i_UTaOxaIKWHQ1rn-d09W2K6rr_2bD"),
+    thumbnailSrc: `${base}/the-new-creation/cover.jpg`,
     playIconSrc: sharedPlayIconSrc,
-    href: buildDrivePreviewSrc("1c8i_UTaOxaIKWHQ1rn-d09W2K6rr_2bD"),
+    href: `${base}/the-new-creation/master.m3u8`,
     orientation: "portrait",
   },
   {
     id: "assignment",
     title: "Assignment",
     description: sharedVideoDescription,
-    thumbnailSrc: buildDriveThumbnailSrc("1b2UeMzVr4GSRXWRs29nXS5KbcuMsqOBO"),
+    thumbnailSrc: `${base}/assignment/cover.jpg`,
     playIconSrc: sharedPlayIconSrc,
-    href: buildDrivePreviewSrc("1b2UeMzVr4GSRXWRs29nXS5KbcuMsqOBO"),
+    href: `${base}/assignment/master.m3u8`,
     orientation: "portrait",
   },
   {
     id: "spiritual-growth",
     title: "Spiritual Growth",
     description: sharedVideoDescription,
-    thumbnailSrc: buildDriveThumbnailSrc("1RUZNNjKykiVrTnGXj524AwBSPGPe3_gp"),
+    thumbnailSrc: `${base}/spiritual-growth/cover.jpg`,
     playIconSrc: sharedPlayIconSrc,
-    href: buildDrivePreviewSrc("1RUZNNjKykiVrTnGXj524AwBSPGPe3_gp"),
+    href: `${base}/spiritual-growth/master.m3u8`,
     orientation: "portrait",
   },
   {
     id: "faithstand",
     title: "Faithstand",
     description: sharedVideoDescription,
-    thumbnailSrc: buildDriveThumbnailSrc("1_ltug7r4ghcmAG5xJJ7K8k1wzWYpg9Ie"),
+    thumbnailSrc: `${base}/faithstand/cover.jpg`,
     playIconSrc: sharedPlayIconSrc,
-    href: buildDrivePreviewSrc("1_ltug7r4ghcmAG5xJJ7K8k1wzWYpg9Ie"),
+    href: `${base}/faithstand/master.m3u8`,
     orientation: "portrait",
   },
   {
     id: "discipline",
     title: "Discipline",
     description: sharedVideoDescription,
-    thumbnailSrc: buildDriveThumbnailSrc("11qM44RSrSyw5zmZqCXFpPNpsLKQRXz2p"),
+    thumbnailSrc: `${base}/discipline/cover.jpg`,
     playIconSrc: sharedPlayIconSrc,
-    href: buildDrivePreviewSrc("11qM44RSrSyw5zmZqCXFpPNpsLKQRXz2p"),
+    href: `${base}/discipline/master.m3u8`,
     orientation: "portrait",
   },
   {
     id: "local-church",
     title: "Local Church",
     description: sharedVideoDescription,
-    thumbnailSrc: buildDriveThumbnailSrc("1r8YrnJMlue-5-WA9pNALBpN7st34GfgT"),
+    thumbnailSrc: `${base}/local-church/cover.jpg`,
     playIconSrc: sharedPlayIconSrc,
-    href: buildDrivePreviewSrc("1r8YrnJMlue-5-WA9pNALBpN7st34GfgT"),
+    href: `${base}/local-church/master.m3u8`,
     orientation: "portrait",
   },
 ];

@@ -1,5 +1,6 @@
 import { ExternalLinkIcon } from "lucide-react";
 
+import { AdaptiveVideo } from "@/components/media/adaptive-video";
 import { classifySogpLessonMediaUrl } from "@/lib/sogp/journey";
 
 export function SogpLessonMedia({
@@ -24,6 +25,8 @@ export function SogpLessonMedia({
       />
     );
   }
+
+  if (media.kind === "adaptive") return <AdaptiveVideo src={media.src} title={title} className={mediaClassName} />;
 
   if (media.kind === "embed") {
     return (

@@ -4,6 +4,7 @@ import Image from "next/image";
 import { XIcon } from "lucide-react";
 import { useState } from "react";
 
+import { AdaptiveVideo } from "@/components/media/adaptive-video";
 import {
   Dialog,
   DialogClose,
@@ -159,7 +160,18 @@ export function DiscipleshipJourneyGallery({
                 <div
                   className={`relative w-full ${isPortraitVideo ? "aspect-9/16" : "aspect-video"}`}
                 >
-                  {selectedVideoUsesDirectPlayback ? (
+                  {selectedVideo.href.endsWith(".m3u8") ? (
+                    <AdaptiveVideo
+                      key={selectedVideo.id}
+                      src={selectedVideo.href}
+                      title={selectedVideo.title}
+                      className={`h-full w-full transition-opacity duration-200 ${
+                        isPlayerReady ? "opacity-100" : "pointer-events-none opacity-0"
+                      }`}
+                      autoPlay
+                      onReady={() => setIsPlayerReady(true)}
+                    />
+                  ) : selectedVideoUsesDirectPlayback ? (
                     <video
                       src={selectedVideo.href}
                       title={selectedVideo.title}
@@ -181,8 +193,7 @@ export function DiscipleshipJourneyGallery({
                       }`}
                       allow="autoplay; fullscreen"
                       allowFullScreen
-                      // Google Drive's player: scripts and its own storage, fullscreen and its
-                      // "open in Drive" link; nothing else (tested playing, 14 December 2026).
+                      // YouTube's player: scripts and its own storage, fullscreen and its links out.
                       sandbox="allow-scripts allow-same-origin allow-presentation allow-popups"
                       onLoad={() => setIsPlayerReady(true)}
                     />
