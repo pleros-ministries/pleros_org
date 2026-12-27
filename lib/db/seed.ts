@@ -50,7 +50,7 @@ async function seed() {
   ];
 
   const lessonTitles: Record<number, string[]> = {
-    1: ["Gospel: The Word of Truth", "God's Purpose: Why We Exist", "The New Creation: Who You are in Christ", "Faith Stand: How to Grow in Christ", "Commitment: How to Fulfil Purpose"],
+    1: ["Gospel: The Word of Truth", "God's Purpose: Why We Exist", "The New Creation: Who You are in Christ", "Faith Stand: How to Grow in Christ", "Discipline: How to Fulfil Purpose"],
     2: ["Introduction to Doctrinal Summaries", "Bibliology", "God and His Eternal Purpose", "Biblical Origin and Ontology", "Sin and its Implication", "God's Wisdom Towards Redemption", "Christology", "Redemption", "Church and its Mission", "Eschatology", "The New Creation"],
     3: ["Preaching foundations", "Teaching methods", "Pastoral care", "Small group leadership", "Community outreach", "Discipleship models", "Conflict resolution", "Cross-cultural ministry", "Youth ministry", "Missions awareness"],
     4: ["Vision casting", "Strategic planning", "Team building", "Financial management", "Church governance", "Mentoring leaders", "Church planting 101", "Urban ministry", "Rural ministry", "Digital ministry"],

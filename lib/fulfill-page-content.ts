@@ -47,7 +47,7 @@ export const fulfillPageLevels = [
       "God's Purpose: Why We Exist",
       "The New Creation: Who You are in Christ",
       "Faith Stand: How to Grow in Christ",
-      "Commitment: How to Fulfil Purpose",
+      "Discipline: How to Fulfil Purpose",
     ],
   },
   {
