@@ -8,6 +8,7 @@ import { monthWindow, type MonthWindow } from "@/lib/leaderboard/monthly";
 import { buildMonthPlan, type MonthActivity, type MonthItem, type MonthPlan } from "@/lib/learning/month-calendar";
 import { lagosToday } from "@/lib/sogp/daily-date";
 import { isPlanPath, type SogpLearningPath } from "@/lib/sogp/learning-input";
+import { followingSince } from "@/lib/sogp/podcast-follow";
 import { readPodcastPlan } from "@/lib/sogp/podcast-plan";
 import type { SogpDashboardData } from "@/lib/sogp/types";
 
@@ -113,13 +114,14 @@ export async function getMonthCalendarData(userId: string, { state, course, mont
       .map(track => ({ title: track.lesson.title, meta: `Level ${track.curriculumLevel} · track ${track.dayNumber}`, href: `/dashboard/sogp/course/day/${track.dayNumber}` }));
   }
 
-  const built = buildMonthPlan({ monthKey: month.key, todayKey, activity: { learnt, prayer: rows.prayer, bible: rows.bible }, plan: items });
+  const built = buildMonthPlan({ monthKey: month.key, todayKey, activity: { learnt, prayer: rows.prayer, bible: rows.bible }, plan: items,
+    todayOpen: Boolean(plan && followingSince(state) && !rows.episodes.some(row => row.dateKey === todayKey && plan.episodeGuids.includes(row.guid))) });
   return {
     ...built,
     month,
     path: state?.revision ? state.path : course?.tracks.some(track => track.completed) ? "traditional" : null,
     todayKey,
-    podcast: Boolean(plan),
+    podcast: Boolean(plan) || followingSince(state) !== null,
     morningPrayedToday: rows.morningPrayer.includes(todayKey),
     perDay: plan?.episodesPerDay ?? 1,
     itemsLeft: items.length,

@@ -50,6 +50,14 @@ test("the You home resumes the selected podcast path without awarding traditiona
   expect(data.learning).toMatchObject({ title: "Day 1 is waiting for you",href: "/dashboard/sogp/listen?day=1",completed: 2,total: 5,unit: "episodes",pathLabel: "30 min a day · Podcast path" });
 });
 
+test("someone only following new episodes isn't asked to build a plan, and keeps the podcast path", async () => {
+  reads.learning.mockResolvedValue({ path: "podcast_one",revision: 2,plan: null,followsNewSince: "2026-10-13",progress: { listenedEpisodeGuids: [],playbackPositions: [] } });
+  const data = await getDashboardHomeData(viewer());
+  expect(data.card?.kind).not.toBe("start");
+  expect(data.card?.kind).not.toBe("traditional");
+  expect(data.learning.pathLabel).toBe("New episodes · Podcast path");
+});
+
 test("home reads are self-scoped, use the existing access rules, and expose a narrow DTO", async () => {
   const data = await getDashboardHomeData(viewer());
   expect(reads.course).toHaveBeenCalledWith("own-user");

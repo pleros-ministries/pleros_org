@@ -6,9 +6,10 @@ import { useQueryClient } from "@tanstack/react-query";
 import { saveSogpPlaybackAction, setSogpListenedAction } from "@/app/_actions/sogp-learning-actions";
 import { readPodcastPlan } from "@/lib/sogp/podcast-plan";
 import { learningResume, learningWriteNotice, type LearningEpisode, type LearningViewData } from "@/lib/sogp/learning-view";
+import { followedEpisodes,followingSince } from "@/lib/sogp/podcast-follow";
 import { LessonAudioControls } from "@/components/media/lesson-audio-controls";
 import { DashboardIcon } from "@/components/dashboard/v3/primitives";
-import { ChevronRightIcon, HeadphonesIcon, LibraryIcon, ListMusicIcon } from "lucide-react";
+import { ChevronRightIcon, HeadphonesIcon, LibraryIcon, ListMusicIcon, ListOrderedIcon } from "lucide-react";
 import { useAskAfterTeaching } from "../ask-after-teaching";
 import { DisciplerQuestion } from "../discipler-question";
 import styles from "./learning.module.css";
@@ -45,7 +46,7 @@ function dayLength(durations: (string | undefined)[]) {
 }
 
 
-export function ListeningPage({ data,requestedDay }: { data: LearningViewData;requestedDay?: number }) {
+export function ListeningPage({ data,requestedDay,requestedEpisode }: { data: LearningViewData;requestedDay?: number;requestedEpisode?: string }) {
   const [dayNumber] = useState(requestedDay ?? learningResume(data.state)?.dayNumber ?? 1);
   const [error,setError] = useState<string | null>(null);
   const [saving,startMark] = useTransition();
@@ -53,7 +54,10 @@ export function ListeningPage({ data,requestedDay }: { data: LearningViewData;re
   const router = useRouter();
   const state = data.state;
   const plan = state?.plan ? readPodcastPlan(state.plan,{ listenedEpisodeGuids: new Set(state.progress.listenedEpisodeGuids),playbackPositionSeconds: new Map(state.progress.playbackPositions.map(row => [row.episodeGuid,row.positionSeconds])) }) : null;
-  const day = plan?.days.find(item => item.dayNumber === dayNumber);
+  // One new episode they follow (user, 27 December 2026) stands on its own, outside the plan's days.
+  const since = followingSince(state), isNew = Boolean(requestedEpisode && since && followedEpisodes(data.episodes,since).some(episode => episode.guid === requestedEpisode));
+  const newHeard = Boolean(requestedEpisode && state?.progress.listenedEpisodeGuids.includes(requestedEpisode));
+  const day = isNew ? { dayNumber: 0,episodes: [{ episodeGuid: requestedEpisode!,listened: newHeard }],complete: newHeard } : requestedEpisode ? undefined : plan?.days.find(item => item.dayNumber === dayNumber);
   // "Do you have a question?" once an episode is marked listened (Pastor, 21 October).
   const ask = useAskAfterTeaching();
   function mark(episodeGuid: string,listened: boolean) {
@@ -70,18 +74,18 @@ export function ListeningPage({ data,requestedDay }: { data: LearningViewData;re
   }
   const listenedCount = day ? day.episodes.filter(episode => episode.listened).length : 0;
   return <section className={styles.page}>
-    <header className={styles.header}><p className={styles.eyebrow}>{`Podcast · ${state?.plan?.episodesPerDay === 2 ? "30" : "15"} min/day`}</p><h1>{day ? day.episodes.length === 2 ? "Your two episodes" : "Your next episode" : "Your listening plan"}</h1>{day ? <p className={styles.muted}>Day {day.dayNumber}{dayLength(day.episodes.map(item => data.episodes.find(row => row.guid === item.episodeGuid)?.duration))}</p> : null}</header>
+    <header className={styles.header}><p className={styles.eyebrow}>{isNew ? "Podcast · New episode" : `Podcast · ${state?.plan?.episodesPerDay === 2 ? "30" : "15"} min/day`}</p><h1>{day ? day.episodes.length === 2 ? "Your two episodes" : isNew ? "Your new episode" : "Your next episode" : "Your listening plan"}</h1>{day && !isNew ? <p className={styles.muted}>Day {day.dayNumber}{dayLength(day.episodes.map(item => data.episodes.find(row => row.guid === item.episodeGuid)?.duration))}</p> : null}</header>
     {!day ? <div className={styles.empty}>
       <span className={styles.chip} aria-hidden="true"><HeadphonesIcon className="size-4" strokeWidth={2} /></span>
       <h2>Nothing to listen to here</h2>
       <p>No episodes are waiting on this day. Your completed history has not been removed.</p>
-      <Link className={styles.primary} href="/dashboard/sogp/plan">Choose or edit your episodes</Link>
+      <Link className={styles.primary} href="/dashboard/sogp/path?open=podcast">Choose your episodes</Link>
     </div> : <>
-      <div className={styles.dayProgress}>
+      {isNew ? null : <div className={styles.dayProgress}>
         <div className={styles.metaRow}><h2>{listenedCount} of {day.episodes.length} {day.episodes.length === 1 ? "episode" : "episodes"} marked listened</h2><span className={styles.pill} data-tone={day.complete ? "done" : undefined}>{day.complete ? "Day complete" : `Day ${day.dayNumber}`}</span></div>
         <div className={styles.meterTrack} aria-hidden="true"><i style={{ width: `${day.episodes.length ? Math.round(listenedCount / day.episodes.length * 100) : 0}%` }} /></div>
         <p className={styles.meta}>{day.episodes.length === 2 ? "Mark both listened to complete this day." : "Mark it listened to complete this day."}</p>
-      </div>
+      </div>}
       {day.episodes.map((item, index) => { const episode = data.episodes.find(row => row.guid === item.episodeGuid), position = state?.progress.playbackPositions.find(row => row.episodeGuid === item.episodeGuid);
         const saved = position && position.positionSeconds > 0 && !item.listened ? ` · Saved at ${Math.floor(position.positionSeconds / 60)}:${String(Math.floor(position.positionSeconds % 60)).padStart(2, "0")}` : "";
         return <article className={styles.episode} key={item.episodeGuid}>
@@ -95,18 +99,23 @@ export function ListeningPage({ data,requestedDay }: { data: LearningViewData;re
           {episode ? <DisciplerQuestion guid={item.episodeGuid} title={episode.title} kind="episode" disabled={!data.canWrite} /> : null}
         </article>;
       })}
-      {day.complete ? <Link className={styles.primary} href="/dashboard/sogp">Day completed · Back to Learning</Link> : null}
+      {day.complete && !isNew ? <Link className={styles.primary} href="/dashboard/sogp">Day completed · Back to Learning</Link> : day.complete ? <Link className={styles.primary} href="/dashboard/sogp">Back to Learning</Link> : null}
     </>}
     {ask.ui}
     {!data.canWrite ? <p className={styles.notice}>{learningWriteNotice(data)}</p> : null}
     {error ? <div className={styles.stack}><p role="alert" className={styles.error}>{error}</p><button type="button" className={styles.secondary} onClick={() => window.location.reload()}>Reload saved progress</button></div> : null}
-    {day ? <p className={styles.readyNote}><DashboardIcon name="calendar" size={16} /><span>Missed days wait. {day.episodes.length === 2 ? "Mark both episodes listened" : "Mark the episode listened"} to complete this day.</span></p> : null}
+    {day && !isNew ? <p className={styles.readyNote}><DashboardIcon name="calendar" size={16} /><span>Missed days wait. {day.episodes.length === 2 ? "Mark both episodes listened" : "Mark the episode listened"} to complete this day.</span></p> : null}
     <div className={styles.panel}><ul className={styles.list}>
-      <li><Link className={styles.listRow} href="/dashboard/sogp/plan">
+      <li><Link className={styles.listRow} href="/dashboard/sogp/path?open=podcast">
         <span className={styles.chip} style={{ background: "#fff1c2", color: "#8a5a00" }} aria-hidden="true"><ListMusicIcon className="size-4" strokeWidth={2} /></span>
-        <span className={styles.rowCopy}><span className={styles.rowTitle}>Your tracklist</span><span className={styles.rowMeta}>Reorder or replace what’s left</span></span>
+        <span className={styles.rowCopy}><span className={styles.rowTitle}>Your podcast</span><span className={styles.rowMeta}>Change your series, episodes or pace</span></span>
         <ChevronRightIcon className={`size-4 ${styles.chevron}`} strokeWidth={2} />
       </Link></li>
+      {plan?.days.length ? <li><Link className={styles.listRow} href="/dashboard/sogp/plan">
+        <span className={styles.chip} style={{ background: "#eceef2", color: "#3d4553" }} aria-hidden="true"><ListOrderedIcon className="size-4" strokeWidth={2} /></span>
+        <span className={styles.rowCopy}><span className={styles.rowTitle}>Your tracklist</span><span className={styles.rowMeta}>Move one episode at a time</span></span>
+        <ChevronRightIcon className={`size-4 ${styles.chevron}`} strokeWidth={2} />
+      </Link></li> : null}
       <li><Link className={styles.listRow} href="/dashboard/podcast">
         <span className={styles.chip} style={{ background: "#cfe6fb", color: "#0e3f73" }} aria-hidden="true"><LibraryIcon className="size-4" strokeWidth={2} /></span>
         <span className={styles.rowCopy}><span className={styles.rowTitle}>Podcast library and history</span><span className={styles.rowMeta}>Every episode and what you’ve heard</span></span>

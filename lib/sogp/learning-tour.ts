@@ -43,7 +43,7 @@ export function routeOf(pathname: string, routes: Record<TourRoute, string> = TO
   return (Object.entries(routes) as Array<[TourRoute, string]>).find(([, href]) => href === path)?.[0] ?? null;
 }
 
-export function tourSteps(path: TourPath | null, mode: TourMode | null, names: TourNames): TourStep[] {
+export function tourSteps(path: TourPath | null, names: TourNames): TourStep[] {
   const leader = names.leaderFirstName;
   const welcome: TourStep = { id: "welcome", route: "home", kind: "sheet", advance: "next", title: `Welcome to Pleros, ${names.firstName}`,
     body: leader ? `You joined ${leader}’s group. ${leader} leads your group and will walk with you. First, let’s set up how you’ll learn. It takes about a minute.` : "Let’s set up how you’ll learn. It takes about a minute, and you can change it later." };
@@ -61,14 +61,6 @@ export function tourSteps(path: TourPath | null, mode: TourMode | null, names: T
     { id: "home-day", route: "home", kind: "spot", target: "home-today", advance: "next", optional: true, title: "Your day, on Home", body: "Each part of your day in its own box. Tick each one here as you go." },
     { id: "done", route: "home", kind: "sheet", advance: "next", title: "You’re all set", body: path === "sogp" ? "Start today’s teaching whenever you’re ready. You can replay this tour from Profile." : path === "podcast" ? "Your first episode is waiting. You can replay this tour from Profile." : "Your first teaching is waiting. Add more from the Library any time. You can replay this tour from Profile." },
   ];
-  const picker = (noun: string, unit: string): TourStep[] => [
-    { id: "own-search", route: "plan", kind: "spot", target: "plan-search", advance: "next", title: `Find a ${noun}`, body: `Search by series or ${unit}.` },
-    { id: "own-add", route: "plan", kind: "spot", target: "plan-add", advance: "tap", title: "Add a whole series", body: `Or open a series and tick single ${unit}s.`, tap: "Tap Add all" },
-    { id: "own-tray", route: "plan", kind: "spot", target: "plan-tray", advance: "next", title: "Your plan so far", body: `How many ${unit}s you’ve picked, how many days that makes, and when you’ll finish.` },
-    { id: "own-order", route: "plan", kind: "spot", target: "plan-review", advance: "tap", title: "Put them in order", body: "Add more any time first. When you’re happy, set the order.", tap: "Tap Put them in order" },
-    { id: "own-move", route: "plan", kind: "spot", target: "plan-day", advance: "next", title: "Make the order yours", body: `Move any ${unit} earlier or later.` },
-    { id: "own-start", route: "plan", kind: "spot", target: "plan-start", advance: "tap-nav", title: "Start", body: `You can still change your ${unit}s later.`, tap: "Tap Start my plan" },
-  ];
   const branch: Record<TourPath, TourStep[]> = {
     sogp: [
       { id: "level", route: "choose", kind: "spot", target: "start-level", advance: "next", title: "Where you start", body: "Three levels: Foundations, Doctrinal summaries and Foundational teachings, a teaching a day." },
@@ -76,14 +68,8 @@ export function tourSteps(path: TourPath | null, mode: TourMode | null, names: T
       { id: "go", route: "choose", kind: "spot", target: "path-continue", advance: "tap-nav", title: "Ready when you are", body: "Plan your path next. You can change it later.", tap: "Tap Plan my doctrinal path" },
     ],
     podcast: [
-      { id: "pace", route: "choose", kind: "spot", target: "pace", advance: "tap", title: "Choose your pace", body: "15 minutes is one episode a day. 30 minutes is two.", tap: "Tap a pace" },
-      { id: "finish", route: "choose", kind: "spot", target: "pace-finish", advance: "next", optional: true, title: "Where it leads", body: "Thirty episodes, with the date you’ll finish." },
-      { id: "go", route: "choose", kind: "spot", target: "path-continue", advance: "tap-nav", title: "Now your plan", body: "Your path saves now, so you won’t lose it.", tap: "Tap Build my podcast plan" },
-      { id: "tabs", route: "plan", kind: "spot", target: "plan-tabs", advance: "tap", title: "Ours, or your own", body: "Take our suggested plan in one tap, or build your own from any series.", tap: "Tap one" },
-      ...(mode === "own" ? picker("series", "episode") : [
-        { id: "order", route: "plan" as const, kind: "spot" as const, target: "plan-order", advance: "next" as const, title: "What you’ll hear", body: "Each series in order, with the dates it falls on." },
-        { id: "use", route: "plan" as const, kind: "spot" as const, target: "plan-use", advance: "tap-nav" as const, title: "Start listening", body: "You can still swap or reorder episodes later.", tap: "Tap Use this plan" },
-      ]),
+      { id: "listen", route: "choose", kind: "spot", target: "podcast-options", advance: "next", title: "What to listen to", body: "New episodes as they come out, past ones, or both." },
+      { id: "go", route: "choose", kind: "spot", target: "path-continue", advance: "tap-nav", title: "Ready when you are", body: "You can change your episodes any time.", tap: "Tap Start listening" },
     ],
   };
   return [...common, ...branch[path], ...end];

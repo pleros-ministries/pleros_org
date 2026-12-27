@@ -6,6 +6,9 @@ import { getSogpDashboardData } from "@/lib/db/queries/sogp";
 import { getOwnSogpLearning } from "@/lib/db/queries/sogp-learning";
 import { listEpisodesHeardOn } from "@/lib/db/queries/month-activity";
 import { learningResume, planDayHeardToday } from "@/lib/sogp/learning-view";
+import { followedTeaching } from "./followed-teaching";
+import { followingSince, newEpisodeHref, newEpisodeToday } from "@/lib/sogp/podcast-follow";
+import { partOf, seriesOf } from "@/lib/sogp/podcast-series";
 import { getLearningCatalogue } from "@/lib/db/queries/learning-catalogue";
 import { isPlanPath } from "@/lib/sogp/learning-input";
 import { lagosToday } from "@/lib/sogp/daily-date";
@@ -16,7 +19,7 @@ import { getActiveSogpJourney } from "@/lib/db/queries/sogp-journey";
 import { getHomeInvite } from "@/lib/db/queries/sogp-referrals";
 import { getMonthlyLeaderboard } from "@/lib/db/queries/monthly-leaderboard";
 import { previewMonthlyLeaderboard } from "@/lib/leaderboard/monthly";
-import { cohortWeekLabel, homeSogpToday, type DashboardHomeData, type HomeSogp } from "./home";
+import { cohortWeekLabel, homeSogpToday, type DashboardHomeData, type HomePodcastTeaching, type HomeSogp } from "./home";
 import { getMonthCalendarData } from "./month-data";
 import { doctrinalOrder, doctrinalPicks } from "@/lib/sogp/doctrinal-order";
 import { getTodayReports } from "./today-reports";
@@ -58,8 +61,12 @@ export async function getDashboardHomeData(viewer: NonNullable<Awaited<ReturnTyp
   const lesson = next ?? last;
   const waiting = learningResume(state);
   const podcast = isPlanPath(state?.path) && state?.plan;
-  // A plan path saved before its plan (user, 24 November).
-  const planless = Boolean(state?.revision && isPlanPath(state.path) && !state.plan);
+  // Following new episodes, alone or with a plan of past ones (user, 27 December 2026).
+  const since = followingSince(state);
+  const heardSet = new Set(state?.progress.listenedEpisodeGuids ?? []);
+  const newToday = since ? newEpisodeToday({ episodes: await catalogueRead, since, listened: heardSet, heardToday: new Set(heardToday), todayKey: day, minutesNow: lagosMinutes() }) : null;
+  // A podcast path saved before anything was chosen (user, 24 November).
+  const planless = Boolean(state?.revision && isPlanPath(state.path) && !state.plan && !since);
   const planned = podcast ? new Set([...state.plan!.episodeGuids,...state.plan!.historyEpisodeGuids]) : null;
   const podcastCard = async (planDay: { dayNumber: number; episodeGuids: string[] }): Promise<Extract<DashboardHomeData["card"], { kind: "podcast" }>> => {
     const catalogue = new Map((await catalogueRead).map(row => [row.guid, row]));
@@ -79,9 +86,16 @@ export async function getDashboardHomeData(viewer: NonNullable<Awaited<ReturnTyp
   if (!course || !state?.revision && !course.tracks.some(track => track.completed)) {
     card = { kind: "start", href: course ? "/dashboard/sogp/path" : "/sogp/enrol" };
   } else if (planless) {
-    card = { kind: "start", href: `/dashboard/sogp/plan?path=${state!.path}`, meta: state!.path === "podcast_two" ? "30 min a day · Podcast" : "15 min a day · Podcast", title: "Finish building your plan", summary: "Your path is saved. Take our plan or pick your own episodes", action: "Build my plan" };
+    card = { kind: "start", href: "/dashboard/sogp/path?open=podcast", meta: "Podcast", title: "Choose what to listen to", summary: "New episodes, past ones, or both", action: "Choose episodes" };
   } else if (podcast && waiting) {
     card = await podcastCard(waiting);
+  } else if (since) {
+    // Only new episodes, or every past one heard: the day's new episode, when there is one.
+    if (newToday?.kind === "episode") {
+      const { episode, heard } = newToday, positionSeconds = state!.progress.playbackPositions.find(row => row.episodeGuid === episode.guid)?.positionSeconds ?? 0;
+      card = { kind: "podcast", pace: 1, href: newEpisodeHref(episode.guid), series: seriesOf(episode.title) ?? episode.title, dayNumber: 0,
+        episodes: [{ part: partOf(episode.title), duration: episode.duration, durationSeconds: episode.duration.split(":").map(Number).reduce((total, value) => Number.isNaN(value) ? total : total * 60 + value, 0), positionSeconds, listened: heard }] };
+    }
   } else if (!podcast && lesson) {
     card = { kind: "traditional", title: lesson.lesson.title, level: lesson.curriculumLevel ?? 1, href: `/dashboard/sogp/course/day/${lesson.dayNumber}`, completed: ordered.filter(track => track.completed).length, total: ordered.length };
   }
@@ -99,12 +113,12 @@ export async function getDashboardHomeData(viewer: NonNullable<Awaited<ReturnTyp
     const chosen = Boolean(state?.revision || course.tracks.some(track => track.completed));
     const published = course.tracks.filter(track => track.lesson.status === "published" && track.dayNumber != null);
     // Finished means every teaching in the order taken: all three levels, or every pick.
-    const doneAll = !podcast && ordered.length > 0 && ordered.every(track => track.completed);
+    const doneAll = !podcast && !since && ordered.length > 0 && ordered.every(track => track.completed);
     const endsAt = course.cohort?.endsAt;
     const ended = course.learnerState === "completed" || (endsAt ? Date.now() > new Date(endsAt).getTime() : false);
     if (course.learnerState === "withdrawn") {
       if (chosen) card = { kind: "withdrawn", title: card?.kind === "traditional" ? card.title : card?.kind === "podcast" ? card.series : "Your SOGP journey" };
-    } else if (chosen && podcast && !waiting) {
+    } else if (chosen && podcast && !waiting && !since) {
       card = { kind: "finished", tracks: published.length, certificate: Boolean(course.certificate && !course.certificate.revokedAt), plan: { listened: state.progress.listenedEpisodeGuids.filter(guid => planned!.has(guid)).length, unit: "episode" } };
     } else if (chosen && doneAll) {
       card = { kind: "finished", tracks: ordered.length, certificate: Boolean(course.certificate && !course.certificate.revokedAt), ...(doctrinalPicks(state) ? { plan: { listened: ordered.length, unit: "teaching" as const } } : {}) };
@@ -119,14 +133,16 @@ export async function getDashboardHomeData(viewer: NonNullable<Awaited<ReturnTyp
   const todayDevotion = month ? devotion : null;
   const teachingCard = card?.kind === "withdrawn" ? null : heardCard ?? (card?.kind === "podcast" ? card : null);
   const teachingDay = heardCard ? finishedDay : waiting;
+  const planTeaching: HomePodcastTeaching = teachingCard && (teachingDay || !since) ? { title: `${teachingCard.series} · ${teachingCard.episodes.map(episode => episode.part.replace(" ", "\u00a0")).join(" and ")}`, href: teachingCard.href, done: teachingCard.episodes.every(episode => episode.listened),
+    ...(teachingDay ? { plan: { guids: teachingDay.episodeGuids, revision: state?.revision ?? 0 } } : {}) } : null;
+  const podcastTeaching = newToday ? followedTeaching(newToday, planTeaching, state?.revision ?? 0) : planTeaching;
   const sogp: HomeSogp | null = journey ? {
     cohortTitle: journey.cohort.title,
     weekLabel: cohortWeekLabel(journey.cohort.startsAt, journey.cohort.endsAt, day),
     // On the podcast path, today's teaching is the plan's day, ticked by the player.
     // Your SOGP days wait until a path is chosen, so a new enrolee isn't told to catch up (fix 2).
     today: !pathChosen ? null : homeSogpToday(journey.days, day, isPlanPath(state?.path)
-      ? teachingCard ? { title: `${teachingCard.series} · ${teachingCard.episodes.map(episode => episode.part).join(" and ")}`, href: teachingCard.href, done: teachingCard.episodes.every(episode => episode.listened),
-        ...(teachingDay ? { plan: { guids: teachingDay.episodeGuids, revision: state?.revision ?? 0 } } : {}) } : null
+      ? card?.kind === "withdrawn" ? null : podcastTeaching
       : undefined, month?.morningPrayedToday ?? false),
     month: month ? { key: month.month.key, name: month.month.name, todayKey: month.todayKey, daysLeft: month.month.daysLeft, daysSoFar: month.month.daysSoFar, podcast: month.podcast, days: month.days, reportDays: viewer.capabilities.reporting ? reportableDateKeys(day) : null, devotion: todayDevotion ? { [day]: todayDevotion } : undefined } : null,
     group,
@@ -138,11 +154,14 @@ export async function getDashboardHomeData(viewer: NonNullable<Awaited<ReturnTyp
     leaderboard: leaderboard ? previewMonthlyLeaderboard(leaderboard) : null,
     learning: podcast ? {
       title: waiting ? `Day ${waiting.dayNumber} is waiting for you` : "Your current plan is complete",
-      href: waiting ? `/dashboard/sogp/listen?day=${waiting.dayNumber}` : "/dashboard/sogp/plan",
-      action: waiting ? "Resume listening" : "Edit your plan",
+      href: waiting ? `/dashboard/sogp/listen?day=${waiting.dayNumber}` : "/dashboard/sogp/path?open=podcast",
+      action: waiting ? "Resume listening" : "Choose episodes",
       completed: state.progress.listenedEpisodeGuids.filter(guid => planned!.has(guid)).length,
       total: planned!.size,enrolled: true,unit: "episodes",
       pathLabel: state.path === "podcast_two" ? "30 min a day · Podcast path" : "15 min a day · Podcast path",
+    } : since ? {
+      title: "New podcast episodes", href: newToday?.kind === "episode" ? newEpisodeHref(newToday.episode.guid) : "/dashboard/podcast", action: "Listen",
+      completed: 0, total: 0, enrolled: true, unit: "episodes", pathLabel: "New episodes · Podcast path",
     } : {
       title: lesson?.lesson.title ?? (course ? "Your SOGP journey" : "Start SOGP"),
       href: lesson ? `/dashboard/sogp/course/day/${lesson.dayNumber}` : course ? "/dashboard/sogp" : "/sogp/enrol",

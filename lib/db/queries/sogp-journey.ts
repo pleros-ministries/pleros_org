@@ -596,7 +596,7 @@ export async function getActiveSogpJourney(
       : Promise.resolve([]),
     sogpLearningSchemaReady()
       ? db
-          .select({ path: schema.sogpLearningPreferences.path, hasPodcastPlan: schema.sogpLearningPreferences.hasPodcastPlan })
+          .select({ path: schema.sogpLearningPreferences.path, hasPodcastPlan: schema.sogpLearningPreferences.hasPodcastPlan, followsNewSince: schema.sogpLearningPreferences.followsNewSince })
           .from(schema.sogpLearningPreferences)
           .where(eq(schema.sogpLearningPreferences.userId, userId))
           .limit(1)
@@ -604,7 +604,7 @@ export async function getActiveSogpJourney(
           .catch(() => null)
       : Promise.resolve(null),
   ]);
-  const podcast = Boolean(pathRow && pathRow.path !== "traditional" && pathRow.hasPodcastPlan);
+  const podcast = Boolean(pathRow && pathRow.path !== "traditional" && (pathRow.hasPodcastPlan || pathRow.followsNewSince));
 
   const prayerDates = new Set(prayerRows.map((row) => row.dateKey));
   const submissions = new Map(

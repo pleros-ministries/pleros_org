@@ -13,7 +13,7 @@ import styles from "./learning-tour.module.css";
 export const TOUR_REPLAY_EVENT = "pleros:tour-replay";
 
 type Start = { resume: { step: string | null; path: TourPath | null; mode: TourMode | null } | null; firstName: string; leaderFirstName: string | null };
-type State = { active: boolean; index: number; path: TourPath | null; mode: TourMode | null };
+type State = { active: boolean; index: number; path: TourPath | null };
 type Progress = { status: TourStatus; step: string | null; path: TourPath | null; mode: TourMode | null };
 const saveProgress = (value: Progress) => { void saveLearningTourAction(value).catch(() => undefined); };
 
@@ -32,10 +32,10 @@ export function LearningTour({ start, routes = TOUR_ROUTES, onSave = saveProgres
   const names = useMemo(() => ({ firstName: start.firstName, leaderFirstName: start.leaderFirstName }), [start.firstName, start.leaderFirstName]);
   const [state, setState] = useState<State>(() => {
     const resume = start.resume;
-    if (!resume) return { active: false, index: 0, path: null, mode: null };
-    return { active: true, index: resumeIndex(tourSteps(resume.path, resume.mode, names), resume.step), path: resume.path, mode: resume.mode };
+    if (!resume) return { active: false, index: 0, path: null };
+    return { active: true, index: resumeIndex(tourSteps(resume.path, names), resume.step), path: resume.path };
   });
-  const steps = useMemo(() => tourSteps(state.path, state.mode, names), [state.path, state.mode, names]);
+  const steps = useMemo(() => tourSteps(state.path, names), [state.path, names]);
   // Their own taps can land them further on (keeping a path they already have
   // opens Learning straight away); the tour follows rather than waits.
   const index = state.active ? syncToRoute(steps, state.index, route) : state.index;
@@ -49,13 +49,13 @@ export function LearningTour({ start, routes = TOUR_ROUTES, onSave = saveProgres
   const [tapped, setTapped] = useState<{ from: string; back: number } | null>(null);
   const awaiting = tapped && tapped.from === pathname ? tapped : null;
 
-  const save = (status: TourStatus, value: { index: number; path: TourPath | null; mode: TourMode | null }) => {
-    const id = tourSteps(value.path, value.mode, names)[value.index]?.id ?? null;
-    onSave({ status, step: id, path: value.path, mode: value.mode });
+  const save = (status: TourStatus, value: { index: number; path: TourPath | null }) => {
+    const id = tourSteps(value.path, names)[value.index]?.id ?? null;
+    onSave({ status, step: id, path: value.path, mode: null });
   };
 
   const onPage = Boolean(step && step.route === route);
-  const advance = () => setState(value => ({ ...value, index: syncToRoute(tourSteps(value.path, value.mode, names), value.index, route) + 1 }));
+  const advance = () => setState(value => ({ ...value, index: syncToRoute(tourSteps(value.path, names), value.index, route) + 1 }));
   const next = () => {
     const following = steps[index + 1];
     if (following && following.route !== route) router.push(routes[following.route]);
@@ -83,7 +83,7 @@ export function LearningTour({ start, routes = TOUR_ROUTES, onSave = saveProgres
   useEffect(() => {
     // Someone replaying already has a path, and Home's card opens Learning for them, so the replay opens on the chooser.
     const replay = () => {
-      const fresh = { active: true, index: Math.max(0, tourSteps(null, null, names).findIndex(entry => entry.id === "paths")), path: null, mode: null };
+      const fresh = { active: true, index: Math.max(0, tourSteps(null, names).findIndex(entry => entry.id === "paths")), path: null };
       setState(fresh); latest.current.save("active", fresh); router.push(routes.choose);
     };
     window.addEventListener(TOUR_REPLAY_EVENT, replay);
@@ -131,17 +131,10 @@ export function LearningTour({ start, routes = TOUR_ROUTES, onSave = saveProgres
         later(() => {
           // Tapping the card that was already open closes it; open it again so its details show.
           document.querySelector<HTMLElement>(`[data-tour-path="${picked}"] button[aria-expanded="false"]`)?.click();
-          setState(value => ({ ...value, path: picked, mode: null, index: index + 1 }));
+          setState(value => ({ ...value, path: picked, index: index + 1 }));
         }, 420);
         return;
       }
-      if (step.id === "tabs") {
-        const mode = clicked.closest("[data-tour-mode]")?.getAttribute("data-tour-mode") as TourMode | null;
-        if (!mode) return;
-        later(() => setState(value => ({ ...value, mode, index: index + 1 })), 420);
-        return;
-      }
-      if (step.id === "pace" && !clicked.closest('[role="radio"]')) return;
       if (step.advance === "tap-nav") { setTapped({ from: pathname, back: index }); latest.current.advance(); return; }
       later(() => latest.current.advance(), 420);
     };
@@ -163,7 +156,7 @@ export function LearningTour({ start, routes = TOUR_ROUTES, onSave = saveProgres
     return <Link href={routes[step.route]} className={styles.pill}>Continue the tour<ArrowRightIcon className="size-3.5" strokeWidth={2.2} /></Link>;
   }
 
-  const count = state.path ? (state.path === "podcast" && !state.mode ? tourSteps("podcast", "suggested", names).length : steps.length) : tourSteps("sogp", null, names).length;
+  const count = state.path ? steps.length : tourSteps("sogp", names).length;
   if (step.kind === "sheet") {
     const last = index === steps.length - 1;
     return <div className={styles.sheetBackdrop} role="dialog" aria-modal="true" aria-labelledby="tour-title">

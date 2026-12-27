@@ -3,7 +3,7 @@ import { readPodcastPlan, type PodcastPace } from "./podcast-plan";
 import suggestions from "./podcast-suggestions.json";
 
 /** A podcast episode, or a Library teaching keyed "teaching:<id>" with its series (doctrinal journey). */
-export type LearningEpisode = { guid: string; title: string; duration: string; audioUrl: string; series?: string };
+export type LearningEpisode = { guid: string; title: string; duration: string; audioUrl: string; series?: string; /** The Lagos day a podcast episode came out. */ released?: string };
 export type LearningViewData = {
   state: SogpLearningState | null;
   episodes: LearningEpisode[];

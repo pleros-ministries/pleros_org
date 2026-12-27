@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { setSogpListenedAction } from "@/app/_actions/sogp-learning-actions";
 import type { TeachingMark } from "@/lib/dashboard/home";
-import { useEffect, useState, type CSSProperties } from "react";
+import { useEffect, useRef, useState, type CSSProperties } from "react";
 import { useRouter } from "next/navigation";
 import { CheckIcon, ChevronDownIcon, ChevronRightIcon, PlayIcon, PlusIcon, Share2Icon } from "lucide-react";
 
@@ -16,8 +16,8 @@ import { DiscipleshipSheet, EvangelismSheet, type MinistryReport } from "@/compo
 import { useDayReportSheet, type DayReportState } from "@/components/dashboard/month/day-report-sheet";
 import { ShareLearningProgressDialog } from "@/components/sogp/share-learning-progress-dialog";
 import { SogpQueryProvider } from "@/components/sogp/sogp-query-provider";
-import type { DashboardHomeData, HomeMonth } from "@/lib/dashboard/home";
-import { groupTasks, homeTasks, tasksLead, tasksTitle, type HomeFamily, type HomeTask, type HomeTaskKey } from "@/lib/dashboard/home-tasks";
+import type { DashboardHomeData, HomeListen, HomeMonth } from "@/lib/dashboard/home";
+import { groupTasks, homeTasks, listensState, tasksLead, tasksTitle, type HomeFamily, type HomeTask, type HomeTaskKey } from "@/lib/dashboard/home-tasks";
 import type { MinistryContact } from "@/lib/community/reporting-v3";
 import { onlineLine } from "@/lib/community/online-ministry";
 import { OnlineMinistrySheet } from "@/components/community/report/online-ministry-row";
@@ -97,8 +97,12 @@ export function HomeTasks({ data, name, groupInvite = null }: { data: DashboardH
   // The share dialog mounts the first time it opens, then stays so it can animate shut.
   const [shareMounted, setShareMounted] = useState(false);
   // Prayer Watch opens to its watches at first; Evangelism to its two halves when tapped.
-  const [unfolded, setUnfolded] = useState<Record<string, boolean>>({ prayer: true });
+  const [unfolded, setUnfolded] = useState<Record<string, boolean>>({ prayer: true, teaching: true });
   const flip = (key: string) => setUnfolded(all => ({ ...all, [key]: !all[key] }));
+  // Following new episodes: each one ticked apart, shown at once.
+  const [listensNow, setListensNow] = useState<Record<string, boolean>>({});
+  const [listensSaving, setListensSaving] = useState(0);
+  const saves = useRef<{ queue: Promise<unknown>; revision: number }>({ queue: Promise.resolve(), revision: 0 });
   // Fresh data from the server takes over from what was shown; saves still running stay.
   const [seen, setSeen] = useState(data);
   if (seen !== data) {
@@ -106,6 +110,8 @@ export function HomeTasks({ data, name, groupInvite = null }: { data: DashboardH
     setWatchesNow(null);
     setOnlineNow(null);
     setHeardNow(null);
+    // Two ticked in a row save one after the other; what was ticked stays shown until both are in.
+    if (!listensSaving) setListensNow({});
     setShown(current => Object.fromEntries(Object.entries(current).filter(([, value]) => value?.state === "saving")));
   }
 
@@ -130,6 +136,10 @@ export function HomeTasks({ data, name, groupInvite = null }: { data: DashboardH
       if (task.key === "teaching" && task.heard && heardNow !== null) {
         const base = task.detail.replace(/^Listened · /, "");
         return { ...task, heard: { ...task.heard, listened: heardNow }, done: heardNow, detail: heardNow ? `Listened · ${base}` : base };
+      }
+      if (task.listens?.length) {
+        const listens = task.listens.map(item => ({ ...item, listened: listensNow[item.href] ?? item.listened }));
+        return { ...task, listens, ...listensState(listens, data.sogp?.today?.teaching) };
       }
       if (task.key === "online" && task.platforms && onlineNow) {
         // Where the word was shared online, shown at once once saved.
@@ -202,6 +212,26 @@ export function HomeTasks({ data, name, groupInvite = null }: { data: DashboardH
       else router.refresh();
     });
   };
+  // One of today's episodes, when following new ones. Saves run in turn, each at the latest revision.
+  const markListen = (item: HomeListen, listened: boolean) => {
+    setListensNow(now => ({ ...now, [item.href]: listened }));
+    setListensSaving(count => count + 1);
+    setError(null);
+    const run = async () => {
+      let problem: string | null = null;
+      try {
+        for (const episodeGuid of item.mark.guids) {
+          const result = await setSogpListenedAction({ episodeGuid, listened, expectedRevision: Math.max(item.mark.revision, saves.current.revision) });
+          if (!result.ok) { problem = result.error; break; }
+          saves.current.revision = result.value.revision;
+        }
+      } catch { problem = "Couldn’t save that. Check your connection and try again."; }
+      if (problem) { setListensNow(now => ({ ...now, [item.href]: !listened })); setError(problem); }
+      setListensSaving(count => count - 1);
+      router.refresh();
+    };
+    saves.current.queue = saves.current.queue.then(run);
+  };
   // Today's planned reading, logged with one tap.
   const readToday = () => {
     report("bible", "saving");
@@ -242,6 +272,19 @@ export function HomeTasks({ data, name, groupInvite = null }: { data: DashboardH
       const report = () => { setError(null); setOpen("online"); };
       return { control: <Control kind={task.done ? "done" : "plus"} label="Report where you shared" onClick={report} />, onWords: report };
     }
+    // Following new episodes (user, 27 December 2026): the new one and any past one, each played and ticked apart.
+    if (task.listens?.length) {
+      const open = Boolean(unfolded.teaching);
+      return { control: <Control kind="more" label={open ? "Hide today’s episodes" : "Show today’s episodes"} expanded={open} onClick={() => flip("teaching")} />, onWords: () => flip("teaching"),
+        subs: task.listens.map((item, index) => <li key={item.href} className={rows.sub}>
+          <span>{item.title}<small>{item.line}</small></span>
+          <div className={rows.pair}>
+            <Control kind="play" label={`Listen to ${item.title}`} href={item.href} tour={index ? undefined : "home-learning"} />
+            <Control kind={item.listened ? "done" : "check"} label={item.listened ? `Listened to ${item.title}` : `Mark ${item.title} as listened`} onClick={() => markListen(item, !item.listened)} />
+          </div>
+        </li>) };
+    }
+    if (task.listens) return { control: <Control kind="go" label={task.action.label} href={task.action.kind === "link" ? task.action.href : undefined} tour="home-learning" /> };
     // Listen, and beside it the same tick as every other task, for a teaching heard somewhere else.
     if (task.key === "teaching" && task.heard && task.action.kind === "link") {
       const heard = task.heard;

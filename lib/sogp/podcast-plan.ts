@@ -99,6 +99,16 @@ export function switchPodcastPace(plan: PodcastLearningPlan, nextPace: PodcastPa
   };
 }
 
+/**
+ * Choose other episodes for a plan (user, 27 December 2026): the new ones take the queue, in order.
+ * Anything already heard moves to history, and is never queued again.
+ */
+export function replacePodcastPlan(plan: PodcastLearningPlan | null, episodeGuids: readonly string[], episodesPerDay: PodcastPace, progress: PodcastLearningProgress): PodcastLearningPlan {
+  const next = createPodcastPlan(episodeGuids, episodesPerDay);
+  const heard = plan ? [...plan.historyEpisodeGuids, ...plan.episodeGuids].filter(guid => progress.listenedEpisodeGuids.has(guid)) : [];
+  return { ...next, episodeGuids: next.episodeGuids.filter(guid => !progress.listenedEpisodeGuids.has(guid)), historyEpisodeGuids: [...new Set(heard)] };
+}
+
 /** Validate the complete draft before accepting it; the caller persists atomically. */
 export function editPodcastPlan(plan: PodcastLearningPlan, desiredEpisodeGuids: readonly string[], progress: PodcastLearningProgress, availableEpisodeGuids: ReadonlySet<string>): PodcastLearningPlan {
   const current = copyPlan(plan);

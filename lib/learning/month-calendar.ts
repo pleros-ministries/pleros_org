@@ -87,12 +87,14 @@ export type MonthPlan = {
  * the days after hold their plan, one planned day per calendar day. Today's
  * plan moves to tomorrow once something has been learnt today.
  */
-export function buildMonthPlan({ monthKey, todayKey, activity, plan }: {
+export function buildMonthPlan({ monthKey, todayKey, activity, plan, todayOpen = false }: {
   monthKey: string;
   todayKey: string;
   activity: MonthActivity;
   /** The unfinished days of your path, in order, one calendar day each. */
   plan: readonly MonthItem[];
+  /** Something was learnt today but today's planned day is still to come: a new episode, before a past one. */
+  todayOpen?: boolean;
 }): MonthPlan {
   const endKey = lastDayKey(monthKey);
   const days: Record<string, CalendarDay> = {};
@@ -110,9 +112,9 @@ export function buildMonthPlan({ monthKey, todayKey, activity, plan }: {
     if (dateKey.startsWith(monthKey) && dateKey <= todayKey) day(dateKey).bible = true;
   }
 
-  const fromKey = days[todayKey]?.learning?.done ? shiftDateKey(todayKey, 1) : todayKey;
+  const fromKey = days[todayKey]?.learning?.done && !todayOpen ? shiftDateKey(todayKey, 1) : todayKey;
   const laid = planMonth(plan, { fromKey, endKey, perDay: 1 });
-  for (const entry of laid.days) day(entry.dateKey).learning = { ...entry.items[0]!, done: false };
+  for (const entry of laid.days) if (!days[entry.dateKey]?.learning?.done) day(entry.dateKey).learning = { ...entry.items[0]!, done: false };
 
   const keys = Object.keys(days).filter(key => key <= todayKey);
   return {

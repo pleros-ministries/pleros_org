@@ -1,12 +1,13 @@
 "use client";
-import { useMemo, useState, useTransition, type CSSProperties } from "react";
+import { useMemo, useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
 import { useQueryClient } from "@tanstack/react-query";
 import { ArrowDownIcon, ArrowUpIcon, CheckIcon, ChevronDownIcon, PlusIcon, SearchIcon } from "lucide-react";
 
 import { DashboardIcon } from "@/components/dashboard/v3/primitives";
-import { isLessonKey, isPodcastGuid } from "@/lib/sogp/learning-input";
-import { learningWriteNotice, podcastSuggestion, type LearningEpisode, type LearningViewData } from "@/lib/sogp/learning-view";
+import { isLessonKey } from "@/lib/sogp/learning-input";
+import { learningWriteNotice, type LearningEpisode, type LearningViewData } from "@/lib/sogp/learning-view";
+import { partOf, seriesKey, seriesOf, type SeriesGroup } from "@/lib/sogp/podcast-series";
 
 import { useLearningWrites } from "./learning-writes";
 import learn from "./learning.module.css";
@@ -15,31 +16,10 @@ import styles from "./learning-paths.module.css";
 const shortDay = new Intl.DateTimeFormat("en-GB", { day: "numeric", month: "short", timeZone: "Africa/Lagos" });
 const longDate = new Intl.DateTimeFormat("en-GB", { day: "numeric", month: "long", timeZone: "Africa/Lagos" });
 const doneBy = (days: number) => longDate.format(new Date(Date.now() + Math.max(0, days - 1) * 86_400_000));
-const art = (key: string, field: string, ink: string) => ({ "--field": field, "--ink": ink, "--art-1x": `url("/assets/dashboard/learning-cards/${key}-tile-192.webp")`, "--art-2x": `url("/assets/dashboard/learning-cards/${key}-tile-384.webp")` }) as CSSProperties;
-const seriesOf = (title: string) => /^(.*?)\s*\(Part\s+\d+\)\s*$/i.exec(title)?.[1] ?? null;
-const partOf = (title: string) => /\((Part\s+\d+)\)\s*$/i.exec(title)?.[1] ?? title;
-/** The feed spells some series two ways ("Fulfil"/"Fulfill"); group them as one. */
-const seriesKey = (title: string) => title.toLowerCase().replace(/fulfill/g, "fulfil").replace(/[’‘]/g, "'").trim();
-const dayRange = (first: number, last: number) => first === last ? `day ${first}` : `days ${first}–${last}`;
 const clock = (duration: string) => duration.replace(/^00:/, "").replace(/^0(\d:)/, "$1");
 
-type Group = { id: string; title: string; items: LearningEpisode[] };
+type Group = SeriesGroup<LearningEpisode>;
 
-/** Podcast episodes grouped by series ("… (Part n)"); single episodes sit together at the end. */
-function podcastGroups(episodes: LearningEpisode[]): Group[] {
-  const groups = new Map<string, Group>(), singles: LearningEpisode[] = [];
-  for (const episode of episodes) {
-    const series = seriesOf(episode.title);
-    if (!series) { singles.push(episode); continue; }
-    const key = seriesKey(series);
-    const group = groups.get(key) ?? { id: key, title: series, items: [] };
-    group.items.push(episode);
-    groups.set(key, group);
-  }
-  for (const group of groups.values()) group.items.sort((a, b) => Number(/\d+/.exec(partOf(a.title))?.[0] ?? 0) - Number(/\d+/.exec(partOf(b.title))?.[0] ?? 0));
-  // The feed lists the newest first; series run from the beginning, oldest first (Pastor, 2 December 2026).
-  return [...[...groups.values()].reverse(), ...(singles.length ? [{ id: "singles", title: "Single episodes", items: singles }] : [])];
-}
 /** Library teachings grouped by their series, in Library order. */
 function libraryGroups(teachings: LearningEpisode[]): Group[] {
   const groups = new Map<string, Group>();
@@ -53,7 +33,7 @@ function libraryGroups(teachings: LearningEpisode[]): Group[] {
 }
 
 /** Saves the plan (the path may already be saved) and ends on Learning, like every path (user, 24 November). */
-function useSavePlan(data: LearningViewData, path: "podcast_one" | "podcast_two" | "traditional") {
+function useSavePlan(data: LearningViewData, path: "traditional") {
   const router = useRouter();
   const query = useQueryClient();
   const writes = useLearningWrites();
@@ -75,7 +55,7 @@ function useSavePlan(data: LearningViewData, path: "podcast_one" | "podcast_two"
 
 /**
  * Pick series or single items, with a running count, then put them in order.
- * Shared by the podcast plan and the Doctrinal path's own picks.
+ * For the Doctrinal path's own picks.
  */
 function Picker({ groups, chosen, setChosen, max, perDay, unit, searchLabel, onReview, intro }: {
   groups: Group[]; chosen: string[]; setChosen: (update: (list: string[]) => string[]) => void; max: number; perDay: 1 | 2;
@@ -155,58 +135,6 @@ function Review({ order, setOrder, items, perDay, eyebrow, unit, saving, error, 
       <button type="button" className={learn.primary} disabled={saving || !order.length} onClick={onStart} data-tour="plan-start">{saving ? "Saving…" : "Start my plan"}<DashboardIcon name="check" /></button>
       <button type="button" className={learn.secondary} disabled={saving} onClick={onBack}>Back</button>
     </div>
-  </section>;
-}
-
-/**
- * Build a podcast plan (user, 24 November): take the suggested plan in one
- * tap, or build your own from whole series or single episodes, then put them
- * in order. Saves the path and the plan together.
- */
-export function PodcastBuilder({ data, path }: { data: LearningViewData; path: "podcast_one" | "podcast_two" }) {
-  const pace = path === "podcast_two" ? 2 : 1, slots = pace * 30;
-  const episodes = useMemo(() => data.episodes.filter(episode => isPodcastGuid(episode.guid)), [data.episodes]);
-  const items = useMemo(() => new Map(episodes.map(episode => [episode.guid, episode])), [episodes]);
-  const groups = useMemo(() => podcastGroups(episodes), [episodes]);
-  const suggested = useMemo(() => podcastSuggestion(episodes, pace), [episodes, pace]);
-  const [tab, setTab] = useState<"suggested" | "own">(suggested.length ? "suggested" : "own");
-  const [chosen, setChosen] = useState<string[]>([]);
-  const [review, setReview] = useState<string[] | null>(null);
-  const { save, saving, error } = useSavePlan(data, path);
-  const eyebrow = `Podcast · ${pace === 2 ? "30" : "15"} min a day`;
-  if (review) return <Review order={review} setOrder={update => setReview(list => update(list ?? []))} items={items} perDay={pace} eyebrow={eyebrow} unit="episode" saving={saving} error={error} onBack={() => setReview(null)} onStart={() => save(review)} />;
-
-  const inOrder = suggested.reduce<{ title: string; count: number; first: number; last: number }[]>((list, guid, index) => {
-    const title = seriesOf(items.get(guid)?.title ?? "") ?? items.get(guid)?.title ?? "Episode", last = list.at(-1);
-    if (last && seriesKey(last.title) === seriesKey(title)) { last.count++; last.last = index; } else list.push({ title, count: 1, first: index, last: index });
-    return list;
-  }, []);
-  const days = Math.ceil(suggested.length / pace);
-  return <section className={learn.page} style={tab === "own" ? { paddingBottom: 0 } : undefined}>
-    <header className={learn.header}><p className={learn.eyebrow}>{eyebrow}</p><h1>Build your podcast plan</h1><p className={styles.lede}>{slots} episodes, {pace === 2 ? "two" : "one"} a day. Use ours or pick your own</p></header>
-    <div className={styles.segmented} role="tablist" aria-label="Plan" data-tour="plan-tabs">
-      <button type="button" role="tab" aria-selected={tab === "suggested"} disabled={!suggested.length} onClick={() => setTab("suggested")} data-tour-mode="suggested">Suggested plan</button>
-      <button type="button" role="tab" aria-selected={tab === "own"} onClick={() => setTab("own")} data-tour-mode="own">Build my own</button>
-    </div>
-    {tab === "suggested" ? <>
-      <div className={styles.planCard} style={art("podcast-sky", "#d4e8fc", "#16406e")}>
-        <span className={styles.art} aria-hidden="true" />
-        <span className={styles.planMeta}>Foundations plan</span>
-        <span className={styles.planBig}>{suggested.length} episodes · {days} days</span>
-        <span className={styles.planMeta}>Done by {doneBy(days)}</span>
-      </div>
-      <h2 className="text-[15px] font-medium">In this order</h2>
-      <div className={styles.box} data-tour="plan-order">{inOrder.map(group => <div key={`${group.title}-${group.first}`} className={styles.series}><div className={styles.seriesRow}>
-        <span className={styles.toggle}><strong>{group.title}</strong><span>{group.count} {group.count === 1 ? "episode" : "episodes"} · {dayRange(Math.floor(group.first / pace) + 1, Math.floor(group.last / pace) + 1)}</span></span>
-      </div></div>)}</div>
-      <div className={styles.footer}>
-        {error ? <p role="alert" className={learn.error}>{error}</p> : null}
-        <button type="button" className={learn.primary} disabled={saving || !data.canWrite} onClick={() => save(suggested)} data-tour="plan-use">{saving ? "Saving…" : "Use this plan"}<DashboardIcon name="right" size={16} /></button>
-        <button type="button" className={learn.secondary} disabled={saving} onClick={() => setReview([...suggested])}>See it day by day</button>
-      </div>
-    </> : !episodes.length ? <p className={learn.muted}>The podcast library is unavailable right now. Come back to build your plan.</p>
-    : <Picker groups={groups} chosen={chosen} setChosen={setChosen} max={slots} perDay={pace} unit={{ one: "episode", many: "episodes" }} searchLabel="Search series or episodes" onReview={() => setReview([...chosen])}
-        intro={!chosen.length && suggested.length ? <button type="button" className={styles.add} style={{ justifySelf: "start" }} onClick={() => setChosen(() => [...suggested])}>Start from the suggested plan</button> : null} />}
   </section>;
 }
 

@@ -1,0 +1,45 @@
+/* The Podcast path's sheet (user, 27 December 2026): what to listen to, then the series picker. */
+.options { display: grid; gap: 8px; }
+.option { overflow: hidden; border: 1px solid #e2e5ea; border-radius: 12px; background: white; transition: border-color 180ms var(--ease-out), background-color 180ms var(--ease-out); }
+.option[data-on="true"] { border-color: #2056d6; background: #f6f8fe; }
+.pick { display: grid; grid-template-columns: 1fr 22px; align-items: center; gap: 12px; width: 100%; padding: 12px 14px; border: 0; background: none; color: inherit; font: inherit; text-align: left; cursor: pointer; }
+.pick b { display: block; font-size: 14.5px; line-height: 20px; font-weight: 500; }
+.pick small { display: block; font-size: 12.5px; line-height: 18px; color: var(--color-text-muted); }
+.box { display: grid; place-items: center; width: 22px; height: 22px; box-sizing: border-box; border: 1.5px solid #a6abb2; border-radius: 6px; background: white; color: white; transition: background-color 160ms var(--ease-out), border-color 160ms var(--ease-out); }
+.option[data-on="true"] .box { border-color: #2056d6; background: #2056d6; }
+.box svg { width: 14px; height: 14px; }
+
+.fold { display: grid; grid-template-rows: 0fr; transition: grid-template-rows 260ms var(--ease-out); }
+.fold[data-open="true"] { grid-template-rows: 1fr; }
+.fold > div { min-height: 0; overflow: hidden; }
+.lines { margin: 0 14px; padding-bottom: 6px; }
+.lineRow { display: flex; align-items: center; justify-content: space-between; gap: 14px; width: 100%; min-height: 48px; padding: 6px 0; border: 0; border-top: 1px solid #e3e9f8; background: none; color: inherit; font: inherit; font-size: 13.5px; line-height: 19px; text-align: left; }
+button.lineRow { cursor: pointer; }
+.lineRow em { display: inline-flex; flex: none; align-items: center; gap: 2px; color: #2056d6; font-style: normal; font-size: 12.5px; font-weight: 500; }
+.lineRow em svg { width: 14px; height: 14px; }
+.pace { flex: none; width: 96px; }
+.total { margin: 4px 0 0; text-align: center; font-size: 12.5px; line-height: 18px; color: var(--color-text-muted); }
+.option button:focus-visible, .series button:focus-visible { outline: 2px solid #2056d6; outline-offset: -2px; border-radius: 10px; }
+.error { margin: 0 0 8px; font-size: 12.5px; line-height: 18px; color: var(--destructive); }
+
+.series { flex: none; margin: 0; padding: 0; overflow: hidden; border: 1px solid #e2e5ea; border-radius: 10px; background: white; list-style: none; }
+.series li + li { border-top: 1px solid #eef0f3; }
+.series li[data-on="true"] { background: #f6f8fe; }
+.seriesRow { display: grid; grid-template-columns: 1fr auto; align-items: center; min-height: 58px; padding: 6px 6px 6px 12px; }
+.seriesName { padding: 4px 0; border: 0; background: none; color: inherit; font: inherit; text-align: left; }
+button.seriesName { cursor: pointer; }
+.seriesName b { display: block; font-size: 13.5px; line-height: 19px; font-weight: 500; }
+.seriesName small { display: flex; align-items: center; gap: 4px; font-size: 12px; line-height: 17px; color: var(--color-text-muted); }
+.seriesName svg { width: 13px; height: 13px; transition: transform 200ms var(--ease-out); }
+.seriesName[aria-expanded="true"] svg { transform: rotate(180deg); }
+.order { display: grid; place-items: center; width: 44px; height: 44px; padding: 0; border: 0; background: none; cursor: pointer; }
+.order i { display: grid; place-items: center; width: 24px; height: 24px; box-sizing: border-box; border: 1.5px solid #a6abb2; border-radius: 50%; background: white; color: white; font-style: normal; font-size: 12px; font-weight: 500; }
+.order[aria-pressed="true"] i { border-color: #2056d6; background: #2056d6; }
+.parts { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; padding: 2px 12px 12px; }
+.parts button { display: flex; align-items: center; justify-content: center; gap: 5px; min-height: 36px; padding: 0 4px; border: 1px solid #e2e5ea; border-radius: 8px; background: white; color: inherit; font: inherit; font-size: 12.5px; cursor: pointer; }
+.parts button[aria-pressed="true"] { border-color: #2056d6; background: #eaf0fd; color: #1f48b3; }
+.parts button:disabled { border-color: transparent; background: #f1f3f6; color: var(--color-text-muted); cursor: default; }
+.parts small { font-size: 11px; }
+.parts[data-single] { grid-template-columns: 1fr; }
+.parts[data-single] button { justify-content: space-between; padding: 6px 10px; text-align: left; }
+@media (prefers-reduced-motion: reduce) { .fold, .option, .box, .seriesName svg { transition: none; } }

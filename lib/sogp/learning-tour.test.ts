@@ -6,35 +6,35 @@ const names = { firstName: "Sam", leaderFirstName: null };
 
 describe("learning tour steps", () => {
   it("asks for a path before branching", () => {
-    expect(tourSteps(null, null, names).map(step => step.id)).toEqual(["welcome", "start", "paths", "pick"]);
+    expect(tourSteps(null, names).map(step => step.id)).toEqual(["welcome", "start", "paths", "pick"]);
   });
   it("follows each path through to Home, with ids unique within a tour", () => {
-    for (const [path, mode] of [["sogp", null], ["podcast", "suggested"], ["podcast", "own"]] as const) {
-      const ids = tourSteps(path, mode, names).map(step => step.id);
+    for (const path of ["sogp", "podcast"] as const) {
+      const ids = tourSteps(path, names).map(step => step.id);
       expect(new Set(ids).size).toBe(ids.length);
       expect(ids.at(-1)).toBe("done");
       expect(ids).toContain("your-path");
     }
   });
   it("adds the leader step only after a group-link join, and names them", () => {
-    expect(tourSteps("sogp", null, names).some(step => step.id === "leader")).toBe(false);
-    const linked = tourSteps("sogp", null, { firstName: "Sam", leaderFirstName: "Ada" });
+    expect(tourSteps("sogp", names).some(step => step.id === "leader")).toBe(false);
+    const linked = tourSteps("sogp", { firstName: "Sam", leaderFirstName: "Ada" });
     expect(linked.find(step => step.id === "leader")?.title).toBe("Ada looks after you");
     expect(linked[0]!.body).toContain("You joined Ada’s group");
   });
-  it("walks Podcast's Build my own through the picker", () => {
-    const ids = tourSteps("podcast", "own", names).map(step => step.id);
-    expect(ids).toEqual(expect.arrayContaining(["tabs", "own-add", "own-tray", "own-start"]));
-    expect(ids).not.toContain("use");
+  it("chooses what to listen to in the podcast sheet, without a plan page", () => {
+    const steps = tourSteps("podcast", names);
+    expect(steps.map(step => step.id)).toEqual(expect.arrayContaining(["listen", "go"]));
+    expect(steps.some(step => step.route === "plan")).toBe(false);
   });
   it("never equates the doctrinal path with SOGP", () => {
-    const copy = ["sogp", "podcast"].flatMap(path => tourSteps(path as never, "own", names)).map(step => `${step.title} ${step.body}`).join(" ");
+    const copy = ["sogp", "podcast"].flatMap(path => tourSteps(path as never, names)).map(step => `${step.title} ${step.body}`).join(" ");
     expect(copy).not.toMatch(/then SOGP|SOGP’s teachings/);
   });
 });
 
 describe("resuming and skipping ahead", () => {
-  const steps = tourSteps("sogp", null, names);
+  const steps = tourSteps("sogp", names);
   it("resumes at the saved step, or the start when it's gone", () => {
     expect(steps[resumeIndex(steps, "finish")]!.id).toBe("finish");
     expect(resumeIndex(steps, "no-such-step")).toBe(0);

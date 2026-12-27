@@ -12,7 +12,7 @@ import type { SogpLearningState } from "@/lib/db/queries/sogp-learning";
 import { tourSteps, type TourMode, type TourPath } from "@/lib/sogp/learning-tour";
 import { createPodcastPlan } from "@/lib/sogp/podcast-plan";
 
-import { DEMO_ROUTES, demoHref, demoNames, jumpTo, savePath, type Arrival } from "./demo-data";
+import { DEMO_ROUTES, demoHref, demoNames, jumpTo, savePath, savePodcast, type Arrival } from "./demo-data";
 import styles from "./demo.module.css";
 
 type Demo = { arrival: Arrival; state: SogpLearningState | null };
@@ -60,15 +60,21 @@ export function DemoShell({ children }: { children: ReactNode }) {
       commit(next);
       return { ok: true, value: next } as ChooseResult;
     },
+    savePodcast: async input => {
+      await pause(350);
+      const next = savePodcast(current.current, input as Parameters<typeof savePodcast>[1]);
+      commit(next);
+      return { ok: true, value: next } as ChooseResult;
+    },
     href: path => demoHref(path) ?? DEMO_ROUTES.learning,
   }), []);
 
-  function jump(nextArrival: Arrival, path: TourPath | null, mode: TourMode | null, id: string) {
-    const target = jumpTo(nextArrival, path, mode, id);
+  function jump(nextArrival: Arrival, path: TourPath | null, id: string) {
+    const target = jumpTo(nextArrival, path, id);
     setArrival(nextArrival);
     commit(target.state);
     const route = DEMO_ROUTES[target.step.route];
-    setTour(value => ({ key: value.key + 1, arrival: nextArrival, resume: { step: id, path: target.path, mode: target.mode } }));
+    setTour(value => ({ key: value.key + 1, arrival: nextArrival, resume: { step: id, path: target.path, mode: null } }));
     setPrime(target.prime.length ? { route, selectors: target.prime } : null);
     setPicking(false);
     window.scrollTo(0, 0);
@@ -152,13 +158,12 @@ export function DemoShell({ children }: { children: ReactNode }) {
 }
 
 /** Choose how they arrived, which path, and the step to open at. */
-function Picker({ arrival: initial, onJump, onClose }: { arrival: Arrival; onJump: (arrival: Arrival, path: TourPath | null, mode: TourMode | null, id: string) => void; onClose: () => void }) {
+function Picker({ arrival: initial, onJump, onClose }: { arrival: Arrival; onJump: (arrival: Arrival, path: TourPath | null, id: string) => void; onClose: () => void }) {
   const [arrival, setArrival] = useState<Arrival>(initial);
   const [path, setPath] = useState<TourPath>("sogp");
-  const [mode, setMode] = useState<TourMode>("suggested");
-  const steps = tourSteps(path, path === "podcast" ? mode : null, demoNames(arrival));
+  const steps = tourSteps(path, demoNames(arrival));
   // The steps before a path is tapped belong to no path.
-  const common = tourSteps(null, null, demoNames(arrival)).length;
+  const common = tourSteps(null, demoNames(arrival)).length;
   useEffect(() => {
     const onKey = (event: KeyboardEvent) => { if (event.key === "Escape") onClose(); };
     window.addEventListener("keydown", onKey);
@@ -178,19 +183,15 @@ function Picker({ arrival: initial, onJump, onClose }: { arrival: Arrival; onJum
       {segmented("How they arrived", arrival, [["direct", "Signed up"], ["link", "Group link"]], setArrival)}
       <span className={styles.ask}>Path</span>
       {segmented("Path", path, PATHS, setPath)}
-      {path === "podcast" ? <>
-        <span className={styles.ask}>Plan</span>
-        {segmented("Plan", mode, [["suggested", "Suggested plan"], ["own", "Build my own"]], setMode)}
-      </> : null}
       <span className={styles.ask}>Open at</span>
       <ol className={styles.steps}>
         {steps.map((step, index) => <li key={step.id}>
-          <button type="button" onClick={() => onJump(arrival, index < common ? null : path, index < common ? null : mode, step.id)}>
+          <button type="button" onClick={() => onJump(arrival, index < common ? null : path, step.id)}>
             <span className={styles.no}>{index + 1}</span><span>{step.title}</span><span className={styles.where}>{PAGE[step.route]}</span>
           </button>
         </li>)}
       </ol>
-      <button type="button" className={styles.restart} onClick={() => onJump(arrival, null, null, "welcome")}><RotateCcwIcon className="size-3.5" strokeWidth={2.2} aria-hidden="true" />Start over from the welcome</button>
+      <button type="button" className={styles.restart} onClick={() => onJump(arrival, null, "welcome")}><RotateCcwIcon className="size-3.5" strokeWidth={2.2} aria-hidden="true" />Start over from the welcome</button>
     </div>
   </div>;
 }

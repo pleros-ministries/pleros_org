@@ -5,11 +5,12 @@ import { LearningBoundary } from "@/components/sogp/learning/learning-boundary";
 
 // Reads the session on every request (Cache Components).
 export const instant = false;
-export default async function SogpListeningPage({ searchParams }: { searchParams: Promise<{ day?: string }> }) {
+export default async function SogpListeningPage({ searchParams }: { searchParams: Promise<{ day?: string; episode?: string }> }) {
   const session = await getAppSession();
   if (!session) redirect("/login?returnTo=/dashboard/sogp/listen");
   const data = await getOwnLearningView(session.user.id);
   if (!data) redirect("/sogp/enrol");
-  const day = Number((await searchParams).day);
-  return <LearningBoundary mode="listen" initialData={data} requestedDay={Number.isSafeInteger(day) && day > 0 ? day : undefined} />;
+  const { day: dayParam, episode } = await searchParams;
+  const day = Number(dayParam);
+  return <LearningBoundary mode="listen" initialData={data} requestedDay={Number.isSafeInteger(day) && day > 0 ? day : undefined} requestedEpisode={episode} />;
 }
