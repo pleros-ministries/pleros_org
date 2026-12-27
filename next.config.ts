@@ -5,6 +5,9 @@ const nextConfig: NextConfig = {
   cacheComponents: true,
   // Railway runs the self-contained server from .next/standalone (see Dockerfile).
   output: "standalone",
+  // Each release has its own id, so a page left open across an update reloads fully on its next move
+  // instead of keeping saves the new version no longer knows (27 December 2026).
+  deploymentId: process.env.RAILWAY_GIT_COMMIT_SHA?.slice(0, 12) || undefined,
   experimental: {
     // Client router cache: a page you just visited (dynamic) is reused for 30s, so tab and
     // area switches are instant; prefetched pages for 3 minutes. Server actions that

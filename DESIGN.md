@@ -263,6 +263,7 @@ Most of these classes come from `components/community/discipleship/discipleship-
 ### Interaction
 
 - **Pop-ups:** bottom sheets (`ReportSheet`) on phones. My reports never sends you to another page to fill a part. A sheet stays in the part of the screen the keyboard leaves, and one whose rows grow as you type (Evangelism, Discipleship) keeps one height with `steady`, so only its body scrolls (user, 26 December 2026).
+- **A page left open across an update** can't save. Saves that throw go through `saveFailure` (`lib/stale-page.ts`), which says "Pleros was updated while this page was open. Reload it, then try again." Never blame the connection for that.
 - **Optimistic saves:** update local state at once, run the server action, replace with the saved truth, or roll back and show the error in the sheet or page (`role="alert"`). Use temporary negative ids for rows not yet saved, and disable editing them until they are.
 - **Motion** (loosened by the user, 24 November: be inventive):
   - Use motion to explain what changed: a chosen card opening to its details, a count filling as you add things, a check popping in, a list item sliding to its new place. Reach for it wherever it makes a step feel alive, not only where it's required.

@@ -12,6 +12,7 @@ import { partOf, seriesKey, seriesOf, type SeriesGroup } from "@/lib/sogp/podcas
 import { useLearningWrites } from "./learning-writes";
 import learn from "./learning.module.css";
 import styles from "./learning-paths.module.css";
+import { saveFailure } from "@/lib/stale-page";
 
 const shortDay = new Intl.DateTimeFormat("en-GB", { day: "numeric", month: "short", timeZone: "Africa/Lagos" });
 const longDate = new Intl.DateTimeFormat("en-GB", { day: "numeric", month: "long", timeZone: "Africa/Lagos" });
@@ -47,7 +48,7 @@ function useSavePlan(data: LearningViewData, path: "traditional") {
         if (!result.ok) { setError(result.error); return; }
         query.setQueryData<LearningViewData>(["sogp", "learning-v3"], old => ({ ...(old ?? data), state: result.value }));
         router.push(writes.href("/dashboard/sogp")); router.refresh();
-      } catch { setError("Couldn’t save your plan. Check your connection and try again; your picks are still here."); }
+      } catch (cause) { setError(saveFailure(cause, "Couldn’t save your plan. Check your connection and try again; your picks are still here.")); }
     });
   };
   return { save, saving, error: error ?? (!data.canWrite ? learningWriteNotice(data) : null) };
