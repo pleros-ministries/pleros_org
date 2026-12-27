@@ -14,6 +14,7 @@ import { ChevronRightIcon, HeadphonesIcon, LibraryIcon, ListMusicIcon, ListOrder
 import { useAskAfterTeaching } from "../ask-after-teaching";
 import { DisciplerQuestion } from "../discipler-question";
 import styles from "./learning.module.css";
+import { saveFailure } from "@/lib/stale-page";
 
 function PodcastPlayer({ episode,position,canWrite,autoPlay }: { episode: LearningEpisode;position?: { positionSeconds: number;revision: number };canWrite: boolean;autoPlay: boolean }) {
   const persistence = useRef({ revision: position?.revision ?? 0,desired: position?.positionSeconds ?? 0,saved: position?.positionSeconds ?? 0,busy: false });
@@ -70,7 +71,7 @@ export function ListeningPage({ data,requestedDay,requestedEpisode,play = false 
         setError(null);router.refresh();
         const title = data.episodes.find(row => row.guid === episodeGuid)?.title;
         if (listened && title) ask.prompt({ guid: episodeGuid, title });
-      } catch { setError("The listened mark could not be saved. Try again; your progress is unchanged."); }
+      } catch (cause) { setError(saveFailure(cause, "The listened mark could not be saved. Try again; your progress is unchanged.")); }
     });
   }
   // Opened from a play button (user, 27 December 2026): start the first one not heard yet, once.

@@ -1,5 +1,6 @@
 import { setSogpListenedAction } from "@/app/_actions/sogp-learning-actions";
 import type { TeachingMark } from "@/lib/dashboard/home";
+import { saveFailure } from "@/lib/stale-page";
 
 const FAILED = "Couldn’t save that. Check your connection and try again.";
 
@@ -20,5 +21,5 @@ export async function saveHeard(mark: TeachingMark, listened: boolean, latestRev
       revision = result.value.revision;
     }
     return { error: null, revision };
-  } catch { return { error: FAILED, revision }; }
+  } catch (cause) { return { error: saveFailure(cause, FAILED), revision }; }
 }
