@@ -47,7 +47,7 @@ export default async function ReportYesNoPreview({ searchParams }: { searchParam
         online={answered ? ["whatsapp"] : []} popupsReady
         lesson={{ lessonId: 1, title: "Biblical Origin and Ontology", href: "#", heard: answered, assessed: false }}
         bibleDay={{ plan: { chaptersPerDay: 2, startBook: "Romans", startChapter: 1, startedOn: "2026-10-19", day: 3, readSince: 4 } as never, reading: { label: "Romans 5–6", chapters: 2, start: { book: "Romans", chapter: 5 } }, logged: null } as never}
-        noReasons={answered ? { discipleship: "Failed to engage in discipleship" } : {}}
+        noReasons={answered ? { discipleship: "Failed to engage" } : {}}
         meetingReports={answered ? [{ activityId: 2, role: "led", startsAt: "18:00", endsAt: "19:30", workers: 3, members: 20, peopleBrought: 0 }] : []}
         venues={used ? SAMPLE_VENUES : []} />
     </div>

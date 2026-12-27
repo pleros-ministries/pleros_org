@@ -129,7 +129,7 @@ export function OversightReportsMockup() {
         <li><b>Hearing the word</b><span>Listened, and did the assessment</span></li>
         <li><b>Online ministry</b><span>Shared on WhatsApp</span></li>
         <li><b>Evangelism</b><span>3 people reached · 1 saved</span></li>
-        <li><b>Discipleship</b><span>No · Failed to engage in discipleship</span></li>
+        <li><b>Discipleship</b><span>No · Failed to engage</span></li>
         <li><b>Meetings</b><span>Teaching meeting · attended</span></li>
       </ul>
       <div className={m.weekRow}><span>Last 7 days</span><div className={m.week}>{["T", "W", "T", "F", "S", "S", "M"].map((letter, index) => <i key={index} data-state={index === 6 ? "today" : index === 2 ? "missed" : "done"}>{letter}</i>)}</div></div>
