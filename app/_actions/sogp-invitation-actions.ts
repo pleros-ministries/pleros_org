@@ -13,6 +13,8 @@ type Result<T = object> = ({ ok: true } & T) | { ok: false; error: string };
 function refresh() {
   revalidatePath("/dashboard/sogp", "layout");
   revalidatePath("/dashboard/community");
+  // You Home shows waiting invitations too, so an answered one leaves it at once.
+  revalidatePath("/dashboard");
 }
 
 /** Link arrival: keep the person whose link was used. */
