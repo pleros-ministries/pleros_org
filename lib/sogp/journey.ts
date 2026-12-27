@@ -6,7 +6,7 @@ export function getPreparationRequirements(input: {
 }
 
 export type SogpLessonMedia = {
-  kind: "video" | "embed" | "external";
+  kind: "video" | "adaptive" | "embed" | "external";
   src: string;
 };
 
@@ -24,6 +24,7 @@ export function classifySogpLessonMediaUrl(url: string): SogpLessonMedia {
     /\.(mp4|webm|ogg)$/i.test(parsed.pathname) ||
     (parsed.hostname.endsWith(".ufs.sh") && parsed.pathname.startsWith("/f/"));
   if (isDirectVideo) return { kind: "video", src: url };
+  if (parsed.pathname.endsWith(".m3u8")) return { kind: "adaptive", src: url };
 
   const isYouTubeEmbed =
     ["www.youtube.com", "youtube.com", "www.youtube-nocookie.com"].includes(

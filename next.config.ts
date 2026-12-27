@@ -49,6 +49,10 @@ const nextConfig: NextConfig = {
       },
       {
         protocol: "https",
+        hostname: "media.pleros.org",
+      },
+      {
+        protocol: "https",
         hostname: "pleros.org",
       },
     ],
