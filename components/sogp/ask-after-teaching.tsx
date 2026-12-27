@@ -28,7 +28,7 @@ function markSeen(guid: string) {
 }
 
 /** `then` runs once the prompt is answered or closed (or at once when it won't show), so pages can chain what comes next. */
-export function useAskAfterTeaching(preview?: Route): { prompt: (teaching: FinishedTeaching, then?: () => void) => void; ui: ReactNode } {
+export function useAskAfterTeaching(preview?: Route): { prompt: (teaching: FinishedTeaching, then?: () => void) => void; ui: ReactNode; open: (teaching: FinishedTeaching) => void } {
   const [teaching, setTeaching] = useState<FinishedTeaching | null>(null);
   const [route, setRoute] = useState<Route | null>(null);
   const [body, setBody] = useState("");
@@ -40,18 +40,25 @@ export function useAskAfterTeaching(preview?: Route): { prompt: (teaching: Finis
   const after = useRef<(() => void) | null>(null);
   const finish = () => { const next = after.current; after.current = null; next?.(); };
 
+  // Opened by hand from Learning: always shows, and closing it doesn't count as "Not now" for the teaching.
+  const byHand = useRef(false);
+  const open = (next: FinishedTeaching) => { if (!teaching) show(next, true); };
   const prompt = (next: FinishedTeaching, then?: () => void) => {
     if ((!preview && seen(next.guid)) || teaching) { then?.(); return; }
     after.current = then ?? null;
+    show(next, false);
+  };
+  function show(next: FinishedTeaching, hand: boolean) {
+    byHand.current = hand;
     setTeaching(next); setBody(""); setAs(null); setError(null); setGroupId(null);
     // Previews never ask the server where a question goes, or send one.
     if (preview) { setRoute(preview); return; }
     import("@/app/(site)/dashboard/sogp/discipleship/_actions")
       .then(({ getEpisodeQuestionRouteAction }) => getEpisodeQuestionRouteAction())
       .then(setRoute, () => setRoute({ kind: "ask-pleros" }));
-  };
+  }
 
-  const dismiss = () => { if (teaching && !preview) markSeen(teaching.guid); setTeaching(null); finish(); };
+  const dismiss = () => { if (teaching && !preview && !byHand.current) markSeen(teaching.guid); setTeaching(null); finish(); };
 
   const leaders = route?.kind === "discipler" ? route.leaders ?? [] : [];
   const chosen = leaders.find(item => item.groupId === groupId) ?? leaders[0] ?? null;
@@ -116,5 +123,5 @@ export function useAskAfterTeaching(preview?: Route): { prompt: (teaching: Finis
     </ReportSheet> : null}
     {notice ? <p role="status" className="fixed inset-x-4 bottom-[calc(76px+env(safe-area-inset-bottom))] z-50 mx-auto max-w-[480px] rounded-[10px] bg-[#1f2937] px-4 py-3 text-[13px] leading-5 text-white shadow-lg lg:bottom-6">{notice}</p> : null}
   </>;
-  return { prompt, ui };
+  return { prompt, ui, open };
 }

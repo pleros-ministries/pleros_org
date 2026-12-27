@@ -58,7 +58,7 @@ export function SogpJoinCohortBanner({
   });
 
   return (
-    <section className="mb-4 flex flex-wrap items-center justify-between gap-3 rounded-[var(--radius-md)] border border-[var(--color-line)] bg-[var(--color-brand-sky-soft)] p-4">
+    <section className="my-4 flex flex-wrap items-center justify-between gap-3 rounded-[var(--radius-md)] border border-[var(--color-line)] bg-[var(--color-brand-sky-soft)] p-4">
       <div className="grid gap-0.5">
         <h2 className="font-(family-name:--font-sen) text-sm font-semibold text-[var(--color-text-strong)]">
           Your next cohort is open

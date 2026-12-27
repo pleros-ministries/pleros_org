@@ -2,37 +2,18 @@ import type { LearningHubData } from "@/lib/dashboard/learning-hub";
 import type { CertificationFacts } from "@/lib/db/queries/sogp-certification-facts";
 
 /** Sample data for the Learning and SOGP page previews: fake progress only, no real people. */
+const LEVEL_TWO = ["Introduction to Doctrinal Summaries", "Bibliology", "God and His Eternal Purpose", "Biblical Origin and Ontology", "Sin and Its Implication", "God’s Wisdom Towards Redemption", "Christology", "Redemption", "Church and Its Mission", "Eschatology", "The New Creation"];
+
 export const SAMPLE_HUB: LearningHubData = {
-  path: "traditional",
-  paceLabel: "1 hr/day · Traditional",
-  state: "active",
-  cohortTitle: "SOGP October 2026",
-  weekLabel: "Week 2 of 4",
-  card: { eyebrow: "Level 2", title: "Biblical Origin and Ontology", progress: "Track 10 of 24 · 9 done", done: 9, total: 24, href: "#", action: "Resume track 10", level: 2 },
-  catchUp: null,
-  review: { title: "Week 2 review", when: "Sunday 25 October" },
-  certificate: { available: false },
-  discipler: { firstName: "Tolu" },
-  doneCount: 9,
-  levels: [
-    { level: 1, title: "Gospel foundations and the Spirit", done: 6, total: 6, state: "done", opens: null },
-    { level: 2, title: "Doctrinal foundations", done: 3, total: 6, state: "now", opens: null },
-    { level: 3, title: "Redemption and the new creation", done: 0, total: 6, state: "later", opens: "Mon 26 Oct" },
-    { level: 4, title: "Practical walk and assignment", done: 0, total: 6, state: "later", opens: "Mon 2 Nov" },
-  ],
-  advancedInterest: false,
-  next: { canChoose: false, finished: false },
-  planless: false,
-  month: {
-    name: "November", daysLeft: 4,
-    rows: [
-      { weekday: "Fri", day: "27", today: true, title: "Biblical Origin and Ontology", meta: "Level 2 · track 10", href: "#" },
-      { weekday: "Sat", day: "28", today: false, title: "The Nature of Man", meta: "Level 2 · track 11", href: "#" },
-      { weekday: "Sun", day: "29", today: false, title: "Sin and Redemption", meta: "Level 2 · track 12", href: "#" },
-    ],
-    note: "A track a day, with a group review at the end of each level.", empty: null,
+  path: "traditional", listening: null, state: "active", planless: false, finished: null, prompt: null, catchUp: null,
+  today: {
+    noun: "teaching", note: null, about: { guid: "sample", title: LEVEL_TWO[3]! },
+    listens: [{ title: LEVEL_TWO[3]!, line: "Press play to start", href: "#", listened: false, mark: null, position: { seconds: 1020, duration: 2880 } }],
+    assessment: { done: false, href: "#" }, written: { done: false, href: "#" },
   },
-  journey: { welcomePackDone: true, preSogp: { done: 10, total: 10 }, month: "December", daysLeft: 29, prayerToday: true },
+  certificate: { available: false, done: 8, total: 50 },
+  folds: [{ key: "level", title: "Level 2 · Doctrinal summaries", line: "3 of 11 listened",
+    items: LEVEL_TWO.map((title, index) => ({ key: title, lead: String(index + 1), title, done: index < 3, today: index === 3, href: index < 4 ? "#" : null })) }],
 };
 
 export const SAMPLE_FACTS: CertificationFacts = {

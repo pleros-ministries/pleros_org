@@ -45,7 +45,7 @@ test("the You home opens on the day's tasks, each in its own box (Pastor, 11 Dec
   expect(html).toContain("Welcome, Ada<span>It’s another day in God’s purpose</span>");
   expect(html).toContain("You have this task to complete today · 0 of 1 done");
   expect(html).toContain(">Hearing the word<");
-  expect(html).toContain('href="/dashboard/sogp/listen?day=4"');
+  expect(html).toContain('href="/dashboard/sogp/listen?day=4&amp;play=1"');
   // No cards, art or numbers (Pastor and user, 11 December 2026).
   expect(html).not.toContain("my-learning-background-v5.webp");
   expect(html).not.toContain("home-cards/");

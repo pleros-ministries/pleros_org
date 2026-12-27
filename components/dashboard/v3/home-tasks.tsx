@@ -1,11 +1,9 @@
 "use client";
 
 import Link from "next/link";
-import { setSogpListenedAction } from "@/app/_actions/sogp-learning-actions";
 import type { TeachingMark } from "@/lib/dashboard/home";
 import { useEffect, useRef, useState, type CSSProperties } from "react";
 import { useRouter } from "next/navigation";
-import { CheckIcon, ChevronDownIcon, ChevronRightIcon, PlayIcon, PlusIcon, Share2Icon } from "lucide-react";
 
 import { listOwnVenuesAction, saveMeetingAction } from "@/app/(site)/dashboard/community/_actions/report-answer-actions";
 import { logPlanReadingAction, saveOnlineMinistryAction } from "@/app/(site)/dashboard/community/_actions/report-popup-actions";
@@ -22,19 +20,12 @@ import type { MinistryContact } from "@/lib/community/reporting-v3";
 import { onlineLine } from "@/lib/community/online-ministry";
 import { OnlineMinistrySheet } from "@/components/community/report/online-ministry-row";
 import { FAMILY_LOOK } from "./home-look";
+import { Control, type ControlKind } from "./row-control";
+import { saveHeard } from "./save-heard";
 import { FinishJoiningRow } from "@/components/sogp/finish-joining-row";
 import type { PendingGroupInvite } from "@/lib/sogp/pending-group-invite";
 import rows from "./home-rows.module.css";
 import styles from "./home-tasks.module.css";
-
-type ControlKind = "check" | "done" | "play" | "plus" | "more" | "go" | "share";
-const GLYPH: Record<ControlKind, React.ReactNode> = { check: null, done: <CheckIcon strokeWidth={3} />, play: <PlayIcon />, plus: <PlusIcon strokeWidth={2.4} />, more: <ChevronDownIcon strokeWidth={2.4} />, go: <ChevronRightIcon strokeWidth={2.4} />, share: <Share2Icon strokeWidth={2.2} /> };
-/** The one round control on the right of a row: a button, or a link when it goes to a page. */
-function Control({ kind, label, onClick, href, expanded, disabled, tour }: { kind: ControlKind; label: string; onClick?: () => void; href?: string; expanded?: boolean; disabled?: boolean; tour?: string }) {
-  const glyph = <i>{GLYPH[kind]}</i>;
-  if (href) return <Link href={href} prefetch={false} className={rows.control} data-kind={kind} aria-label={label} data-tour={tour}>{glyph}</Link>;
-  return <button type="button" className={rows.control} data-kind={kind} aria-label={label} aria-expanded={expanded} disabled={disabled} onClick={onClick} data-tour={tour}>{glyph}</button>;
-}
 
 const WEEKDAYS = ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"];
 const longDay = new Intl.DateTimeFormat("en-GB", { weekday: "long", day: "numeric", month: "long", timeZone: "UTC" });
@@ -193,21 +184,7 @@ export function HomeTasks({ data, name, groupInvite = null }: { data: DashboardH
     const before = heardNow;
     setHeardNow(listened);
     setError(null);
-    const save = async () => {
-      if (mark.kind === "day") {
-        const response = await fetch(`/api/sogp/course/day/${mark.dayNumber}/progress`, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ signal: "audio", done: listened }) });
-        return response.ok ? null : "Couldn’t save that. Check your connection and try again.";
-      }
-      // A plan day's episodes, one after another, each at the plan's latest revision.
-      let revision = mark.revision;
-      for (const episodeGuid of mark.guids) {
-        const result = await setSogpListenedAction({ episodeGuid, listened, expectedRevision: revision });
-        if (!result.ok) return result.error;
-        revision = result.value.revision;
-      }
-      return null;
-    };
-    void save().catch(() => "Couldn’t save that. Check your connection and try again.").then(problem => {
+    void saveHeard(mark, listened).then(({ error: problem }) => {
       if (problem) { setHeardNow(before); setError(problem); }
       else router.refresh();
     });
@@ -218,14 +195,8 @@ export function HomeTasks({ data, name, groupInvite = null }: { data: DashboardH
     setListensSaving(count => count + 1);
     setError(null);
     const run = async () => {
-      let problem: string | null = null;
-      try {
-        for (const episodeGuid of item.mark.guids) {
-          const result = await setSogpListenedAction({ episodeGuid, listened, expectedRevision: Math.max(item.mark.revision, saves.current.revision) });
-          if (!result.ok) { problem = result.error; break; }
-          saves.current.revision = result.value.revision;
-        }
-      } catch { problem = "Couldn’t save that. Check your connection and try again."; }
+      const { error: problem, revision } = await saveHeard(item.mark, listened, saves.current.revision);
+      saves.current.revision = Math.max(saves.current.revision, revision);
       if (problem) { setListensNow(now => ({ ...now, [item.href]: !listened })); setError(problem); }
       setListensSaving(count => count - 1);
       router.refresh();
