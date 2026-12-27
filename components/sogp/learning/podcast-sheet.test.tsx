@@ -50,3 +50,18 @@ test("adding new episodes or changing the pace keeps the saved episodes as they 
   click("Save");
   await waitFor(() => expect(save).toHaveBeenCalledWith({ expectedRevision: 4, followNew: true, pace: 2, episodeGuids: undefined }));
 });
+
+test("a page older than Pleros now is asks for a reload instead of blaming the connection", async () => {
+  const save = open(null);
+  save.mockRejectedValue(Object.assign(new Error("Server Action was not found"), { name: "UnrecognizedActionError" }));
+  click("Start listening");
+  expect(await screen.findByRole("alert")).toHaveTextContent("Pleros was updated while this page was open");
+  expect(screen.getByRole("button", { name: "Reload" })).toBeInTheDocument();
+});
+
+test("a dropped connection still says so, and can be tried again", async () => {
+  open(null).mockRejectedValue(new TypeError("Failed to fetch"));
+  click("Start listening");
+  expect(await screen.findByRole("alert")).toHaveTextContent("Check your connection");
+  expect(screen.getByRole("button", { name: "Start listening" })).toBeEnabled();
+});

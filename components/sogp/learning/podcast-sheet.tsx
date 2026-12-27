@@ -8,6 +8,7 @@ import { ReportSheet, sheetStyles } from "@/components/community/report/report-s
 import { isPodcastGuid, isPodcastPath } from "@/lib/sogp/learning-input";
 import { podcastSuggestion, type LearningViewData } from "@/lib/sogp/learning-view";
 import { followingSince } from "@/lib/sogp/podcast-follow";
+import { isStalePage, saveFailure } from "@/lib/stale-page";
 import { partOf, podcastGroups, seriesNames, seriesOf } from "@/lib/sogp/podcast-series";
 
 import { useLearningWrites } from "./learning-writes";
@@ -55,6 +56,8 @@ export function PodcastSheet({ data, onClose }: { data: LearningViewData; onClos
   const [step, setStep] = useState<"choices" | "picker">("choices");
   const [unfolded, setUnfolded] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
+  // The page is older than Pleros now is: only a reload can save (27 December 2026).
+  const [stale, setStale] = useState(false);
   const [saving, startSave] = useTransition();
   const router = useRouter();
   const query = useQueryClient();
@@ -81,7 +84,7 @@ export function PodcastSheet({ data, onClose }: { data: LearningViewData; onClos
         query.setQueryData<LearningViewData>(["sogp", "learning-v3"], old => ({ ...(old ?? data), state: result.value }));
         router.push(writes.href("/dashboard/sogp"));
         router.refresh();
-      } catch { setError("Couldn’t save that. Check your connection and try again."); }
+      } catch (cause) { setStale(isStalePage(cause)); setError(saveFailure(cause, "Couldn’t save that. Check your connection and try again.")); }
     });
   }
 
@@ -114,7 +117,8 @@ export function PodcastSheet({ data, onClose }: { data: LearningViewData; onClos
     back={step === "picker" ? "Back" : undefined} onBack={step === "picker" ? () => setStep("choices") : undefined} onClose={onClose}
     footer={() => step === "picker" ? <button type="button" className={sheetStyles.primary} disabled={!chosen.length} onClick={() => setStep("choices")}>Done</button> : <>
       {error ? <p role="alert" className={styles.error}>{error}</p> : null}
-      <button type="button" className={sheetStyles.primary} disabled={!ready || saving} onClick={save} data-tour="path-continue">{saving ? "Saving…" : saved.editing ? "Save" : "Start listening"}</button>
+      {stale ? <button type="button" className={sheetStyles.primary} onClick={() => window.location.reload()}>Reload</button>
+        : <button type="button" className={sheetStyles.primary} disabled={!ready || saving} onClick={save} data-tour="path-continue">{saving ? "Saving…" : saved.editing ? "Save" : "Start listening"}</button>}
     </>}>
     {() => step === "picker" ? picker : <div className={styles.options} role="group" aria-label="What to listen to" data-tour="podcast-options">
       <div className={styles.option} data-on={fresh}>

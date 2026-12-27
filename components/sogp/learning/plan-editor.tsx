@@ -10,6 +10,7 @@ import { DashboardIcon } from "@/components/dashboard/v3/primitives";
 import { GripVerticalIcon, LockIcon } from "lucide-react";
 import { useLearningWrites } from "./learning-writes";
 import styles from "./learning.module.css";
+import { saveFailure } from "@/lib/stale-page";
 
 function seconds(duration: string | undefined) {
   const parts = (duration ?? "").split(":").map(Number);
@@ -82,7 +83,7 @@ function PlanEdit({ data: allData,requestedPath }: { data: LearningViewData;requ
         if (!result.ok) { setError(result.error);return; }
         query.setQueryData<LearningViewData>(["sogp","learning-v3"],old => ({ ...(old ?? data),state: result.value }));
         router.push(writes.href(startDayOne ? "/dashboard/sogp/listen?day=1" : "/dashboard/sogp"));router.refresh();
-      } catch { setError("Your plan could not be saved. Your draft is still here; try again."); }
+      } catch (cause) { setError(saveFailure(cause, "Your plan could not be saved. Your draft is still here; try again.")); }
     });
   }
   // The same slots as before (search matches, else the first two days until expanded), grouped by day.
