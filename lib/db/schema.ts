@@ -1,5 +1,6 @@
 import {
   pgTable,
+  pgView,
   check,
   primaryKey,
   foreignKey,
@@ -2838,7 +2839,7 @@ export const learningTourProgress = pgTable("learning_tour_progress", {
 export const sogpLearningPreferences = pgTable("sogp_learning_preferences", {
   userId: text("user_id").primaryKey().references(() => users.id, { onDelete: "cascade" }),
   // "doctrinal" (migration 0079): a plan of Library teachings, one a day, under "teaching:<id>" keys.
-  // "video" (migration 0089): videos from the Video series, one or two a day, under "video:<series>:<id>" keys.
+  // "video" (migration 0090): videos from the Video series, one or two a day, under "video:<series>:<id>" keys.
   path: text("path").$type<"traditional" | "podcast_one" | "podcast_two" | "doctrinal" | "video">().notNull(),
   episodesPerDay: integer("episodes_per_day").notNull(),
   hasPodcastPlan: boolean("has_podcast_plan").notNull().default(false),
@@ -2862,6 +2863,8 @@ export const sogpLearningPlanItems = pgTable("sogp_learning_plan_items", {
   source: text("source").$type<"queue" | "history">().notNull(),
   position: integer("position").notNull(),
   episodeGuid: text("episode_guid").notNull(),
+  // Queued to hear again at this moment (migration 0089); null for a first listen.
+  againSince: timestamp("again_since", { withTimezone: true }),
 }, t => [
   primaryKey({ columns: [t.userId,t.source,t.position] }),
   uniqueIndex("sogp_learning_plan_items_episode_idx").on(t.userId,t.episodeGuid),
@@ -2869,6 +2872,21 @@ export const sogpLearningPlanItems = pgTable("sogp_learning_plan_items", {
   check("sogp_learning_plan_items_position_check", sql`${t.position} >= 0`),
   check("sogp_learning_plan_items_guid_check", sql`length(trim(${t.episodeGuid})) > 0`),
 ]);
+
+/** Each time a finished episode was heard again (migration 0089). The first listen stays in `podcastEpisodeProgress`. */
+export const sogpEpisodeRelistens = pgTable("sogp_episode_relistens", {
+  id: serial("id").primaryKey(),
+  userId: text("user_id").notNull().references(() => users.id, { onDelete: "cascade" }),
+  episodeGuid: text("episode_guid").notNull(),
+  heardAt: timestamp("heard_at", { withTimezone: true }).notNull().defaultNow(),
+}, t => [index("sogp_episode_relistens_user_heard_idx").on(t.userId,t.heardAt), index("sogp_episode_relistens_heard_idx").on(t.heardAt)]);
+
+/** Every podcast listen, first or again: read this for what was heard on a day, never for what's finished. */
+export const podcastListens = pgView("podcast_listens", {
+  userId: text("user_id").notNull(),
+  episodeGuid: text("episode_guid").notNull(),
+  listenedAt: timestamp("listened_at", { withTimezone: true }).notNull(),
+}).existing();
 
 /** Position is independent of listens, plan ordering and the active path. */
 export const sogpEpisodePlayback = pgTable("sogp_episode_playback", {

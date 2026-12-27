@@ -21,20 +21,23 @@ type Pick = { id: string; guids: string[] };
 /**
  * What to listen to on the Podcast path (user, 27 December 2026): new episodes as they come out, past
  * ones, or both, and how many past ones a day. Someone already on the path changes their series or
- * episodes here too. A second step picks whole series or single parts, played in the order added.
+ * episodes here too. A second step picks whole series or single parts, played in the order added; one
+ * they've finished can be picked to hear again, from the top, and stays finished.
  */
 export function PodcastSheet({ data, onClose }: { data: LearningViewData; onClose: () => void }) {
   const state = data.state?.revision ? data.state : null;
   const episodes = useMemo(() => data.episodes.filter(episode => isPodcastGuid(episode.guid)), [data.episodes]);
   const titles = useMemo(() => new Map(episodes.map(episode => [episode.guid, episode.title])), [episodes]);
   const groups = useMemo(() => podcastGroups(episodes), [episodes]);
-  const heard = useMemo(() => new Set(data.state?.progress.listenedEpisodeGuids ?? []), [data.state]);
+  // Heard at least once, whether or not it's waiting to be heard again.
+  const heard = useMemo(() => new Set([...(data.state?.progress.listenedEpisodeGuids ?? []), ...(data.state?.progress.hearingAgain ?? [])]), [data.state]);
+  const done = useMemo(() => new Set(data.state?.progress.listenedEpisodeGuids ?? []), [data.state]);
   const suggested = (pace: 1 | 2) => podcastSuggestion(episodes, pace).filter(guid => !heard.has(guid));
 
   // What's saved now: the episodes still to hear, as series in their order.
   const [saved] = useState(() => {
     const plan = state?.plan && ![...state.plan.episodeGuids, ...state.plan.historyEpisodeGuids].some(guid => !isPodcastGuid(guid)) ? state.plan : null;
-    const queue = plan?.episodeGuids.filter(guid => !heard.has(guid)) ?? [];
+    const queue = plan?.episodeGuids.filter(guid => !done.has(guid)) ?? [];
     const pace = plan?.episodesPerDay ?? 1;
     const following = followingSince(state) !== null;
     const own = queue.length > 0 && JSON.stringify(queue) !== JSON.stringify(suggested(pace));
@@ -79,7 +82,8 @@ export function PodcastSheet({ data, onClose }: { data: LearningViewData; onClos
     setError(null);
     startSave(async () => {
       try {
-        const result = await writes.savePodcast({ expectedRevision: data.state?.revision ?? 0, followNew: fresh, pace, episodeGuids: !past ? null : sameEpisodes ? undefined : chosen });
+        const result = await writes.savePodcast({ expectedRevision: data.state?.revision ?? 0, followNew: fresh, pace, episodeGuids: !past ? null : sameEpisodes ? undefined : chosen,
+          ...(past && !sameEpisodes && chosen.some(guid => heard.has(guid)) ? { hearAgain: chosen.filter(guid => heard.has(guid)) } : {}) });
         if (!result.ok) { setError(result.error); return; }
         query.setQueryData<LearningViewData>(["sogp", "learning-v3"], old => ({ ...(old ?? data), state: result.value }));
         router.push(writes.href("/dashboard/sogp"));
@@ -98,15 +102,18 @@ export function PodcastSheet({ data, onClose }: { data: LearningViewData; onClos
       const at = own ? picks.findIndex(pick => pick.id === group.id) : -1, on = picks[at]?.guids ?? [];
       const all = group.items.map(item => item.guid), left = all.filter(guid => !heard.has(guid)), expanded = unfolded === group.id;
       const count = `${all.length} ${all.length === 1 ? "episode" : "episodes"}`;
-      const line = on.length && on.length < left.length ? `${on.length} of ${left.length} chosen` : !left.length ? `${count} · all heard` : left.length < all.length ? `${count} · ${all.length - left.length} heard` : count;
+      // A finished series is added whole, to hear again; one part-way through adds what's left.
+      const whole = left.length ? left : all, again = on.some(guid => heard.has(guid));
+      const line = again ? on.length === all.length && !left.length ? `${count} · to hear again` : `${on.length} of ${all.length} chosen`
+        : on.length && on.length < left.length ? `${on.length} of ${left.length} chosen` : !left.length ? `${count} · all heard` : left.length < all.length ? `${count} · ${all.length - left.length} heard` : count;
       return <li key={group.id} data-on={at >= 0}>
         <div className={styles.seriesRow}>
           <button type="button" className={styles.seriesName} aria-expanded={expanded} onClick={() => setUnfolded(expanded ? null : group.id)}><b>{group.title}</b><small>{line}<ChevronDownIcon aria-hidden="true" /></small></button>
-          {left.length ? <button type="button" className={styles.order} aria-pressed={at >= 0} aria-label={at >= 0 ? `Remove ${group.title}` : `Add ${group.title}`} onClick={() => setParts(group.id, at >= 0 ? [] : left)}><i>{at >= 0 ? at + 1 : null}</i></button> : null}
+          <button type="button" className={styles.order} aria-pressed={at >= 0} aria-label={at >= 0 ? `Remove ${group.title}` : left.length ? `Add ${group.title}` : `Hear ${group.title} again`} onClick={() => setParts(group.id, at >= 0 ? [] : whole)}><i>{at >= 0 ? at + 1 : null}</i></button>
         </div>
         <div className={styles.fold} data-open={expanded} inert={!expanded}><div><div className={styles.parts} data-single={group.id === "singles" || undefined}>{group.items.map(item => {
-          const done = heard.has(item.guid), picked = on.includes(item.guid);
-          return <button key={item.guid} type="button" aria-pressed={picked} disabled={done} onClick={() => setParts(group.id, picked ? on.filter(guid => guid !== item.guid) : all.filter(guid => guid === item.guid || on.includes(guid)))}>{seriesOf(item.title) ? partOf(item.title) : item.title}{done ? <small>Heard</small> : null}</button>;
+          const before = heard.has(item.guid), picked = on.includes(item.guid);
+          return <button key={item.guid} type="button" aria-pressed={picked} data-heard={before || undefined} onClick={() => setParts(group.id, picked ? on.filter(guid => guid !== item.guid) : all.filter(guid => guid === item.guid || on.includes(guid)))}>{seriesOf(item.title) ? partOf(item.title) : item.title}{before ? <small>{picked ? "Again" : "Heard"}</small> : null}</button>;
         })}</div></div></div>
       </li>;
     })}

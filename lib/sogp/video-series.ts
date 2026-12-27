@@ -1,7 +1,7 @@
 /**
  * The Video series path (user, 27 December 2026): the Library's videos as a learning path, chosen by whole
  * series and watched in the order chosen. A video is saved as "video:<series>:<id>" beside the podcast's
- * episodes (migration 0089). Pure and safe in the browser; it never counts towards the certificate.
+ * episodes (migration 0090). Pure and safe in the browser; it never counts towards the certificate.
  */
 import { discipleshipFoundationsVideos } from "@/lib/discipleship-foundations-content";
 import { discipleshipJourneySections } from "@/lib/discipleship-journey-content";

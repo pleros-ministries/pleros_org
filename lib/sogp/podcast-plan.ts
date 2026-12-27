@@ -11,6 +11,8 @@ export type PodcastLearningPlan = {
   /** References kept when a pace switch removes completed items from the queue.
    * These are NOT a completion ledger; always read the canonical listen source. */
   historyEpisodeGuids: readonly string[];
+  /** Queued episodes already finished once, to hear again, and when each was queued (ISO). */
+  again?: Readonly<Record<string, string>>;
 };
 
 export type PodcastLearningProgress = {
@@ -46,11 +48,18 @@ function requireUniqueGuids(guids: readonly string[]) {
   }
 }
 
+/** Keeps `again` to what's still in the queue, in its order, and leaves it out when empty. */
+function withAgain(plan: Omit<PodcastLearningPlan, "again">, again: PodcastLearningPlan["again"]): PodcastLearningPlan {
+  const { episodesPerDay, episodeGuids, historyEpisodeGuids } = plan;
+  const kept = episodeGuids.flatMap(guid => again?.[guid] ? [[guid, again[guid]] as const] : []);
+  return { episodesPerDay, episodeGuids, historyEpisodeGuids, ...(kept.length ? { again: Object.fromEntries(kept) } : {}) };
+}
+
 function copyPlan(plan: PodcastLearningPlan): PodcastLearningPlan {
   requirePace(plan.episodesPerDay);
   requireUniqueGuids(plan.episodeGuids);
   requireUniqueGuids(plan.historyEpisodeGuids);
-  return { episodesPerDay: plan.episodesPerDay, episodeGuids: [...plan.episodeGuids], historyEpisodeGuids: [...plan.historyEpisodeGuids] };
+  return withAgain({ episodesPerDay: plan.episodesPerDay, episodeGuids: [...plan.episodeGuids], historyEpisodeGuids: [...plan.historyEpisodeGuids] }, plan.again);
 }
 
 /** Suggested lengths belong to the catalogue adapter, not a truncation rule. */
@@ -92,21 +101,27 @@ export function switchPodcastPace(plan: PodcastLearningPlan, nextPace: PodcastPa
   if (current.episodesPerDay === nextPace) return current;
 
   const completed = current.episodeGuids.filter(guid => progress.listenedEpisodeGuids.has(guid));
-  return {
+  return withAgain({
     episodesPerDay: nextPace,
     episodeGuids: current.episodeGuids.filter(guid => !progress.listenedEpisodeGuids.has(guid)),
     historyEpisodeGuids: [...new Set([...current.historyEpisodeGuids, ...completed])],
-  };
+  }, current.again);
 }
 
 /**
  * Choose other episodes for a plan (user, 27 December 2026): the new ones take the queue, in order.
- * Anything already heard moves to history, and is never queued again.
+ * Anything already heard moves to history, unless it was asked for again (`hearAgain`; user, 27 December
+ * 2026): then it's queued from `now`, or from when it was first queued if it's still waiting.
  */
-export function replacePodcastPlan(plan: PodcastLearningPlan | null, episodeGuids: readonly string[], episodesPerDay: PodcastPace, progress: PodcastLearningProgress): PodcastLearningPlan {
+export function replacePodcastPlan(plan: PodcastLearningPlan | null, episodeGuids: readonly string[], episodesPerDay: PodcastPace, progress: PodcastLearningProgress, hearAgain: { guids: ReadonlySet<string>; now: string } = { guids: new Set(), now: "" }): PodcastLearningPlan {
   const next = createPodcastPlan(episodeGuids, episodesPerDay);
-  const heard = plan ? [...plan.historyEpisodeGuids, ...plan.episodeGuids].filter(guid => progress.listenedEpisodeGuids.has(guid)) : [];
-  return { ...next, episodeGuids: next.episodeGuids.filter(guid => !progress.listenedEpisodeGuids.has(guid)), historyEpisodeGuids: [...new Set(heard)] };
+  // Waiting to be heard again counts as heard: it was finished once.
+  const waiting = (guid: string) => Boolean(plan?.again?.[guid]) && !progress.listenedEpisodeGuids.has(guid);
+  const heard = (guid: string) => progress.listenedEpisodeGuids.has(guid) || waiting(guid);
+  const queue = next.episodeGuids.filter(guid => !heard(guid) || hearAgain.guids.has(guid)), queued = new Set(queue);
+  const history = plan ? [...plan.historyEpisodeGuids, ...plan.episodeGuids].filter(guid => heard(guid) && !queued.has(guid)) : [];
+  const again = Object.fromEntries(queue.filter(heard).map(guid => [guid, waiting(guid) ? plan!.again![guid]! : hearAgain.now]));
+  return withAgain({ ...next, episodeGuids: queue, historyEpisodeGuids: [...new Set(history)] }, again);
 }
 
 /** Validate the complete draft before accepting it; the caller persists atomically. */
@@ -125,5 +140,5 @@ export function editPodcastPlan(plan: PodcastLearningPlan, desiredEpisodeGuids: 
       throw new Error("That episode is not available. Your current plan is unchanged.");
     }
   }
-  return { ...current, episodeGuids: [...desiredEpisodeGuids] };
+  return withAgain({ ...current, episodeGuids: [...desiredEpisodeGuids] }, current.again);
 }

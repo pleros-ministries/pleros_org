@@ -11,7 +11,7 @@ export const teachingKey = (id: number) => `${TEACHING_KEY_PREFIX}${id}`;
 export const LESSON_KEY_PREFIX = "lesson:";
 export const isLessonKey = (guid: string) => guid.startsWith(LESSON_KEY_PREFIX);
 export const lessonKey = (id: number) => `${LESSON_KEY_PREFIX}${id}`;
-/** Videos on the Video series path use "video:<series>:<id>" keys (migration 0089). */
+/** Videos on the Video series path use "video:<series>:<id>" keys (migration 0090). */
 export const VIDEO_KEY_PREFIX = "video:";
 export const isVideoKey = (guid: string) => guid.startsWith(VIDEO_KEY_PREFIX);
 export const videoKey = (series: string, id: string) => `${VIDEO_KEY_PREFIX}${series}:${id}`;

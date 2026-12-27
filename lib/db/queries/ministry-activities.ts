@@ -588,22 +588,22 @@ async function loadDayActivity(
       ),
     db
       .select({
-        userId: schema.podcastEpisodeProgress.userId,
+        userId: schema.podcastListens.userId,
         // Videos share the table under "video:" keys, and are never counted as episodes.
-        episodes: sql<number>`(count(*) filter (where ${schema.podcastEpisodeProgress.episodeGuid} not like 'video:%'))::int`,
-        videos: sql<number>`(count(*) filter (where ${schema.podcastEpisodeProgress.episodeGuid} like 'video:%'))::int`,
+        episodes: sql<number>`(count(*) filter (where ${schema.podcastListens.episodeGuid} not like 'video:%'))::int`,
+        videos: sql<number>`(count(*) filter (where ${schema.podcastListens.episodeGuid} like 'video:%'))::int`,
       })
-      .from(schema.podcastEpisodeProgress)
+      .from(schema.podcastListens)
       .where(
         and(
-          gte(schema.podcastEpisodeProgress.listenedAt, start),
-          lt(schema.podcastEpisodeProgress.listenedAt, end),
+          gte(schema.podcastListens.listenedAt, start),
+          lt(schema.podcastListens.listenedAt, end),
           narrow
-            ? inArray(schema.podcastEpisodeProgress.userId, userIds)
+            ? inArray(schema.podcastListens.userId, userIds)
             : undefined,
         ),
       )
-      .groupBy(schema.podcastEpisodeProgress.userId),
+      .groupBy(schema.podcastListens.userId),
     enrollmentIds.length > 0
       ? db
           .select({
@@ -752,13 +752,13 @@ export async function getActivityRange(
         ),
       ),
     db
-      .select({ guid: schema.podcastEpisodeProgress.episodeGuid, listenedAt: schema.podcastEpisodeProgress.listenedAt })
-      .from(schema.podcastEpisodeProgress)
+      .select({ guid: schema.podcastListens.episodeGuid, listenedAt: schema.podcastListens.listenedAt })
+      .from(schema.podcastListens)
       .where(
         and(
-          eq(schema.podcastEpisodeProgress.userId, userId),
-          gte(schema.podcastEpisodeProgress.listenedAt, start),
-          lt(schema.podcastEpisodeProgress.listenedAt, end),
+          eq(schema.podcastListens.userId, userId),
+          gte(schema.podcastListens.listenedAt, start),
+          lt(schema.podcastListens.listenedAt, end),
         ),
       ),
     member.enrollmentId != null && member.cohortId != null

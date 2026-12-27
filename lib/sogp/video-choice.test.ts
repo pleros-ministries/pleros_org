@@ -5,7 +5,7 @@ import { beforeEach, expect, it, vi } from "vitest";
 
 import * as schema from "@/lib/db/schema";
 
-/** The Video series sheet's save against a real, in-memory PostgreSQL with migration 0089 applied over production's checks. */
+/** The Video series sheet's save against a real, in-memory PostgreSQL with migration 0090 applied over production's checks. */
 const runtime = vi.hoisted(() => ({ db: null as unknown as { transaction: (run: (tx: unknown) => Promise<unknown>) => Promise<unknown> } }));
 vi.mock("server-only", () => ({}));
 vi.mock("@/lib/db", () => ({ db: new Proxy({}, { get: (_, key) => (runtime.db as never)[key] }) }));
@@ -37,7 +37,8 @@ beforeEach(async () => {
     insert into learning_tour_progress values('a',null),('b','sogp'),('c','podcast'),('d','doctrinal');
     insert into sogp_learning_plan_items values('old','queue',0,'a');`);
   await client.exec(await readFile("drizzle/0088_podcast_follow_new.sql", "utf8"));
-  await client.exec(await readFile("drizzle/0089_video_series_path.sql", "utf8"));
+  await client.exec(await readFile("drizzle/0089_hear_again.sql", "utf8"));
+  await client.exec(await readFile("drizzle/0090_video_series_path.sql", "utf8"));
   runtime.db = drizzle(client, { schema }) as never;
 });
 

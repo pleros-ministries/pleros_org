@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { createPodcastPlan, editPodcastPlan, readPodcastPlan, switchPodcastPace } from "./podcast-plan";
+import { createPodcastPlan, editPodcastPlan, readPodcastPlan, replacePodcastPlan, switchPodcastPace } from "./podcast-plan";
 
 const progress = (listened: string[] = [], positions: [string, number][] = []) => ({
   listenedEpisodeGuids: new Set(listened),
@@ -158,5 +158,24 @@ describe("editing the complete remaining plan", () => {
     readPodcastPlan(plan, facts);
     expect(plan).toEqual({ episodesPerDay: 2, episodeGuids: ["a", "b", "c"], historyEpisodeGuids: ["older"] });
     expect({ listened: [...facts.listenedEpisodeGuids], positions: [...facts.playbackPositionSeconds] }).toEqual(before);
+  });
+});
+
+describe("hearing a finished series again", () => {
+  const again = (guids: string[], now = "2026-12-27T10:00:00.000Z") => ({ guids: new Set(guids), now });
+  it("queues what was asked for again, and only that; other heard episodes stay in history", () => {
+    const plan = replacePodcastPlan(createPodcastPlan(["a", "b", "x"], 1), ["a", "b", "c"], 1, progress(["a", "b", "x"]), again(["a"]));
+    expect(plan).toEqual({ episodesPerDay: 1, episodeGuids: ["a", "c"], historyEpisodeGuids: ["b", "x"], again: { a: "2026-12-27T10:00:00.000Z" } });
+  });
+  it("keeps when a waiting one was first queued, and starts a finished one afresh", () => {
+    const first = replacePodcastPlan(null, ["a", "b"], 1, progress(["a", "b"]), again(["a", "b"]));
+    // "a" has now been heard again; "b" still waits, so it reads as not listened.
+    const next = replacePodcastPlan(first, ["a", "b"], 1, progress(["a"]), again(["a", "b"], "2026-12-30T10:00:00.000Z"));
+    expect(next.again).toEqual({ a: "2026-12-30T10:00:00.000Z", b: "2026-12-27T10:00:00.000Z" });
+  });
+  it("moves a waiting one to history when it's dropped, and survives a change of pace", () => {
+    const first = replacePodcastPlan(null, ["a", "b"], 1, progress(["a", "b"]), again(["a", "b"]));
+    expect(switchPodcastPace(first, 2, progress([])).again).toEqual(first.again);
+    expect(replacePodcastPlan(first, ["c"], 1, progress([]))).toEqual({ episodesPerDay: 1, episodeGuids: ["c"], historyEpisodeGuids: ["a", "b"] });
   });
 });
