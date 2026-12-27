@@ -22,6 +22,8 @@ import type { MinistryContact } from "@/lib/community/reporting-v3";
 import { onlineLine } from "@/lib/community/online-ministry";
 import { OnlineMinistrySheet } from "@/components/community/report/online-ministry-row";
 import { FAMILY_LOOK } from "./home-look";
+import { FinishJoiningRow } from "@/components/sogp/finish-joining-row";
+import type { PendingGroupInvite } from "@/lib/sogp/pending-group-invite";
 import rows from "./home-rows.module.css";
 import styles from "./home-tasks.module.css";
 
@@ -82,7 +84,7 @@ const DONE_DETAIL: Partial<Record<HomeTaskKey, string>> = { bible: "Read today",
  * happens in place, ticked in the box or in the same sheets as My reports, so doing it here is the
  * report. A save shows straight away and rolls back with a message if it fails (user, 9 December 2026).
  */
-export function HomeTasks({ data, name }: { data: DashboardHomeData; name?: string }) {
+export function HomeTasks({ data, name, groupInvite = null }: { data: DashboardHomeData; name?: string; groupInvite?: PendingGroupInvite | null }) {
   const router = useRouter();
   const month = data.sogp?.month ?? null;
   const [shown, setShown] = useState<Partial<Record<HomeTaskKey, Shown>>>({});
@@ -290,6 +292,9 @@ export function HomeTasks({ data, name }: { data: DashboardHomeData; name?: stri
       </div>
       {month ? <WeekStrip month={month} today={groups.total ? groups.done / groups.total : 0} /> : null}
     </div>
+
+    {/* A group link brought them in and they still have to confirm (user, 27 December 2026). */}
+    {groupInvite ? <FinishJoiningRow invite={groupInvite} className="mt-4" /> : null}
 
     <ol className={rows.list} aria-label="Today’s tasks" data-tour="home-today">
       {groups.families.map(family => [pill(family.key, family.label, family.total ? `${family.done} of ${family.total}` : family.key === "assignment" ? "optional" : undefined), ...family.tasks.map(row)])}

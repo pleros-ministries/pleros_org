@@ -2,6 +2,8 @@ import Link from "next/link";
 import { DashboardIcon } from "@/components/dashboard/v3/primitives";
 import type { CatchUpItem } from "@/lib/community/catch-up";
 import { CatchUpList } from "./catch-up-list";
+import { FinishJoiningRow } from "@/components/sogp/finish-joining-row";
+import type { PendingGroupInvite } from "@/lib/sogp/pending-group-invite";
 import type { CommunityHomeData } from "@/lib/db/queries/community-home";
 import styles from "./community-home-v3.module.css";
 import { GroupCard } from "./community-home-cards";
@@ -43,12 +45,14 @@ function OversightGroups({ data }: { data: CommunityHomeData }) {
 
 const NO_CATCH_UP: CatchUpItem[] = [];
 
-export function CommunityHomeV3({ data, people = null, catchUp = NO_CATCH_UP, firstName = null }: { data: CommunityHomeData; people?: PeopleToBringIn | null; catchUp?: CatchUpItem[]; firstName?: string | null }) {
+export function CommunityHomeV3({ data, people = null, catchUp = NO_CATCH_UP, firstName = null, groupInvite = null }: { data: CommunityHomeData; people?: PeopleToBringIn | null; catchUp?: CatchUpItem[]; firstName?: string | null; groupInvite?: PendingGroupInvite | null }) {
   const firstInvitation = data.invitations[0];
   return <div className={styles.home} data-community-home-v3>
     {/* What to catch up on, numbered, reports first (Pastor, 6 December 2026). */}
     <CatchUpList items={catchUp} firstName={firstName} />
 
+
+    {groupInvite ? <FinishJoiningRow invite={groupInvite} className="mt-3" /> : null}
 
     {/* With Invitations off the counts, a waiting invitation shows here only when there is one. */}
     {firstInvitation ? <Link href={`/dashboard/sogp/invitations/${firstInvitation.id}`} prefetch={false} className={`${styles.oversightRow} mt-3`}>

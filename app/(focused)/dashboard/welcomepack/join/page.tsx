@@ -1,4 +1,6 @@
 import { WelcomePackJoinPage } from "@/components/dashboard/welcome-pack-pages";
+import { FinishJoiningRow } from "@/components/sogp/finish-joining-row";
+import { getPendingGroupInvite } from "@/lib/sogp/pending-group-invite";
 import { requireWelcomePackAccess } from "@/lib/welcome-pack-dashboard-access";
 import {
   getOrientationSurveyStatus,
@@ -11,9 +13,10 @@ import {
 
 export default async function DashboardWelcomePackJoinPage() {
   const { userId } = await requireWelcomePackAccess();
-  const [telegramUrl, surveyStatus] = await Promise.all([
+  const [telegramUrl, surveyStatus, groupInvite] = await Promise.all([
     getSogpEnrollmentTelegramUrl(userId),
     getOrientationSurveyStatus(userId),
+    getPendingGroupInvite(userId),
   ]);
   const configuredVideoSrc = process.env.WELCOME_PACK_JOIN_VIDEO_URL?.trim();
   const videoSrc = configuredVideoSrc || WELCOME_PACK_JOIN_VIDEO_SRC;
@@ -26,6 +29,7 @@ export default async function DashboardWelcomePackJoinPage() {
         configuredVideoSrc ? null : WELCOME_PACK_JOIN_POSTER_SRC
       }
       surveyCompleted={surveyStatus.completed}
+      notice={groupInvite ? <FinishJoiningRow invite={groupInvite} /> : null}
       embedded
     />
   );

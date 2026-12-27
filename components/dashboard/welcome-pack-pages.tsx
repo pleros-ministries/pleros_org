@@ -50,12 +50,15 @@ export function WelcomePackJoinPage({
   videoSrc,
   videoPosterSrc,
   surveyCompleted,
+  notice = null,
   embedded = false,
 }: {
   telegramUrl: string;
   videoSrc: string | null;
   videoPosterSrc?: string | null;
   surveyCompleted: boolean;
+  /** Above the video: the group they still have to finish joining. */
+  notice?: ReactNode;
   /** Inside the dashboard shell, which already provides `<main>` and the top bar. */
   embedded?: boolean;
 }) {
@@ -64,6 +67,7 @@ export function WelcomePackJoinPage({
     <Root className={cn("min-w-0 bg-white", dashboardFont, !embedded && "min-h-screen")}>
       <DashboardPageFrame className="grid grid-cols-[minmax(0,1fr)] gap-6 sm:max-w-[38rem]">
         <DashboardPageHeader title="Your journey of purpose starts here" />
+        {notice}
 
         {videoSrc ? (
           <WelcomePackVideo src={videoSrc} poster={videoPosterSrc} shape="square" />
