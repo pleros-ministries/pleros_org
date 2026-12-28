@@ -70,10 +70,16 @@ export function HomepageFooter({ resolveDashboardHref = (href) => href }: { reso
           </div>
         </div>
 
-        <div className="mt-8 border-t border-white/28 pt-4">
+        <div className="mt-8 flex flex-wrap items-center justify-between gap-x-6 gap-y-2 border-t border-white/28 pt-4">
           <p className="site-footer-copy">
             © 2026 Pleros Ministries &amp; Missions. All rights reserved
           </p>
+          <Link
+            href="/privacy"
+            className="site-footer-copy underline-offset-4 transition-opacity hover:opacity-80 hover:underline"
+          >
+            Privacy policy
+          </Link>
         </div>
       </div>
     </footer>

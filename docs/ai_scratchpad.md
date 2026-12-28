@@ -214,3 +214,9 @@ Consolidated 2026-10-13. Keep this file short, current, pattern-focused, and fre
 - Community Home's "Your groups today" uses its own light read (`getGroupsToday`), loaded with the page. Never stream a section in late on the dashboard: the user won't accept layout shifts.
 - Local timings are dominated by the trip to Railway (about 300–700ms a query). Measure on pleros.org with `fetch(path, { headers: { RSC: "1" } })` before judging speed. A stale dev server can keep serving an old Suspense boundary; restart it when the page and the code disagree.
 - Never build a redirect or a link from `request.url` in a route handler: on Railway it is the container's bind address (`https://0.0.0.0:3000/...`), which is how group invite links broke on 12 December 2026. Redirect with `relativeRedirect(path)` (`lib/http/relative-redirect.ts`); for absolute links in emails use `NEXT_PUBLIC_APP_URL`. Check with `curl -sD - https://pleros.org/<path> -o /dev/null | grep -i location`.
+
+## Privacy policy and Google OAuth publishing (28 December 2026)
+
+- `/privacy` is the public privacy policy for FCC Automation (Google Calendar, YouTube, Drive, Docs and Sheets access), built from `lib/privacy-page-content.ts` and `components/home/privacy-page-view.tsx`; the footer's bottom row links to it.
+- The Google Auth Platform consent screen in Testing mode cannot be published to production until Branding has a homepage URL and a privacy policy URL. Unverified production apps work but show a warning screen on consent; publishing removes the 7-day refresh-token expiry that Testing mode imposes.
+- A Google account's OAuth credentials and token live in `~/.secrets` with the account name in the filename (`fccibadan-oauth-client.json`, `fccibadan-token.json`).
