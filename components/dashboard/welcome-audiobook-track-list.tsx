@@ -68,7 +68,10 @@ export function WelcomeAudiobookTrackList() {
 
             <a
               href={track.audioUrl}
-              download={`${track.title}.mp3`}
+              download={`${track.title}.m4a`}
+              target="_blank"
+              rel="noreferrer"
+              aria-label={`Download ${track.title}`}
               title="Download"
               className="flex size-7 shrink-0 items-center justify-center rounded-sm border border-zinc-200 text-zinc-500 transition-colors hover:bg-zinc-50"
             >

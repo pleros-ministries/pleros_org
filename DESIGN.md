@@ -335,6 +335,12 @@ My reports (Community Home → Your reports, `components/community/report/daily-
   - no navbar;
   - white hero with a four-part headline, the welcome video, and "Enrol for free" only after free access is explained;
   - a compact curriculum accordion and a FAQ accordion.
+- **The Library (`/library`)** (user, 28 December 2026: "modernise that track list"; `app/(site)/library/_components/`):
+  - **Rows, not a table:** a 40px round play button, the title (15px medium) over one quiet line (length, or "31 min left" with a small bar once started, or "Listened", then the date), and Download. The whole row plays. The one chosen takes a pale wash (#eef2fd) and a solid blue button with a white icon, never a dark row; icons take their button's colour (`PlayGlyph`), so a white icon never lands on white.
+  - Titles drop the date they end in (`lib/teaching-title.ts`), and dates read day first.
+  - **Continue listening** sits above the series, with the last one they were part-way through.
+  - **The player bar:** the seek bar with time so far and time left, speed (1× to 2×), back 15, play, forward 30; previous, next, volume and download join from 768px. Dragging the seek bar only moves the time; the recording jumps on letting go.
+  - **Say when it can't play:** "Couldn’t play this. Tap to try again." Show pause only once the browser says it's playing, and a turning ring while it connects.
 - **Enrolment (`/sogp/enrol`):**
   - mobile hero about 38px over two lines;
   - 13px labels, 14px buttons and select values, 12px helpers, 16px free-text inputs;
