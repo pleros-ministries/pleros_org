@@ -1,7 +1,7 @@
 -- The Library's 173 recordings move from Cloudinary (the account is disabled, so none played) to
 -- Cloudflare R2 (bucket ppc-tracks, library/NNN-slug.mp3). Also fills each one's length, in seconds.
 -- Teachings 22, 35 and 52 pointed at another teaching's recording; they now have their own.
--- Applied to production: not yet.
+-- Applied to production 28 December 2026, after checking all 173 files against the originals.
 BEGIN;
 WITH moved (id, sn, audio_url, duration) AS (
   VALUES
