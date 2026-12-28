@@ -11,11 +11,8 @@ import { toLagosDateKey } from "@/lib/sogp/daily-participation";
 import { SOGP_LEVELS } from "@/lib/sogp/curriculum";
 import { lessonKey, teachingKey } from "@/lib/sogp/learning-input";
 import type { LearningEpisode } from "@/lib/sogp/learning-view";
+import { teachingTitle } from "@/lib/teaching-title";
 
-/** "Understanding the Gospel - Mar. 17, 2021" → "Understanding the Gospel". */
-export function teachingTitle(title: string) {
-  return title.replace(/\s+[-–]\s+[A-Z][a-z]{2,4}\.?\s+\d{1,2},\s+\d{4}\s*$/, "").trim();
-}
 /** Seconds as "HH:MM:SS", the podcast feed's own duration format; "" when unknown. */
 function clock(seconds: number | null) {
   if (!seconds || seconds <= 0) return "";

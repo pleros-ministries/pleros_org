@@ -1,124 +1,58 @@
 "use client";
 
-import Image from "next/image";
+import { ArrowDownAZIcon, LayersIcon, ListIcon } from "lucide-react";
 
 import type { Teaching } from "@/lib/db/queries/teachings";
+import { teachingDate, teachingTitle } from "@/lib/teaching-title";
+import type { SortMode } from "./LibraryTable";
 import { usePlayer } from "./PlayerContext";
+import { PlayGlyph } from "./PlayGlyph";
 
-type SortMode = "default" | "title" | "series";
+const SORT_OPTIONS = [
+  { mode: "default", label: "Library order", Icon: ListIcon },
+  { mode: "title", label: "Title, A to Z", Icon: ArrowDownAZIcon },
+  { mode: "series", label: "Series, A to Z", Icon: LayersIcon },
+] as const;
 
-type Props = {
-  teachings: Teaching[];
-  sortMode: SortMode;
-  setSortMode: (mode: SortMode) => void;
-};
-
-// ─── Sort button ─────────────────────────────────────────────────────────────
-
-const SORT_OPTIONS: { mode: SortMode; label: string; icon: string }[] = [
-  { mode: "default", label: "Default", icon: "≡" },
-  { mode: "title", label: "Title A–Z", icon: "A" },
-  { mode: "series", label: "By Series", icon: "#" },
-];
-
-// ─── Main ────────────────────────────────────────────────────────────────────
-
-export function LibrarySidebar({ teachings, sortMode, setSortMode }: Props) {
-  const { currentTrack, playTeaching } = usePlayer();
-
-  const hasAudio = (t: Teaching) =>
-    Boolean(t.audioUrl && t.audioUrl !== "" && !t.audioUrl.startsWith("placeholder"));
-
-  const recentTeachings = [...teachings]
-    .filter((t) => t.date)
-    .sort((a, b) => b.sn - a.sn)
-    .slice(0, 6);
+export function LibrarySidebar({ teachings, sortMode, setSortMode }: { teachings: Teaching[]; sortMode: SortMode; setSortMode: (mode: SortMode) => void }) {
+  const { currentTrack, isPlaying, isLoading, playTeaching } = usePlayer();
+  const recent = teachings.filter((t) => t.date && t.audioUrl && !t.audioUrl.startsWith("placeholder")).sort((a, b) => b.sn - a.sn).slice(0, 6);
+  const heading = "mb-2 px-2.5 text-[13px] font-medium text-[var(--color-text-muted)]";
+  const row = "flex w-full items-center gap-3 rounded-[10px] px-2.5 text-left outline-none transition-colors focus-visible:ring-2 focus-visible:ring-[var(--color-brand-blue)]";
 
   return (
-    <aside className="sticky top-[4.25rem] hidden h-[calc(100vh-4.25rem)] w-[248px] shrink-0 flex-col gap-5 overflow-y-auto border-r border-[#e8e8ee] bg-white px-5 py-5 font-(family-name:--font-be-vietnam-pro) md:flex">
-      {/* ── Sort by ── */}
-      <div>
-        <p className="mb-2 font-(family-name:--font-sen) text-[10px] font-[700] uppercase tracking-[1.5px] text-[#8888a0]">
-          Sort by
-        </p>
-        <div className="flex flex-col gap-0.5">
-          {SORT_OPTIONS.map(({ mode, label, icon }) => {
-            const active = sortMode === mode;
-            return (
-              <button
-                key={mode}
-                type="button"
-                onClick={() => setSortMode(mode)}
-                className={`flex w-full items-center gap-2.5 rounded-lg px-3 py-2 font-(family-name:--font-sen) text-[13px] font-[500] transition-colors ${
-                  active
-                    ? "bg-[#eff4ff] text-[#2563eb]"
-                    : "text-[#444450] hover:bg-[#f1f1f5]"
-                }`}
-              >
-                <span
-                  className={`flex h-[18px] w-[18px] shrink-0 items-center justify-center rounded-[4px] text-[10px] ${
-                    active ? "bg-[#2563eb] text-white" : "bg-[#e8e8ee] text-[#444450]"
-                  }`}
-                >
-                  {icon}
-                </span>
-                {label}
-              </button>
-            );
-          })}
-        </div>
+    <aside className="sticky top-[4.25rem] hidden h-[calc(100vh-4.25rem)] w-[264px] shrink-0 flex-col gap-7 overflow-y-auto border-r border-[var(--color-line)] px-4 py-7 font-(family-name:--font-be-vietnam-pro) md:flex">
+      <div role="group" aria-label="Sort by">
+        <p className={heading}>Sort by</p>
+        {SORT_OPTIONS.map(({ mode, label, Icon }) => {
+          const active = sortMode === mode;
+          return (
+            <button key={mode} type="button" aria-pressed={active} onClick={() => setSortMode(mode)}
+              className={`${row} h-10 text-[14px] font-medium ${active ? "bg-[#eef2fd] text-[var(--color-brand-blue)]" : "text-[var(--color-text)] hover:bg-[#f6f7f9]"}`}>
+              <Icon className="size-4 shrink-0" strokeWidth={2} aria-hidden />
+              {label}
+            </button>
+          );
+        })}
       </div>
 
-      <div className="h-px bg-[#e8e8ee]" />
-
-      {/* ── Recently Added ── */}
-      <div className="min-h-0 flex-1">
-        <p className="mb-2 font-(family-name:--font-sen) text-[10px] font-[700] uppercase tracking-[1.5px] text-[#8888a0]">
-          Recently Added
-        </p>
-        <div className="flex flex-col gap-0.5">
-          {recentTeachings.map((t) => {
-            const active = currentTrack?.id === t.id;
-            const canPlay = hasAudio(t);
-            return (
-              <button
-                key={t.id}
-                type="button"
-                onClick={() => canPlay && playTeaching(t)}
-                className={`flex w-full items-center gap-2.5 rounded-lg px-2.5 py-2 text-left transition-colors ${
-                  active ? "bg-[#0d1b5e]" : canPlay ? "hover:bg-[#f1f1f5]" : "opacity-60"
-                }`}
-              >
-                {/* Teaching thumbnail */}
-                <span className="flex h-9 w-9 shrink-0 items-center justify-center overflow-hidden rounded-lg bg-[#011585] p-1.5">
-                  <Image
-                    src="/site/home/assets/pleros-wordmark.webp"
-                    alt="Pleros"
-                    width={36}
-                    height={36}
-                    className="h-auto w-full object-contain"
-                  />
-                </span>
-                <span className="min-w-0">
-                  <span
-                    className={`block truncate font-(family-name:--font-sen) text-[12px] font-[600] ${
-                      active ? "text-white" : "text-[#111118]"
-                    }`}
-                  >
-                    {t.title}
-                  </span>
-                  <span
-                    className={`block truncate text-[11px] ${
-                      active ? "text-white/60" : "text-[#8888a0]"
-                    }`}
-                  >
-                    {t.series}
-                  </span>
-                </span>
-              </button>
-            );
-          })}
-        </div>
+      <div>
+        <p className={heading}>Recently added</p>
+        {recent.map((t) => {
+          const active = currentTrack?.id === t.id;
+          return (
+            <button key={t.id} type="button" onClick={() => playTeaching(t)} aria-label={`${active && isPlaying ? "Pause" : "Play"} ${teachingTitle(t.title)}`}
+              className={`${row} py-2 ${active ? "bg-[#eef2fd]" : "hover:bg-[#f6f7f9]"}`}>
+              <span className={`grid size-8 shrink-0 place-items-center rounded-full ${active ? "bg-[var(--color-brand-blue)] text-white" : "bg-[#e9efff] text-[var(--color-brand-blue)]"}`}>
+                <PlayGlyph playing={active && isPlaying} loading={active && isLoading} className="size-3.5" />
+              </span>
+              <span className="min-w-0">
+                <span className={`line-clamp-2 text-[13.5px] font-medium leading-[1.35] ${active ? "text-[var(--color-brand-blue)]" : "text-[var(--color-text-strong)]"}`}>{teachingTitle(t.title)}</span>
+                <span className="block text-[12px] text-[var(--color-text-muted)]">{teachingDate(t.date)}</span>
+              </span>
+            </button>
+          );
+        })}
       </div>
     </aside>
   );

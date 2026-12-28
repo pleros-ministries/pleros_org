@@ -131,7 +131,7 @@ const sogpDays: SogpJourneyData["days"] = sogpDates.map((dateKey) => {
       levelPosition: track.levelPosition,
       title: track.title,
       audioUrl: accessible
-        ? "https://res.cloudinary.com/dxajhzf4d/video/upload/v1786094111/samples/Music/Audio%20Book/wtp-1_fnvl3n.mp3"
+        ? "https://media.pleros.org/library/audiobook/chapter-1.m4a"
         : null,
       assessmentComplete,
       quizPassed: assessmentComplete,

@@ -38,7 +38,7 @@ export default async function LibraryPage() {
     <PublicSitePageShell>
       <HomepageNav />
       <PlayerProvider>
-        <main className="site-font-theme flex min-h-screen w-full bg-[#f9f9fb]">
+        <main className="site-font-theme flex min-h-screen w-full bg-white">
           <LibraryTable teachings={serialised} />
         </main>
       </PlayerProvider>
