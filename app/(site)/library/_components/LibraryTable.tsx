@@ -27,7 +27,7 @@ function TeachingRow({ teaching, showSeries }: { teaching: Teaching; showSeries:
   const place = useListening().places[teaching.id];
   const left = place && !place.done ? place.of - place.at : 0;
   const length = left ? `${minutes(left)} left` : teaching.duration ? minutes(teaching.duration) : null;
-  const facts = [place?.done ? "Listened" : null, length, showSeries ? teaching.series : null, teachingDate(teaching.date)].filter(Boolean).join(" · ");
+  const facts = [place?.done ? "Listened" : null, length, showSeries ? teaching.series : null, showSeries && left ? null : teachingDate(teaching.date)].filter(Boolean).join(" · ");
 
   return (
     <li className={`flex items-center rounded-[14px] transition-colors duration-150 ${active ? "bg-[#eef2fd]" : canPlay ? "hover:bg-[#f6f7f9]" : ""}`}>
