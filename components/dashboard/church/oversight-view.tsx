@@ -1,8 +1,10 @@
-"use client";
-
 import styles from "@/components/community/discipleship/discipleship-group.module.css";
 
-/** Small shared pieces of the Oversight screens: initials marks and the stat strip. */
+/**
+ * Small shared pieces of the Oversight screens: initials marks and the stat strip.
+ * Never "use client" here: the report page calls `short` on the server, and a client file's
+ * functions throw there ("See their full report" failed on any day with an activity, 29 December 2026).
+ */
 const tones: Array<[string, string]> = [["#e6ecfc", "#1f3260"], ["#efe7fb", "#3e1876"], ["#f6e4ac", "#5a4508"], ["#fde3cf", "#7a3a10"], ["#cfe6fb", "#0e3f73"]];
 export const short = (name: string) => {
   const words = name.trim().split(/\s+/);
