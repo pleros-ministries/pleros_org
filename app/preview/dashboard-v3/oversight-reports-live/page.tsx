@@ -24,11 +24,15 @@ export default async function OversightReportsLivePreview({ searchParams }: { se
     people: [
       person("Musa Ibrahim", "Campus fellowship", { missed: 3 }), person("Chinedu Obi", "Campus fellowship"), person("Sola Ajayi", "Thursday Bible study", { missed: 4 }),
       person("Bisi Coker", "Thursday Bible study"), person("Halima Sule", "New believers", { missed: 7 }), person("Peter Okon", "New believers"), person("Dayo Ogun", "New believers"),
-      person("Tolu Adebayo", "Campus fellowship", { reported: true, at: at(20, 42) }), person("Kemi Okafor", "Campus fellowship", { reported: true, at: at(21, 5) }),
+      person("Tolu Adebayo", "Campus fellowship", { reported: true, at: at(20, 42) }), person("Kemi Okafor", "Campus fellowship", { seen: true, reported: true, at: at(21, 5) }),
       person("Grace Eze", "Campus fellowship", { reported: true, at: at(19, 58) }), person("Funmi Lawal", "Campus fellowship", { reported: true, at: at(21, 20) }),
       person("Ade Bello", "Campus fellowship", { reported: true, at: at(20, 15) }), person("Ifeoma Nwosu", "Thursday Bible study", { reported: true, at: at(21, 1) }),
       person("Ngozi Uche", "Yaba leaders", { reported: true, at: at(20, 30) }), person("Femi Oyelaran", "Yaba leaders", { reported: true, at: at(20, 50) }), person("Joy Ekpo", "New believers", { reported: true, at: at(21, 12) }),
     ],
+    meetings: { held: [
+      { id: 1, kind: "Prayer meeting", prayer: true, leader: "Funmi Lawal", yours: false, group: "Campus fellowship", time: "6 am to 7:30 am", length: "1 hr 30 min", venue: "Unilag chapel hall", taught: null, workers: 4, members: 14 },
+      { id: 2, kind: "Teaching meeting", prayer: false, leader: "Ade Bello", yours: false, group: "Campus fellowship", time: "2 pm to 4 pm", length: "2 hr", venue: "Yaba centre", taught: "The new creation", workers: 6, members: 25 },
+    ], attended: [{ id: 3, name: "Grace Eze", line: "Prayer meeting" }, { id: 4, name: "Joy Ekpo", line: "Teaching meeting · brought 2 people" }] },
     groups: [{ id: 4, name: "New believers", left: 3, total: 4 }, { id: 1, name: "Campus fellowship", left: 2, total: 7 }, { id: 2, name: "Thursday Bible study", left: 2, total: 3 }, { id: 3, name: "Yaba leaders", left: 0, total: 2 }],
   };
   const group = { ...data, people: data.people.filter(row => row.groupName === "Campus fellowship").map(row => ({ ...row, groupName: null })), group: { id: 1, name: "Campus fellowship", leader: null, yours: true },

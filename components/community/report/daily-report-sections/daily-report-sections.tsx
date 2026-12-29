@@ -108,7 +108,7 @@ export function DailyReportSections(props: DailyReportSectionsProps) {
     </ol>
 
     <ReportFoot writable={writable && (enabled || Boolean(preview))} submitted={isSubmitted} ready={allAnswered && answeredNow.online} unanswered={unanswered}
-      dayName={selected === today ? "today’s" : `${weekday.format(utcDate(selected))}’s`} dayWord={dayWord} pending={pending} onSubmit={submit} />
+      dayName={selected === today ? "today’s" : `${weekday.format(utcDate(selected))}’s`} dayWord={dayWord} pending={pending} onSubmit={submit} seenBy={props.seenBy} />
 
     <DevotionSheets popup={popup} selected={selected} state={devotionNow} bibleDay={bibleDay} teaching={teaching} popupsReady={popupsReady}
       onClose={close} onOpen={open} optimisticSave={optimisticSave} patchShown={patchShown} />

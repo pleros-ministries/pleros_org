@@ -7,15 +7,17 @@ import type { HomeReport } from "@/lib/dashboard/home";
 import type { GroupsToday } from "./groups-today";
 
 /** `flag` is the waiting part, shown as a soft amber chip ahead of `detail` (user, 11 December 2026); `count` is what's new. */
-export type CatchUpItem = { key: "reports" | "feed" | "inbox" | "groups" | "updates"; title: string; detail: string; flag?: string; count?: number; tone?: "need" | "ok" | "new"; done: boolean; waiting: boolean; href: string; label: string };
+export type CatchUpItem = { key: "reports" | "feed" | "inbox" | "groups" | "updates"; title: string; detail: string; /** A line of its own under the detail. */ note?: string; flag?: string; count?: number; tone?: "need" | "ok" | "new"; done: boolean; waiting: boolean; href: string; label: string };
 
 const reportIn = (row: HomeReport) => row.status === "Confirmed" || row.status === "Reported" || row.status === "Nil declared";
 
-export function catchUpItems({ day, reports, online = null, feed, unread, groups, updates = null }: {
+export function catchUpItems({ day, reports, online = null, feed, unread, groups, updates = null, seen = null }: {
   day: string; reports: HomeReport[] | null;
   /** Whether Online ministry is answered today (user, 16 December 2026); null when it can't be read. */
   online?: boolean | null; feed: { posts: number; comments: number } | null; unread: number | null; groups: GroupsToday | null;
   /** New posts in the groups you're in, from the last day; null hides the item. */
+  /** Who has seen your latest report: "Yesterday’s seen by Tunde Bakare" (Pastor, 29 December 2026). */
+  seen?: string | null;
   updates?: { total: number; groups: { name: string; posts: number }[] } | null;
 }): CatchUpItem[] {
   const items: CatchUpItem[] = [];
@@ -30,7 +32,7 @@ export function catchUpItems({ day, reports, online = null, feed, unread, groups
     items.push({ key: "reports", title: "Your reports", done: !waiting, waiting,
       ...(missing.length ? { flag: `${missing.length} to fill in` } : unsubmitted ? { flag: "Not submitted" } : {}),
       detail: missing.length ? (parts.length > 1 ? `${parts.slice(0, -1).join(", ")} and ${parts.at(-1)}` : parts[0]!) : unsubmitted ? "Every part answered" : "Submitted for today",
-      tone: waiting ? "need" : "ok",
+      tone: waiting ? "need" : "ok", ...(seen ? { note: seen } : {}),
       href: `/dashboard/community/report?day=${encodeURIComponent(day)}`, label: missing.length ? "Fill them in" : unsubmitted ? "Submit" : "View" });
   }
   if (groups) {

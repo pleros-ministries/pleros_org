@@ -97,6 +97,7 @@ a.row { padding: 8px 14px; }
 /* My reports in You Home's rows (user, 12 December 2026): the rows themselves come from home-rows.module.css. */
 .rowsPage { gap: 0; padding-top: 4px; }
 .rowsPage > .meta, .rowsPage > .error, .rowsPage > .sent { margin-top: 14px; }
+.rowsPage > .seenBy { margin-top: 8px; }
 /* Submit (Pastor, 15 December 2026): a calm white panel at the foot of the rows, the page's one primary action. */
 .submitBar { display: grid; gap: 10px; margin-top: 16px; padding: 14px; border-radius: 14px; background: white; box-shadow: 0 0 0 1px rgb(15 23 42 / 6%), 0 1px 2px rgb(15 23 42 / 4%); }
 .submitBar p { margin: 0; color: var(--color-community-muted); font-size: 13px; line-height: 20px; }

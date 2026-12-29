@@ -4,8 +4,10 @@ import Link from "next/link";
 import type { CSSProperties } from "react";
 import { CheckIcon } from "lucide-react";
 
+import { seenLine, type SeenBy } from "@/lib/community/report-seen";
 import rows from "@/components/dashboard/v3/home-rows.module.css";
 import { dayHref } from "../day-picker";
+import { SeenLine } from "../seen-line";
 import styles from "../daily-report-sections.module.css";
 import { longDate, utcDate, weekday, type DayState } from "./model";
 
@@ -43,14 +45,17 @@ export function DayRings({ days, week, today, selected }: { days: string[]; week
  * they submit it, once Evangelism, Discipleship and Meetings are answered. Before then it names what's
  * left; after, it says it went and that later changes go with it.
  */
-export function ReportFoot({ writable, submitted, ready, unanswered, dayName, dayWord, pending, onSubmit }: {
+export function ReportFoot({ writable, submitted, ready, unanswered, dayName, dayWord, pending, onSubmit, seenBy = [] }: {
   writable: boolean; submitted: boolean; ready: boolean; unanswered: string[];
   /** "today’s", "Monday’s" */
   dayName: string; dayWord: string; pending: boolean; onSubmit: () => void;
+  seenBy?: SeenBy[];
 }) {
-  if (!writable) return null;
+  const seen = seenBy.length ? <SeenLine className={styles.seenBy}>{seenLine(seenBy)}</SeenLine> : null;
+  if (!writable) return seen;
   if (submitted) return <>
     <p className={styles.sent} role="status"><CheckIcon className="size-4" strokeWidth={2.5} aria-hidden="true" />Submitted to your oversight for {dayWord}. Anything you add or change goes with it.</p>
+    {seen}
     <p className={styles.meta}>You can report up to 7 days back.</p>
   </>;
   const left = unanswered.length > 1 ? `${unanswered.slice(0, -1).join(", ")} and ${unanswered.at(-1)}` : unanswered[0];

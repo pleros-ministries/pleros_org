@@ -4,13 +4,14 @@ import { and, eq, gt, gte, isNotNull, lt, lte, min, type AnyColumn } from "drizz
 
 import { partLine } from "@/components/community/report/daily-report-sections/model";
 import { daysInRange } from "@/lib/community/ministry-report";
+import { cardRows, type PeriodFacts } from "@/lib/community/report-card";
 import type { ReportDay } from "@/lib/community/report-history";
 import { db } from "@/lib/db";
 import * as s from "@/lib/db/schema";
 import { enumerateDateKeys, lagosRange, toLagosDateKey } from "@/lib/sogp/daily-participation";
 
 import { dailyReportingEnabled } from "./daily-report-declarations";
-import { listActivitiesForUser } from "./ministry-activities";
+import { listActivitiesForUser, type MemberActivity } from "./ministry-activities";
 import { getOwnReportWeek } from "./own-report-week";
 import { loadFinishedByDay } from "./oversight-reports";
 
@@ -37,8 +38,8 @@ const ONLINE_SINCE = "2026-12-11";
 const WATCHES = new Set(["morning", "afternoon", "evening"]);
 const plural = (count: number, one: string, many = `${one}s`) => `${count} ${count === 1 ? one : many}`;
 
-/** What someone did between two days, a line for each part of the report. */
-export async function getReportTotals(userId: string, from: string, to: string): Promise<[string, string][]> {
+/** Everything someone recorded between two days, each with its Lagos day: History's totals and the week's card both read it. */
+async function readPeriod(userId: string, from: string, to: string): Promise<Omit<PeriodFacts, "activities"> & { activities: MemberActivity[] }> {
   const { start, end } = lagosRange(from, to);
   const during = (column: AnyColumn) => and(gte(column, start), lt(column, end));
   const between = (column: AnyColumn) => and(gte(column, from), lte(column, to));
@@ -59,21 +60,35 @@ export async function getReportTotals(userId: string, from: string, to: string):
       .where(and(eq(s.onlineMinistryShares.userId, userId), between(s.onlineMinistryShares.shareDate))).catch(() => []),
   ]);
 
+  // Shares filled in for just before the report asked for them still show.
+  const onlineDays = [...new Set(online.map(row => row.day))].sort();
+  return {
+    activities, online: onlineDays, onlineSince: [ONLINE_SINCE, ...onlineDays].sort()[0]!,
+    prayer: prayer.map(row => ({ day: row.day, watch: WATCHES.has(row.session) })), bible,
+    heard: [...new Set([...[...lessons, ...episodes].flatMap(row => row.at ? [toLagosDateKey(row.at)] : []), ...teachings.map(row => row.day)])],
+  };
+}
+
+/** A week's card: every part of the report against its seven days (Pastor, 29 December 2026). */
+export async function getReportCardRows(userId: string, week: { from: string }, counted: { from: string; to: string }) {
+  return cardRows(week, counted, await readPeriod(userId, counted.from, counted.to));
+}
+
+/** What someone did between two days, a line for each part of the report. */
+export async function getReportTotals(userId: string, from: string, to: string): Promise<[string, string][]> {
+  const { activities, prayer, bible, heard, online, onlineSince: since } = await readPeriod(userId, from, to);
   const count = daysInRange(from, to);
   const ofDays = (days: number, of = count) => `${days} of ${plural(of, "day")}`;
-// Shares filled in for just before then still show.
-  const onlineDays = [...new Set(online.map(row => row.day))].sort();
-  const onlineSince = [from, [ONLINE_SINCE, ...onlineDays].sort()[0]!].sort()[1]!;
+  const onlineSince = from > since ? from : since;
   const onlineCount = onlineSince > to ? 0 : daysInRange(onlineSince, to);
-  const heard = new Set([...[...lessons, ...episodes].flatMap(row => row.at ? [toLagosDateKey(row.at)] : []), ...teachings.map(row => row.day)]);
   const evangelism = activities.filter(row => row.kind === "outreach"), discipleship = activities.filter(row => row.kind === "follow_up");
   const meetings = activities.length - evangelism.length - discipleship.length;
   const chapters = bible.reduce((total, row) => total + row.chapters, 0);
   return [
-    ["Prayer Watch", `${prayer.filter(row => WATCHES.has(row.session)).length} of ${count * 3} watches`],
+    ["Prayer Watch", `${prayer.filter(row => row.watch).length} of ${count * 3} watches`],
     ["Bible reading", `${ofDays(new Set(bible.map(row => row.day)).size)}${chapters ? ` · ${plural(chapters, "chapter")}` : ""}`],
-    ["Hearing the word", ofDays(heard.size)],
-    ...(onlineCount ? [["Online ministry", ofDays(onlineDays.length, onlineCount)] as [string, string]] : []),
+    ["Hearing the word", ofDays(heard.length)],
+    ...(onlineCount ? [["Online ministry", ofDays(online.length, onlineCount)] as [string, string]] : []),
     ["Evangelism", evangelism.length ? partLine("evangelism", evangelism) : "No one reached"],
     ["Discipleship", discipleship.length ? partLine("discipleship", discipleship) : "No one followed up"],
     ["Meetings", meetings ? plural(meetings, "meeting") : "No meetings"],

@@ -2,8 +2,7 @@ import { CheckIcon, ChevronRightIcon } from "lucide-react";
 import Link from "next/link";
 import type { CSSProperties, ReactNode } from "react";
 
-import { dayNumber, reportedAt, weekdayIndex, weekdayName, type ReportDay } from "@/lib/community/report-history";
-import { shiftDate } from "@/lib/sogp/daily-date";
+import { dayNumber, reportedAt, weekdayIndex, type ReportDay } from "@/lib/community/report-history";
 import { enumerateDateKeys } from "@/lib/sogp/daily-participation";
 
 import h from "./history.module.css";
@@ -25,11 +24,6 @@ export function DayStatus({ day, today }: { day: ReportDay | undefined; today: s
 
 function Ring({ date, day, today, small }: { date: string; day: ReportDay | undefined; today: string; small?: boolean }) {
   return <b className={h.ring} data-small={small ? "" : undefined} data-today={date === today ? "" : undefined} data-later={day ? undefined : ""} style={{ "--share": day?.share ?? 0 } as CSSProperties}><i>{dayNumber(date)}</i></b>;
-}
-
-/** A week's seven days, as My reports' rings. */
-export function WeekRings({ from, days, today }: { from: string; days: ReportDay[]; today: string }) {
-  return <div className={h.rings} aria-hidden="true">{enumerateDateKeys(from, shiftDate(from, 6)).map(date => <span key={date}><small>{weekdayName(date).slice(0, 3)}</small><Ring date={date} today={today} day={days.find(day => day.key === date)} /></span>)}</div>;
 }
 
 /** A month's days as rings, Monday first. */

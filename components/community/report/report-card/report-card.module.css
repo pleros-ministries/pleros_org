@@ -1,0 +1,35 @@
+/* The weekly report card (Pastor, 29 December 2026: "more colour, more life, not all white"; apricot, user's choice). */
+.card, .face, .homeRow { --field: #fbd3b4; --ink: #6a2c10; --tick: #d2602a; --soft: #fff6ef; }
+.card { overflow: hidden; border-radius: 16px; background: var(--soft); box-shadow: 0 1px 2px rgb(15 23 40 / 6%), 0 0 0 1px rgb(15 23 40 / 6%); }
+.face { position: relative; padding: 20px 18px 18px; overflow: hidden; background: var(--field); color: var(--ink); }
+.face::after { position: absolute; inset: 0; background: url("/assets/dashboard/learning-cards/grain-384.webp") 0 0 / 192px; content: ""; mix-blend-mode: soft-light; opacity: .3; pointer-events: none; }
+.face[data-alone] { border-radius: 16px; }
+.face p { margin: 0; font-size: 13px; line-height: 18px; }
+.face .big { margin: 2px 0 16px; font-family: var(--font-dashboard-heading), "Sen", sans-serif; font-size: 26px; line-height: 32px; font-weight: 500; letter-spacing: -.02em; }
+.days { display: grid; grid-template-columns: repeat(7, 1fr); }
+.days span { display: grid; justify-items: center; gap: 4px; }
+.days i { display: grid; place-items: center; box-sizing: border-box; width: 32px; height: 32px; border: 1.5px dashed currentColor; border-radius: 50%; }
+.days i[data-state="done"] { border: 0; background: var(--tick); color: white; }
+.days i[data-state="later"] { border: 0; background: rgb(106 44 16 / 9%); }
+.days svg { width: 15px; height: 15px; }
+.days small { font-size: 11px; font-weight: 500; }
+
+.table { width: 100%; border-collapse: collapse; font-size: 12.5px; }
+.table th, .table td { height: 36px; padding: 0; text-align: center; font-weight: 400; }
+.table thead th { height: 32px; font-size: 11px; font-weight: 500; color: var(--color-text-muted); }
+.table tr > :first-child { padding-left: 14px; text-align: left; font-weight: 500; white-space: nowrap; }
+.table tr > :last-child { padding-right: 14px; text-align: right; white-space: nowrap; font-variant-numeric: tabular-nums; }
+.table tbody tr { border-top: 1px solid rgb(15 23 40 / 6%); }
+.table tbody tr[data-first] { border-top-color: rgb(15 23 40 / 18%); }
+.table td i { display: inline-block; width: 14px; height: 14px; border-radius: 4px; background: rgb(15 23 40 / 8%); vertical-align: middle; }
+.table td i[data-state="later"] { background: none; }
+.table [data-family="devotion"] i[data-state="done"] { background: #2f5be0; }
+.table [data-family="ministry"] i[data-state="done"] { background: #1f7a4d; }
+.table [data-family="meetings"] i[data-state="done"] { background: #c93a62; }
+.foot { padding: 12px 14px 14px; border-top: 1px solid rgb(15 23 40 / 18%); }
+
+/* The row You Home keeps until the card has been opened. */
+.homeRow { margin-top: 16px; background: var(--field); color: var(--ink); }
+.homeRow a { color: inherit; text-decoration: none; }
+.homeRow a span { color: inherit; }
+.homeRow a > span:last-child i { border-color: currentColor; color: inherit; }

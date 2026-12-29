@@ -1,6 +1,7 @@
 import { renderToStaticMarkup } from "react-dom/server";
 import { expect, test, vi } from "vitest";
 
+vi.mock("@/app/(site)/dashboard/community/_actions/report-card-actions", () => ({ saveReportCardViewAction: vi.fn() }));
 vi.mock("next/navigation", () => ({ useRouter: () => ({ refresh: vi.fn() }) }));
 vi.mock("@/components/dashboard/month/day-report-sheet", () => ({ useDayReportSheet: () => ({ start: vi.fn(), loading: null, error: null, sheet: null }) }));
 vi.mock("@/app/(site)/dashboard/community/_actions/reporting-v3-actions", () => ({ listSavedReportContactsAction: vi.fn(), createPrivateContactAction: vi.fn(), saveUnifiedMinistryAction: vi.fn() }));

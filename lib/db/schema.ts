@@ -247,6 +247,8 @@ export const communityNotificationKindEnum = pgEnum(
     "unit_workers_added",
     // Groups as oversight (20 October, migration 0070): you were invited into a group.
     "group_invitation",
+    // Report seen (Pastor, 29 December, migration 0091): your overseer has seen a day's report.
+    "daily_report_seen",
   ],
 );
 
@@ -861,6 +863,26 @@ export const oversightUpdateDones = pgTable("oversight_update_dones", {
   updateKey: text("update_key").notNull(),
   doneAt: timestamp("done_at", { withTimezone: true }).notNull().defaultNow(),
 }, (t) => [primaryKey({ columns: [t.userId, t.updateKey] })]);
+
+/** Who has seen a day's submitted report (Pastor, 29 December; migration 0091), once each. */
+export const dailyReportSeen = pgTable("daily_report_seen", {
+  userId: text("user_id").notNull().references(() => users.id, { onDelete: "cascade" }),
+  reportDate: date("report_date", { mode: "string" }).notNull(),
+  seenByUserId: text("seen_by_user_id").notNull().references(() => users.id, { onDelete: "cascade" }),
+  seenAt: timestamp("seen_at", { withTimezone: true }).notNull().defaultNow(),
+}, (t) => [
+  primaryKey({ columns: [t.userId, t.reportDate, t.seenByUserId] }),
+  index("daily_report_seen_by_idx").on(t.seenByUserId, t.reportDate),
+  check("daily_report_seen_not_self_check", sql`${t.userId} <> ${t.seenByUserId}`),
+]);
+
+/** Last week's report card on You Home (migration 0091): a row once its pop-up is closed, `openedAt` once read. */
+export const reportCardViews = pgTable("report_card_views", {
+  userId: text("user_id").notNull().references(() => users.id, { onDelete: "cascade" }),
+  weekStart: date("week_start", { mode: "string" }).notNull(),
+  shownAt: timestamp("shown_at", { withTimezone: true }).notNull().defaultNow(),
+  openedAt: timestamp("opened_at", { withTimezone: true }),
+}, (t) => [primaryKey({ columns: [t.userId, t.weekStart] })]);
 
 /** Natural assignment goals for a day (migration 0073): optional, never part of the daily report. */
 export const naturalAssignmentGoals = pgTable("natural_assignment_goals", {

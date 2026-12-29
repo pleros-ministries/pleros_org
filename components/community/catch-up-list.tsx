@@ -31,6 +31,7 @@ export function CatchUpList({ items, firstName }: { items: CatchUpItem[]; firstN
         <Link href={item.href} prefetch={false} className={rows.words}>
           <b>{item.title}</b>
           {item.flag ? <span className={rows.lineWithChip}><em className={rows.chip}><i aria-hidden="true" />{item.flag}</em>{item.detail}</span> : <span>{item.detail}</span>}
+          {item.note ? <span className={rows.note}><CheckIcon strokeWidth={2.5} aria-hidden="true" />{item.note}</span> : null}
         </Link>
         {item.count ? <span className={rows.badge} aria-label={`${item.count} new`}>{item.count}</span> : null}
         <Link href={item.href} prefetch={false} className={rows.control} data-kind={item.done ? "done" : "go"} aria-label={`${item.label}: ${item.title}`}>

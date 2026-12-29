@@ -6,8 +6,8 @@ import { beforeEach, describe, expect, test, vi } from "vitest";
 import type { OversightReportsView } from "@/lib/db/queries/oversight-reports";
 
 vi.mock("next/navigation", () => ({ usePathname: () => "/dashboard/community/oversight/reports", useRouter: () => ({ prefetch: vi.fn(), push: vi.fn(), refresh: vi.fn() }) }));
-const action = vi.hoisted(() => vi.fn());
-vi.mock("@/app/(site)/dashboard/community/_actions/oversight-actions", () => ({ getOversightPersonDayAction: action }));
+const { action, markSeen } = vi.hoisted(() => ({ action: vi.fn(), markSeen: vi.fn() }));
+vi.mock("@/app/(site)/dashboard/community/_actions/oversight-actions", () => ({ getOversightPersonDayAction: action, markReportSeenAction: markSeen }));
 
 import { GroupReportsView, ReportsHome } from "./views";
 
@@ -22,7 +22,7 @@ const VIEW: OversightReportsView = {
   groups: [{ id: 1, name: "Campus fellowship", left: 2, total: 5 }, { id: 2, name: "Yaba leaders", left: 0, total: 2 }],
 };
 
-beforeEach(() => action.mockReset());
+beforeEach(() => { action.mockReset(); markSeen.mockReset(); });
 
 describe("ReportsHome (Pastor, 14 December 2026)", () => {
   test("has no counts strip or days-missed line (user, 16 December 2026)", () => {
@@ -65,7 +65,7 @@ describe("GroupReportsView", () => {
     render(<GroupReportsView view={group} />);
     const names = () => screen.getAllByRole("button").filter(button => button.querySelector("b")).map(button => button.querySelector("b")!.textContent);
     expect(names()).toEqual(["Chinedu Obi", "Musa Ibrahim", "Sola Ajayi", "Grace Eze", "Tolu Adebayo", "Kemi Okafor"]);
-    expect(screen.getByRole("button", { name: "Tolu Adebayo Reported · 8:42 pm" })).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "Tolu Adebayo Reported · 8:42 pm New" })).toBeInTheDocument();
     await userEvent.click(screen.getByRole("tab", { name: "Reported 3" }));
     expect(names()).toEqual(["Grace Eze", "Tolu Adebayo", "Kemi Okafor"]);
     await userEvent.click(screen.getByRole("tab", { name: "All 6" }));
@@ -86,6 +86,38 @@ describe("GroupReportsView", () => {
     expect(within(sheet).getByText("Not answered yet").closest("li")).toHaveAttribute("data-left");
     expect(within(sheet).getByRole("img", { name: "Reported 6 of the last 7 days" })).toBeInTheDocument();
     expect(within(sheet).getByRole("link", { name: "See their full report" })).toHaveAttribute("href", "/dashboard/church/tolu-adebayo?day=2026-12-14");
+  });
+
+  const submitted = (name: string) => ({ ok: true, day: { name, day: TODAY, reported: true, at: "2026-12-14T19:42:00Z", parts: [], week: [], seen: false } });
+  test("marks a report as seen, then leads on to the next one", async () => {
+    action.mockImplementation(async (id: string) => submitted(id));
+    markSeen.mockResolvedValue({ ok: true });
+    render(<GroupReportsView view={group} />);
+    await userEvent.click(screen.getByRole("button", { name: /Grace Eze/ }));
+    await userEvent.click(await screen.findByRole("button", { name: "Mark as seen" }));
+    expect(markSeen).toHaveBeenCalledWith("grace-eze", TODAY);
+    expect(within(screen.getByRole("dialog")).getByText("Seen by you")).toBeInTheDocument();
+    await userEvent.click(screen.getByRole("button", { name: "Next: Tolu Adebayo" }));
+    expect(screen.getByRole("dialog", { name: "Tolu Adebayo" })).toBeInTheDocument();
+    expect(await screen.findByRole("button", { name: "Mark as seen" })).toBeInTheDocument();
+  });
+
+  test("a mark that can’t be saved is taken back with a message", async () => {
+    action.mockResolvedValue(submitted("Grace Eze"));
+    markSeen.mockResolvedValue({ ok: false, error: "They haven’t submitted this report yet." });
+    render(<GroupReportsView view={group} />);
+    await userEvent.click(screen.getByRole("button", { name: /Grace Eze/ }));
+    await userEvent.click(await screen.findByRole("button", { name: "Mark as seen" }));
+    expect(await screen.findByRole("alert")).toHaveTextContent("They haven’t submitted this report yet.");
+    expect(screen.getByRole("button", { name: "Mark as seen" })).toBeInTheDocument();
+  });
+
+  test("a report not submitted can’t be marked as seen", async () => {
+    action.mockResolvedValue({ ok: true, day: { ...submitted("Musa Ibrahim").day, reported: false, at: null } });
+    render(<GroupReportsView view={group} />);
+    await userEvent.click(screen.getByRole("button", { name: /Musa Ibrahim/ }));
+    await screen.findByText("Not reported today");
+    expect(screen.queryByRole("button", { name: "Mark as seen" })).not.toBeInTheDocument();
   });
 
   test("a failed load says so in the sheet", async () => {
