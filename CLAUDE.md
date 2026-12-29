@@ -53,6 +53,16 @@ This file is loaded by every Claude session in this repo. Keep it short: the det
   - Lasting preferences go here.
   - Major history goes in a new dated handover under `docs/handover/`.
 
+## Cloud sessions
+
+A session running in Claude's cloud (`CLAUDE_CODE_REMOTE=true`) works from a fresh clone. `scripts/cloud-setup.sh` installs the packages and sets CI's placeholder values when it starts.
+
+- **There is no live database, sign-in or `.env`.** Never ask for production values or add them to the environment: anyone using it can read them.
+- **Good for:** code, copy and design; type checks, lint, focused tests and builds; `/preview/**` pages; pull requests.
+- **Leave for the user's Mac:** applying migrations (write the SQL and say it still needs applying), anything read from live data, signed-in checks, the church's Drive, meeting recordings and the Codex illustration pipeline.
+- **Paths starting `~/`** in the docs are on the user's Mac, and so are Claude's saved notes. Lasting preferences belong in this file.
+- **Commit and push before finishing.** Work that isn't pushed can be lost with the session.
+
 ## The user's standing preferences
 
 - **Style:** Sen headings over Be Vietnam Pro body text; weight 500 at most (no bold); sentence case; UK English; calm, mobile-first.
