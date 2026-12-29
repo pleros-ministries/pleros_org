@@ -1,0 +1,43 @@
+.page { --field: #fbd3b4; --ink: #6a2c10; --tick: #d2602a; --soft: #fff6ef; display: grid; gap: 14px; color: var(--color-text-strong); }
+.page[data-colour="plum"] { --field: #54254f; --ink: #ffe9f4; --tick: #e9a23b; --soft: #fbf4f9; }
+.bar { display: grid; gap: 8px; }
+.note { margin: 0; font-size: 12px; color: var(--color-text-muted); }
+.title { margin: 0; font-family: var(--font-dashboard-heading); font-size: 21px; line-height: 28px; font-weight: 500; letter-spacing: -.02em; }
+.homeRow { background: var(--field); color: var(--ink); }
+.homeRow :global(svg) { color: inherit; }
+.homeRow span, .homeRow button span { color: inherit !important; }
+.homeRow i { border-color: currentColor !important; color: inherit !important; }
+.homeRow button { color: inherit; }
+.again, .back { display: inline-flex; align-items: center; justify-self: start; gap: 4px; min-height: 36px; padding: 0; border: 0; background: none; color: #2056d6; font: inherit; font-size: 12.5px; font-weight: 500; cursor: pointer; }
+.back svg, .past svg { width: 16px; height: 16px; }
+.open { flex: 1; height: 38px; border: 0; border-radius: 10px; background: #2056d6; color: white; font: inherit; font-size: 13px; font-weight: 500; cursor: pointer; }
+
+.card { overflow: hidden; border-radius: 16px; background: var(--soft); box-shadow: 0 1px 2px rgb(15 23 40 / 6%), 0 0 0 1px rgb(15 23 40 / 6%); }
+.face { position: relative; padding: 20px 18px 18px; overflow: hidden; background: var(--field); color: var(--ink); }
+.face::after { position: absolute; inset: 0; background: url("/assets/dashboard/learning-cards/grain-384.webp") 0 0 / 192px; content: ""; mix-blend-mode: soft-light; opacity: .3; pointer-events: none; }
+.face[data-small] { border-radius: 16px; }
+.face p { margin: 0; font-size: 13px; line-height: 18px; }
+.face h2 { margin: 2px 0 16px; font-family: var(--font-dashboard-heading); font-size: 26px; line-height: 32px; font-weight: 500; letter-spacing: -.02em; }
+.days { display: grid; grid-template-columns: repeat(7, 1fr); }
+.days span { display: grid; justify-items: center; gap: 4px; }
+.days i { display: grid; place-items: center; box-sizing: border-box; width: 32px; height: 32px; border: 1.5px dashed currentColor; border-radius: 50%; }
+.days i[data-done] { border: 0; background: var(--tick); color: white; }
+.days svg { width: 15px; height: 15px; }
+.days small { font-size: 11px; font-weight: 500; }
+
+.table { width: 100%; border-collapse: collapse; font-size: 12.5px; }
+.table th, .table td { height: 36px; padding: 0; text-align: center; font-weight: 400; }
+.table thead th { height: 32px; font-size: 11px; font-weight: 500; color: var(--color-text-muted); }
+.table tr > :first-child { padding-left: 14px; text-align: left; font-weight: 500; white-space: nowrap; }
+.table tr > :last-child { padding-right: 14px; text-align: right; white-space: nowrap; font-variant-numeric: tabular-nums; }
+.table tbody tr { border-top: 1px solid rgb(15 23 40 / 6%); }
+.table tbody tr[data-first] { border-top: 1px solid rgb(15 23 40 / 18%); }
+.table td i { display: inline-block; width: 14px; height: 14px; border-radius: 4px; background: rgb(15 23 40 / 7%); vertical-align: middle; }
+.table [data-family="devotion"] i[data-done] { background: #2f5be0; }
+.table [data-family="ministry"] i[data-done] { background: #1f7a4d; }
+.table [data-family="meetings"] i[data-done] { background: #c93a62; }
+.foot { display: flex; align-items: center; gap: 14px; padding: 14px 16px 16px; border-top: 1px solid rgb(15 23 40 / 18%); font-size: 13px; }
+.stamp { display: grid; flex: none; place-content: center; justify-items: center; width: 80px; height: 44px; border: 2px solid #2056d6; border-radius: 9px; color: #2056d6; transform: rotate(-6deg); }
+.stamp b { font-family: var(--font-dashboard-heading); font-size: 14px; line-height: 16px; font-weight: 500; }
+.stamp small { font-size: 10px; line-height: 12px; }
+.past { display: flex; align-items: center; justify-content: space-between; min-height: 44px; padding: 0 12px 0 14px; border: 1px solid #e2e5ea; border-radius: 10px; background: white; color: inherit; font: inherit; font-size: 13px; cursor: pointer; }
