@@ -2,7 +2,6 @@
 
 import Link from "next/link";
 import type { CSSProperties } from "react";
-import { CheckIcon } from "lucide-react";
 
 import { seenLine, type SeenBy } from "@/lib/community/report-seen";
 import rows from "@/components/dashboard/v3/home-rows.module.css";
@@ -13,14 +12,15 @@ import { longDate, utcDate, weekday, type DayState } from "./model";
 
 const SHARE: Record<DayState, number> = { complete: 1, partial: .5, missing: 0 };
 
-/** "My reports" with History, then the day on show and how much of it is reported. */
-export function ReportHead({ selected, today, reported, total }: { selected: string; today: string; reported: number; total: number }) {
+/** "My reports" with History, then the day on show, how much of it is reported and who has seen it. */
+export function ReportHead({ selected, today, reported, total, seenBy = [] }: { selected: string; today: string; reported: number; total: number; seenBy?: SeenBy[] }) {
   return <>
     <header className={styles.rowsHead}>
       <h1>My reports</h1>
       <Link href="/dashboard/community/report/history" className={styles.quiet}>History</Link>
     </header>
     <p className={styles.lead}>{selected === today ? "Today, " : ""}{longDate(utcDate(selected)).replace(",", "")} · {reported} of {total} reported</p>
+    {seenBy.length ? <SeenLine className={styles.seenBy}>{seenLine(seenBy)}</SeenLine> : null}
   </>;
 }
 
@@ -45,17 +45,14 @@ export function DayRings({ days, week, today, selected }: { days: string[]; week
  * they submit it, once Evangelism, Discipleship and Meetings are answered. Before then it names what's
  * left; after, it says it went and that later changes go with it.
  */
-export function ReportFoot({ writable, submitted, ready, unanswered, dayName, dayWord, pending, onSubmit, seenBy = [] }: {
+export function ReportFoot({ writable, submitted, ready, unanswered, dayName, dayWord, pending, onSubmit }: {
   writable: boolean; submitted: boolean; ready: boolean; unanswered: string[];
   /** "today’s", "Monday’s" */
   dayName: string; dayWord: string; pending: boolean; onSubmit: () => void;
-  seenBy?: SeenBy[];
 }) {
-  const seen = seenBy.length ? <SeenLine className={styles.seenBy}>{seenLine(seenBy)}</SeenLine> : null;
-  if (!writable) return seen;
+  if (!writable) return null;
   if (submitted) return <>
-    <p className={styles.sent} role="status"><CheckIcon className="size-4" strokeWidth={2.5} aria-hidden="true" />Submitted to your oversight for {dayWord}. Anything you add or change goes with it.</p>
-    {seen}
+    <SeenLine className={styles.sent} role="status"><b>Submitted to your oversight for {dayWord}</b><small>Anything you add or change goes with it</small></SeenLine>
     <p className={styles.meta}>You can report up to 7 days back.</p>
   </>;
   const left = unanswered.length > 1 ? `${unanswered.slice(0, -1).join(", ")} and ${unanswered.at(-1)}` : unanswered[0];

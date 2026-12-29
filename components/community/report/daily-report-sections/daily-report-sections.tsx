@@ -88,7 +88,8 @@ export function DailyReportSections(props: DailyReportSectionsProps) {
   const counts = taskCounts({ devotion: devotionNow, answered, heard: heardCounts, lesson, online: onlineAnswered });
 
   return <div className={`${styles.page} ${styles.rowsPage}`}>
-    <ReportHead selected={selected} today={today} reported={counts.reported} total={counts.total} />
+    <ReportHead selected={selected} today={today} reported={counts.reported} total={counts.total}
+      seenBy={isSubmitted || !writable ? props.seenBy : undefined} />
     {week ? <DayRings days={days} week={week} today={today} selected={selected} /> : null}
     <ReportNotices writable={writable} error={error} saveError={saveError} />
 
@@ -108,7 +109,7 @@ export function DailyReportSections(props: DailyReportSectionsProps) {
     </ol>
 
     <ReportFoot writable={writable && (enabled || Boolean(preview))} submitted={isSubmitted} ready={allAnswered && answeredNow.online} unanswered={unanswered}
-      dayName={selected === today ? "today’s" : `${weekday.format(utcDate(selected))}’s`} dayWord={dayWord} pending={pending} onSubmit={submit} seenBy={props.seenBy} />
+      dayName={selected === today ? "today’s" : `${weekday.format(utcDate(selected))}’s`} dayWord={dayWord} pending={pending} onSubmit={submit} />
 
     <DevotionSheets popup={popup} selected={selected} state={devotionNow} bibleDay={bibleDay} teaching={teaching} popupsReady={popupsReady}
       onClose={close} onOpen={open} optimisticSave={optimisticSave} patchShown={patchShown} />
