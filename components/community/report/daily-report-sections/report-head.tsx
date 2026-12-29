@@ -43,7 +43,7 @@ export function DayRings({ days, week, today, selected }: { days: string[]; week
 /**
  * The day's Submit (Pastor, 15 December 2026): the report reaches the person's oversight only when
  * they submit it, once Evangelism, Discipleship and Meetings are answered. Before then it names what's
- * left; after, it says it went and that later changes go with it.
+ * left; after, it says it went, and nothing more (user, 29 December 2026).
  */
 export function ReportFoot({ writable, submitted, ready, unanswered, dayName, dayWord, pending, onSubmit }: {
   writable: boolean; submitted: boolean; ready: boolean; unanswered: string[];
@@ -51,18 +51,12 @@ export function ReportFoot({ writable, submitted, ready, unanswered, dayName, da
   dayName: string; dayWord: string; pending: boolean; onSubmit: () => void;
 }) {
   if (!writable) return null;
-  if (submitted) return <>
-    <SeenLine className={styles.sent} role="status"><b>Submitted to your oversight for {dayWord}</b><small>Anything you add or change goes with it</small></SeenLine>
-    <p className={styles.meta}>You can report up to 7 days back.</p>
-  </>;
+  if (submitted) return <SeenLine className={styles.sent} role="status">Submitted to your oversight for {dayWord}</SeenLine>;
   const left = unanswered.length > 1 ? `${unanswered.slice(0, -1).join(", ")} and ${unanswered.at(-1)}` : unanswered[0];
-  return <>
-    <section className={styles.submitBar} aria-label="Submit your report">
-      <p>{ready ? "Your oversight sees this report once you submit it." : `Answer ${left}, then submit.`}</p>
-      <button type="button" className={styles.submitButton} disabled={!ready || pending} onClick={onSubmit}>Submit {dayName} report</button>
-    </section>
-    <p className={styles.meta}>You can report up to 7 days back.</p>
-  </>;
+  return <section className={styles.submitBar} aria-label="Submit your report">
+    <p>{ready ? "Your oversight sees this report once you submit it." : `Answer ${left}, then submit.`}</p>
+    <button type="button" className={styles.submitButton} disabled={!ready || pending} onClick={onSubmit}>Submit {dayName} report</button>
+  </section>;
 }
 
 /** A view-only day says so; a failed action or save says what went wrong. */

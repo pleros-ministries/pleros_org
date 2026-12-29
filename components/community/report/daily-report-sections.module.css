@@ -58,8 +58,7 @@ a.row { padding: 8px 14px; }
 .done { display: inline-flex; align-items: center; min-height: 32px; padding: 0 14px; border: 0; border-radius: 10px; background: var(--color-community-blue, #2056d6); color: white; font: inherit; font-size: 12.5px; font-weight: 500; cursor: pointer; }
 .quiet { padding: 0; border: 0; background: none; color: var(--color-community-blue, #2056d6); font: inherit; font-size: 12.5px; font-weight: 500; cursor: pointer; }
 /* Press feedback: a small give under the finger, released quickly. */
-.sent b { display: block; color: var(--color-text-strong); font-weight: 500; }
-.sent small { display: block; font-size: 12.5px; line-height: 18px; }
+.sent span { color: var(--color-text-strong); font-weight: 500; }
 .secondary, .done, .submit { transition: transform 150ms var(--ease-out); }
 :is(.secondary, .done, .submit):active:not(:disabled) { transform: scale(0.97); }
 .secondary:disabled, .done:disabled, .quiet:disabled, .submit:disabled { opacity: .6; cursor: default; }
