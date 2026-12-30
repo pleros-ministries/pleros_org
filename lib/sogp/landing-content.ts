@@ -105,22 +105,14 @@ export const sogpLandingContent = {
     ],
   },
   tools: {
-    title: "Tools and platforms you will use",
-    items: [
-      {
-        title: "Telegram",
-        description:
-          "Receive cohort announcements, reminders, and important updates in the SOGP Telegram channel.",
-        iconSrc: "/site/home/assets/social-media-icons/telegram-icon.svg",
-      },
-      {
-        title: "Pleros Dashboard",
-        description:
-          "Access daily tracks, assessments, formation progress, and certificate readiness in one place.",
-        imageSrc:
-          "/site/home/assets/dashboard-cards/6-school-of-purpose-v2.webp",
-      },
-    ],
+    title: "The platform you will use",
+    item: {
+      title: "Pleros Dashboard",
+      description:
+        "Access daily tracks, assessments, formation progress, and certificate readiness in one place.",
+      imageSrc:
+        "/site/home/assets/dashboard-cards/6-school-of-purpose-v2.webp",
+    },
   },
   facilitator: {
     title: "Lead Facilitator",
@@ -173,7 +165,7 @@ export const sogpLandingContent = {
     {
       question: "What do I need?",
       answer:
-        "Internet-enabled smartphone or laptop, Telegram, and Pleros Dashboard access.",
+        "An internet-enabled smartphone or laptop, and Pleros Dashboard access.",
     },
     {
       question: "How do I earn a certificate?",

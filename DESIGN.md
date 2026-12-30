@@ -352,7 +352,8 @@ My reports (Community Home → Your reports, `components/community/report/daily-
 - **SOGP landing (`/sogp`):**
   - no navbar;
   - white hero with a four-part headline, the welcome video, and "Enrol for free" only after free access is explained;
-  - a compact curriculum accordion and a FAQ accordion.
+  - a compact curriculum accordion and a FAQ accordion;
+  - no mention of Telegram (user, 30 December 2026): one wide Pleros Dashboard card under "The platform you will use".
 - **The Library (`/library`)** (user, 28 December 2026: "modernise that track list"; `app/(site)/library/_components/`):
   - **Rows, not a table:** a 40px round play button, the title (15px medium) over one quiet line (length, or "31 min left" with a small bar once started, or "Listened", then the date), and Download. The whole row plays. The one chosen takes a pale wash (#eef2fd) and a solid blue button with a white icon, never a dark row; icons take their button's colour (`PlayGlyph`), so a white icon never lands on white.
   - Titles drop the date they end in (`lib/teaching-title.ts`), and dates read day first.
