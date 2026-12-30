@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { CheckIcon, PlayIcon, XIcon } from "lucide-react";
+import { PlayIcon, XIcon } from "lucide-react";
 
 import { cn } from "@/lib/utils";
 import { closeDashboardCard } from "@/lib/website-viewer";
@@ -27,7 +27,7 @@ export function HomepageDashboardCard() {
             <div className={cn(styles.visitor, "md:grid md:grid-cols-[1.1fr_1fr] md:items-end")}>
               <CardWords
                 title="Grow in God’s purpose, one day at a time"
-                text="Your free dashboard gives you a teaching each day and a community to disciple and support you."
+                text="Your free dashboard gives you a teaching each day and a community to help you on your journey."
               >
                 <Link href="/sogp/enrol" className={primary}>Create your dashboard</Link>
                 {/* The dashboard sends anyone not signed in to the login page. */}
@@ -35,7 +35,7 @@ export function HomepageDashboardCard() {
                   Log in
                 </Link>
               </CardWords>
-              <DashboardPeek />
+              <TeachingPeek />
             </div>
             <div className={styles.member}>
               <CardWords
@@ -72,32 +72,29 @@ function CardWords({ title, text, children }: { title: React.ReactNode; text: st
   );
 }
 
-const peekRows = [
-  { title: "Prayer Watch", state: "done" },
-  { title: "Bible reading", state: "open" },
-  { title: "Hearing the word", state: "play" },
-] as const;
-
-/** A drawn glimpse of You Home, cut off at the card's foot. */
-function DashboardPeek() {
+/**
+ * The blue teaching card from the dashboard, shown as a glimpse. It looks
+ * tappable, so it goes where the button beside it goes; the button is the one
+ * keyboards and screen readers get.
+ */
+function TeachingPeek() {
   return (
-    <div aria-hidden="true" className="h-[8.75rem] overflow-hidden px-5 md:h-[13.25rem] md:px-10">
-      <div className="mx-auto grid max-w-[24rem] gap-2 rounded-t-[18px] bg-[#fbfaf7] p-3 shadow-[0_2px_14px_rgba(1,21,133,0.10)]">
-        <p className={`${headingFont} px-1 pt-1 text-[0.875rem] font-medium text-[#141b34]`}>Today’s tasks</p>
-        {peekRows.map(({ title, state }, index) => (
-          <div key={title} className={cn(bodyFont, "flex items-center gap-3 rounded-[12px] p-2.5 shadow-[0_0_0_1px_rgba(20,27,52,0.05)]", state === "done" ? "bg-[#f4f6fd]" : "bg-white")}>
-            <span className="grid size-8 place-items-center rounded-[9px] bg-[#e3eaff] text-[0.8125rem] font-medium text-[#2f5be0]">{index + 1}</span>
-            <span className="flex-1 text-[0.8125rem] font-medium text-[#141b34]">{title}</span>
-            {state === "done" ? (
-              <span className="grid size-6 place-items-center rounded-full bg-[#dfe7fb] text-[#2056d6]"><CheckIcon className="size-3.5" /></span>
-            ) : state === "play" ? (
-              <span className="grid size-6 place-items-center rounded-full bg-[#2056d6] text-white"><PlayIcon className="size-3 fill-current" /></span>
-            ) : (
-              <span className="size-6 rounded-full border-[1.5px] border-[#c4cbda]" />
-            )}
-          </div>
-        ))}
-      </div>
+    <div aria-hidden="true" className="px-5 pb-5 md:py-8 md:pr-14 md:pl-4">
+      <Link
+        href="/sogp/enrol"
+        tabIndex={-1}
+        prefetch={false}
+        className={`${bodyFont} grid min-h-[12rem] content-between gap-3 rounded-[16px] bg-[#2056d6] bg-[url(/assets/dashboard/learning-card/my-learning-background-v5.webp)] bg-cover bg-right-bottom p-5 text-white shadow-[0_12px_28px_rgba(32,86,214,0.18)] hover:text-white md:ml-auto md:min-h-[14rem] md:w-full md:max-w-[25rem]`}
+      >
+        <span className="justify-self-start rounded-full bg-white/16 px-2.5 text-[0.75rem] leading-[1.375rem] font-medium text-[#eef4ff]">Today’s teaching</span>
+        <span className="grid gap-1">
+          <span className={`${headingFont} text-balance text-[1.375rem] leading-[1.25] font-medium tracking-[-0.02em] md:text-[1.5rem]`}>God’s Purpose: Why We Exist</span>
+          <span className="text-[0.875rem] leading-[1.375rem] text-[#eef4ff]">Level 1 · Foundations</span>
+        </span>
+        <span className="inline-flex h-[2.375rem] items-center gap-1.5 justify-self-start rounded-[10px] bg-white px-3.5 text-[0.875rem] font-medium text-[#2056d6]">
+          Listen <PlayIcon className="size-3.5 fill-current" strokeWidth={0} />
+        </span>
+      </Link>
     </div>
   );
 }
