@@ -14,11 +14,11 @@ const daysAgo = (n: number) => new Date(Date.now() - n * 86_400_000).toISOString
 /** Labelled sample data only: buttons call live actions, which refuse without a matching session. */
 export default async function Preview({ searchParams }: { searchParams: Promise<{ screen?: string }> }) {
   const { screen = "code" } = await searchParams;
-  const body = screen === "share" ? <ShareReferral code="TOLU26" url="https://example.com/sogp?ref=TOLU26" referredCount={3} />
+  const body = screen === "share" ? <ShareReferral code="TOLU26" url="https://example.com/sogp/enrol?ref=TOLU26" referredCount={3} />
     : screen === "link"
     ? <FollowUpWelcome data={{ learnerFirstName: "Dayo", source: "link", ownerName: "Efe Daniels", ownerCode: null, choice: null, ownerCurrent: true }} />
     : screen === "enrollees"
-      ? <MyEnrollees referralCode="NNEKA26" referralUrl="https://example.com/sogp?ref=NNEKA26" rows={[
+      ? <MyEnrollees referralCode="NNEKA26" referralUrl="https://example.com/sogp/enrol?ref=NNEKA26" rows={[
         { enrollmentId: 1, name: "Dayo Eze", source: "code", assignedAt: now, lastContactedAt: null, group: null, invited: false },
         { enrollmentId: 2, name: "Miriam Ibe", source: "reassigned", assignedAt: now, lastContactedAt: null, group: null, invited: false },
         { enrollmentId: 3, name: "Tosin Ade", source: "link", assignedAt: daysAgo(9), lastContactedAt: daysAgo(3), group: null, invited: false },
