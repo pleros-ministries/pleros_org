@@ -428,6 +428,7 @@ export type EnrolleePerformance = {
     country: string;
     region: string;
     birthYear: number | null;
+    gender: "male" | "female" | null;
     leaderboardAlias: string | null;
     referralSource: string;
     whatsappConsent: boolean;
@@ -516,6 +517,7 @@ export async function getSogpEnrolleePerformance(
       country: enrollment.country,
       region: enrollment.region,
       birthYear: enrollment.birthYear,
+      gender: enrollment.gender,
       leaderboardAlias: row.leaderboardAlias,
       referralSource: enrollment.referralSource,
       whatsappConsent: enrollment.whatsappConsent,

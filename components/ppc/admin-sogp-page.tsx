@@ -1,5 +1,6 @@
 "use client";
 
+import { genderLabel } from "@/lib/sogp/enrollment";
 import { useState } from "react";
 import dynamic from "next/dynamic";
 import Link from "next/link";
@@ -121,6 +122,7 @@ const ENROLMENT_CSV_COLUMNS: Array<[string, (item: AdminEnrollment, cohortTitle:
   ["Country", (item) => item.country],
   ["State/region", (item) => item.region],
   ["Birth year", (item) => item.birthYear ?? ""],
+  ["Gender", (item) => genderLabel(item.gender)],
   ["Referral source", (item) => item.referralSource],
   ["WhatsApp consent", (item) => (item.whatsappConsent ? "Yes" : "No")],
   ["Telegram", (item) => (item.telegramLinkedAt ? "Linked" : "Pending")],

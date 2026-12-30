@@ -95,6 +95,7 @@ async function fillValid(user: ReturnType<typeof userEvent.setup>) {
   await user.type(screen.getByLabelText(/^Phone number/), "08031234567");
   await user.selectOptions(screen.getByLabelText(/^State\/Province\/Region/), "Lagos");
   await user.selectOptions(screen.getByLabelText(/^Year of birth/), "1990");
+  await user.click(screen.getByLabelText("Female"));
   await user.selectOptions(screen.getByLabelText(/^How did you hear about us\?/), "facebook");
   await user.click(screen.getByLabelText("Yes"));
 }
@@ -113,7 +114,7 @@ describe("SogpEnrollmentForm: first view", () => {
 
     // Ten required labels carry the asterisk; the optional referral code does not.
     const marks = container.querySelectorAll('span[aria-hidden="true"].ml-0\\.5');
-    expect(marks).toHaveLength(9);
+    expect(marks).toHaveLength(10);
     expect(screen.getByText("Referral code").querySelector("span")).toBeNull();
     expect(
       screen.getByText("Would you like to receive SOGP updates via WhatsApp?").querySelector(
@@ -196,6 +197,7 @@ describe("SogpEnrollmentForm: validation on submit only", () => {
       screen.getByText("State, province or region of residence is required."),
     ).toBeInTheDocument();
     expect(screen.getByText("Year of birth is required.")).toBeInTheDocument();
+    expect(screen.getByText("Select male or female.")).toBeInTheDocument();
     expect(screen.getByText("Select how you heard about us.")).toBeInTheDocument();
 
     const firstName = screen.getByLabelText(/^First name/);
@@ -215,11 +217,12 @@ describe("SogpEnrollmentForm: validation on submit only", () => {
     await user.type(screen.getByLabelText(/^Phone number/), "08031234567");
     await user.selectOptions(screen.getByLabelText(/^State\/Province\/Region/), "Lagos");
     await user.selectOptions(screen.getByLabelText(/^Year of birth/), "1990");
+    await user.click(screen.getByLabelText("Male"));
     await user.selectOptions(screen.getByLabelText(/^How did you hear about us\?/), "facebook");
     await user.click(screen.getByRole("button", { name: "Continue setup" }));
 
     expect(screen.getByLabelText("Yes")).toHaveFocus();
-    expect(screen.getByRole("group")).toHaveAttribute("aria-invalid", "true");
+    expect(screen.getByRole("group", { name: /WhatsApp/ })).toHaveAttribute("aria-invalid", "true");
   });
 
   test("fixing a field after a failed submit clears its error as you type", async () => {
@@ -270,6 +273,7 @@ describe("SogpEnrollmentForm: sending", () => {
       countryCode: "NG",
       region: "Lagos",
       birthYear: "1990",
+      gender: "female",
       referralSource: "facebook",
       referralSourceOther: "",
       referralCode: "CODE1",

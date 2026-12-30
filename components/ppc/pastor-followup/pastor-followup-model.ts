@@ -1,3 +1,4 @@
+import { genderLabel } from "@/lib/sogp/enrollment";
 import type { PastorEnrollee } from "@/lib/db/queries/pastor-followups";
 import {
   cohortMoveLabel,
@@ -88,6 +89,7 @@ const CSV_COLUMNS: Array<{
   { header: "Country", value: (e) => e.country },
   { header: "Region", value: (e) => e.region },
   { header: "Birth year", value: (e) => e.birthYear ?? "" },
+  { header: "Gender", value: (e) => genderLabel(e.gender) },
   { header: "Cohort", value: (e) => e.cohortTitle },
   { header: "Enrollment status", value: (e) => e.status.replaceAll("_", " ") },
   { header: "Follow-up status", value: (e) => STUDENT_STATUS_META[e.followUpStatus].label },

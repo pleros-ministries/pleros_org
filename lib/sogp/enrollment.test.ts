@@ -97,6 +97,7 @@ describe("SOGP enrolment", () => {
       country: "Country is required.",
       region: "State, province or region of residence is required.",
       birthYear: "Year of birth is required.",
+      gender: "Select male or female.",
       referralSource: "Select how you heard about us.",
       whatsappConsent: "Select whether you want WhatsApp updates.",
     });

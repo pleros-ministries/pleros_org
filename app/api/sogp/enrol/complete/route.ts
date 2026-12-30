@@ -86,6 +86,7 @@ export async function POST(request: NextRequest) {
       country: values.country,
       region: values.region,
       birthYear: values.birthYear ? Number(values.birthYear) : null,
+      gender: values.gender || null,
       referralSource: formatSogpReferralSource({
         referralSource: values.referralSource,
         referralSourceOther: values.referralSourceOther,

@@ -171,6 +171,7 @@ export async function upsertSogpEnrollment(input: SogpEnrollmentCreateInput) {
         country: input.country,
         region: input.region,
         birthYear: input.birthYear ?? null,
+        gender: input.gender ?? null,
         referralSource: input.referralSource,
         whatsappConsent: input.whatsappConsent,
         whatsappOptedInAt,

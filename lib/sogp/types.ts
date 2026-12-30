@@ -63,6 +63,7 @@ export type SogpEnrollmentCreateInput = {
   country: string;
   region: string;
   birthYear?: number | null;
+  gender?: "male" | "female" | null;
   referralSource: string;
   whatsappConsent: boolean;
   reason?: string | null;

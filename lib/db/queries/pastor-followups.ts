@@ -395,6 +395,7 @@ export type PastorEnrollee = {
   country: string;
   region: string;
   birthYear: number | null;
+  gender: "male" | "female" | null;
   referralSource: string;
   status: (typeof schema.sogpEnrollmentStatusEnum.enumValues)[number];
   whatsappConsent: boolean;
@@ -447,6 +448,7 @@ type PastorEnrolleeBaseRow = {
   country: string;
   region: string;
   birthYear: number | null;
+  gender: "male" | "female" | null;
   referralSource: string;
   status: (typeof schema.sogpEnrollmentStatusEnum.enumValues)[number];
   whatsappConsent: boolean;
@@ -473,6 +475,7 @@ const pastorEnrolleeColumns = {
   country: schema.sogpEnrollments.country,
   region: schema.sogpEnrollments.region,
   birthYear: schema.sogpEnrollments.birthYear,
+  gender: schema.sogpEnrollments.gender,
   referralSource: schema.sogpEnrollments.referralSource,
   status: schema.sogpEnrollments.status,
   whatsappConsent: schema.sogpEnrollments.whatsappConsent,

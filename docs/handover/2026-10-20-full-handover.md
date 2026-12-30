@@ -296,6 +296,7 @@ psql "${DATABASE_URL_UNPOOLED:-$DATABASE_URL}" -f apply.sql
 | 0083_doctrinal_level | 89 | The Doctrinal path level a learner chose; each level is its own path, null means Level 1 (applied 2 December) |
 | 0085_online_ministry_shares | 91 | Online ministry: where someone shared the word online each day (applied 11 December) |
 | 0091_report_seen_and_card | 98 | Who has seen a report, the weekly report card on You Home, `daily_report_seen` bell kind (applied 29 December) |
+| 0092_enrolment_gender | 99 | Male or female, asked on the sign-up form; null for anyone who enrolled before (applied 30 December) |
 
 - **Live data changes outside the app:** on 19 October, `community_groups` id 3 was closed. Nothing else.
 - **Scripts against server-only code** (read-only probes):

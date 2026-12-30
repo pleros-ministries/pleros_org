@@ -1,3 +1,4 @@
+import { genderLabel } from "@/lib/sogp/enrollment";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { ChevronLeft } from "lucide-react";
@@ -46,6 +47,7 @@ export default async function AdminSogpEnrolleePage({
           {enrollee.phone} · {enrollee.region ? `${enrollee.region}, ` : ""}
           {enrollee.country}
           {enrollee.birthYear ? ` · Born ${enrollee.birthYear}` : ""}
+          {enrollee.gender ? ` · ${genderLabel(enrollee.gender)}` : ""}
         </p>
         <p>
           {enrollee.cohortTitle} · {enrollee.enrollmentStatus.replaceAll("_", " ")} · Pastor:{" "}

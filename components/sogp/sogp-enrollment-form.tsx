@@ -6,6 +6,7 @@ import type { CountryCode } from "libphonenumber-js/min";
 import { BirthYearField } from "./sogp-enrollment-form/birth-year-field";
 import { TextField } from "./sogp-enrollment-form/field-parts";
 import { EnrollmentFormFooter } from "./sogp-enrollment-form/form-footer";
+import { GenderField } from "./sogp-enrollment-form/gender-field";
 import { CountryField, PhoneNumberField } from "./sogp-enrollment-form/location-fields";
 import { ReferralCodeField } from "./sogp-enrollment-form/referral-code-field";
 import { ReferralSourceFields } from "./sogp-enrollment-form/referral-source-fields";
@@ -82,6 +83,11 @@ export function SogpEnrollmentForm({
           onChange={(value) => update("birthYear", value)}
         />
       </div>
+      <GenderField
+        value={values.gender}
+        error={errorFor("gender")}
+        onChange={(value) => update("gender", value)}
+      />
       <ReferralSourceFields
         source={values.referralSource}
         otherSource={values.referralSourceOther}
