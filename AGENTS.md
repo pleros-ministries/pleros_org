@@ -29,8 +29,8 @@ Canonical learner routes:
 - `/sogp/enrol`: collects the required learner/cohort details and starts verified setup.
 - `/setup`: requires the short-lived HttpOnly `pleros_sogp_setup_v1` cookie; verifies the submitted email, then creates the learner password.
 - `/forgot-password` and `/reset-password`: six-digit email-code password recovery.
-- `/dashboard/welcomepack/join`: first destination after successful setup.
-- `/dashboard/welcomepack/setup`: the Welcome Pack's fourth card, "Get the app": the install step alone (notifications and reminders left the web app, 14 December 2026). It is done once `learner_notification_preferences.app_installed_at` is set (`lib/db/queries/app-install.ts`, `markAppInstalledAction`). The Telegram CTA on `/join` hands off to it, and its Continue button is never blocked.
+- `/dashboard/welcomepack/join`: first destination after successful setup: three reasons and a question. Answering goes straight to `/dashboard/welcomepack/setup`; the welcome video and joining the Telegram channel left sign-up (Pastor and user, 30 December 2026), and enrolment no longer needs a channel to be set.
+- `/dashboard/welcomepack/setup`: the Welcome Pack's third card, "Get the app": the install step alone (notifications and reminders left the web app, 14 December 2026). It is done once `learner_notification_preferences.app_installed_at` is set (`lib/db/queries/app-install.ts`, `markAppInstalledAction`). The questions on `/join` hand off to it, and its Continue button is never blocked.
 - `/welcome`: permanently redirects to `/sogp`.
 
 Legacy friendly aliases permanently redirect to the canonical routes: `/sign-in` → `/login`, `/sign-up` → `/signup`, `/sogp/enroll` → `/sogp/enrol`, and learner-facing `/ppc` auth aliases to their corresponding learner routes.

@@ -1,17 +1,22 @@
+import Link from "next/link";
+
 import { SOGP_ORIENTATION_REASONS } from "@/lib/sogp/orientation-survey";
 import { buttonPrimary, focusRing } from "./ui";
 
 export const REQUIRED_ORIENTATION_REASONS = 3;
 
+/** Once the questions are answered: getting the app. */
+export const AFTER_ORIENTATION_HREF = "/dashboard/welcomepack/setup";
+
 /** Pure form presentation; callers own persistence and completion. */
-export function OrientationSurveyView({ completed, reasons, question, submitting = false, error, telegramUrl, onToggle, onQuestionChange, onSubmit, onContinue }: {
+export function OrientationSurveyView({ completed, reasons, question, submitting = false, error, onToggle, onQuestionChange, onSubmit }: {
   completed: boolean; reasons: string[]; question: string; submitting?: boolean; error?: string | null;
-  telegramUrl: string; onToggle: (value: string) => void; onQuestionChange: (value: string) => void;
-  onSubmit: () => void; onContinue?: () => void;
+  onToggle: (value: string) => void; onQuestionChange: (value: string) => void;
+  onSubmit: () => void;
 }) {
   if (completed) return <div className="grid min-w-0 gap-3">
-    <p className="text-[13px] leading-relaxed text-(--color-text-muted)">Join your cohort community on Telegram for your orientation pack and the next steps to take.</p>
-    <a href={telegramUrl} target="_blank" rel="noreferrer" onClick={onContinue} className={`${buttonPrimary} w-fit`}>Join the orientation group</a>
+    <p className="text-[13px] leading-relaxed text-(--color-text-muted)">Thank you, your answers are saved.</p>
+    <Link href={AFTER_ORIENTATION_HREF} className={`${buttonPrimary} w-fit`}>Continue</Link>
   </div>;
   return <form className="grid min-w-0 gap-4" onSubmit={(event) => { event.preventDefault(); onSubmit(); }}>
     <fieldset className="grid gap-2">
@@ -30,7 +35,7 @@ export function OrientationSurveyView({ completed, reasons, question, submitting
     </label>
     {error ? <p role="alert" className="text-[13px] text-(--destructive)">{error}</p> : null}
     <div className="flex flex-wrap items-center gap-3">
-      <button type="submit" disabled={reasons.length !== REQUIRED_ORIENTATION_REASONS || !question.trim() || submitting} className={buttonPrimary}>{submitting ? "Saving…" : "Continue to the orientation group"}</button>
+      <button type="submit" disabled={reasons.length !== REQUIRED_ORIENTATION_REASONS || !question.trim() || submitting} className={buttonPrimary}>{submitting ? "Saving…" : "Continue"}</button>
       <span className="text-[12px] text-(--color-text-muted)">{reasons.length} / {REQUIRED_ORIENTATION_REASONS} selected</span>
     </div>
   </form>;

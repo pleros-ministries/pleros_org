@@ -1,7 +1,6 @@
 import { describe, expect, test } from "vitest";
 
 import {
-  buildSogpEnrollmentRedirect,
   formatSogpReferralSource,
   getSogpBirthYearOptions,
   normalizeSogpEnrollment,
@@ -13,27 +12,6 @@ describe("SOGP enrolment", () => {
     const years = getSogpBirthYearOptions(2026);
     expect(years[0]).toBe("2016");
     expect(years.at(-1)).toBe("1900");
-  });
-
-  test("redirects successful enrolments to the Welcome Pack introduction", () => {
-    expect(
-      buildSogpEnrollmentRedirect({
-        cohortChannelUrl: " https://t.me/cohort_channel ",
-        configuredChannelUrl: "https://t.me/default_channel",
-      }),
-    ).toEqual({
-      redirectTo: "/dashboard/welcomepack/join",
-      telegramUrl: "https://t.me/cohort_channel",
-    });
-    expect(
-      buildSogpEnrollmentRedirect({
-        configuredChannelUrl: " https://t.me/pleros_sogp ",
-      }),
-    ).toEqual({
-      redirectTo: "/dashboard/welcomepack/join",
-      telegramUrl: "https://t.me/pleros_sogp",
-    });
-    expect(buildSogpEnrollmentRedirect({})).toBeNull();
   });
 
   test("normalizes valid input and bounded attribution", () => {

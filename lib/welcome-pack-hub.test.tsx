@@ -17,12 +17,8 @@ import {
 import { getWelcomePackHubCards } from "./welcome-pack-hub";
 
 describe("Welcome Pack hub", () => {
-  test("routes the four hub cards to dedicated subpages", () => {
+  test("routes the three hub cards to dedicated subpages", () => {
     expect(getWelcomePackHubCards("/dashboard/welcomepack")).toEqual([
-      expect.objectContaining({
-        title: "Welcome message",
-        href: "/dashboard/welcomepack/join",
-      }),
       expect.objectContaining({
         title: "Orientation",
         href: "/dashboard/welcomepack/orientation",
@@ -44,17 +40,16 @@ describe("Welcome Pack hub", () => {
         ({ href }) => href,
       ),
     ).toEqual([
-      "/preview/dashboard/welcomepack/join",
       "/preview/dashboard/welcomepack/orientation",
       "/preview/dashboard/welcomepack/gifts",
       "/preview/dashboard/welcomepack/setup",
     ]);
   });
 
-  test("renders the hub as four focused destinations", () => {
+  test("renders the hub as three focused destinations", () => {
     const html = renderToStaticMarkup(<WelcomePackHubPage />);
     expect(html).toContain("Your Welcome Pack");
-    expect(html).toContain("Welcome message");
+    expect(html).not.toContain("Welcome message");
     expect(html).toContain("Orientation");
     expect(html).toContain("Gifts");
     expect(html).toContain("Get the app");
@@ -91,97 +86,15 @@ describe("Welcome Pack hub", () => {
   });
 });
 
-describe("Welcome Pack handoff to setup", () => {
-  test("the Telegram step continues to app and reminder setup", () => {
-    const gate = readFileSync(
-      join(
-        process.cwd(),
-        "components",
-        "dashboard",
-        "orientation-survey-gate.tsx",
-      ),
-      "utf8",
-    );
-    expect(gate).toContain('router.push("/dashboard/welcomepack/setup")');
-    expect(gate).not.toContain('router.push("/dashboard/pre-sogp")');
-  });
-});
-
 describe("focused Welcome Pack pages", () => {
-  test("uses the bundled welcome media on live and preview join routes", () => {
-    const routeSources = [
-      join(
-        process.cwd(),
-        "app",
-        "(focused)",
-        "dashboard",
-        "welcomepack",
-        "join",
-        "page.tsx",
-      ),
-      join(
-        process.cwd(),
-        "app",
-        "(preview-focused)",
-        "preview",
-        "dashboard",
-        "welcomepack",
-        "join",
-        "page.tsx",
-      ),
-    ].map((path) => readFileSync(path, "utf8"));
-
-    for (const source of routeSources) {
-      expect(source).toContain("WELCOME_PACK_JOIN_VIDEO_SRC");
-      expect(source).toContain("WELCOME_PACK_JOIN_POSTER_SRC");
-    }
-
-    const html = renderToStaticMarkup(<WelcomePackJoinPage videoSrc="/sample.mp4" videoPosterSrc="/sample.jpg" surveyCompleted telegramUrl="https://t.me/pleros_sogp" />);
-    expect(html).toContain('poster="/sample.jpg"');
-    expect(html).toContain('src="/sample.mp4"');
-  });
-
-  test("preserves the square framing of the welcome video", () => {
+  test("asks the questions with no video or Telegram step", () => {
     const html = renderToStaticMarkup(
-      <WelcomePackJoinPage
-        telegramUrl="https://t.me/pleros_sogp"
-        videoSrc="/site/sogp/sogp-welcome-page-20260831.mp4"
-        surveyCompleted
-      />,
+      <WelcomePackJoinPage surveyCompleted={false} />,
     );
-
-    expect(html).toContain("sogp-welcome-page-20260831.mp4");
-    expect(html).toContain("aspect-square");
-    expect(html).toContain("object-contain");
-    expect(html).not.toContain("aspect-video");
-  });
-
-  test("keeps the welcome message focused on one Telegram action", () => {
-    const html = renderToStaticMarkup(
-      <WelcomePackJoinPage
-        telegramUrl="https://t.me/pleros_sogp"
-        videoSrc={null}
-        surveyCompleted
-      />,
-    );
-    expect(html.match(/<a /g)).toHaveLength(1);
     expect(html).toContain("Your journey of purpose starts here");
-    expect(html).not.toContain("Welcome to Pleros");
-    expect(html).not.toContain("Your journey starts here");
-    expect(html).toContain("Join the orientation group");
-    expect(html).not.toContain("lucide-send");
-    expect(html).toContain(
-      "Join your cohort community on Telegram for your orientation pack and the next steps to take.",
-    );
-    expect(html).not.toContain("for your orientation message");
-    expect(html).toContain("https://t.me/pleros_sogp");
-    expect(html).toContain("Welcome message video coming soon");
-    expect(html).toContain("grid-cols-[minmax(0,1fr)]");
-    expect(html).toContain("min-w-0");
-    expect(html).toContain("max-w-full");
-    expect(html).not.toContain("sogp-welcome-WaXgk9zqi78.mp4");
-    expect(html).not.toContain("Orientation video");
-    expect(html).not.toContain("Your gifts");
+    expect(html).toContain("<form");
+    expect(html).toContain("Continue");
+    expect(html).not.toMatch(/<video|telegram|t\.me|orientation group/i);
   });
 
   test("keeps orientation and gifts on their own pages", () => {

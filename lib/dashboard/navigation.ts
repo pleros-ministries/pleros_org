@@ -168,7 +168,6 @@ export function buildDashboardNavigation(
 
   const welcome: DashboardNavItem[] = [
     { key: "welcome-pack", label: "Welcome Pack", href: "/dashboard/welcomepack", exact: true },
-    { key: "join", label: "Join the community", href: "/dashboard/welcomepack/join" },
     { key: "orientation", label: "Orientation", href: "/dashboard/welcomepack/orientation" },
     { key: "gifts", label: "Your gifts", href: "/dashboard/welcomepack/gifts" },
     { key: "audiobook", label: "Audiobook", href: "/dashboard/welcomepack/audiobook" },

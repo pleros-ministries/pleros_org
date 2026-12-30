@@ -19,10 +19,7 @@ import {
   replaceSogpCredentialPassword,
   validateSogpSetupCompletion,
 } from "@/lib/sogp/enrollment-auth";
-import {
-  buildSogpEnrollmentRedirect,
-  formatSogpReferralSource,
-} from "@/lib/sogp/enrollment";
+import { formatSogpReferralSource } from "@/lib/sogp/enrollment";
 import { runSogpPostEnrollmentSideEffects } from "@/lib/sogp/enrollment-side-effects";
 
 export async function POST(request: NextRequest) {
@@ -100,14 +97,6 @@ export async function POST(request: NextRequest) {
       utmContent: values.utmContent,
       utmTerm: values.utmTerm,
     });
-
-    const redirect = buildSogpEnrollmentRedirect({
-      cohortChannelUrl: cohort.telegramChannelUrl,
-      configuredChannelUrl: process.env.TELEGRAM_SOGP_CHANNEL_URL,
-    });
-    if (!redirect) {
-      throw new Error("SOGP Telegram channel is not configured.");
-    }
 
     await markPendingSogpCompleted(pending.id);
 

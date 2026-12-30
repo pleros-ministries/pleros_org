@@ -92,21 +92,6 @@ export function getSogpBirthYearOptions(
   );
 }
 
-export function buildSogpEnrollmentRedirect(input: {
-  cohortChannelUrl?: string | null;
-  configuredChannelUrl?: string | null;
-}) {
-  const telegramUrl =
-    input.cohortChannelUrl?.trim() || input.configuredChannelUrl?.trim();
-
-  return telegramUrl
-    ? {
-        redirectTo: "/dashboard/welcomepack/join",
-        telegramUrl,
-      }
-    : null;
-}
-
 function clean(value: unknown, maxLength: number) {
   return typeof value === "string" ? value.trim().slice(0, maxLength) : "";
 }

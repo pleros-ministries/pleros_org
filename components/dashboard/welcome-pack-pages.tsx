@@ -16,7 +16,6 @@ import {
   WelcomePackHubGrid,
   WelcomePackOrientationNext,
   WelcomePackVideo,
-  WelcomePackVideoPlaceholder,
   isWelcomePackGiftLocked,
 } from "./shared/welcome-pack";
 import { OrientationSurveyGate } from "./orientation-survey-gate";
@@ -45,19 +44,14 @@ export function WelcomePackHubPage({
   );
 }
 
+/** First stop after sign-up: three reasons and a question, then getting the app. */
 export function WelcomePackJoinPage({
-  telegramUrl,
-  videoSrc,
-  videoPosterSrc,
   surveyCompleted,
   notice = null,
   embedded = false,
 }: {
-  telegramUrl: string;
-  videoSrc: string | null;
-  videoPosterSrc?: string | null;
   surveyCompleted: boolean;
-  /** Above the video: the group they still have to finish joining. */
+  /** Above the questions: the group they still have to finish joining. */
   notice?: ReactNode;
   /** Inside the dashboard shell, which already provides `<main>` and the top bar. */
   embedded?: boolean;
@@ -69,18 +63,9 @@ export function WelcomePackJoinPage({
         <DashboardPageHeader title="Your journey of purpose starts here" />
         {notice}
 
-        {videoSrc ? (
-          <WelcomePackVideo src={videoSrc} poster={videoPosterSrc} shape="square" />
-        ) : (
-          <WelcomePackVideoPlaceholder />
-        )}
-
         {/* Live and public adapters share the survey presenter. */}
         <section className="grid min-w-0 max-w-full rounded-[var(--radius-lg)] border border-(--color-line) bg-white p-4 sm:p-5">
-          <OrientationSurveyGate
-            telegramUrl={telegramUrl}
-            initialCompleted={surveyCompleted}
-          />
+          <OrientationSurveyGate initialCompleted={surveyCompleted} />
         </section>
       </DashboardPageFrame>
     </Root>
@@ -100,7 +85,6 @@ export function WelcomePackOrientationPage({
       <WelcomePackVideo
         src={videoSrc}
         poster="/site/sogp/sogp-welcome-WaXgk9zqi78.jpg"
-        shape="wide"
       />
       <WelcomePackOrientationNext giftsHref={`${basePath}/gifts`} hubHref={basePath} />
     </DashboardPageFrame>
