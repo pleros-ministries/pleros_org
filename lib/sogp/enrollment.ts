@@ -5,6 +5,13 @@ import {
   type CountryCode,
 } from "libphonenumber-js/min";
 
+export type SogpGender = "male" | "female";
+
+/** "Male" or "Female", or nothing for people who enrolled before it was asked. */
+export function genderLabel(gender: string | null | undefined) {
+  return gender === "male" ? "Male" : gender === "female" ? "Female" : "";
+}
+
 export type SogpEnrollmentValues = {
   firstName: string;
   lastName: string;
@@ -15,6 +22,8 @@ export type SogpEnrollmentValues = {
   country: string;
   region: string;
   birthYear: string;
+  /** Empty until chosen. Absent on setup payloads saved before it was asked. */
+  gender?: SogpGender | "";
   referralSource: string;
   referralSourceOther: string;
   whatsappConsent: boolean | null;
@@ -50,6 +59,7 @@ export type SogpEnrollmentErrors = Partial<
     | "country"
     | "region"
     | "birthYear"
+    | "gender"
     | "referralSource"
     | "referralSourceOther"
     | "whatsappConsent",
@@ -133,6 +143,7 @@ export function normalizeSogpEnrollment(
     country: clean(input.country, 100),
     region: clean(input.region, 120),
     birthYear: clean(input.birthYear, 4).replace(/\D/g, ""),
+    gender: input.gender === "male" || input.gender === "female" ? input.gender : "",
     referralSource: clean(input.referralSource, 80),
     referralSourceOther: clean(input.referralSourceOther, 120),
     whatsappConsent: normalizeWhatsappConsent(input.whatsappConsent),
@@ -177,6 +188,7 @@ export function validateSogpEnrollment(
   ) {
     errors.birthYear = `Enter a year between ${EARLIEST_BIRTH_YEAR} and ${latestBirthYear}.`;
   }
+  if (!input.gender) errors.gender = "Select male or female.";
   if (!SOGP_REFERRAL_VALUES.has(input.referralSource)) {
     errors.referralSource = "Select how you heard about us.";
   }

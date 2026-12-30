@@ -56,6 +56,7 @@ export async function POST(request: NextRequest) {
       country: source.country,
       region: source.region,
       birthYear: source.birthYear,
+      gender: source.gender,
       referralSource: source.referralSource,
       whatsappConsent: source.whatsappConsent,
     });
@@ -73,6 +74,7 @@ export async function POST(request: NextRequest) {
         country: source.country,
         region: source.region,
         birthYear: source.birthYear,
+        gender: source.gender,
         referralSource: source.referralSource,
         referralSourceOther: "",
         referredByCode: "",

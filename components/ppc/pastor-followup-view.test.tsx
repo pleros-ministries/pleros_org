@@ -46,6 +46,7 @@ const enrollee = (overrides: Partial<Enrollee> & Pick<Enrollee, "enrollmentId" |
   country: "Nigeria",
   region: "Lagos",
   birthYear: 1995,
+  gender: "female",
   referralSource: "friend_or_family",
   status: "active",
   whatsappConsent: true,

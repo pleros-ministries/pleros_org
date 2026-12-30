@@ -37,6 +37,7 @@ export type AdminSogpData = {
     country: string;
     region: string;
     birthYear: number | null;
+    gender: "male" | "female" | null;
     leaderboardAlias: string | null;
     referralSource: string;
     whatsappConsent: boolean;

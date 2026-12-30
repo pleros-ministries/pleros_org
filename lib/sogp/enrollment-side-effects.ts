@@ -38,6 +38,7 @@ export function runSogpPostEnrollmentSideEffects(input: {
     country: string;
     region: string;
     birthYear: string | number | null;
+    gender?: "male" | "female" | "" | null;
     referralSource: string;
     referralSourceOther: string;
     referredByCode: string;
@@ -115,6 +116,7 @@ export function runSogpPostEnrollmentSideEffects(input: {
       country: values.country,
       region: values.region,
       birthYear,
+      gender: values.gender || null,
       referralSource,
       cohortTitle: cohort.title,
     }).catch((error) => console.error("SOGP signup Telegram alert failed:", error)),

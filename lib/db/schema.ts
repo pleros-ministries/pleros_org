@@ -1122,6 +1122,8 @@ export const sogpEnrollments = pgTable(
     country: text("country").notNull(),
     region: text("region").notNull().default(""),
     birthYear: integer("birth_year"),
+    // Asked at sign-up from 30 December 2026; null for anyone who enrolled before.
+    gender: text("gender").$type<"male" | "female">(),
     referralSource: text("referral_source").notNull().default(""),
     whatsappConsent: boolean("whatsapp_consent").notNull().default(false),
     whatsappOptedInAt: timestamp("whatsapp_opted_in_at", {

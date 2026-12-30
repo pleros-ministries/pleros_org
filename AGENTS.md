@@ -26,7 +26,7 @@ Canonical learner routes:
 
 - `/login`: always renders password and email-code login, even if a retained session exists; accepts validated internal dashboard `returnTo` paths.
 - `/signup`: preserves safe UTM parameters and redirects to `/sogp/enrol`.
-- `/sogp/enrol`: collects the required learner/cohort details and starts verified setup. Buttons and personal invite links that ask someone to sign up open it directly, never the SOGP page first (user, 30 December 2026); links that say SOGP still open `/sogp`.
+- `/sogp/enrol`: collects the required learner/cohort details and starts verified setup. It asks male or female (`sogp_enrollments.gender`, migration 0092; null for anyone who enrolled before 30 December 2026), which staff see on the enrolment page, in exports and in the private sign-up alert. Buttons and personal invite links that ask someone to sign up open it directly, never the SOGP page first (user, 30 December 2026); links that say SOGP still open `/sogp`.
 - `/setup`: requires the short-lived HttpOnly `pleros_sogp_setup_v1` cookie; verifies the submitted email, then creates the learner password.
 - `/forgot-password` and `/reset-password`: six-digit email-code password recovery.
 - `/dashboard/welcomepack/join`: first destination after successful setup: three reasons and a question. Answering goes straight to `/dashboard/welcomepack/setup`; the welcome video and joining the Telegram channel left sign-up (Pastor and user, 30 December 2026), and enrolment no longer needs a channel to be set.

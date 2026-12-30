@@ -1,3 +1,5 @@
+import { genderLabel } from "@/lib/sogp/enrollment";
+
 export type SogpSignupAlertInput = {
   /** sogp_enrollments serial id — the running count of enrolment rows. */
   enrollmentId: number;
@@ -7,6 +9,7 @@ export type SogpSignupAlertInput = {
   country: string;
   region: string;
   birthYear: number | null;
+  gender: "male" | "female" | null;
   /** Already formatted via formatSogpReferralSource. */
   referralSource: string;
   cohortTitle: string;
@@ -25,6 +28,10 @@ export function formatSogpSignupAlert(input: SogpSignupAlertInput): string {
 
   if (input.birthYear) {
     lines.push(`Year of birth: ${input.birthYear}`);
+  }
+
+  if (input.gender) {
+    lines.push(`Gender: ${genderLabel(input.gender)}`);
   }
 
   lines.push(`Heard about us: ${input.referralSource || "—"}`);

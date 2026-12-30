@@ -14,6 +14,7 @@ const baseInput: SogpSignupAlertInput = {
   country: "Nigeria",
   region: "Lagos",
   birthYear: 1998,
+  gender: "female",
   referralSource: "Instagram",
   cohortTitle: "SOGP — September 2026",
 };
@@ -31,6 +32,7 @@ describe("formatSogpSignupAlert", () => {
         "Country: Nigeria",
         "State: Lagos",
         "Year of birth: 1998",
+        "Gender: Female",
         "Heard about us: Instagram",
         "Cohort: SOGP — September 2026",
       ].join("\n"),

@@ -19,6 +19,7 @@ export type EnrollmentFormValues = {
   email: string;
   region: string;
   birthYear: string;
+  gender: "" | "male" | "female";
   referralSource: string;
   referralSourceOther: string;
   referralCode: string;
@@ -42,6 +43,7 @@ export const FIELD_ORDER = [
   "countryCode",
   "region",
   "birthYear",
+  "gender",
   "referralSource",
   "referralSourceOther",
   "whatsappConsent",
@@ -58,6 +60,7 @@ const FOCUS_TARGET: Partial<Record<FieldName, string>> = {
   countryCode: "country",
   region: "region",
   birthYear: "birthYear",
+  gender: "genderMale",
   referralSource: "referralSource",
   referralSourceOther: "referralSourceOther",
   whatsappConsent: "whatsappConsentYes",
@@ -78,6 +81,7 @@ export function initialEnrollmentValues(defaultCountryCode: CountryCode): Enroll
     email: "",
     region: "",
     birthYear: "",
+    gender: "",
     referralSource: "",
     referralSourceOther: "",
     referralCode: "",
