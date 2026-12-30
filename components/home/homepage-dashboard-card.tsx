@@ -27,7 +27,7 @@ export function HomepageDashboardCard() {
             <div className={cn(styles.visitor, "md:grid md:grid-cols-[1.1fr_1fr] md:items-end")}>
               <CardWords
                 title="Grow in God’s purpose, one day at a time"
-                text="Your free dashboard gives you a teaching, Bible reading and prayer for each day."
+                text="Your free dashboard gives you a teaching each day and a community to disciple and support you."
               >
                 <Link href="/sogp/enrol" className={primary}>Create your dashboard</Link>
                 {/* The dashboard sends anyone not signed in to the login page. */}
@@ -66,7 +66,7 @@ function CardWords({ title, text, children }: { title: React.ReactNode; text: st
       <h2 className={`${headingFont} pr-7 text-[1.625rem] leading-[1.12] font-medium tracking-[-0.03em] text-[var(--color-brand-blue)] md:max-w-[19ch] md:pr-0 md:text-[2.25rem]`}>
         {title}
       </h2>
-      <p className={`${bodyFont} max-w-[34ch] text-[0.9375rem] leading-[1.5] text-[#141b34]`}>{text}</p>
+      <p className={`${bodyFont} max-w-[34ch] text-pretty text-[0.9375rem] md:max-w-[40ch] leading-[1.5] text-[#141b34]`}>{text}</p>
       <div className="mt-1 flex flex-wrap items-center gap-x-5 gap-y-1">{children}</div>
     </div>
   );
