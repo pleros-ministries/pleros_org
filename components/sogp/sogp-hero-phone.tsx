@@ -162,7 +162,7 @@ export function SogpHeroPhone() {
             <MessageCircleMore className="size-3.5 text-[var(--color-brand-blue)]" />
           </span>
           <p className="mt-2 font-(family-name:--font-be-vietnam-pro) text-[0.55rem] text-[var(--color-text-muted)]">
-            Telegram community
+            Your community
           </p>
           <p className="mt-0.5 font-(family-name:--font-sen) text-[0.7rem] font-semibold leading-[1.15] tracking-[-0.02em] text-[var(--color-text-strong)]">
             Updates and cohort connection

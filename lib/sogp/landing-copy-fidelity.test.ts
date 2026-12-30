@@ -88,20 +88,13 @@ test("uses the approved curriculum, structure, and enrollment copy", () => {
 });
 
 test("uses approved tools, facilitator, and social-proof messaging", () => {
-  expect(sogpLandingContent.tools.items).toEqual([
-    {
-      title: "Telegram",
-      description:
-        "Receive cohort announcements, reminders, and important updates in the SOGP Telegram channel.",
-      iconSrc: "/site/home/assets/social-media-icons/telegram-icon.svg",
-    },
-    {
-      title: "Pleros Dashboard",
-      description:
-        "Access daily tracks, assessments, formation progress, and certificate readiness in one place.",
-      imageSrc: "/site/home/assets/dashboard-cards/6-school-of-purpose-v2.webp",
-    },
-  ]);
+  expect(sogpLandingContent.tools.item).toEqual({
+    title: "Pleros Dashboard",
+    description:
+      "Access daily tracks, assessments, formation progress, and certificate readiness in one place.",
+    imageSrc: "/site/home/assets/dashboard-cards/6-school-of-purpose-v2.webp",
+  });
+  expect(JSON.stringify(sogpLandingContent)).not.toMatch(/telegram/i);
   expect(sogpLandingContent.facilitator).toEqual({
     title: "Lead Facilitator",
     name: aboutPageMinisterFollow.name,

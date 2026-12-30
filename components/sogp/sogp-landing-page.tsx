@@ -127,83 +127,52 @@ function ToolsSection({ enrolHref }: { enrolHref: string }) {
         <h2 className="site-section-heading max-w-[13ch] text-[2.35rem] md:text-[3.4rem]">
           {content.tools.title}
         </h2>
-        <div className="grid gap-5 md:grid-cols-2">
-          <article className="overflow-hidden rounded-[var(--radius-md)] bg-[var(--color-brand-blue)] text-white">
-            <div className="grid min-h-64 content-center gap-5 p-6 md:p-8">
-              <div className="grid size-16 place-items-center rounded-full bg-white/12">
-                <Image
-                  src={content.tools.items[0].iconSrc}
-                  alt=""
-                  width={34}
-                  height={34}
-                />
+        <article className="grid overflow-hidden rounded-[var(--radius-md)] border border-[var(--color-line)] bg-white shadow-[var(--shadow-sm)] md:grid-cols-[1.2fr_1fr] md:items-center">
+          <div className="relative min-h-64 overflow-hidden md:h-full md:min-h-72">
+            <Image
+              src={content.tools.item.imageSrc}
+              alt=""
+              fill
+              sizes="(min-width: 768px) 50vw, 100vw"
+              className="object-cover"
+            />
+            <div className="absolute inset-5 grid content-between rounded-[0.75rem] border border-white/70 bg-white/88 p-4 shadow-[0_18px_45px_rgba(5,20,128,0.14)] backdrop-blur-sm">
+              <div className="flex items-center justify-between gap-3 border-b border-[var(--color-line)] pb-3">
+                <span className="font-(family-name:--font-sen) text-sm font-semibold text-[var(--color-brand-blue)]">
+                  School of God’s Purpose
+                </span>
+                <span className="text-[0.62rem] font-semibold uppercase tracking-[0.08em] text-[var(--color-text-muted)]">
+                  Week 1
+                </span>
               </div>
-              <div className="grid max-w-[18rem] gap-2">
-                <div className="w-[82%] rounded-[0.8rem] rounded-bl-[0.2rem] bg-white px-4 py-3 text-xs leading-[1.45] text-[var(--color-brand-blue)]">
-                  Your next SOGP track is ready.
-                </div>
-                <div className="ml-auto w-[72%] rounded-[0.8rem] rounded-br-[0.2rem] bg-[var(--color-brand-sky)] px-4 py-3 text-xs leading-[1.45] text-[var(--color-brand-blue)]">
-                  I’m ready to continue.
-                </div>
-              </div>
-            </div>
-            <div className="grid gap-2 border-t border-white/14 p-6 md:p-8">
-              <h3 className="font-(family-name:--font-sen) text-2xl font-semibold tracking-[-0.04em]">
-                {content.tools.items[0].title}
-              </h3>
-              <p className="font-(family-name:--font-be-vietnam-pro) text-sm leading-[1.55] text-white/76">
-                {content.tools.items[0].description}
-              </p>
-            </div>
-          </article>
-
-          <article className="overflow-hidden rounded-[var(--radius-md)] border border-[var(--color-line)] bg-white shadow-[var(--shadow-sm)]">
-            <div className="relative min-h-64 overflow-hidden">
-              <Image
-                src={content.tools.items[1].imageSrc}
-                alt=""
-                fill
-                sizes="(min-width: 768px) 50vw, 100vw"
-                className="object-cover"
-              />
-              <div className="absolute inset-5 grid content-between rounded-[0.75rem] border border-white/70 bg-white/88 p-4 shadow-[0_18px_45px_rgba(5,20,128,0.14)] backdrop-blur-sm">
-                <div className="flex items-center justify-between gap-3 border-b border-[var(--color-line)] pb-3">
-                  <span className="font-(family-name:--font-sen) text-sm font-semibold text-[var(--color-brand-blue)]">
-                    School of God’s Purpose
-                  </span>
-                  <span className="text-[0.62rem] font-semibold uppercase tracking-[0.08em] text-[var(--color-text-muted)]">
-                    Week 1
-                  </span>
-                </div>
-                <div className="grid gap-2">
-                  {["Today’s track", "Assessment", "Formation progress"].map(
-                    (label, index) => (
-                      <div
-                        key={label}
-                        className="flex items-center gap-3 rounded-[0.45rem] bg-[var(--color-brand-sky)] px-3 py-2.5"
-                      >
-                        <span className="grid size-5 place-items-center rounded-full bg-[var(--color-brand-blue)] text-[0.6rem] font-semibold text-white">
-                          {index + 1}
-                        </span>
-                        <span className="text-xs font-medium text-[var(--color-text-strong)]">
-                          {label}
-                        </span>
-                      </div>
-                    ),
-                  )}
-                </div>
+              <div className="grid gap-2">
+                {["Today’s track", "Assessment", "Formation progress"].map(
+                  (label, index) => (
+                    <div
+                      key={label}
+                      className="flex items-center gap-3 rounded-[0.45rem] bg-[var(--color-brand-sky)] px-3 py-2.5"
+                    >
+                      <span className="grid size-5 place-items-center rounded-full bg-[var(--color-brand-blue)] text-[0.6rem] font-semibold text-white">
+                        {index + 1}
+                      </span>
+                      <span className="text-xs font-medium text-[var(--color-text-strong)]">
+                        {label}
+                      </span>
+                    </div>
+                  ),
+                )}
               </div>
             </div>
-            <div className="grid gap-2 p-6 md:p-8">
-              <h3 className="font-(family-name:--font-sen) text-2xl font-semibold tracking-[-0.04em] text-[var(--color-brand-blue)]">
-                {content.tools.items[1].title}
-              </h3>
-              <p className="font-(family-name:--font-be-vietnam-pro) text-sm leading-[1.55] text-[var(--color-text-muted)]">
-                {content.tools.items[1].description}
-              </p>
-            </div>
-          </article>
-        </div>
+          </div>
+          <div className="grid gap-2 p-6 md:p-8">
+            <h3 className="font-(family-name:--font-sen) text-2xl font-semibold tracking-[-0.04em] text-[var(--color-brand-blue)]">
+              {content.tools.item.title}
+            </h3>
+            <p className="font-(family-name:--font-be-vietnam-pro) text-sm leading-[1.55] text-[var(--color-text-muted)]">
+              {content.tools.item.description}
+            </p>
+          </div>
+        </article>
         <SectionCta label={content.ctas.middle} href={enrolHref} />
       </div>
     </section>

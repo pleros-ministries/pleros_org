@@ -14,7 +14,7 @@ describe("SOGP landing content", () => {
     expect(sogpLandingContent.outcomes).toHaveLength(5);
     expect(sogpLandingContent.audiences).toHaveLength(7);
     expect(sogpLandingContent.structure.title).toBe("The structure of SOGP");
-    expect(sogpLandingContent.tools.items).toHaveLength(2);
+    expect(sogpLandingContent.tools.item.title).toBe("Pleros Dashboard");
   });
 
   test("uses the supplied SOGP welcome video", () => {

@@ -30,7 +30,7 @@ test("provides the approved basic SOGP enrolment FAQs", () => {
     {
       question: "What do I need?",
       answer:
-        "Internet-enabled smartphone or laptop, Telegram, and Pleros Dashboard access.",
+        "An internet-enabled smartphone or laptop, and Pleros Dashboard access.",
     },
     {
       question: "How do I earn a certificate?",
