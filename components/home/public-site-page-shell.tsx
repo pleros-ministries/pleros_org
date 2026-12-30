@@ -17,7 +17,7 @@ export function PublicSitePageShell({
     <div className="bg-[#f3f7fb] px-0 md:px-0 md:py-0">
       <div
         className={cn(
-          "mx-auto w-full max-w-none overflow-hidden bg-[var(--color-bg)]",
+          "mx-auto w-full max-w-none overflow-clip bg-[var(--color-bg)]",
           minHeight && "min-h-screen",
           className,
         )}

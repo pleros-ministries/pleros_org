@@ -4,11 +4,12 @@ import { LoaderCircle, LogOut } from "lucide-react";
 import { useFormStatus } from "react-dom";
 
 import { signOutDashboardAction } from "@/app/_actions/auth-actions";
+import { forgetDashboardUsed } from "@/lib/website-viewer";
 
 export function DashboardSignOutButton() {
   return (
     // Full reload after sign-out so no preserved page state survives for the next person.
-    <form action={async () => { await signOutDashboardAction(); window.location.assign("/login"); }} className="contents">
+    <form action={async () => { await signOutDashboardAction(); forgetDashboardUsed(); window.location.assign("/login"); }} className="contents">
       <SignOutSubmitButton />
     </form>
   );

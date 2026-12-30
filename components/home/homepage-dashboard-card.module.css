@@ -1,0 +1,26 @@
+/* Who is looking, and whether they closed the card, is on <html> before the
+   first paint (lib/website-viewer.ts), so nothing swaps or jumps on load. */
+.member { display: none; }
+:global(html[data-website-viewer="member"]) .member { display: grid; }
+:global(html[data-website-viewer="member"]) .visitor { display: none; }
+
+/* ", Daniel", in the heading from the first paint. */
+.welcome::after { content: var(--website-welcome-name, ""); }
+
+.fold {
+  display: grid;
+  grid-template-rows: minmax(0, 1fr);
+  transition: grid-template-rows 280ms var(--ease-out), opacity 180ms var(--ease-out), visibility 280ms;
+}
+.fold > * { min-height: 0; overflow: hidden; }
+
+:global(html[data-website-viewer="member"][data-dashboard-card-closed="member"]) .fold,
+:global(html:not([data-website-viewer="member"])[data-dashboard-card-closed="visitor"]) .fold {
+  grid-template-rows: minmax(0, 0fr);
+  opacity: 0;
+  visibility: hidden;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .fold { transition: none; }
+}
