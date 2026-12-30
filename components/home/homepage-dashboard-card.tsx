@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { PlayIcon, XIcon } from "lucide-react";
+import { BellIcon, MenuIcon, PlayIcon, XIcon } from "lucide-react";
 
 import { cn } from "@/lib/utils";
 import { closeDashboardCard } from "@/lib/website-viewer";
@@ -35,7 +35,7 @@ export function HomepageDashboardCard() {
                   Log in
                 </Link>
               </CardWords>
-              <TeachingPeek />
+              <PhonePeek />
             </div>
             <div className={styles.member}>
               <CardWords
@@ -73,26 +73,59 @@ function CardWords({ title, text, children }: { title: React.ReactNode; text: st
 }
 
 /**
- * The blue teaching card from the dashboard, shown as a glimpse. It looks
- * tappable, so it goes where the button beside it goes; the button is the one
- * keyboards and screen readers get.
+ * A phone showing the dashboard, cut off at the card's foot: a teaching each
+ * day, and a group to grow with. Drawn, not a screenshot, so it stays sharp. It
+ * looks tappable, so it goes where the button beside it goes; the button is the
+ * one keyboards and screen readers get.
  */
-function TeachingPeek() {
+function PhonePeek() {
   return (
-    <div aria-hidden="true" className="px-5 pb-5 md:py-8 md:pr-14 md:pl-4">
+    <div aria-hidden="true" className="flex h-[22.375rem] justify-center overflow-hidden px-5 pt-1 md:h-[24.25rem] md:pt-9">
       <Link
         href="/sogp/enrol"
         tabIndex={-1}
         prefetch={false}
-        className={`${bodyFont} grid min-h-[12rem] content-between gap-3 rounded-[16px] bg-[#2056d6] bg-[url(/assets/dashboard/learning-card/my-learning-background-v5.webp)] bg-cover bg-right-bottom p-5 text-white shadow-[0_12px_28px_rgba(32,86,214,0.18)] hover:text-white md:ml-auto md:min-h-[14rem] md:w-full md:max-w-[25rem]`}
+        className={`${bodyFont} block h-[34rem] w-[16.5rem] shrink-0 rounded-[2.5rem] bg-[#0d1226] p-[0.4375rem] text-[#141b34] shadow-[0_18px_40px_rgba(1,21,133,0.22)] hover:text-[#141b34]`}
       >
-        <span className="justify-self-start rounded-full bg-white/16 px-2.5 text-[0.75rem] leading-[1.375rem] font-medium text-[#eef4ff]">Today’s teaching</span>
-        <span className="grid gap-1">
-          <span className={`${headingFont} text-balance text-[1.375rem] leading-[1.25] font-medium tracking-[-0.02em] md:text-[1.5rem]`}>God’s Purpose: Why We Exist</span>
-          <span className="text-[0.875rem] leading-[1.375rem] text-[#eef4ff]">Level 1 · Foundations</span>
-        </span>
-        <span className="inline-flex h-[2.375rem] items-center gap-1.5 justify-self-start rounded-[10px] bg-white px-3.5 text-[0.875rem] font-medium text-[#2056d6]">
-          Listen <PlayIcon className="size-3.5 fill-current" strokeWidth={0} />
+        <span className="block h-full overflow-hidden rounded-[2.0625rem] bg-[#fbfaf7]">
+          <span className="block bg-[#051480] text-white">
+            <span className="relative flex h-7 items-center justify-between px-5 text-[0.625rem] font-medium">
+              9:41
+              <span className="absolute top-1.5 left-1/2 h-[1.125rem] w-[4.25rem] -translate-x-1/2 rounded-full bg-[#0d1226]" />
+              <span className="h-2 w-4 rounded-[3px] border border-white/70 p-px"><span className="block h-full w-3/4 rounded-[1px] bg-white" /></span>
+            </span>
+            <span className="flex h-9 items-center justify-between px-3.5">
+              <MenuIcon className="size-4" />
+              <span className={`${headingFont} flex gap-4 text-[0.75rem] font-medium`}>
+                <span className="relative">You<span className="absolute -bottom-1.5 left-1/2 size-1 -translate-x-1/2 rounded-full bg-[var(--color-brand-lime)]" /></span>
+                <span className="text-white/65">Community</span>
+              </span>
+              <BellIcon className="size-4" />
+            </span>
+          </span>
+          <span className="block rounded-b-[1.125rem] bg-[#e1eefb] px-3.5 pt-3 pb-3.5">
+            <span className={`${headingFont} block text-[1rem] leading-[1.3] font-medium tracking-[-0.02em]`}>Welcome</span>
+            <span className="block text-[0.6875rem] leading-[1.45] text-[#3a4768]">It’s another day in God’s purpose</span>
+          </span>
+          <span className="grid gap-2.5 p-3">
+            <span className="grid min-h-[8.75rem] content-between gap-2 rounded-[0.875rem] bg-[#2056d6] bg-[url(/assets/dashboard/learning-card/my-learning-background-v5.webp)] bg-cover bg-right-bottom p-3 text-white">
+              <span className="justify-self-start rounded-full bg-white/16 px-2 text-[0.625rem] leading-[1.125rem] font-medium text-[#eef4ff]">Today’s teaching</span>
+              <span className="grid gap-0.5">
+                <span className={`${headingFont} text-[1rem] leading-[1.25] font-medium text-balance tracking-[-0.02em]`}>God’s Purpose: Why We Exist</span>
+                <span className="text-[0.6875rem] text-[#eef4ff]">Level 1 · Foundations</span>
+              </span>
+              <span className="inline-flex h-7 items-center gap-1 justify-self-start rounded-[0.5rem] bg-white px-2.5 text-[0.6875rem] font-medium text-[#2056d6]">
+                Listen <PlayIcon className="size-2.5 fill-current" strokeWidth={0} />
+              </span>
+            </span>
+            <span className="flex items-center gap-2.5 rounded-[0.875rem] bg-white p-2.5 shadow-[0_0_0_1px_rgba(20,27,52,0.06)]">
+              <span className="size-9 shrink-0 rounded-[0.625rem] bg-cover bg-center bg-[url(/assets/dashboard/community-groups/leading-icon-96.webp)]" />
+              <span className="grid">
+                <span className="text-[0.75rem] font-medium">Your group</span>
+                <span className="text-[0.6875rem] text-[#51608f]">People to grow with</span>
+              </span>
+            </span>
+          </span>
         </span>
       </Link>
     </div>
