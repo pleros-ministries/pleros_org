@@ -49,10 +49,12 @@ const leaderboard: DashboardHomeData["leaderboard"] = { month: "October", total:
 ] };
 
 /** Labelled sample data only. */
-export default async function HomePreview({ searchParams }: { searchParams: Promise<{ card?: string; invite?: string }> }) {
-  const { card = "start", invite } = await searchParams;
+export default async function HomePreview({ searchParams }: { searchParams: Promise<{ card?: string; invite?: string; report?: string }> }) {
+  const { card = "start", invite, report } = await searchParams;
   const data: DashboardHomeData = { day: card === "start" ? "2026-10-16" : "2026-10-21", card: cards[card] ?? cards.start, sogp: card === "start" ? null : sogp, leaderboard,
     learning: { title: "", href: "#", action: "", completed: 0, total: 0, enrolled: card !== "start" },
+    // Last week's report card (sample): `?report=popup` opens it, `?report=row` leaves the row.
+    reportCard: report ? { from: "2026-10-12", to: "2026-10-18", reported: 6, count: 7, days: [true, true, true, false, true, true, true], popup: report === "popup" } : null,
     // Today's tasks for someone who reports (sample).
     tasks: { minutesNow: 600, ministry: { evangelism: 1, discipleship: 0 }, online: [], assignment: { goals: 0 }, reports: [
       { category: "devotional", title: "Devotion", description: "", status: "Not reported", tone: "neutral" },

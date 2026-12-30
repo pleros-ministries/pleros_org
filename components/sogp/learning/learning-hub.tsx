@@ -129,8 +129,8 @@ export function LearningHub({ hub, followUp, name, askRoute, children }: {
 
   return <div className={styles.page}>
     <div className={home.hero}>
-      <h1 className={home.title}>{name ? `Welcome, ${name}` : "Welcome"}<span>{heading.title}</span></h1>
-      <p className={home.lead}>{heading.line}</p>
+      <h1 className={home.title}>{name ? `Hello, ${name}` : "Hello"}<span>Keep growing in God’s word</span></h1>
+      <p className={home.lead}>{heading.title} · {heading.line}</p>
     </div>
     {children}
     {linkChoice ? <ul className={rows.list} style={{ marginTop: 16 }}><Row tour="leader-banner" lead={<Tile icon={UserRoundIcon} bg="#efeaff" fg="#6b4fd8" />} title={`${linkChoice.name} invited you`} line="Keep them as the person who looks after you, or ask for someone else" href="/dashboard/sogp/follow-up/welcome" control={<Control kind="go" label={`Choose whether to keep ${linkChoice.name}`} href="/dashboard/sogp/follow-up/welcome" />} /></ul> : null}

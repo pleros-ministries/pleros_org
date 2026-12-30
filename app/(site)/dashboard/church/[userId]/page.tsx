@@ -17,6 +17,9 @@ import { dateKeyLabel } from "@/lib/community/time";
 import styles from "@/components/community/discipleship/discipleship-group.module.css";
 import forms from "@/components/dashboard/church/church-forms.module.css";
 import { ChurchHeading, ChurchPage } from "@/components/dashboard/church/church-ui";
+import { SeenPanel } from "@/components/dashboard/church/oversight-reports/seen-panel";
+import { loadFinishedByDay } from "@/lib/db/queries/oversight-reports";
+import { listSeenByViewer } from "@/lib/db/queries/report-seen";
 import { Mark, short, Strip } from "@/components/dashboard/church/oversight-view";
 
 // Reads the session on every request (Cache Components).
@@ -30,7 +33,8 @@ export default async function ChurchReportPage({ params, searchParams }: { param
   const { userId } = await params; const today = lagosToday(); const { day } = await searchParams;
   const selected = isDateKey(day) && day <= today ? day : today;
   try { await requireReportAccess(session.user.id, userId); } catch (error) { if (error instanceof CommunityError) notFound(); throw error; }
-  const [[person], report, assignment] = await Promise.all([db.select({ name: users.name }).from(users).where(eq(users.id, userId)).limit(1), getChurchReport(session.user.id, userId, selected), getNaturalAssignment(userId, selected)]);
+  const [[person], report, assignment, finished, seen] = await Promise.all([db.select({ name: users.name }).from(users).where(eq(users.id, userId)).limit(1), getChurchReport(session.user.id, userId, selected), getNaturalAssignment(userId, selected),
+    loadFinishedByDay([userId], [selected]), listSeenByViewer(session.user.id, [userId], selected)]);
   if (!person) notFound();
   return <ChurchPage>
     <ChurchHeading title={person.name} sub={`${selected === today ? "Today · " : ""}${dateKeyLabel(selected)}`} />
@@ -62,5 +66,7 @@ export default async function ChurchReportPage({ params, searchParams }: { param
       <div className={styles.sectionTitle}><h2>Natural assignment</h2><span className={styles.rowMeta}>Optional</span></div>
       <NaturalAssignmentSummary day={assignment} />
     </> : null}
+    {/* Only a submitted report can be marked as seen (Pastor, 29 December 2026). */}
+    {finished.get(selected)?.has(userId) ? <SeenPanel key={selected} userId={userId} day={selected} seen={seen.has(userId)} /> : null}
   </ChurchPage>;
 }

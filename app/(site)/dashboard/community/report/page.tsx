@@ -25,6 +25,7 @@ import type { MemberActivity } from "@/lib/db/queries/ministry-activities";
 import { listPrayerOtherTimes } from "@/lib/db/queries/prayer-watch";
 import { getNaturalAssignmentSummary } from "@/lib/db/queries/natural-assignment";
 import { getOnlineMinistry } from "@/lib/db/queries/online-ministry";
+import { getSeenBy } from "@/lib/db/queries/report-seen";
 import { getActiveSogpJourney } from "@/lib/db/queries/sogp-journey";
 import { getOwnSogpLearning } from "@/lib/db/queries/sogp-learning";
 import { homeSogpToday, todaysSogpTrack } from "@/lib/dashboard/home";
@@ -68,7 +69,7 @@ export default async function MinistryReportRoute({
   const inline = reportingV3Enabled() && days.includes(selected);
   const plerosRead = getDayActivity(ctx.userId, selected);
   const activitiesRead = listActivitiesForDay(ctx.userId, selected);
-  const [activities, edits, pleros, declarations, meetingDetails, sharedDetails, week, contacts, noReasons, meetingReports, venues, popupsReady, bibleDay, teaching, prayerTimes, assignment, online, journey, learning] = await Promise.all([
+  const [activities, edits, pleros, declarations, meetingDetails, sharedDetails, week, contacts, noReasons, meetingReports, venues, popupsReady, bibleDay, teaching, prayerTimes, assignment, online, journey, learning, seenBy] = await Promise.all([
     activitiesRead,
     inline ? activitiesRead.then(list => loadMinistryEdits(ctx.userId, list)).catch((): Record<number, MinistryEdit> => ({})) : Promise.resolve<Record<number, MinistryEdit>>({}),
     plerosRead,
@@ -96,6 +97,7 @@ export default async function MinistryReportRoute({
     getActiveSogpJourney(ctx.userId).catch(() => null),
     // The path: the podcast path has no Assessment, as on You Home.
     getOwnSogpLearning(ctx.userId).catch(() => null),
+    getSeenBy(ctx.userId, [selected]).then(byDay => byDay.get(selected) ?? []).catch(() => []),
   ]);
   // Today's teaching is chosen as You Home chooses it (after the cohort, the first still to catch up); an
   // earlier day keeps its own track. The podcast path has none.
@@ -131,6 +133,7 @@ export default async function MinistryReportRoute({
       assignment={assignment}
       online={online}
       lesson={lesson}
+      seenBy={seenBy}
     />
   );
 }

@@ -23,7 +23,7 @@ afterEach(cleanup);
 describe("Learning", () => {
   it("welcomes them and numbers today's steps from one, with nothing still to come on show", () => {
     show();
-    expect(screen.getByRole("heading", { level: 1 })).toHaveTextContent("Welcome, SamHere’s today’s teaching for you");
+    expect(screen.getByRole("heading", { level: 1 })).toHaveTextContent("Hello, SamKeep growing in God’s word");
     const steps = within(screen.getByRole("list", { name: "Today" })).getAllByRole("listitem");
     expect(steps.map(step => step.textContent?.slice(0, 9))).toEqual(["1Bibliolo", "2Assessme", "3Written "]);
     expect(screen.getByRole("button", { name: /Level 2/ })).toHaveAttribute("aria-expanded", "false");
@@ -39,7 +39,7 @@ describe("Learning", () => {
     show();
     screen.getByRole("button", { name: "Mark this teaching as listened" }).click();
     expect(await screen.findByRole("button", { name: "Listened to this teaching" })).toBeInTheDocument();
-    expect(screen.getByText("1 of 3 done")).toBeInTheDocument();
+    expect(screen.getByText(/1 of 3 done/)).toBeInTheDocument();
     await waitFor(() => expect(saveHeard).toHaveBeenCalledWith({ kind: "day", dayNumber: 9 }, true, 0));
     settle({ error: "Couldn’t save that.", revision: 0 });
     expect(await screen.findByRole("alert")).toHaveTextContent("Couldn’t save that.");

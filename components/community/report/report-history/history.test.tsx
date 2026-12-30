@@ -49,10 +49,15 @@ describe("HistoryHome", () => {
 });
 
 describe("PeriodView", () => {
-  const view = (from: string, to: string) => render(<PeriodView period={periodOf(from, to)} days={DAYS.filter(row => row.key >= from && row.key <= to)} totals={[["Prayer Watch", "9 of 15 watches"]]} first={FIRST} today={TODAY} />);
+  const view = (from: string, to: string) => render(<PeriodView period={periodOf(from, to)} days={DAYS.filter(row => row.key >= from && row.key <= to)} totals={[["Prayer Watch", "9 of 15 watches"]]} card={{ rows: [{ family: "devotion", label: "Prayer Watch", days: [true, true, false, true, null, null, null], total: "9 of 15" }], seen: "Tunde Bakare has seen 3 of your 4 reports" }} first={FIRST} today={TODAY} />);
 
   test("a week lists its days; today opens My reports", () => {
     view("2026-12-14", "2026-12-20");
+    // A week is its report card (Pastor, 29 December 2026).
+    expect(screen.getByRole("heading", { level: 1, name: "Your report card" })).toBeInTheDocument();
+    expect(screen.getByRole("row", { name: /Prayer Watch.*9 of 15/ })).toBeInTheDocument();
+    expect(screen.getByText("Tunde Bakare has seen 3 of your 4 reports")).toBeInTheDocument();
+    expect(link(/The week before/)).toHaveAttribute("href", `${BASE}/2026-12-07_2026-12-13`);
     expect(link(/Today/)).toHaveAttribute("href", "/dashboard/community/report");
     expect(link(/Today/)).toHaveTextContent("Not reported yet");
     expect(link(/Thursday 17 December/)).toHaveAttribute("href", `${BASE}/day/2026-12-17`);

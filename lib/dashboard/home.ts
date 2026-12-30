@@ -1,3 +1,4 @@
+import type { ReportCardPrompt } from "@/lib/community/report-card";
 import { dailyCategoryStatus, type DailyReportCategory, type DailyReportDeclaration } from "@/lib/community/daily-report";
 import type { StatusTone } from "@/components/dashboard/v3/primitives";
 import type { previewMonthlyLeaderboard } from "@/lib/leaderboard/monthly";
@@ -69,6 +70,8 @@ export type DashboardHomeData = {
   learning: { title: string; href: string; action: string; completed: number; total: number; enrolled: boolean; unit?: "tracks" | "episodes" | "videos"; pathLabel?: string };
   sogp?: HomeSogp | null;
   leaderboard?: HomeLeaderboard | null;
+  /** Last week's report card, until it's been opened (Pastor, 29 December 2026). */
+  reportCard?: ReportCardPrompt | null;
   /** Today's tasks beyond SOGP (Pastor, 6 December 2026): report parts and the natural assignment, for people who report. */
   tasks?: { reports: HomeReport[] | null; ministry?: { evangelism: number; discipleship: number } | null; online?: string[] | null;
     /** Today's No answers, by part, with their reasons. */

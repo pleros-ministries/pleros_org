@@ -88,7 +88,8 @@ export function DailyReportSections(props: DailyReportSectionsProps) {
   const counts = taskCounts({ devotion: devotionNow, answered, heard: heardCounts, lesson, online: onlineAnswered });
 
   return <div className={`${styles.page} ${styles.rowsPage}`}>
-    <ReportHead selected={selected} today={today} reported={counts.reported} total={counts.total} />
+    <ReportHead selected={selected} today={today} reported={counts.reported} total={counts.total}
+      seenBy={isSubmitted || !writable ? props.seenBy : undefined} />
     {week ? <DayRings days={days} week={week} today={today} selected={selected} /> : null}
     <ReportNotices writable={writable} error={error} saveError={saveError} />
 

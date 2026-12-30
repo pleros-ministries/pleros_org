@@ -9,6 +9,7 @@ import {
 } from "lucide-react";
 
 import { groupQuestionsHref } from "@/lib/community/oversight-updates";
+import { isDateKey } from "@/lib/community/ministry-report";
 import { communityKeys } from "@/lib/community/query-keys";
 import { markCommunityNotificationsRead } from "@/app/(site)/dashboard/community/_actions/leader-actions";
 import dashboardStyles from "@/components/dashboard/v3/dashboard.module.css";
@@ -40,6 +41,8 @@ async function fetchNotificationSummary(): Promise<number> {
 const PANEL_EXIT_MS = 180;
 const text = (value: unknown) => (typeof value === "string" && value.trim() ? value : null);
 const id = (value: unknown) => (typeof value === "number" && Number.isInteger(value) && value > 0 ? value : typeof value === "string" && /^\d{1,9}$/.test(value) ? Number(value) : null);
+/** A report's day, when the payload holds a real date key. */
+const reportDay = (value: unknown) => (typeof value === "string" && isDateKey(value) ? value : null);
 
 function summarise(n: Notification): string {
   const p = n.payload;
@@ -49,6 +52,7 @@ function summarise(n: Notification): string {
     case "comment_reply": return `Someone replied to your comment${text(p.title) ? ` on “${text(p.title)}”` : ""}`;
     case "made_leader": return `You now lead ${text(p.unitName) ?? "your unit"}${p.church && text(p.branchName) ? ` · ${text(p.branchName)} branch` : ""}`;
     case "flag_resolved": return `Your report was ${text(p.outcome) ?? "reviewed"}`;
+    case "daily_report_seen": return `${text(p.name) ?? "Your leader"} has seen your report`;
     case "daily_report_reminder": return "Please complete your daily report";
     case "leader_nudge": return text(p.message) ?? "A note from your unit leader";
     case "discipleship_joined": return `${text(p.name) ?? "Someone"} joined your group`;
@@ -85,7 +89,7 @@ function destination(n: Notification): string | null {
   const p = n.payload;
   const post = id(p.postId);
   if (post && ["official_post", "post_comment", "comment_reply", "discipleship_post"].includes(n.kind)) return `/dashboard/community/post/${post}`;
-  if (n.kind === "daily_report_reminder") return `/dashboard/community/report${typeof p.day === "string" && /^\d{4}-\d{2}-\d{2}$/.test(p.day) ? `?day=${p.day}` : ""}`;
+  if (n.kind === "daily_report_reminder" || n.kind === "daily_report_seen") return `/dashboard/community/report${reportDay(p.day) ? `?day=${reportDay(p.day)}` : ""}`;
   if (n.kind === "enrollee_handed_over") return id(p.enrollmentId) ? `/dashboard/community/enrollees/${id(p.enrollmentId)}` : "/dashboard/community/enrollees";
   if (n.kind === "follow_up_changed") return "/dashboard/sogp/follow-up/welcome";
   if (n.kind === "pleros_reply") return id(p.questionId) ? `/dashboard/community/ask/${id(p.questionId)}` : "/dashboard/community/ask";
@@ -103,6 +107,7 @@ function destination(n: Notification): string | null {
 /** One tinted icon per kind of notification, so the list scans by type. */
 function icon(kind: string): { node: ReactNode; tone: [string, string] } {
   const size = "size-4";
+  if (kind === "daily_report_seen") return { node: <ClipboardCheckIcon className={size} strokeWidth={2} />, tone: ["#e4ebfd", "#2331ae"] };
   if (kind === "daily_report_reminder") return { node: <ClipboardCheckIcon className={size} strokeWidth={2} />, tone: ["#f7e4cd", "#92400e"] };
   if (kind === "official_post") return { node: <MegaphoneIcon className={size} strokeWidth={2} />, tone: ["#e4ebfd", "#2331ae"] };
   if (kind === "post_comment" || kind === "comment_reply") return { node: <MessageCircleIcon className={size} strokeWidth={2} />, tone: ["#e4ebfd", "#2331ae"] };

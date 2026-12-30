@@ -124,7 +124,5 @@ export function DailyReportView({ today, days, selected, activities, pleros, dec
         </div>
       </section>;
     })}
-
-    {writable ? <p className={styles.meta}>You can report up to 7 days back.</p> : null}
   </div>;
 }

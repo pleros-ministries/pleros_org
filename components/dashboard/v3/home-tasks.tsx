@@ -23,6 +23,7 @@ import { FAMILY_LOOK } from "./home-look";
 import { Control, type ControlKind } from "./row-control";
 import { saveHeard } from "./save-heard";
 import { FinishJoiningRow } from "@/components/sogp/finish-joining-row";
+import { HomeReportCard } from "@/components/community/report/report-card/home-report-card";
 import type { PendingGroupInvite } from "@/lib/sogp/pending-group-invite";
 import rows from "./home-rows.module.css";
 import styles from "./home-tasks.module.css";
@@ -309,6 +310,7 @@ export function HomeTasks({ data, name, groupInvite = null }: { data: DashboardH
 
     {/* A group link brought them in and they still have to confirm (user, 27 December 2026). */}
     {groupInvite ? <FinishJoiningRow invite={groupInvite} className="mt-4" /> : null}
+    {data.reportCard ? <HomeReportCard card={data.reportCard} /> : null}
 
     <ol className={rows.list} aria-label="Today’s tasks" data-tour="home-today">
       {groups.families.map(family => [pill(family.key, family.label, family.total ? `${family.done} of ${family.total}` : family.key === "assignment" ? "optional" : undefined), ...family.tasks.map(row)])}

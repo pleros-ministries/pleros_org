@@ -18,6 +18,8 @@ export type ReportPerson = {
   /** Full days in a row without a report before the day on show. */
   missed: number;
   groupName: string | null;
+  /** Whether the viewer has marked this day's report as seen (Pastor, 29 December 2026). */
+  seen?: boolean;
 };
 
 /** Days shown missed from three in a row (the callout on Oversight). */

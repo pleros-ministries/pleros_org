@@ -8,6 +8,7 @@ import type { OversightReportsView } from "@/lib/db/queries/oversight-reports";
 import { OversightHeader } from "../oversight-nav";
 import { OTHER_GROUPS_TITLE, OTHER_REPORTS_PATH } from "../group-oversight/model";
 import { GroupRows, REPORTS_PATH, ReportDays, groupPath, withDay } from "./parts";
+import { MeetingsHeld } from "./meetings-held";
 import { ReportPeople } from "./report-people";
 import styles from "./oversight-reports.module.css";
 
@@ -30,6 +31,7 @@ export function ReportsHome({ view }: { view: OversightReportsView }) {
       <span className={styles.words}><b>{OTHER_GROUPS_TITLE}</b><small>{people(view.others)}</small></span>
       <ChevronRightIcon className={styles.go} aria-hidden="true" />
     </Link></li></ul> : null}
+    {view.meetings ? <MeetingsHeld meetings={view.meetings} day={day} today={today} week={view.days.map(item => item.key)} /> : null}
   </div>;
 }
 

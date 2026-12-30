@@ -1,0 +1,4 @@
+/* A report that's been seen: the app's own pale tick and a plain line (user, 29 December 2026: never a stamp). */
+.seen { display: flex; align-items: flex-start; gap: 8px; margin: 0; font-size: 13px; line-height: 20px; color: var(--color-text-muted); }
+.seen i { display: grid; flex: none; place-items: center; width: 20px; height: 20px; border-radius: 50%; background: #dfe7fb; color: #2056d6; }
+.seen svg { width: 11px; height: 11px; }

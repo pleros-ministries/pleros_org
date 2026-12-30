@@ -1,3 +1,4 @@
+import type { SeenBy } from "@/lib/community/report-seen";
 import { MEETING_LABEL, type NoPart } from "@/lib/community/meeting-report";
 import type { NoReasons, OwnMeetingDetail } from "@/lib/db/queries/report-answers";
 import { dailyCategoryStatus, type DailyReportCategory, type DailyReportDeclaration, type DailyReportStatus } from "@/lib/community/daily-report";
@@ -58,6 +59,8 @@ export type DailyReportSectionsProps = {
   assignment?: { goals: number; todos: number; done: number };
   /** The day's Doctrinal teaching and quiz, for Hearing the word and Assessment as on You Home. */
   lesson?: Lesson | null;
+  /** Who has seen this day's report (Pastor, 29 December 2026). */
+  seenBy?: SeenBy[];
 };
 
 export const PART_KIND = { evangelism: "outreach", discipleship: "follow_up" } as const;

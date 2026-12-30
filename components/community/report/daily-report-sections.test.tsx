@@ -170,8 +170,16 @@ describe("DailyReportSections: what shows", () => {
 
   test("says the report was submitted once it has been", () => {
     render(<DailyReportSections {...answered({ declarations: [{ category: "devotional", declaration: "confirmed" }] })} />);
-    expect(screen.getByText("Submitted to your oversight for today. Anything you add or change goes with it.")).toBeInTheDocument();
+    expect(screen.getByText("Submitted to your oversight for today")).toBeInTheDocument();
     expect(screen.queryByRole("button", { name: /Submit/ })).not.toBeInTheDocument();
+  });
+
+  test("who has seen a submitted report is said at the top, above the days' rows", () => {
+    const seenBy = [{ name: "Tunde Bakare" }];
+    const { rerender } = render(<DailyReportSections {...answered({ seenBy })} />);
+    expect(screen.queryByText("Seen by Tunde Bakare")).not.toBeInTheDocument();
+    rerender(<DailyReportSections {...answered({ seenBy, declarations: [{ category: "devotional", declaration: "confirmed" }] })} />);
+    expect(screen.getByText("Seen by Tunde Bakare").compareDocumentPosition(row("Evangelism"))).toBe(Node.DOCUMENT_POSITION_FOLLOWING);
   });
 
   test("natural assignment opens its page for the day", () => {
@@ -212,7 +220,7 @@ describe("DailyReportSections: Submit (Pastor, 15 December 2026)", () => {
   test("submitting confirms the day and says so at once", async () => {
     render(<DailyReportSections {...answered()} />);
     await userEvent.click(submitButton());
-    expect(screen.getByText("Submitted to your oversight for today. Anything you add or change goes with it.")).toBeInTheDocument();
+    expect(screen.getByText("Submitted to your oversight for today")).toBeInTheDocument();
     await vi.waitFor(() => expect(actions.declareDailyReport).toHaveBeenCalledWith({ dateKey: TODAY, category: "devotional", declaration: "confirmed" }));
     expect(actions.declareDailyReport).toHaveBeenCalledTimes(1);
   });
@@ -228,7 +236,7 @@ describe("DailyReportSections: Submit (Pastor, 15 December 2026)", () => {
   test("an earlier day names its weekday; a preview submits on screen only", async () => {
     render(<DailyReportSections {...answered({ selected: "2026-12-12", preview: true })} />);
     await userEvent.click(screen.getByRole("button", { name: "Submit Saturday’s report" }));
-    expect(screen.getByText("Submitted to your oversight for this day. Anything you add or change goes with it.")).toBeInTheDocument();
+    expect(screen.getByText("Submitted to your oversight for this day")).toBeInTheDocument();
     expect(actions.declareDailyReport).not.toHaveBeenCalled();
   });
 

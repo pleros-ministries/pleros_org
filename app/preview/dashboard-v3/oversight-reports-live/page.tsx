@@ -18,16 +18,22 @@ export default async function OversightReportsLivePreview({ searchParams }: { se
   const at = (h: number, m: number) => `${today}T${String(h - 1).padStart(2, "0")}:${String(m).padStart(2, "0")}:00Z`;
   // Sample people only.
   const person = (name: string, group: string, extra: Partial<OversightReportsView["people"][number]> = {}) => ({ userId: name, name, reported: false, at: null, missed: 0, groupName: group, ...extra });
+  const meeting = (id: number, ago: number, kind: "Prayer" | "Teaching", leader: string, time: string, length: string, venue: string, workers: number, members: number, taught: string | null = null) =>
+    ({ id, day: shiftDate(today, -ago), kind: `${kind} meeting`, prayer: kind === "Prayer", leaderId: leader, leader, group: "Campus fellowship", time, length, venue, taught, workers, members });
   const data: OversightReportsView = {
     role: "leader", today, day: today, sub: "4 groups you lead · 16 people in all", updates: 2, others: 0, group: null,
     days: [0.9, 0.8, 0.85, 0.6, 0.7, 0.4, 0.56].map((share, index) => ({ key: shiftDate(today, index - 6), share })),
     people: [
       person("Musa Ibrahim", "Campus fellowship", { missed: 3 }), person("Chinedu Obi", "Campus fellowship"), person("Sola Ajayi", "Thursday Bible study", { missed: 4 }),
       person("Bisi Coker", "Thursday Bible study"), person("Halima Sule", "New believers", { missed: 7 }), person("Peter Okon", "New believers"), person("Dayo Ogun", "New believers"),
-      person("Tolu Adebayo", "Campus fellowship", { reported: true, at: at(20, 42) }), person("Kemi Okafor", "Campus fellowship", { reported: true, at: at(21, 5) }),
+      person("Tolu Adebayo", "Campus fellowship", { reported: true, at: at(20, 42) }), person("Kemi Okafor", "Campus fellowship", { seen: true, reported: true, at: at(21, 5) }),
       person("Grace Eze", "Campus fellowship", { reported: true, at: at(19, 58) }), person("Funmi Lawal", "Campus fellowship", { reported: true, at: at(21, 20) }),
       person("Ade Bello", "Campus fellowship", { reported: true, at: at(20, 15) }), person("Ifeoma Nwosu", "Thursday Bible study", { reported: true, at: at(21, 1) }),
       person("Ngozi Uche", "Yaba leaders", { reported: true, at: at(20, 30) }), person("Femi Oyelaran", "Yaba leaders", { reported: true, at: at(20, 50) }), person("Joy Ekpo", "New believers", { reported: true, at: at(21, 12) }),
+    ],
+    meetings: [
+      meeting(1, 0, "Prayer", "Funmi Lawal", "6 am to 7:30 am", "1 hr 30 min", "Unilag chapel hall", 4, 14), meeting(2, 0, "Teaching", "Ade Bello", "2 pm to 4 pm", "2 hr", "Yaba centre", 6, 25, "The new creation"),
+      meeting(3, 1, "Prayer", "Ade Bello", "8:30 pm to 9 pm", "30 min", "Online", 5, 17), meeting(4, 3, "Teaching", "Oluwaseun Adebayo", "5:30 pm to 7 pm", "1 hr 30 min", "Church hall", 3, 9, "Faith that works"),
     ],
     groups: [{ id: 4, name: "New believers", left: 3, total: 4 }, { id: 1, name: "Campus fellowship", left: 2, total: 7 }, { id: 2, name: "Thursday Bible study", left: 2, total: 3 }, { id: 3, name: "Yaba leaders", left: 0, total: 2 }],
   };

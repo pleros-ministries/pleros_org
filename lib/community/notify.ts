@@ -29,7 +29,8 @@ type Kind =
   | "enrollee_handed_over"
   | "follow_up_changed"
   | "unit_workers_added"
-  | "group_invitation";
+  | "group_invitation"
+  | "daily_report_seen";
 
 /**
  * Writes an in-app notification (the bell) for each recipient. De-duplicates

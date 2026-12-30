@@ -2,23 +2,25 @@
 
 import Link from "next/link";
 import type { CSSProperties } from "react";
-import { CheckIcon } from "lucide-react";
 
+import { seenLine, type SeenBy } from "@/lib/community/report-seen";
 import rows from "@/components/dashboard/v3/home-rows.module.css";
 import { dayHref } from "../day-picker";
+import { SeenLine } from "../seen-line";
 import styles from "../daily-report-sections.module.css";
 import { longDate, utcDate, weekday, type DayState } from "./model";
 
 const SHARE: Record<DayState, number> = { complete: 1, partial: .5, missing: 0 };
 
-/** "My reports" with History, then the day on show and how much of it is reported. */
-export function ReportHead({ selected, today, reported, total }: { selected: string; today: string; reported: number; total: number }) {
+/** "My reports" with History, then the day on show, how much of it is reported and who has seen it. */
+export function ReportHead({ selected, today, reported, total, seenBy = [] }: { selected: string; today: string; reported: number; total: number; seenBy?: SeenBy[] }) {
   return <>
     <header className={styles.rowsHead}>
       <h1>My reports</h1>
       <Link href="/dashboard/community/report/history" className={styles.quiet}>History</Link>
     </header>
     <p className={styles.lead}>{selected === today ? "Today, " : ""}{longDate(utcDate(selected)).replace(",", "")} · {reported} of {total} reported</p>
+    {seenBy.length ? <SeenLine className={styles.seenBy}>{seenLine(seenBy)}</SeenLine> : null}
   </>;
 }
 
@@ -41,7 +43,7 @@ export function DayRings({ days, week, today, selected }: { days: string[]; week
 /**
  * The day's Submit (Pastor, 15 December 2026): the report reaches the person's oversight only when
  * they submit it, once Evangelism, Discipleship and Meetings are answered. Before then it names what's
- * left; after, it says it went and that later changes go with it.
+ * left; after, it says it went, and nothing more (user, 29 December 2026).
  */
 export function ReportFoot({ writable, submitted, ready, unanswered, dayName, dayWord, pending, onSubmit }: {
   writable: boolean; submitted: boolean; ready: boolean; unanswered: string[];
@@ -49,18 +51,12 @@ export function ReportFoot({ writable, submitted, ready, unanswered, dayName, da
   dayName: string; dayWord: string; pending: boolean; onSubmit: () => void;
 }) {
   if (!writable) return null;
-  if (submitted) return <>
-    <p className={styles.sent} role="status"><CheckIcon className="size-4" strokeWidth={2.5} aria-hidden="true" />Submitted to your oversight for {dayWord}. Anything you add or change goes with it.</p>
-    <p className={styles.meta}>You can report up to 7 days back.</p>
-  </>;
+  if (submitted) return <SeenLine className={styles.sent} role="status">Submitted to your oversight for {dayWord}</SeenLine>;
   const left = unanswered.length > 1 ? `${unanswered.slice(0, -1).join(", ")} and ${unanswered.at(-1)}` : unanswered[0];
-  return <>
-    <section className={styles.submitBar} aria-label="Submit your report">
-      <p>{ready ? "Your oversight sees this report once you submit it." : `Answer ${left}, then submit.`}</p>
-      <button type="button" className={styles.submitButton} disabled={!ready || pending} onClick={onSubmit}>Submit {dayName} report</button>
-    </section>
-    <p className={styles.meta}>You can report up to 7 days back.</p>
-  </>;
+  return <section className={styles.submitBar} aria-label="Submit your report">
+    <p>{ready ? "Your oversight sees this report once you submit it." : `Answer ${left}, then submit.`}</p>
+    <button type="button" className={styles.submitButton} disabled={!ready || pending} onClick={onSubmit}>Submit {dayName} report</button>
+  </section>;
 }
 
 /** A view-only day says so; a failed action or save says what went wrong. */
