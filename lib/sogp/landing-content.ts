@@ -170,7 +170,7 @@ export const sogpLandingContent = {
     {
       question: "How do I earn a certificate?",
       answer:
-        "You earn a certificate by meeting the demands of SOGP. These will be explained during your orientation message.",
+        "You earn a certificate by meeting the demands of SOGP. Your dashboard shows what’s needed and how far you’ve come.",
     },
   ],
 } as const;
