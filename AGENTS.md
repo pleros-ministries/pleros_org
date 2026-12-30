@@ -143,6 +143,9 @@ Pastor, 19 October; plan in `docs/plans/groups-as-oversight.md`. Groups replace 
 - Targets are `data-tour` attributes on the real components; keep them when changing those screens.
 - Progress lives in `learning_tour_progress` (migration 0080): status active/done/skipped, step, path and plan mode, so it resumes on any device and never shows again once done or skipped. Off the tour's pages, a "Continue the tour" pill leads back.
 - `/demo` (user, 27 November) is the same tour over the same components for showing it without an account, such as to the Pastor. It's an open link with `noindex` and sample data only. "Jump to a step" opens it at any step of any path, for either arrival (signed up, or group link). It replays the taps that lead there, such as opening a card or adding a series.
+- `/demo/sign-up` (user, 30 December) is the whole of signing up on the real screens, filled in with a sample person, so the Pastor can walk through it without typing: the website, details, email code, password, welcome questions, Get the app, then on into `/demo`. "All steps" opens any of them (`?step=details`).
+  - The sign-up screens save and move on through `SignupWritesProvider` (`components/sogp/signup-writes.tsx`): the real API routes on the site, answers of its own in the demo. A new sign-up step belongs in `app/demo/sign-up/steps.ts` too, so the demo stays true.
+  - Analytics never load on `/demo`.
 - Nothing in `/demo` saves:
   - the path chooser and plan builder save through `LearningWritesProvider` (`components/sogp/learning/learning-writes.tsx`), which is the real server actions on the dashboard and an in-memory copy in the demo;
   - every other same-origin write in the demo is answered in the browser, so someone signed in can't tick their own day by mistake;

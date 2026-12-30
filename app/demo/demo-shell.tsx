@@ -1,5 +1,6 @@
 "use client";
 import { createContext, useContext, useEffect, useLayoutEffect, useMemo, useRef, useState, type MouseEvent, type ReactNode } from "react";
+import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { CompassIcon, RotateCcwIcon, XIcon } from "lucide-react";
@@ -198,6 +199,7 @@ function Picker({ arrival: initial, onJump, onClose }: { arrival: Arrival; onJum
         </li>)}
       </ol>
       <button type="button" className={styles.restart} onClick={() => onJump(arrival, null, "welcome")}><RotateCcwIcon className="size-3.5" strokeWidth={2.2} aria-hidden="true" />Start over from the welcome</button>
+      <Link href="/demo/sign-up" className={styles.restart}><RotateCcwIcon className="size-3.5" strokeWidth={2.2} aria-hidden="true" />Start from sign-up</Link>
     </div>
   </div>;
 }

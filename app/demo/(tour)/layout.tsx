@@ -3,7 +3,7 @@ import type { ReactNode } from "react";
 import { dashboardFont, dashboardHeadingFont } from "@/components/dashboard/v3/font";
 import styles from "@/components/dashboard/v3/dashboard.module.css";
 
-import { DemoShell } from "./demo-shell";
+import { DemoShell } from "@/app/demo/demo-shell";
 
 export const metadata = { title: "Pleros demo", robots: { index: false, follow: false } };
 

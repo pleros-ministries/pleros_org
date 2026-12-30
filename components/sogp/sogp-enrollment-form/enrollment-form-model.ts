@@ -5,6 +5,7 @@ import {
   type SogpEnrollmentErrors,
 } from "@/lib/sogp/enrollment";
 import { getSogpCountryOrDefault } from "@/lib/sogp/countries";
+import type { SignupWrites } from "../signup-writes";
 
 export type EnrollmentResponse = {
   redirectTo?: string;
@@ -108,20 +109,16 @@ export function enrollmentErrorMessage(error: EnrollmentResponse): string {
   );
 }
 
-export async function submitEnrollment(body: Record<string, unknown>) {
+export async function submitEnrollment(send: SignupWrites["send"], body: Record<string, unknown>) {
   const params = new URLSearchParams(window.location.search);
-  const response = await fetch("/api/sogp/enrol/start", {
-    method: "POST",
-    headers: { "Content-Type": "application/json" },
-    body: JSON.stringify({
-      ...body,
-      utmSource: params.get("utm_source"),
-      utmMedium: params.get("utm_medium"),
-      utmCampaign: params.get("utm_campaign"),
-      utmContent: params.get("utm_content"),
-      utmTerm: params.get("utm_term"),
-      ref: params.get("ref"),
-    }),
+  const response = await send("/api/sogp/enrol/start", {
+    ...body,
+    utmSource: params.get("utm_source"),
+    utmMedium: params.get("utm_medium"),
+    utmCampaign: params.get("utm_campaign"),
+    utmContent: params.get("utm_content"),
+    utmTerm: params.get("utm_term"),
+    ref: params.get("ref"),
   });
   const payload = (await response.json()) as EnrollmentResponse;
   if (!response.ok) throw payload;

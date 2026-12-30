@@ -5,6 +5,7 @@ import { useEffect, useState } from "react";
 
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
+import { useSignupWrites, type SignupWrites } from "./signup-writes";
 
 type SetupStep = "verify" | "password";
 
@@ -15,12 +16,8 @@ type ApiError = {
   redirectTo?: string;
 };
 
-async function postJson(path: string, body: Record<string, unknown> = {}) {
-  const response = await fetch(path, {
-    method: "POST",
-    headers: { "Content-Type": "application/json" },
-    body: JSON.stringify(body),
-  });
+async function postJson(send: SignupWrites["send"], path: string, body: Record<string, unknown> = {}) {
+  const response = await send(path, body);
   if (!response.ok) {
     const errorPayload = (await response.json().catch(() => null)) as ApiError | null;
     throw errorPayload ?? { error: "Something went wrong. Try again." };
@@ -36,9 +33,10 @@ export function SogpSetupForm({
   initialStep: SetupStep;
 }) {
   const [step, setStep] = useState<SetupStep>(initialStep);
-  const [otp, setOtp] = useState("");
-  const [password, setPassword] = useState("");
-  const [confirmation, setConfirmation] = useState("");
+  const { send, go, sample } = useSignupWrites();
+  const [otp, setOtp] = useState(sample?.code ?? "");
+  const [password, setPassword] = useState(sample?.password ?? "");
+  const [confirmation, setConfirmation] = useState(sample?.password ?? "");
   const [showPassword, setShowPassword] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [fieldErrors, setFieldErrors] = useState<Record<string, string>>({});
@@ -66,8 +64,9 @@ export function SogpSetupForm({
 
     setPending(true);
     try {
-      await postJson("/api/sogp/enrol/verify", { otp });
-      setStep("password");
+      await postJson(send, "/api/sogp/enrol/verify", { otp });
+      if (go) go("/setup?step=password");
+      else setStep("password");
     } catch (caught) {
       setError((caught as ApiError)?.error ?? "That code could not be verified.");
     } finally {
@@ -79,7 +78,7 @@ export function SogpSetupForm({
     setError(null);
     setPending(true);
     try {
-      await postJson("/api/sogp/enrol/resend");
+      await postJson(send, "/api/sogp/enrol/resend");
       setResendSeconds(60);
     } catch (caught) {
       setError((caught as ApiError)?.error ?? "Another code could not be sent.");
@@ -95,13 +94,13 @@ export function SogpSetupForm({
     setPending(true);
 
     try {
-      const payload = await postJson("/api/sogp/enrol/complete", {
+      const payload = await postJson(send, "/api/sogp/enrol/complete", {
         password,
         confirmation,
       });
-      window.location.assign(
-        payload.redirectTo ?? "/dashboard/welcomepack/join",
-      );
+      const next = payload.redirectTo ?? "/dashboard/welcomepack/join";
+      if (go) go(next);
+      else window.location.assign(next);
     } catch (caught) {
       const apiError = caught as ApiError;
       setFieldErrors(apiError?.errors ?? {});

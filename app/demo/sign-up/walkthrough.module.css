@@ -1,0 +1,6 @@
+/* The site's own top bar sticks under the demo bar, not behind it. */
+.site header { top: 32px; }
+
+.step { display: grid; grid-template-columns: 22px minmax(0, 1fr) auto; align-items: center; gap: 10px; min-height: 44px; padding: 8px 12px; background: white; color: var(--color-text-strong); font-size: 13.5px; line-height: 20px; transition: background-color 150ms var(--ease-out); }
+.step:hover { background: #f6f7f9; color: var(--color-text-strong); }
+.step[aria-current] { background: #eef2fd; }

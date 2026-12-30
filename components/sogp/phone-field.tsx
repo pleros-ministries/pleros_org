@@ -28,6 +28,8 @@ function formatNational(value: string, country: CountryCode) {
 
 type PhoneFieldProps = {
   defaultCountryCode: CountryCode;
+  /** A number to start with, as typed. The caller already holds its value. */
+  defaultNumber?: string;
   invalid?: boolean;
   describedBy?: string;
   /** Emits the E.164 number when the input parses, otherwise the raw digits. */
@@ -38,6 +40,7 @@ type PhoneFieldProps = {
 
 export function PhoneField({
   defaultCountryCode,
+  defaultNumber = "",
   invalid,
   describedBy,
   onChange,
@@ -46,7 +49,7 @@ export function PhoneField({
   const [country, setCountry] = useState<SogpCountryOption>(() =>
     getSogpCountryOrDefault(defaultCountryCode),
   );
-  const [value, setValue] = useState("");
+  const [value, setValue] = useState(() => defaultNumber && formatNational(defaultNumber, defaultCountryCode));
 
   const placeholder = useMemo(() => {
     try {
