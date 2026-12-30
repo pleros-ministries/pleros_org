@@ -70,19 +70,13 @@ export function WelcomePackHubGrid({ items }: { items: WelcomePackHubItem[] }) {
 
 // ─── Media ───────────────────────────────────────────────────────────────
 
-/**
- * Welcome Pack video. `square` keeps the full 720px square welcome frame
- * (object-contain); `wide` is the 16:9 orientation video. Metadata-only
- * preload in both cases.
- */
+/** The 16:9 orientation video. Metadata-only preload. */
 export function WelcomePackVideo({
   src,
   poster,
-  shape,
 }: {
   src: string;
   poster?: string | null;
-  shape: "square" | "wide";
 }) {
   return (
     <video
@@ -91,26 +85,8 @@ export function WelcomePackVideo({
       preload="metadata"
       src={src}
       poster={poster ?? undefined}
-      className={cn(
-        "w-full max-w-full rounded-[var(--radius-md)] bg-black",
-        shape === "square" ? "aspect-square object-contain" : "aspect-video object-cover",
-      )}
+      className="aspect-video w-full max-w-full rounded-[var(--radius-md)] bg-black object-cover"
     />
-  );
-}
-
-export function WelcomePackVideoPlaceholder() {
-  return (
-    <div className={cn(panel, "grid min-w-0 aspect-video place-items-center p-5 text-center")}>
-      <div className="grid gap-1">
-        <strong className="text-[15px] font-medium text-(--color-text-strong)">
-          Welcome message video coming soon
-        </strong>
-        <span className="text-[13px] text-(--color-text-muted)">
-          The final welcome message will appear here.
-        </span>
-      </div>
-    </div>
   );
 }
 

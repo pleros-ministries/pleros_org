@@ -137,7 +137,7 @@ const DASHBOARD_FOCUS: Array<[RegExp, (match: RegExpMatchArray) => DashboardFocu
   // An earlier day on its own page (Pastor, 11 December 2026), opened from Home's week.
   [/^\/dashboard\/day\/(\d{4}-\d{2}-\d{2})$/, m => ({ title: DAY_TITLE_FORMAT.format(new Date(`${m[1]}T00:00:00.000Z`)), back: YOU })],
   [/^\/dashboard\/discipleship-journey\/[^/]+$/, () => ({ title: "Discipleship journey", back: { href: "/dashboard/discipleship-journey", label: "Back to discipleship journey" } })],
-  [/^\/dashboard\/welcomepack\/([^/]+)/, m => ({ title: ({ join: "Join", setup: "Get the app", gifts: "Your gifts", orientation: "Orientation video", audiobook: "Audiobook" } as Record<string, string>)[m[1]] ?? "Welcome Pack", back: { href: "/dashboard/welcomepack", label: "Back to Welcome Pack" } })],
+  [/^\/dashboard\/welcomepack\/([^/]+)/, m => ({ title: ({ join: "About you", setup: "Get the app", gifts: "Your gifts", orientation: "Orientation video", audiobook: "Audiobook" } as Record<string, string>)[m[1]] ?? "Welcome Pack", back: { href: "/dashboard/welcomepack", label: "Back to Welcome Pack" } })],
   [/^\/dashboard\/(welcomepack|discipleship-journey)(\/.*)?$/, m => ({
     title: m[1] === "welcomepack" ? "Welcome Pack" : "Discipleship journey",
     back: YOU,

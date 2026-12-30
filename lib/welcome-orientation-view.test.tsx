@@ -4,7 +4,7 @@ import { OrientationSurveyView } from "@/components/dashboard/shared/orientation
 import { SOGP_ORIENTATION_REASONS } from "@/lib/sogp/orientation-survey";
 const callbacks = { onToggle: vi.fn(), onQuestionChange: vi.fn(), onSubmit: vi.fn() };
 function render(reasons: string[], question: string, completed = false) {
-  return renderToStaticMarkup(<OrientationSurveyView {...callbacks} completed={completed} reasons={reasons} question={question} telegramUrl="https://t.me/pleros_sogp" />);
+  return renderToStaticMarkup(<OrientationSurveyView {...callbacks} completed={completed} reasons={reasons} question={question} />);
 }
 test("requires three reasons and a question before continuing", () => {
   const reasons = SOGP_ORIENTATION_REASONS.slice(0, 3).map(reason => reason.value);
@@ -15,6 +15,7 @@ test("requires three reasons and a question before continuing", () => {
 });
 test("completed survey exposes the handoff instead of resubmitting answers", () => {
   const html = render([], "", true);
-  expect(html).toContain('href="https://t.me/pleros_sogp"');
+  expect(html).toContain('href="/dashboard/welcomepack/setup"');
   expect(html).not.toContain("<form");
+  expect(html).not.toMatch(/telegram|t\.me/i);
 });

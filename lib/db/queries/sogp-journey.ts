@@ -87,15 +87,6 @@ async function readSogpDashboardAccess(userId: string) {
       };
 }
 
-export async function getSogpEnrollmentTelegramUrl(userId: string) {
-  const row = await getEnrollmentCohort(userId);
-  return (
-    row?.cohort.telegramDiscussionUrl ??
-    row?.cohort.telegramChannelUrl ??
-    "https://t.me/pleros_sogp"
-  );
-}
-
 export async function getOrientationSurveyStatus(userId: string) {
   const row = await getEnrollmentCohort(userId);
   if (!row) return { enrollmentId: null, completed: false };

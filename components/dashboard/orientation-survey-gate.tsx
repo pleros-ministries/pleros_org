@@ -3,13 +3,11 @@
 import { useState } from "react";
 import { useRouter } from "next/navigation";
 
-import { OrientationSurveyView, REQUIRED_ORIENTATION_REASONS as REQUIRED_REASON_COUNT } from "./shared/orientation-survey";
+import { AFTER_ORIENTATION_HREF, OrientationSurveyView, REQUIRED_ORIENTATION_REASONS as REQUIRED_REASON_COUNT } from "./shared/orientation-survey";
 
 export function OrientationSurveyGate({
-  telegramUrl,
   initialCompleted,
 }: {
-  telegramUrl: string;
   initialCompleted: boolean;
 }) {
   const router = useRouter();
@@ -51,6 +49,7 @@ export function OrientationSurveyGate({
         throw new Error(payload?.error ?? "Could not save your answers.");
       }
       setCompleted(true);
+      router.push(AFTER_ORIENTATION_HREF);
     } catch (submitError) {
       setError(
         submitError instanceof Error
@@ -62,5 +61,5 @@ export function OrientationSurveyGate({
     }
   }
 
-  return <OrientationSurveyView completed={completed} reasons={reasons} question={question} submitting={submitting} error={error} telegramUrl={telegramUrl} onToggle={toggleReason} onQuestionChange={setQuestion} onSubmit={handleSubmit} onContinue={() => router.push("/dashboard/welcomepack/setup")} />;
+  return <OrientationSurveyView completed={completed} reasons={reasons} question={question} submitting={submitting} error={error} onToggle={toggleReason} onQuestionChange={setQuestion} onSubmit={handleSubmit} />;
 }
