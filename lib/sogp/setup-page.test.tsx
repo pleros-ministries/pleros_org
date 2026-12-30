@@ -18,8 +18,8 @@ test("guards setup and exposes email verification before password creation", () 
   expect(formSource).toContain('autoComplete="one-time-code"');
   expect(formSource).toContain('inputMode="numeric"');
   expect(formSource).toContain("Create your password");
-  expect(formSource).toContain('postJson("/api/sogp/enrol/verify"');
-  expect(formSource).toContain('postJson("/api/sogp/enrol/complete"');
+  expect(formSource).toContain('postJson(send, "/api/sogp/enrol/verify"');
+  expect(formSource).toContain('postJson(send, "/api/sogp/enrol/complete"');
   expect(formSource).not.toContain("localStorage");
   expect(formSource).not.toContain("sessionStorage");
 });

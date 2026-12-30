@@ -66,7 +66,7 @@ test("keeps the enrolment page focused with a compact summary list", () => {
   expect(formSource).toContain('id="referralSourceOther"');
   // Every picker is the one native <select> part.
   expect(formSource).toMatch(/<select\s+id=\{id\}/);
-  expect(formSource).toContain('fetch("/api/sogp/enrol/start"');
+  expect(formSource).toContain('send("/api/sogp/enrol/start"');
   expect(pageSource).toContain('href="/login?returnTo=/dashboard/sogp"');
   expect(pageSource).toContain("Already enrolled? Log in");
   expect(formSource).not.toContain("What do you want to get out of SOGP?");

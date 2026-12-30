@@ -10,6 +10,7 @@ import {
   type SogpEnrollmentErrors,
 } from "@/lib/sogp/enrollment";
 import type { SogpCountryOption } from "@/lib/sogp/countries";
+import { useSignupWrites } from "../signup-writes";
 import { trackSogpEvent } from "../sogp-analytics";
 import {
   enrollmentErrorMessage,
@@ -24,7 +25,8 @@ import {
 
 /** Holds the enrolment form's values, its visible errors and the submit. */
 export function useSogpEnrollmentForm(defaultCountryCode: CountryCode) {
-  const [values, setValues] = useState(() => initialEnrollmentValues(defaultCountryCode));
+  const { send, go, sample } = useSignupWrites();
+  const [values, setValues] = useState(() => ({ ...initialEnrollmentValues(defaultCountryCode), ...sample?.enrollment }));
   const [submitAttempted, setSubmitAttempted] = useState(false);
   const [serverErrors, setServerErrors] = useState<SogpEnrollmentErrors>({});
   const [formError, setFormError] = useState<string | null>(null);
@@ -37,12 +39,14 @@ export function useSogpEnrollmentForm(defaultCountryCode: CountryCode) {
   );
 
   const mutation = useMutation({
-    mutationFn: submitEnrollment,
+    mutationFn: (body: EnrollmentFormValues) => submitEnrollment(send, body),
     onSuccess(payload) {
+      const next = payload.redirectTo ?? "/setup";
+      if (go) return go(next);
       trackSogpEvent(
         payload.alreadyEnrolled ? "sogp_already_enrolled" : "sogp_email_verification_sent",
       );
-      window.location.assign(payload.redirectTo ?? "/setup");
+      window.location.assign(next);
     },
     onError(error: EnrollmentResponse) {
       setServerErrors(error.errors ?? {});
@@ -105,7 +109,7 @@ export function useSogpEnrollmentForm(defaultCountryCode: CountryCode) {
     event.preventDefault();
     setSubmitAttempted(true);
     setServerErrors({});
-    trackSogpEvent("sogp_enrolment_started");
+    if (!sample) trackSogpEvent("sogp_enrolment_started");
 
     if (Object.keys(clientErrors).length > 0) {
       setFormError(FILL_IN_MESSAGE);
