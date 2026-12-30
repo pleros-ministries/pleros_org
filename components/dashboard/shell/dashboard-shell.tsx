@@ -19,6 +19,7 @@ import type { DashboardNavSection } from "@/lib/dashboard/navigation";
 import { dashboardAreaForPath, dashboardFocusForPath, dashboardAreaHref } from "@/lib/dashboard/shell-navigation";
 import type { DashboardArea } from "@/lib/dashboard/swipe-tabs";
 import { cn } from "@/lib/utils";
+import { forgetDashboardUsed, rememberDashboardUsed } from "@/lib/website-viewer";
 
 import { DashboardMenuNavigation } from "./dashboard-menu-navigation";
 import frame from "./dashboard-shell.module.css";
@@ -118,7 +119,7 @@ function AccountActions({ compact = false }: { compact?: boolean }) {
     {/* Download Pleros, always to hand but quiet (Pastor, 20 October); hidden once installed. */}
     {compact ? null : <GetAppButton tone="quiet" className="w-full" />}
     {/* Full reload after sign-out so no preserved page state survives for the next person. */}
-    <form action={async () => { await signOutDashboardAction(); window.location.assign("/login"); }} className="flex flex-1"><SignOutSubmit compact={compact} /></form>
+    <form action={async () => { await signOutDashboardAction(); forgetDashboardUsed(); window.location.assign("/login"); }} className="flex flex-1"><SignOutSubmit compact={compact} /></form>
   </div>;
 }
 
@@ -243,6 +244,10 @@ export function DashboardShell({ viewer, sections, children, notificationControl
     // sections only changes identity on refresh; the remembered targets are what matter.
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [pathname, routedArea, router]);
+  // The public site greets this device as a member from now on. Previews and the
+  // demo use this shell too, and don't count.
+  const onDashboard = pathname.startsWith("/dashboard");
+  useEffect(() => { if (onDashboard) rememberDashboardUsed(viewer.name); }, [onDashboard, viewer.name]);
   // Desktop sidebar can fold to an icon rail; remembered per browser. The fold
   // is a FLIP: the page takes its final margin at once (one layout) and slides
   // from where it was, while the full-width sidebar is trimmed from the right in

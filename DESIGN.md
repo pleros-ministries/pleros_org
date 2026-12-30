@@ -343,6 +343,12 @@ My reports (Community Home → Your reports, `components/community/report/daily-
 - **Colour:** brand blue CTAs and soft sky. Questions and podcast surfaces lean bright, low-saturation yellow or olive, never orange.
 - **Community photography:** greyscale under a dark overlay, featuring Black and African people. The blue tint was rejected.
 - **Controls:** public controls keep 44px targets. Desktop nav dropdowns are full-width stacked panels. The mobile drawer is square-cornered and fully off-canvas when closed.
+- **The way into the dashboard** (Pastor, 30 December 2026: the website's main job is to get people using their dashboard; user, same day; `components/home/site-dashboard-button.tsx`, `homepage-dashboard-card.tsx`, `lib/website-viewer.ts`):
+  - **Every public page's top bar** has one lime "Dashboard" button, beside the menu on phones, and the bar stays in view while scrolling.
+  - **The homepage opens on a sky card:** "Grow in God’s purpose, one day at a time" with a glimpse of the day's tasks for someone new; "Welcome back, Daniel" and "Visit your dashboard to continue your journey in God’s purpose." for someone who has used their dashboard on this device. Its text is deep ink (#141b34), never grey-blue on the sky.
+  - It has a close button, and stays closed on that device; the top bar's button never goes.
+  - Someone new who taps Dashboard first sees three reasons to have one, then Create or Log in.
+  - No SOGP pop-up over the homepage: the card does that job.
 - **SOGP landing (`/sogp`):**
   - no navbar;
   - white hero with a four-part headline, the welcome video, and "Enrol for free" only after free access is explained;

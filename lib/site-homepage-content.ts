@@ -62,10 +62,6 @@ export const homeNavLinks: HomeNavLink[] = [
   { href: "/contact", label: "Contact" },
 ];
 
-export const homeDesktopNavStandaloneLinks: HomeNavLink[] = [
-  { href: "/dashboard", label: "Dashboard" },
-];
-
 export const homeDesktopNavGroups: HomeNavGroup[] = [
   {
     label: "Pathways",

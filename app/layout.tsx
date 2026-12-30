@@ -5,6 +5,7 @@ import { beVietnamPro, sen } from "@/lib/fonts";
 import localFont from "next/font/local";
 import "./fonts/self-hosted.css";
 import "./globals.css";
+import { websiteViewerScript } from "@/lib/website-viewer";
 
 const suisseIntl = localFont({
   src: [
@@ -69,6 +70,8 @@ export default function RootLayout({
       suppressHydrationWarning
     >
       <body className="page-shell antialiased" suppressHydrationWarning>
+        {/* Before the first paint, so the homepage card never swaps or jumps. */}
+        <script dangerouslySetInnerHTML={{ __html: websiteViewerScript }} />
         {/* Reads usePathname(); Cache Components needs it behind Suspense. */}
         <Suspense fallback={null}><RootIntegrations /></Suspense>
         {children}

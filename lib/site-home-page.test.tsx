@@ -367,10 +367,9 @@ describe("site home page", () => {
     );
 
     expect(navSource).toContain('aria-label="Main"');
-    expect(navSource).toContain("site-desktop-nav-link");
     expect(navSource).toContain("HomepageNavDropdown");
     expect(navSource).toContain("homeDesktopNavGroups");
-    expect(navSource).toContain("homeDesktopNavStandaloneLinks");
+    expect(navSource).toContain("<SiteDashboardButton");
     expect(navSource).toContain("hidden min-w-0 flex-1 items-center justify-end gap-0.5 lg:flex");
     expect(navSource).toContain('<div className="lg:hidden">');
     expect(navSource).toContain("site-shell-bar-inner");
@@ -426,25 +425,14 @@ describe("site home page", () => {
     expect(globalsSource).toContain('font-family: var(--font-sen), "Sen", var(--font-heading) !important;');
   });
 
-  test("wires a homepage-only SOGP enrolment drawer", () => {
+  test("opens the homepage on the dashboard card, with no SOGP pop-up over it", () => {
     const viewSource = readFileSync(
       join(process.cwd(), "components", "home", "homepage-view.tsx"),
       "utf8",
     );
 
-    expect(viewSource).toContain("HomepageSogpDrawer");
-    expect(viewSource).toContain("<HomepageSogpDrawer");
-    expect(viewSource).toContain(
-      "Want to grow and fulfil God&apos;s purpose for your life?",
-    );
-    expect(viewSource).toContain(
-      "Have questions on difficult matters about God and the Christian faith?",
-    );
-    expect(viewSource).toContain(
-      "Learn, ask questions and grow to fulfil God&apos;s purpose.",
-    );
-    expect(viewSource).toContain('ctaLabel="Enrol for SOGP"');
-    expect(viewSource).toContain('ctaHref="/sogp"');
+    expect(viewSource).toContain("<HomepageDashboardCard />");
+    expect(viewSource).not.toContain("SogpDrawer");
     expect(viewSource).not.toContain("HomepageGiftDrawer");
     expect(viewSource).not.toContain("readWelcomeAccessToken");
   });
