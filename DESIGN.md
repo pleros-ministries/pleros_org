@@ -296,7 +296,7 @@ Most of these classes come from `components/community/discipleship/discipleship-
 
 - **Seen** (Pastor, 29 December 2026): a submitted report carries a blue "New" chip (#e4ebfd on #2331ae) until the overseer opens it and presses Mark as seen, then a small blue tick and "Seen"; the sheet's foot then leads on to the next one, pale blue.
   - **Everywhere it's said, it is one plain line** beside a 20px pale blue tick (`SeenLine`): "Seen by Tunde Bakare". Never a stamp, a badge or a tilt (user: "it feels out of place"), and never when it was seen (user, 29 December 2026).
-- **Meetings held** (Pastor, 29 December 2026): under the groups, the day's meetings on rose tiles: kind, "Led by …", time and how many were present, each opening its details in a sheet, then one "Who attended a meeting" row.
+- **Meetings held** (Pastor, 29 December 2026; user, 30 December): under the groups, a segmented switch for the day on show or Last 7 days, then line tabs, Meeting type and Leader, so both groupings sit at the same level. Each type (rose tile) or leader (initials) is a card, always open, with a row per meeting: the leader or the kind, the time (with its day over seven days) and how many were present. A meeting opens its details in a sheet. No "Who attended a meeting" row.
 
 ### The weekly report card
 

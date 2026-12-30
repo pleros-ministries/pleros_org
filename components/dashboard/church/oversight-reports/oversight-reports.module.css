@@ -67,9 +67,15 @@
 .count { display: grid; flex: none; justify-items: end; }
 .count b { font-size: 15px; line-height: 20px; font-weight: 500; font-variant-numeric: tabular-nums; }
 .count small { font-size: 11.5px; line-height: 14px; color: var(--color-text-muted); }
-.attended { display: grid; margin: 0; padding: 0; list-style: none; }
-.attended li { display: flex; align-items: center; gap: 12px; min-height: 56px; }
-.attended li + li { border-top: 1px solid #eef0f3; }
+.meetingHead { display: flex; align-items: center; gap: 12px; padding: 12px 14px; }
+.meetingRow { border-top: 1px solid #eef0f3; }
+.range { display: grid; grid-template-columns: 1fr 1fr; padding: 3px; border-radius: 10px; background: #eceef2; }
+.range button { height: 32px; border: 0; border-radius: 7px; background: none; color: var(--color-text-muted); font: inherit; font-size: 13px; font-weight: 500; cursor: pointer; }
+.range button[aria-pressed="true"] { background: white; color: var(--color-text-strong); box-shadow: 0 1px 2px rgb(0 0 0 / 8%); }
+.lineTabs { display: flex; gap: 20px; border-bottom: 1px solid var(--dashboard-panel-edge, #e2e5ea); }
+.lineTabs button { min-height: 36px; margin-bottom: -1px; padding: 0; border: 0; border-bottom: 2px solid transparent; background: none; color: var(--color-text-muted); font: inherit; font-size: 13.5px; font-weight: 500; cursor: pointer; }
+.lineTabs button[aria-selected="true"] { border-color: #2056d6; color: var(--color-text-strong); }
+.range button:focus-visible, .lineTabs button:focus-visible { outline: 2px solid #2056d6; outline-offset: 1px; border-radius: 4px; }
 .more { justify-self: start; min-height: 32px; display: inline-flex; align-items: center; color: var(--color-community-blue, #2056d6); font-size: 12.5px; font-weight: 500; text-decoration: none; }
 .error { margin: 0; font-size: 13px; color: #b42318; }
 

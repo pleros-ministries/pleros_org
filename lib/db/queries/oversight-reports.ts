@@ -8,7 +8,7 @@ import { activityKindLabel } from "@/lib/community/ministry-activities";
 import { dayShare, isComplete, missedDays, sortByStatus, type ReportPerson } from "@/lib/community/oversight-reports";
 import { CommunityError } from "@/lib/community/errors";
 import { notify } from "@/lib/community/notify";
-import type { MeetingsDay } from "@/lib/community/oversight-meetings";
+import type { HeldMeeting } from "@/lib/community/oversight-meetings";
 import { db } from "@/lib/db";
 import * as s from "@/lib/db/schema";
 import { lagosToday, shiftDate } from "@/lib/sogp/daily-date";
@@ -16,7 +16,7 @@ import { lagosToday, shiftDate } from "@/lib/sogp/daily-date";
 import { loadDailyReportingFacts } from "./church-reports";
 import { dailyReportingEnabled } from "./daily-report-declarations";
 import { getGroupOversight, loadNames, type GroupOversightData, type GroupOversightPerson } from "./group-oversight";
-import { loadMeetingsDay } from "./oversight-meetings";
+import { loadHeldMeetings } from "./oversight-meetings";
 import { listSeenByViewer } from "./report-seen";
 import { getOversightUpdates } from "./oversight-updates";
 import { requireReportAccess } from "./oversight-tree";
@@ -84,8 +84,8 @@ export type OversightReportsView = {
   others: number;
   /** Home only: the header's line and Updates' count. */
   sub: string; updates: number;
-  /** Home only: the day's meetings across your groups (Pastor, 29 December 2026); null when unreadable. */
-  meetings?: MeetingsDay | null;
+  /** Home only: meetings led by people under you in the last seven days, and on the day on show; null when unreadable. */
+  meetings?: HeldMeeting[] | null;
 };
 
 const groupRows = (groups: Map<number, { name: string; leader: string | null; members: Set<string> }>, finished: Map<string, string>) =>
@@ -112,7 +112,7 @@ export async function getOversightReports(viewerId: string, options: { day?: str
     loadFinishedByDay(scope.map(person => person.userId), [...new Set([...week, ...missedWindow, data.day])]),
     groupId === null ? getOversightUpdates(viewerId, data).then(rows => rows.filter(row => !row.done).length).catch(() => 0) : 0,
     listSeenByViewer(viewerId, scope.map(person => person.userId), data.day),
-    groupId === null ? loadMeetingsDay(viewerId, tree, data.day).catch(() => null) : null,
+    groupId === null ? loadHeldMeetings(viewerId, tree, [...new Set([...week, data.day])]).catch(() => null) : null,
   ]);
   const doneSets = new Map([...finished].map(([day, users]) => [day, new Set(users.keys())]));
   const onDay = finished.get(data.day) ?? new Map<string, string>();

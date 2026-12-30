@@ -25,6 +25,13 @@ export const dayWords = (day: string, today: string) => {
   return gap === 0 ? "Today" : gap === 1 ? "Yesterday" : longDay.format(utc(day));
 };
 
+const shortDay = new Intl.DateTimeFormat("en-GB", { weekday: "short", day: "numeric", month: "short", timeZone: "UTC" });
+/** "Today", "Yesterday" or "Sat 12 Dec", where a row or a switch has little room. */
+export const shortDayWords = (day: string, today: string) => {
+  const words = dayWords(day, today);
+  return words === "Today" || words === "Yesterday" ? words : shortDay.format(utc(day)).replace(",", "");
+};
+
 /** The last seven days as My reports' rings, each filling with how much of everyone reported. */
 export function ReportDays({ days, day, today, path, extra = "" }: { days: Array<{ key: string; share: number }>; day: string; today: string; path: string; extra?: string }) {
   return <nav className={styles.rings} aria-label="Choose a day">

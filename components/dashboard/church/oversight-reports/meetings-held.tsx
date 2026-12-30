@@ -5,43 +5,56 @@ import { useState } from "react";
 
 import groupStyles from "@/components/community/discipleship/discipleship-group.module.css";
 import { ReportSheet } from "@/components/community/report/report-sheet";
-import type { HeldMeeting, MeetingsDay } from "@/lib/community/oversight-meetings";
+import { groupMeetings, type HeldMeeting } from "@/lib/community/oversight-meetings";
 
-import { dayWords, initials } from "./parts";
+import { initials, shortDayWords } from "./parts";
 import styles from "./oversight-reports.module.css";
 
-const capital = (words: string) => words[0]!.toUpperCase() + words.slice(1);
+const count = (n: number) => `${n} ${n === 1 ? "meeting" : "meetings"}`;
+const present = (meeting: HeldMeeting) => meeting.workers + meeting.members;
+const TABS = [["type", "Meeting type"], ["leader", "Leader"]] as const;
+
+/** One meeting's details, the numbers present first. */
+function MeetingSheet({ meeting, when, onClose }: { meeting: HeldMeeting; when: string; onClose: () => void }) {
+  const facts = [["Present", String(present(meeting))], ["Workers", String(meeting.workers)], ["Members", String(meeting.members)],
+    ["Time", meeting.time && meeting.length ? `${meeting.time} · ${meeting.length}` : null], ["Venue", meeting.venue], ["Taught", meeting.taught], ["Group", meeting.group]] as const;
+  return <ReportSheet title={meeting.kind} subtitle={`Led by ${meeting.leader === "You" ? "you" : meeting.leader} · ${when}`} onClose={onClose}>{() => <ul className={styles.facts}>
+    {facts.map(([label, detail]) => detail ? <li key={label}><b>{label}</b><span>{detail}</span></li> : null)}
+  </ul>}</ReportSheet>;
+}
 
 /**
- * The day's meetings across your groups (Pastor, 29 December 2026), from the reports of those who led
- * them. Reports never say which meeting someone attended, so attendance is a list of its own.
+ * Meetings held (Pastor, 29 December 2026; user, 30 December): the day on show or the last seven days,
+ * then the same meetings by type or by leader, both at one level. Who attended isn't listed: reports
+ * never say which meeting someone attended.
  */
-export function MeetingsHeld({ meetings, day, today }: { meetings: MeetingsDay; day: string; today: string }) {
-  const [open, setOpen] = useState<HeldMeeting | "attended" | null>(null);
-  const { held, attended } = meetings, when = dayWords(day, today);
-  const people = new Set(attended.map(row => row.name)).size;
-  const close = () => setOpen(null);
+export function MeetingsHeld({ meetings, day, today, week }: { meetings: HeldMeeting[]; day: string; today: string; week: string[] }) {
+  const [wholeWeek, setWholeWeek] = useState(false);
+  const [by, setBy] = useState<"type" | "leader">("type");
+  const [open, setOpen] = useState<HeldMeeting | null>(null);
+  const shown = meetings.filter(meeting => wholeWeek ? week.includes(meeting.day) : meeting.day === day);
   return <>
-    <div className={groupStyles.sectionTitle}><h2>Meetings held</h2><span className={styles.when}>{when}</span></div>
-    {held.length || attended.length ? <ul className={styles.panel}>
-      {held.map(meeting => <li key={meeting.id}><button type="button" className={styles.row} onClick={() => setOpen(meeting)}>
-        <span className={styles.meetingTile} aria-hidden="true">{meeting.prayer ? <HandHeartIcon /> : <PresentationIcon />}</span>
-        <span className={styles.words}><b>{meeting.kind}</b><small>Led by {meeting.leader}</small>{meeting.time ? <small>{meeting.time}</small> : null}</span>
-        <span className={styles.count}><b>{meeting.workers + meeting.members}</b><small>present</small></span>
-        <ChevronRightIcon className={styles.go} aria-hidden="true" />
-      </button></li>)}
-      {attended.length ? <li><button type="button" className={styles.row} onClick={() => setOpen("attended")}>
-        <span className={styles.words}><b>Who attended a meeting</b><small>{people} {people === 1 ? "person" : "people"} in your groups</small></span>
-        <ChevronRightIcon className={styles.go} aria-hidden="true" />
-      </button></li> : null}
-    </ul> : <p className={`${styles.panel} px-4 py-3.5 text-[13px] leading-5 text-(--color-text-muted)`}>No meetings reported for this day yet.</p>}
-    {open === "attended" ? <ReportSheet title="Who attended a meeting" subtitle={when} onClose={close}>{() => <ul className={styles.attended}>
-      {attended.map(row => <li key={row.id}><span className={styles.avatar} aria-hidden="true">{initials(row.name)}</span><span className={styles.words}><b>{row.name}</b><small>{row.line}</small></span></li>)}
-    </ul>}</ReportSheet>
-      : open ? <ReportSheet title={open.kind} subtitle={when} onClose={close}>{() => <ul className={styles.facts}>
-        {([["Led by", capital(open.leader)], ["Group", open.group], ["Time", open.time && open.length ? `${open.time} · ${open.length}` : null], ["Venue", open.venue], ["Taught", open.taught],
-          ["Workers", String(open.workers)], ["Members", String(open.members)], ["Present in all", String(open.workers + open.members)]] as const)
-          .map(([label, detail]) => detail ? <li key={label}><b>{label}</b><span>{detail}</span></li> : null)}
-      </ul>}</ReportSheet> : null}
+    <div className={groupStyles.sectionTitle}><h2>Meetings held</h2>{shown.length ? <span className={styles.when}>{count(shown.length)}</span> : null}</div>
+    <div className={styles.range} role="group" aria-label="Which days">
+      {([[false, shortDayWords(day, today)], [true, "Last 7 days"]] as const).map(([value, label]) => <button key={String(value)} type="button" aria-pressed={wholeWeek === value} onClick={() => setWholeWeek(value)}>{label}</button>)}
+    </div>
+    {shown.length ? <>
+      <div className={styles.lineTabs} role="tablist" aria-label="Group meetings by">
+        {TABS.map(([key, label]) => <button key={key} type="button" role="tab" aria-selected={by === key} onClick={() => setBy(key)}>{label}</button>)}
+      </div>
+      {groupMeetings(shown, by).map(group => <section key={`${by}-${group.key}`} className={styles.panel} aria-label={group.name}>
+        <header className={styles.meetingHead}>
+          {by === "leader" ? <span className={styles.avatar} aria-hidden="true">{initials(group.name)}</span>
+            : <span className={styles.meetingTile} aria-hidden="true">{group.meetings[0]!.prayer ? <HandHeartIcon /> : <PresentationIcon />}</span>}
+          <span className={styles.words}><b>{group.name}</b><small>{count(group.meetings.length)}</small></span>
+        </header>
+        {group.meetings.map(meeting => <button key={meeting.id} type="button" className={`${styles.row} ${styles.meetingRow}`} onClick={() => setOpen(meeting)}>
+          <span className={styles.words}><b>{by === "type" ? meeting.leader : meeting.kind}</b><small>{[wholeWeek ? shortDayWords(meeting.day, today) : null, meeting.time].filter(Boolean).join(" · ")}</small></span>
+          <span className={styles.count}><b>{present(meeting)}</b><small>present</small></span>
+          <ChevronRightIcon className={styles.go} aria-hidden="true" />
+        </button>)}
+      </section>)}
+    </> : <p className={`${styles.panel} px-4 py-3.5 text-[13px] leading-5 text-(--color-text-muted)`}>{wholeWeek ? "No meetings reported in the last 7 days." : "No meetings reported for this day yet."}</p>}
+    {open ? <MeetingSheet meeting={open} when={shortDayWords(open.day, today)} onClose={() => setOpen(null)} /> : null}
   </>;
 }

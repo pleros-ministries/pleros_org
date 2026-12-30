@@ -1,6 +1,6 @@
 import { describe, expect, test } from "vitest";
 
-import { meetingsDay, type MeetingRow } from "./oversight-meetings";
+import { groupMeetings, heldMeetings, type LedMeetingRow } from "./oversight-meetings";
 import { cardRows, lastWeek, type PeriodFacts } from "./report-card";
 import { latestSeen, seenLine, weekSeenLine } from "./report-seen";
 
@@ -53,12 +53,16 @@ describe("report seen", () => {
 });
 
 describe("meetings held", () => {
-  const row = (extra: Partial<MeetingRow>): MeetingRow => ({ activityId: 1, userId: "a", kind: "prayer_meeting", title: null, location: null, role: "led", startsAt: "18:00:00", endsAt: "19:30:00", workers: 4, members: 14, brought: null, ...extra });
-  const people = new Map([["a", { name: "Funmi Lawal", groupName: "Campus fellowship" }], ["b", { name: "Grace Eze", groupName: null }]]);
-  test("led meetings by time, attendance apart, the viewer’s own as you", () => {
-    const day = meetingsDay([row({}), row({ activityId: 2, userId: "me", startsAt: "06:00:00", endsAt: "07:00:00" }), row({ activityId: 3, userId: "b", role: "attended", brought: 2 }), row({ activityId: 4, userId: "me", role: "attended" })], people, "me");
-    expect(day.held.map(item => item.leader)).toEqual(["you", "Funmi Lawal"]);
-    expect(day.held[1]).toMatchObject({ kind: "Prayer meeting", prayer: true, time: "6 pm to 7:30 pm", length: "1 hr 30 min", group: "Campus fellowship" });
-    expect(day.attended).toEqual([{ id: 3, name: "Grace Eze", line: "Prayer meeting · brought 2 people" }]);
+  const row = (extra: Partial<LedMeetingRow>): LedMeetingRow => ({ activityId: 1, userId: "a", day: "2026-12-29", kind: "prayer_meeting", title: null, location: null, startsAt: "18:00:00", endsAt: "19:30:00", workers: 4, members: 14, ...extra });
+  const people = new Map([["a", { name: "Funmi Lawal", groupName: "Campus fellowship" }], ["b", { name: "Funmi Lawal", groupName: null }]]);
+  const held = heldMeetings([row({ activityId: 4, day: "2026-12-27", userId: "b", kind: "teaching_meeting", title: "Faith that works" }), row({}), row({ activityId: 2, userId: "me", startsAt: "06:00:00", endsAt: "07:00:00" })], people, "me");
+  test("newest day first, then by time, the viewer’s own as You", () => {
+    expect(held.map(item => item.id)).toEqual([2, 1, 4]);
+    expect(held[0]!.leader).toBe("You");
+    expect(held[1]).toMatchObject({ kind: "Prayer meeting", prayer: true, time: "6 pm to 7:30 pm", length: "1 hr 30 min", group: "Campus fellowship" });
+  });
+  test("grouped by type, or by leader, two people of one name kept apart", () => {
+    expect(groupMeetings(held, "type").map(group => [group.name, group.meetings.length])).toEqual([["Prayer meeting", 2], ["Teaching meeting", 1]]);
+    expect(groupMeetings(held, "leader").map(group => [group.name, group.meetings.length])).toEqual([["Funmi Lawal", 1], ["Funmi Lawal", 1], ["You", 1]]);
   });
 });

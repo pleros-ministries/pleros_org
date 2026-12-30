@@ -18,6 +18,8 @@ export default async function OversightReportsLivePreview({ searchParams }: { se
   const at = (h: number, m: number) => `${today}T${String(h - 1).padStart(2, "0")}:${String(m).padStart(2, "0")}:00Z`;
   // Sample people only.
   const person = (name: string, group: string, extra: Partial<OversightReportsView["people"][number]> = {}) => ({ userId: name, name, reported: false, at: null, missed: 0, groupName: group, ...extra });
+  const meeting = (id: number, ago: number, kind: "Prayer" | "Teaching", leader: string, time: string, length: string, venue: string, workers: number, members: number, taught: string | null = null) =>
+    ({ id, day: shiftDate(today, -ago), kind: `${kind} meeting`, prayer: kind === "Prayer", leaderId: leader, leader, group: "Campus fellowship", time, length, venue, taught, workers, members });
   const data: OversightReportsView = {
     role: "leader", today, day: today, sub: "4 groups you lead · 16 people in all", updates: 2, others: 0, group: null,
     days: [0.9, 0.8, 0.85, 0.6, 0.7, 0.4, 0.56].map((share, index) => ({ key: shiftDate(today, index - 6), share })),
@@ -29,10 +31,10 @@ export default async function OversightReportsLivePreview({ searchParams }: { se
       person("Ade Bello", "Campus fellowship", { reported: true, at: at(20, 15) }), person("Ifeoma Nwosu", "Thursday Bible study", { reported: true, at: at(21, 1) }),
       person("Ngozi Uche", "Yaba leaders", { reported: true, at: at(20, 30) }), person("Femi Oyelaran", "Yaba leaders", { reported: true, at: at(20, 50) }), person("Joy Ekpo", "New believers", { reported: true, at: at(21, 12) }),
     ],
-    meetings: { held: [
-      { id: 1, kind: "Prayer meeting", prayer: true, leader: "Funmi Lawal", yours: false, group: "Campus fellowship", time: "6 am to 7:30 am", length: "1 hr 30 min", venue: "Unilag chapel hall", taught: null, workers: 4, members: 14 },
-      { id: 2, kind: "Teaching meeting", prayer: false, leader: "Ade Bello", yours: false, group: "Campus fellowship", time: "2 pm to 4 pm", length: "2 hr", venue: "Yaba centre", taught: "The new creation", workers: 6, members: 25 },
-    ], attended: [{ id: 3, name: "Grace Eze", line: "Prayer meeting" }, { id: 4, name: "Joy Ekpo", line: "Teaching meeting · brought 2 people" }] },
+    meetings: [
+      meeting(1, 0, "Prayer", "Funmi Lawal", "6 am to 7:30 am", "1 hr 30 min", "Unilag chapel hall", 4, 14), meeting(2, 0, "Teaching", "Ade Bello", "2 pm to 4 pm", "2 hr", "Yaba centre", 6, 25, "The new creation"),
+      meeting(3, 1, "Prayer", "Ade Bello", "8:30 pm to 9 pm", "30 min", "Online", 5, 17), meeting(4, 3, "Teaching", "Oluwaseun Adebayo", "5:30 pm to 7 pm", "1 hr 30 min", "Church hall", 3, 9, "Faith that works"),
+    ],
     groups: [{ id: 4, name: "New believers", left: 3, total: 4 }, { id: 1, name: "Campus fellowship", left: 2, total: 7 }, { id: 2, name: "Thursday Bible study", left: 2, total: 3 }, { id: 3, name: "Yaba leaders", left: 0, total: 2 }],
   };
   const group = { ...data, people: data.people.filter(row => row.groupName === "Campus fellowship").map(row => ({ ...row, groupName: null })), group: { id: 1, name: "Campus fellowship", leader: null, yours: true },

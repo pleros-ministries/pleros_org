@@ -56,6 +56,28 @@ describe("ReportsHome (Pastor, 14 December 2026)", () => {
     expect(days[6]).toHaveAttribute("href", "/dashboard/community/oversight/reports");
     expect(days[6]).toHaveAccessibleName("Today, 60% reported");
   });
+
+  test("meetings held: a day or the week, by type or by leader, never who attended (user, 30 December 2026)", async () => {
+    const meeting = (id: number, day: string, kind: string, leader: string) => ({ id, day, kind, prayer: kind === "Prayer meeting", leaderId: leader, leader, group: null, time: "6 pm to 7 pm", length: "1 hr", venue: "Church hall", taught: null, workers: 4, members: 14 });
+    render(<ReportsHome view={{ ...VIEW, meetings: [meeting(1, TODAY, "Prayer meeting", "Grace Eze"), meeting(2, "2026-12-12", "Teaching meeting", "Grace Eze"), meeting(3, "2026-12-01", "Teaching meeting", "Musa Ibrahim")] }} />);
+    expect(within(screen.getByRole("region", { name: "Prayer meeting" })).getByRole("button")).toHaveTextContent("Grace Eze6 pm to 7 pm18present");
+    expect(screen.queryByRole("region", { name: "Teaching meeting" })).not.toBeInTheDocument();
+    await userEvent.click(screen.getByRole("button", { name: "Last 7 days" }));
+    await userEvent.click(screen.getByRole("tab", { name: "Leader" }));
+    const rows = within(screen.getByRole("region", { name: "Grace Eze" })).getAllByRole("button");
+    expect(rows.map(row => row.textContent)).toEqual(["Prayer meetingToday · 6 pm to 7 pm18present", "Teaching meetingSat 12 Dec · 6 pm to 7 pm18present"]);
+    expect(screen.queryByText("Musa Ibrahim")).not.toBeInTheDocument();
+    expect(screen.queryByText(/attended/)).not.toBeInTheDocument();
+    await userEvent.click(rows[1]!);
+    expect(screen.getByRole("dialog", { name: "Teaching meeting" })).toHaveTextContent("Led by Grace Eze · Sat 12 Dec");
+  });
+
+  test("a day with no meetings says so and offers no tabs", () => {
+    render(<ReportsHome view={{ ...VIEW, day: "2026-12-12", meetings: [] }} />);
+    expect(screen.getByRole("button", { name: "Sat 12 Dec" })).toHaveAttribute("aria-pressed", "true");
+    expect(screen.getByText("No meetings reported for this day yet.")).toBeInTheDocument();
+    expect(screen.queryByRole("tab", { name: "Leader" })).not.toBeInTheDocument();
+  });
 });
 
 describe("GroupReportsView", () => {
